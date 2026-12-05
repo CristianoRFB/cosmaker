@@ -18,3 +18,7 @@ firebase.usability-test.*.json
 # Generated Dogstar assets: only package after approval and hash verification
 /public/dogstar-storefront/
 /.dogstar-qa/
+/.local/
+/.open-next/
+/.wrangler/
+**/.dev.vars
