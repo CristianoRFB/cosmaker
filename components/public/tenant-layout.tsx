@@ -1,5 +1,7 @@
 'use client';
 
+import { usePathname } from 'next/navigation';
+import { isDogstarCapSlug } from '@/lib/dogstar-cap-colors';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { ArrowRight, Sparkles } from 'lucide-react';
@@ -7,7 +9,9 @@ import { usePublicTenant } from '@/providers/public-tenant-provider';
 
 export function TenantPublicLayout({ children }: { children: ReactNode }) {
   const { tenantSlug, tenant } = usePublicTenant();
+  const pathname = usePathname();
   const accent = tenant?.brandColor;
+  if (tenant?.published && tenant.businessType === 'caps' && isDogstarCapSlug(tenantSlug) && pathname === '/' + tenantSlug && process.env.NEXT_PUBLIC_DOGSTAR_STOREFRONT === 'true') return <>{children}</>;
   return <div className="min-h-screen bg-[#fcfbff] text-slate-950">
     <header className="sticky top-0 z-40 border-b border-violet-100/80 bg-white/90 backdrop-blur-xl">
       <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-5 px-5 sm:px-8">

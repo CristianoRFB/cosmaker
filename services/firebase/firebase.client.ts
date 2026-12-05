@@ -8,6 +8,7 @@ import { connectAuthEmulator } from 'firebase/auth';
 import { connectFirestoreEmulator } from 'firebase/firestore';
 import { connectStorageEmulator } from 'firebase/storage';
 import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
+import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -27,6 +28,13 @@ export const firebaseApp: FirebaseApp | null = firebaseConfigured
     ? getApp()
     : initializeApp(config)
   : null;
+
+if (typeof window !== 'undefined' && firebaseApp && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS !== 'true' && process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY) {
+  initializeAppCheck(firebaseApp, {
+    provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY),
+    isTokenAutoRefreshEnabled: true,
+  });
+}
 
 export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
 export const db: Firestore | null = firebaseApp ? getFirestore(firebaseApp) : null;

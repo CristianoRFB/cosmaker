@@ -1,11 +1,14 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ImagePlus, ShieldCheck, X } from 'lucide-react';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
 import { firebaseConfigured } from '@/services/firebase/firebase.client';
+import type { DogstarBriefing } from '@/lib/dogstar-briefing';
+import { DOGSTAR_CAP_COLORS, isDogstarCapSlug } from '@/lib/dogstar-cap-colors';
+import { publicSubmissionKey } from '@/lib/public-submission';
 import { capRequestSchema, toCapQuotePayload } from '@/schemas/cap-request.schema';
 import { createPublicQuoteRequest, validateReferenceFiles, validateReferenceFileSignatures } from '@/repositories/quote-requests.repository';
 
@@ -24,12 +27,16 @@ function Field({ name, label, children, error, optional }: {
   </label>{children}{error ? <p id={name + '-error'} className="text-sm text-red-700">{error}</p> : null}</div>;
 }
 
-export function CapRequestForm() {
+export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarBriefing } = {}) {
   const router = useRouter();
   const { tenant, tenantSlug, status, loading } = usePublicTenant();
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [capColor, setCapColor] = useState(initialBriefing?.capColor ?? '');
+  const dogstar = tenant?.businessType === 'caps' && isDogstarCapSlug(tenantSlug);
   const [files, setFiles] = useState<File[]>([]);
+  const inFlight = useRef(false);
+  const attempt = useRef<{fingerprint:string;key:string} | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
   const isDemo = tenant?.demoWorkspace === true;
@@ -39,6 +46,7 @@ export function CapRequestForm() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (inFlight.current) return;
     setError(''); setFields({}); setSuccess('');
     if (!enabled) { setError('Esta marca ainda não está recebendo solicitações.'); return; }
     const form = event.currentTarget;
@@ -53,27 +61,32 @@ export function CapRequestForm() {
     const selectedFiles = isDemo ? [] : files;
     const issues = validateReferenceFiles(selectedFiles);
     if (issues.length) { setError(issues.map(x => x.message).join(' ')); return; }
-    const signatures = await validateReferenceFileSignatures(selectedFiles);
-    if (signatures.length) { setError(signatures.map(x => x.message).join(' ')); return; }
+    inFlight.current = true;
     setSubmitting(true);
     try {
-      const result = await createPublicQuoteRequest(tenantSlug, toCapQuotePayload(parsed.data), selectedFiles);
+      const signatures = await validateReferenceFileSignatures(selectedFiles);
+      if (signatures.length) { setError(signatures.map(x => x.message).join(' ')); return; }
+      const payload = toCapQuotePayload(parsed.data);
+      const identity = {payload,files:selectedFiles.map(file => ({name:file.name,size:file.size,type:file.type,lastModified:file.lastModified}))};
+      const fingerprint = JSON.stringify(identity);
+      if (attempt.current?.fingerprint !== fingerprint) attempt.current = {fingerprint,key:await publicSubmissionKey(tenantSlug, identity)};
+      const result = await createPublicQuoteRequest(tenantSlug, payload, selectedFiles, attempt.current.key);
       if (!result.failedFiles.length) {
         router.push('/' + encodeURIComponent(tenantSlug) + '/orcamento/sucesso?protocolo=' + encodeURIComponent(result.requestId));
         return;
       }
       setSuccess('Solicitação registrada. Alguns anexos não foram enviados. Protocolo: ' + result.requestId);
-      form.reset(); setFiles([]);
+      form.reset(); setFiles([]); setCapColor('');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Falha ao enviar. Tente novamente.');
-    } finally { setSubmitting(false); }
+    } finally { inFlight.current = false; setSubmitting(false); }
   }
 
   return <main className="min-h-[75vh] bg-[#f8f6f3] px-4 py-10 sm:px-8 sm:py-14">
     <div className="mx-auto max-w-4xl">
-      <Link className="text-sm font-semibold text-slate-700 underline underline-offset-4" href={'/' + encodeURIComponent(tenantSlug)}>
+      {!initialBriefing ? <Link className="text-sm font-semibold text-slate-700 underline underline-offset-4" href={'/' + encodeURIComponent(tenantSlug)}>
         Voltar para {tenant?.name || 'a marca'}
-      </Link>
+      </Link> : null}
       <p className="mt-8 text-xs font-bold uppercase tracking-[0.18em] text-red-800">Encomenda personalizada</p>
       <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950 sm:text-5xl">Conte como quer seu boné.</h1>
       <p className="mt-3 max-w-2xl text-sm leading-7 text-slate-700">
@@ -92,11 +105,22 @@ export function CapRequestForm() {
         <section className="grid gap-5" aria-labelledby="cap-details">
           <h2 id="cap-details" className="text-xl font-bold text-slate-900">01 · Seu boné</h2>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field name="model" label="Modelo ou referência" error={fields.model}><input className={baseInput} id="model" name="model" placeholder="Ex.: modelo autoral de aba curva" required maxLength={100} aria-describedby={fields.model ? 'model-error' : undefined}/></Field>
-            <Field name="capColor" label="Cor do boné" error={fields.capColor}><input className={baseInput} id="capColor" name="capColor" placeholder="Ex.: vinho" required maxLength={60}/></Field>
+            <Field name="model" label="Modelo ou referência" error={fields.model}><input className={baseInput} id="model" name="model" defaultValue={initialBriefing?.model} readOnly={Boolean(initialBriefing)} placeholder="Ex.: modelo autoral de aba curva" required maxLength={100} aria-describedby={fields.model ? 'model-error' : undefined}/></Field>
+            <Field name="capColor" label="Cor do boné" error={fields.capColor}>
+              <input className={baseInput} id="capColor" name="capColor" readOnly={Boolean(initialBriefing)} placeholder="Ex.: vinho" required maxLength={60}
+                aria-describedby={fields.capColor ? 'capColor-error' : undefined}
+                {...(dogstar ? { value: capColor, onChange: (event: ChangeEvent<HTMLInputElement>) => setCapColor(event.target.value) } : {})}/>
+              {dogstar && !initialBriefing ? <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Cores da Dogstar">
+                {DOGSTAR_CAP_COLORS.map(([hex, name]) => <button key={name} type="button"
+                  aria-pressed={capColor === name} aria-label={name} title={name} onClick={() => setCapColor(name)}
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 aria-pressed:ring-2 aria-pressed:ring-slate-950 aria-pressed:ring-offset-2">
+                  <span aria-hidden="true" className="size-8 rounded-full border border-black/25" style={{ backgroundColor: hex }}/>
+                </button>)}
+              </div> : null}
+            </Field>
           </div>
-          <Field name="frontArtwork" label="Arte ou personalização da frente" error={fields.frontArtwork}><textarea className={baseInput} id="frontArtwork" name="frontArtwork" rows={3} placeholder="Descreva o desenho, bordado, texto ou referência" required maxLength={400}/></Field>
-          <Field name="backArtwork" label="Arte do verso" error={fields.backArtwork} optional><textarea className={baseInput} id="backArtwork" name="backArtwork" rows={2} placeholder="Nome, frase, símbolo ou sem arte" maxLength={400}/></Field>
+          <Field name="frontArtwork" label="Arte ou personalização da frente" error={fields.frontArtwork}><textarea className={baseInput} id="frontArtwork" name="frontArtwork" defaultValue={initialBriefing?.frontArtwork} rows={3} placeholder="Descreva o desenho, bordado, texto ou referência" required maxLength={400}/></Field>
+          <Field name="backArtwork" label="Arte do verso" error={fields.backArtwork} optional><textarea className={baseInput} id="backArtwork" name="backArtwork" defaultValue={initialBriefing?.backArtwork} rows={2} placeholder="Nome, frase, símbolo ou sem arte" maxLength={400}/></Field>
           <Field name="quantity" label="Quantidade" error={fields.quantity}><input className={baseInput} id="quantity" name="quantity" type="number" defaultValue="1" min="1" max="50" step="1" required/></Field>
           <p className="text-xs text-slate-600">A descrição enviada serve para orçamento, não garante disponibilidade de modelo, cor ou técnica de personalização.</p>
         </section>
@@ -108,8 +132,11 @@ export function CapRequestForm() {
             <Field name="budgetMin" label="Orçamento mínimo (R$)" optional error={fields.budgetMin}><input className={baseInput} id="budgetMin" name="budgetMin" min="0" step="0.01" type="number"/></Field>
             <Field name="budgetMax" label="Orçamento máximo (R$)" optional error={fields.budgetMax}><input className={baseInput} id="budgetMax" name="budgetMax" min="0" step="0.01" type="number"/></Field>
           </div>
-          <Field name="observations" label="Outros detalhes" optional error={fields.observations}><textarea className={baseInput} id="observations" name="observations" rows={3} maxLength={1000} placeholder="Técnica desejada, materiais ou outras preferências"/></Field>
-          {!isDemo ? <Field name="referenceFiles" label="Imagens de referência" optional>
+          {!initialBriefing ? <Field name="observations" label="Outros detalhes" optional error={fields.observations}><textarea className={baseInput} id="observations" name="observations" rows={3} maxLength={1000} placeholder="Técnica desejada, materiais ou outras preferências"/></Field> : initialBriefing.observations ? <>
+            <p className="text-sm font-semibold text-slate-800">{initialBriefing.observations}</p>
+            <input type="hidden" name="observations" value={initialBriefing.observations} />
+          </> : null}
+          {!isDemo && !initialBriefing ? <Field name="referenceFiles" label="Imagens de referência" optional>
             <label htmlFor="referenceFiles" className="flex min-h-24 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-400 bg-slate-50 px-3 text-sm text-slate-700"><ImagePlus size={20}/>Selecionar até cinco imagens (10 MB por arquivo)</label>
             <input className="sr-only" id="referenceFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => {
               const selected = Array.from(event.target.files || []);

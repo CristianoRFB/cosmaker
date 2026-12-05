@@ -14,3 +14,6 @@ functions/lib
 *.tsbuildinfo
 
 firebase.usability-test.*.json
+
+# Generated Dogstar assets: only package after approval and hash verification
+/public/dogstar-storefront/

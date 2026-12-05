@@ -48,10 +48,11 @@ interface CreatePublicRequestResponse {
   references: Array<{ uploadId: string; storagePath: string }>;
 }
 
-export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteRequestFormData | CapQuotePayload, files: File[] = []) {
+export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteRequestFormData | CapQuotePayload, files: File[] = [], submissionKey?: string) {
   const { functions, storage } = requireFirebase();
   const createRequest = httpsCallable<{
     tenantSlug: string;
+    submissionKey?: string;
     input: Record<string, unknown>;
     references: Array<{ name: string; contentType: string; size: number }>;
   }, CreatePublicRequestResponse>(functions, 'createPublicQuoteRequest');
@@ -61,6 +62,7 @@ export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteR
   const requestInput = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined && value !== ''));
   const result = await createRequest({
     tenantSlug,
+    ...(submissionKey ? {submissionKey} : {}),
     input: requestInput,
     references: files.map((file) => ({ name: file.name, contentType: file.type, size: file.size })),
   });

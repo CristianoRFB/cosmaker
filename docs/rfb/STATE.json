@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "repo": "CristianoRFB/cosmaker",
+  "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
+  "phase": "IMPLEMENTED_UNVERIFIED",
+  "slice": "S003-security-onboarding-release-candidate",
+  "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
+  "branch": "feat/dogstar-official-20261205",
+  "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+  "authorizations": {
+    "tenant": "dogstar-cap",
+    "firebaseProject": "cosmaker-7c53c",
+    "sharedOrigin": "https://cosmaker.on7.workers.dev",
+    "entryUrl": "https://dogstar-cap-oficial.on7.workers.dev",
+    "sharedFirebase": true,
+    "all15PhotosCommercialUse": true
+  },
+  "completed": [
+    "base e patch conferidos",
+    "15 mídias e HTML por SHA256",
+    "paleta compartilhada e seleção server-side",
+    "idempotência transacional",
+    "guards App Check/limite fail-closed",
+    "Rules Dogstar e filtros privados",
+    "onboarding em emulador/repetição/revogação",
+    "inventário produtivo read-only"
+  ],
+  "tests": {
+    "unit": 99,
+    "capIntegrationHarness": 7,
+    "nativeSupplement": 14,
+    "visual": "NOT_RUN",
+    "officialFunctionsRuntime": "NOT_RUN",
+    "productionBuild": "FAIL_ENVIRONMENT"
+  },
+  "deployment": "NOT_DEPLOYED",
+  "blockers": [
+    "billingEnabled false; arquitetura depende de Functions/Blaze e plano pago proibido",
+    "runtime produtivo, owner e operação não homologados",
+    "build final e paridade visual pendentes",
+    "RFB integral não comprovado"
+  ],
+  "next_action": "Resolver infraestrutura autorizada e validar build/runtime/browser antes de provisionar o tenant e publicar",
+  "updated_at": "2026-12-05"
+}

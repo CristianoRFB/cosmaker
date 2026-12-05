@@ -1,0 +1,19 @@
+# Dogstar oficial — candidata não publicada
+
+Base 939fedf6b64739ad096ab51f661120bbba827902, branch feat/dogstar-official-20261205. Patch conferido e aplicado em worktree isolado. Demo, main e checkout anterior preservados.
+
+Implementado: 15 fotos/HTML verificados por SHA256; paleta compartilhada com Jeans; validação server-side de modelo/cor; idempotência transacional; guards Dogstar de App Check e limite (cinco novas solicitações por dez minutos, HMAC sem IP em claro); Rules contra membro Dogstar não verificado; painel privado com filtros/limites explícitos; entrada Cloudflare preparada e fechada; onboarding testado em emulador.
+
+Verificações: 99 testes unitários originais passaram com adaptador de threads, sem mudar asserções; 7 testes cap-intake passaram pelo SDK/HTTP callable wrapper em harness local; 14 testes Node complementares passaram (roteamento, contratos, política, replay/concorrência, App Check/limite fail-closed, matriz Rules e onboarding CLI real/repetição/revogação). TypeScript raiz/Functions, lint e diff check executados. Harness não substitui Functions Emulator nem App Check real.
+
+Local HTTP: /dogstar-cap-preview e /dogstar-storefront/index.html retornaram 200 em http://127.0.0.1:3107. Reabrir após emuladores/seed: node scripts/dev-dogstar-local.mjs. Não é URL pública nem prova de navegação em navegador.
+
+Build: padrão bloqueou em spawn EPERM; alternativa threads compilou e falhou na geração estática com DataCloneError. Não existe artefato de produção aprovado. Chromium falhou em canais Mojo; CUA native pipe indisponível. Capturas próprias/diff 320/390/1440, paridade integral, Functions Emulator e Storage integral NOT_RUN.
+
+O usuário confirmou cosmaker-7c53c (app web cosmaker) como projeto oficial compartilhado; não criar cosmaker-os-prod. Entrada autorizada dogstar-cap-oficial.on7.workers.dev; tenant dogstar-cap; mídia comercial autorizada para as 15 fotos. Imagens não entram no repo público.
+
+Inventário autenticado: projeto ACTIVE, billingEnabled false, Auth config 404, Firestore/Functions list 403, nenhuma release de Rules. Ver PRODUCTION-INVENTORY.json. Um 403 não comprova ausência de recurso. Nenhuma infraestrutura, identidade, dado ou Worker produtivo foi alterado. CLI Firebase desconectado após as consultas; informou refresh token inválido. Credenciais não incluídas no código/documentação.
+
+Bloqueios: Cloud Functions exige Blaze e o pedido proíbe plano pago; configuração produtiva/owner/operação/privacidade, build final e QA visual pendentes. Status NOT_DEPLOYED / INCOMPLETE. Não anunciar manutenção 503 ou demo como sistema operacional pronto. Instruções: docs/operations/DOGSTAR_RELEASE.md.
+
+RFB parcial: leituras truncadas e gates executáveis do método não comprovados. Autorrevisão da mesma sessão, sem auditor independente. Próximo passo: resolver infraestrutura autorizada e validar build/runtime/browser antes de provisionar o tenant e publicar.

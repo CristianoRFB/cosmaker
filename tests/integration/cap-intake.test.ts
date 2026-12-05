@@ -37,7 +37,7 @@ const normalCap = {
   email: 'teste-cap@example.invalid',
   capCustomization: {
     model: 'Modelo sob encomenda',
-    capColor: 'Vinho',
+    capColor: 'Jeans',
     frontArtwork: 'Símbolo bordado na frente',
     backArtwork: 'Frase no verso',
     quantity: 2,
@@ -68,6 +68,24 @@ afterAll(async () => {
 });
 
 describe('Cap intake multi-tenant via callable real', () => {
+  it('concurrent retry and lost-response replay commit only one request', async () => {
+    const submissionKey = randomUUID();
+    const payload = { tenantSlug: capSlug, input: normalCap, references: [], submissionKey };
+    const results = await Promise.all(Array.from({length: 3}, () => invoke<{requestId:string}>('createPublicQuoteRequest', payload)));
+    expect(new Set(results.map(result => result.requestId)).size).toBe(1);
+    const replay = await invoke<{requestId:string}>('createPublicQuoteRequest', payload);
+    expect(replay.requestId).toBe(results[0].requestId);
+    await expect(invoke('createPublicQuoteRequest', {
+      ...payload, input: {...normalCap, name: 'Different synthetic client'},
+    })).rejects.toMatchObject({code: 'functions/already-exists'});
+    const saved = await db.doc('ateliers/' + capId + '/quoteRequests/' + replay.requestId).get();
+    expect(saved.data()?.name).toBe(normalCap.name);
+  });
+  it('rejects a malformed idempotency key before creating records', async () => {
+    await expect(invoke('createPublicQuoteRequest', {
+      tenantSlug:capSlug, input:normalCap, references:[], submissionKey:'../../other-tenant',
+    })).rejects.toMatchObject({code:'functions/invalid-argument'});
+  });
   it('devolve apenas campos públicos e preserva businessType', async () => {
     const result = await invoke<{status:string;tenant:Record<string,unknown>}>('resolvePublicTenant', {tenantSlug:capSlug});
     expect(result.status).toBe('available');
@@ -81,7 +99,7 @@ describe('Cap intake multi-tenant via callable real', () => {
     const saved = await db.doc('ateliers/' + capId + '/quoteRequests/' + result.requestId).get();
     expect(saved.exists).toBe(true);
     expect(saved.data()?.category).toBe('custom_cap');
-    expect(saved.data()?.capCustomization).toMatchObject({quantity:2,capColor:'Vinho'});
+    expect(saved.data()?.capCustomization).toMatchObject({quantity:2,capColor:'Jeans'});
     expect(saved.data()?.character).toBe('Modelo sob encomenda');
     expect((await db.doc('ateliers/' + cosplayId + '/quoteRequests/' + result.requestId).get()).exists).toBe(false);
   });
