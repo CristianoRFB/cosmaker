@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "IMPLEMENTED_UNVERIFIED",
-  "source_local_sha": "0119e8ead58fd2893d8b47a8f6afc067274c398d",
-  "source_remote_sha": "c011d90799fd7be454d4113aa18854d4aff73813",
-  "verified_source_tree": "00440f64c4464570ba1d8cf19a3816d2f0c5caa5",
+  "phase": "CANDIDATE_CI_PASSED_SPARK_ADAPTATION_PROPOSED",
+  "source_local_sha": "7190595",
+  "source_remote_sha": "5fec773c60abe98f430beb8e4601e2566cb70061",
+  "verified_source_tree": "858eab79cf6983cf4312a1ea4de8edf78d091b2a",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S003-security-onboarding-release-candidate",
+  "slice": "S004-browser-verification-and-spark-preparation",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -31,20 +31,22 @@
     "inventário produtivo read-only"
   ],
   "tests": {
-    "unit": 99,
-    "capIntegrationHarness": 7,
-    "nativeSupplement": 14,
-    "visual": "NOT_RUN",
-    "officialFunctionsRuntime": "NOT_RUN",
-    "productionBuild": "FAIL_ENVIRONMENT"
+    "unit": 100,
+    "officialIntegration": 17,
+    "dogstarBrowser": 2,
+    "productionBuild": "PASS_LINUX_CI",
+    "visual": "Loja 390 viewport diff; full page 320/1440 captured; private browser assertions pass, screenshot review pending",
+    "productionRuntime": "NOT_DEPLOYED"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
-    "billingEnabled false; arquitetura depende de Functions/Blaze e plano pago proibido",
-    "runtime produtivo, owner e operação não homologados",
-    "build final e paridade visual pendentes",
-    "RFB integral não comprovado"
+    "Blaze forbidden; user selected prepare no-paid adaptation",
+    "Worker transport and file replacement not implemented or accepted",
+    "Production owner, App Check and operation not homologated",
+    "Complete visual parity and full RFB not proven"
   ],
-  "next_action": "Resolver infraestrutura autorizada e validar build/runtime/browser antes de provisionar o tenant e publicar",
-  "updated_at": "2026-12-05"
+  "next_action": "Review DOGSTAR_SPARK_ADAPTATION.md and prove free file/hosting feasibility before switching shared transport",
+  "updated_at": "2026-12-05",
+  "ci_run": 47553806742,
+  "ci_conclusion": "SUCCESS"
 }

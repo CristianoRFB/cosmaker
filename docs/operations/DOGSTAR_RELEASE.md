@@ -14,9 +14,11 @@ Consulta autenticada em 2026-12-05: projeto ACTIVE, `billingEnabled:false`, Auth
 
 A base usa Cloud Functions for Firebase. O deploy exige Blaze, conforme https://firebase.google.com/docs/functions e https://firebase.google.com/docs/projects/billing/firebase-pricing-plans. O pedido proíbe ativar plano pago; não tentar deploy que habilite faturamento nem substituir o backend por outro silenciosamente. A decisão sobre essa incompatibilidade precisa ser resolvida pelo responsável antes da operação real.
 
-Build padrão bloqueou em `spawn EPERM`. A alternativa local de threads compilou, mas falhou na geração estática com `DataCloneError: ()=>null could not be cloned`. Não há artefato de produção aprovado. Rodar `npm ci`, `npm --prefix functions ci`, checks e `npm run build` em executor compatível antes de adaptar/publicar Next na Cloudflare. O Worker de entrada não hospeda sozinho a aplicação Next.
+Resultado atual: CI 47553806742 passou build padrão, lint, TypeScript, 100 unitários, 17 integrações oficiais, usabilidade e 2 jornadas Dogstar Chromium. Ainda não há artefato OpenNext/Worker homologado. Ver a adaptação proposta em ../implementation/DOGSTAR_SPARK_ADAPTATION.md.
 
-Navegador local: Chromium falhou na criação de canais Mojo; CUA retornou native pipe indisponível. Não foram produzidas capturas próprias nem diff de pixels. Não declarar paridade visual ou mobile aprovada. As duas capturas fornecidas no pacote são históricas, não evidências desta execução.
+Histórico do ambiente local: build padrão bloqueou em `spawn EPERM`. A alternativa local de threads compilou, mas falhou na geração estática com `DataCloneError: ()=>null could not be cloned`. Naquele checkpoint não havia build aprovado; o CI Linux posterior resolveu esse gate. Rodar `npm ci`, `npm --prefix functions ci`, checks e `npm run build` em executor compatível antes de adaptar/publicar Next na Cloudflare. O Worker de entrada não hospeda sozinho a aplicação Next.
+
+Navegador local: Chromium falhou na criação de canais Mojo; CUA retornou native pipe indisponível. A retomada obteve capturas próprias por Browser Rendering remoto, Loja completa 320/1440 sem overflow, fontes/imagens carregadas, e comparação 390. Não declarar paridade integral de Produção/Gestão: screenshots do job foram capturados, mas não inspecionados visualmente nesta sessão. As duas capturas fornecidas no pacote são históricas, não evidências desta execução.
 
 ## Como liberar o acesso do cliente depois dos gates
 

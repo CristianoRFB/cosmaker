@@ -1,3 +1,5 @@
+> Atualização 2026-12-05: o CI 47553806742 no código 5fec773c60abe98f430beb8e4601e2566cb70061 passou os quatro jobs (build/100 unitários, 17 integrações oficiais, usabilidade geral e 2 jornadas Dogstar em Chromium). Capturas próprias da Loja foram inspecionadas, incluindo página completa em 320/1440; diff de viewport 390 preserva geometria fora das três áreas de texto autorizadas. Isso não comprova paridade integral das telas privadas nem runtime produtivo. O usuário decidiu manter sem plano pago e preparar adaptação: ver docs/implementation/DOGSTAR_SPARK_ADAPTATION.md. NOT_DEPLOYED. Os parágrafos abaixo são checkpoint histórico e seus bloqueios locais não substituem este resultado de CI.
+
 # Protocolos RFB utilizados — estado INCOMPLETE
 
 Método: `CristianoRFB/rfb-method-gpt`, main resolvida em `d7ee917af1b601604fc64a45ab2f5a4df8138a54`. Alvo base: `939fedf6b64739ad096ab51f661120bbba827902`. Responsável: mesma sessão Codex; autorrevisão, sem auditor independente ou subagentes.

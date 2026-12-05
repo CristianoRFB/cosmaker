@@ -1,3 +1,5 @@
+> Atualização 2026-12-05: o CI 47553806742 no código 5fec773c60abe98f430beb8e4601e2566cb70061 passou os quatro jobs (build/100 unitários, 17 integrações oficiais, usabilidade geral e 2 jornadas Dogstar em Chromium). Capturas próprias da Loja foram inspecionadas, incluindo página completa em 320/1440; diff de viewport 390 preserva geometria fora das três áreas de texto autorizadas. Isso não comprova paridade integral das telas privadas nem runtime produtivo. O usuário decidiu manter sem plano pago e preparar adaptação: ver docs/implementation/DOGSTAR_SPARK_ADAPTATION.md. NOT_DEPLOYED. Os parágrafos abaixo são checkpoint histórico e seus bloqueios locais não substituem este resultado de CI.
+
 # Dogstar oficial — candidata não publicada
 
 Base 939fedf6b64739ad096ab51f661120bbba827902, branch feat/dogstar-official-20261205. Patch conferido e aplicado em worktree isolado. Demo, main e checkout anterior preservados.
