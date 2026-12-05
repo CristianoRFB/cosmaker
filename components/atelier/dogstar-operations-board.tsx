@@ -46,7 +46,7 @@ function StageLane({ id, title, rows, headingId }: {
 export function DogstarOperationsBoard({ rows, loading, onReload }: {
   rows: DogstarBoardRow[]; loading: boolean; onReload: () => void;
 }) {
-  const [view, setView] = useState<View>('production');
+  const [view, setView] = useState<View>(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'management' ? 'management' : 'production');
   const [search, setSearch] = useState('');
   const [selectedStage, setSelectedStage] = useState('all');
   const titleId = useId();
@@ -67,6 +67,21 @@ export function DogstarOperationsBoard({ rows, loading, onReload }: {
 
   return (
     <section className={styles.root} aria-labelledby={titleId}>
+      <div className={styles.banner}>Dogstar Cap · área da equipe</div>
+      <div className={styles.siteHeader}>
+        <div className={styles.headerInner}>
+          <Link className={styles.brand} href={process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true' ? '/dogstar-cap-preview' : '/dogstar-cap'}>
+            <span className={styles.seal} aria-hidden="true">D★</span>
+            <span><span className={styles.brandTitle}>DOGSTAR<span>.CAP</span></span><span className={styles.brandSub}>CUSTOM CAPS / ESTÚDIO 77</span></span>
+          </Link>
+          <nav className={styles.siteNav} aria-label="Navegação Dogstar">
+            <Link href={process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true' ? '/dogstar-cap-preview' : '/dogstar-cap'}>01 · Loja</Link>
+            <button type="button" aria-current={view === 'production' ? 'page' : undefined} onClick={() => setView('production')}>02 · Produção</button>
+            <button type="button" aria-current={view === 'management' ? 'page' : undefined} onClick={() => setView('management')}>03 · Gestão</button>
+          </nav>
+        </div>
+      </div>
+      <div className={styles.wrap}>
       <header className={styles.header}>
         <div>
           <p className={styles.eyebrow}>{view === 'production' ? '02 / Fluxo de produção' : '03 / Visão de gestão'}</p>
@@ -78,10 +93,6 @@ export function DogstarOperationsBoard({ rows, loading, onReload }: {
           </p>
         </div>
         <div className={styles.controls}>
-          <div className={styles.switcher} role="group" aria-label="Visão do ateliê">
-            <button type="button" aria-pressed={view === 'production'} onClick={() => setView('production')}>Produção</button>
-            <button type="button" aria-pressed={view === 'management'} onClick={() => setView('management')}>Gestão</button>
-          </div>
           <button className={styles.reload} type="button" onClick={onReload} disabled={loading}>
             {loading ? 'Atualizando…' : 'Atualizar quadro'}
           </button>
@@ -140,6 +151,8 @@ export function DogstarOperationsBoard({ rows, loading, onReload }: {
             </aside>
           </div>
         </>}
+      </div>
+      <footer className={styles.footer}><Link href="/atelier">Painel Cosmaker</Link><Link href="/logout">Sair da conta</Link></footer>
       </div>
     </section>
   );

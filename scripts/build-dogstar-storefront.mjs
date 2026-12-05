@@ -25,11 +25,11 @@ function replace(search, next) {
 }
 
 replace(/<meta name="description".*?<\/title>/, '<meta name="description" content="Catálogo autoral e estúdio de bonés personalizados Dogstar Cap."><meta name="robots" content="noindex"><title>Dogstar Cap — Loja</title>');
-replace('</head>', '<style>#mobileCTA[hidden]{display:none!important}</style></head>');
+replace('</head>', '<style>#mobileCTA[hidden]{display:none!important}@media(max-width:550px){.banner{min-height:47px;display:flex;align-items:center;justify-content:center}}</style></head>');
 replace('Conceito independente • não oficial • todos os pedidos são fictícios', 'Bonés autorais • personalização sob consulta');
 replace('Ir para vitrine Dogstar conceito', 'Ir para a loja Dogstar');
 replace('CUSTOM CAPS / CONCEITO 77', 'CUSTOM CAPS / ESTÚDIO 77');
-replace('<nav class="nav" aria-label="Três visões da demonstração"><button data-view="loja" aria-current="page">01 · Loja</button><button data-view="atelier">02 · Produção</button><button data-view="gestao">03 · Gestão</button></nav>', '<nav class="nav" aria-label="Navegação da loja"><button data-action="home" aria-current="page">01 · Loja</button></nav>');
+replace('<nav class="nav" aria-label="Três visões da demonstração"><button data-view="loja" aria-current="page">01 · Loja</button><button data-view="atelier">02 · Produção</button><button data-view="gestao">03 · Gestão</button></nav>', '<nav class="nav" aria-label="Navegação Dogstar"><button data-action="home" aria-current="page">01 · Loja</button><button data-action="team" data-private-view="production" aria-label="Produção — acesso da equipe">02 · Produção</button><button data-action="team" data-private-view="management" aria-label="Gestão — acesso da equipe">03 · Gestão</button></nav>');
 replace('DOGSTAR.CAP / CONCEITO DE EXPERIÊNCIA', 'DOGSTAR.CAP / ESTÚDIO DE PERSONALIZAÇÃO');
 replace('Proposta demonstrativa não oficial. Não há compras, estoque ou pedidos reais.', 'Envie sua ideia para orçamento. Preço, prazo e fabricação dependem da aprovação da Dogstar.');
 replace('Projeto conceitual desenvolvido por 77.', 'Experiência desenvolvida por 77.');
@@ -51,6 +51,11 @@ replace("var b=ev.target.closest('[data-action],[data-view]');if(!b)return;if(b.
 replace("if(a==='track'&&data.last){mode='done';render()}", '');
 replace(/if\(a==='autoral'\)\{.*\}\);/, '});');
 replace(/^document\.addEventListener\('submit'.*/m, `document.addEventListener('click',function(e){
+ var teamButton=e.target.closest('[data-action="team"]');
+ if(teamButton){
+  if(window.parent!==window)window.parent.postMessage({type:'dogstar:operations',version:1,view:teamButton.dataset.privateView},'*');
+  return;
+ }
  var button=e.target.closest('#dogstarBriefingContinue');
  if(!button)return;
  var form=button.closest('#orderForm');

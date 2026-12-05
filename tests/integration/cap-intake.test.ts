@@ -80,7 +80,8 @@ describe('Cap intake multi-tenant via callable real', () => {
     })).rejects.toMatchObject({code: 'functions/already-exists'});
     const saved = await db.doc('ateliers/' + capId + '/quoteRequests/' + replay.requestId).get();
     expect(saved.data()?.name).toBe(normalCap.name);
-  });
+  // Real Firestore contention retries plus Functions cold start can exceed Vitest's 5s unit-test default.
+  }, 30_000);
   it('rejects a malformed idempotency key before creating records', async () => {
     await expect(invoke('createPublicQuoteRequest', {
       tenantSlug:capSlug, input:normalCap, references:[], submissionKey:'../../other-tenant',

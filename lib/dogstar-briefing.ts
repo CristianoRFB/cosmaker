@@ -2,6 +2,14 @@ import { z } from 'zod';
 import { DOGSTAR_CAP_COLORS } from './dogstar-cap-colors';
 
 const categories = { epica: 'Épica', lendaria: 'Lendária', ultimate: 'Ultimate' } as const;
+const navigationEnvelope = z.object({
+  type: z.literal('dogstar:operations'), version: z.literal(1), view: z.enum(['production','management']),
+}).strict();
+
+export function parseDogstarNavigationMessage(value: unknown): 'production' | 'management' | null {
+  const parsed = navigationEnvelope.safeParse(value);
+  return parsed.success ? parsed.data.view : null;
+}
 const envelope = z.object({
   type: z.literal('dogstar:briefing'),
   version: z.literal(1),

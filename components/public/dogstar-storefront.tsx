@@ -1,12 +1,13 @@
 'use client';
 
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
-import { parseDogstarBriefingMessage, type DogstarBriefing } from '@/lib/dogstar-briefing';
+import { parseDogstarBriefingMessage, parseDogstarNavigationMessage, type DogstarBriefing } from '@/lib/dogstar-briefing';
 import { CapRequestForm } from './cap-request-form';
 
 export function DogstarStorefront() {
+  const router = useRouter();
   const frame = useRef<HTMLIFrameElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const { tenant, status } = usePublicTenant();
@@ -17,6 +18,11 @@ export function DogstarStorefront() {
   useEffect(() => {
     function receive(event: MessageEvent<unknown>) {
       if (!frame.current || event.source !== frame.current.contentWindow || event.origin !== 'null') return;
+      const privateView = parseDogstarNavigationMessage(event.data);
+      if (privateView) {
+        router.push('/atelier/dogstar?view=' + privateView);
+        return;
+      }
       const next = parseDogstarBriefingMessage(event.data);
       if (!next) return;
       if (!canStart) {
@@ -28,7 +34,7 @@ export function DogstarStorefront() {
     }
     window.addEventListener('message', receive);
     return () => window.removeEventListener('message', receive);
-  }, [canStart]);
+  }, [canStart,router]);
 
   useEffect(() => {
     if (brief) {
@@ -38,12 +44,9 @@ export function DogstarStorefront() {
   }, [brief]);
 
   return <section className="bg-[#f8f6eb]">
-    <div className="mx-auto flex max-w-6xl flex-wrap justify-end gap-x-6 px-4 py-2 text-sm font-semibold">
-      <Link className="min-h-10 content-center underline" href="/atelier/dogstar">Acesso da equipe</Link>
-    </div>
     {message ? <p role="status" className="mx-auto max-w-6xl px-4 pb-3">{message}</p> : null}
     <iframe ref={frame} hidden={Boolean(brief)}
-      className={brief ? 'hidden' : 'block h-[calc(100dvh-3.5rem)] w-full border-0'}
+      className={brief ? 'hidden' : 'block h-dvh w-full border-0'}
       src="/dogstar-storefront/index.html" title="Vitrine e personalizador Dogstar Cap"
       sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"
       referrerPolicy="no-referrer" />
