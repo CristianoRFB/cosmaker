@@ -1,11 +1,12 @@
 import {test,expect} from '@playwright/test';
 import {createRequire} from 'node:module';
+import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
 import {createHash,randomUUID} from 'node:crypto';
 import {initializeApp,deleteApp} from 'firebase/app';
 import {getAuth,connectAuthEmulator,signInWithEmailAndPassword} from 'firebase/auth';
 import {getFunctions,connectFunctionsEmulator,httpsCallable} from 'firebase/functions';
-const requireAdmin=createRequire(new URL('../../functions/package.json',import.meta.url));
+const requireAdmin=createRequire(resolve('functions/package.json'));
 const {initializeApp:adminApp}=requireAdmin('firebase-admin/app');
 const {getFirestore}=requireAdmin('firebase-admin/firestore');
 if(process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:18080'||process.env.FIREBASE_AUTH_EMULATOR_HOST!=='127.0.0.1:19099'||!process.env.COSMAKER_PREVIEW_PASSWORD)throw Error('Dogstar QA needs synthetic emulators');
