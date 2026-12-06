@@ -28,10 +28,19 @@ service cloud.firestore {
     function isAtelierMember(atelierId) {
       let atelierPath = /databases/$(database)/documents/ateliers/$(atelierId);
       return signedIn()
+        && verifiedDogstarMember(atelierId)
         && exists(atelierPath)
         && get(atelierPath).data.active == true
         && exists(memberPath(atelierId, request.auth.uid))
         && get(memberPath(atelierId, request.auth.uid)).data.active == true;
+    }
+
+    function verifiedDogstarMember(atelierId) {
+      let publicPath = /databases/$(database)/documents/publicAteliers/$(atelierId);
+      return request.auth.token.email_verified == true
+        || !exists(publicPath)
+        || !('slug' in get(publicPath).data)
+        || !(get(publicPath).data.slug in ['dogstar-cap', 'dogstar-cap-preview']);
     }
 
     function hasAtelierPermission(atelierId, permission) {

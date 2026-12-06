@@ -1,8 +1,8 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { adminDb, adminStorage } from '../admin';
-import { categoryMatchesBusinessType, describeCapCustomization, parseCapCustomization } from './cap-policy';
+import { categoryMatchesBusinessType, describeCapCustomization, parseCapCustomization, validateDogstarSelection } from './cap-policy';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -191,14 +191,69 @@ export const createPublicQuoteRequest = onCall(async (call) => {
   if (lookup.tenant?.demoWorkspace === true && descriptors.length) {
     throw new HttpsError('failed-precondition', 'A demonstração não permite anexos de clientes.');
   }
+  const submissionKey = call.data?.submissionKey;
+  const dogstar = lookup.tenant?.slug === 'dogstar-cap' || (process.env.FUNCTIONS_EMULATOR === 'true' && lookup.tenant?.slug === 'dogstar-cap-preview');
+  let rateRef: ReturnType<typeof adminDb.doc> | null = null;
+  if (dogstar) {
+    if (!submissionKey) throw new HttpsError('invalid-argument', 'Identificador de envio obrigatório.');
+    try { validateDogstarSelection(quoteRequest.capCustomization!); }
+    catch { throw new HttpsError('invalid-argument', 'Seleção de modelo ou cor Dogstar inválida.'); }
+    if (process.env.FUNCTIONS_EMULATOR !== 'true') {
+      // Never open the production intake until attestation and anti-abuse are configured.
+      if (!call.app) throw new HttpsError('failed-precondition', 'Verificação do aplicativo necessária. Recarregue e tente novamente.');
+      const salt = process.env.COSMAKER_PUBLIC_INTAKE_RATE_SALT;
+      const address = call.rawRequest?.ip;
+      if (!salt || salt.length < 32 || !address) throw new HttpsError('failed-precondition', 'O recebimento seguro ainda não foi configurado.');
+      const bucket = createHmac('sha256',salt).update(address).digest('hex');
+      rateRef = adminDb.doc(`ateliers/${atelierId}/publicIntakeLimits/${bucket}`);
+    }
+  }
+  if (submissionKey !== undefined && (typeof submissionKey !== 'string' || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(submissionKey))) {
+    throw new HttpsError('invalid-argument', 'Identificador de envio inválido.');
+  }
+  // A secret, random capability identifies this attempt, never an enumerable protocol.
+  // Keep existing clients compatible; Dogstar always sends a stable attempt key.
+  const submissionRef = typeof submissionKey === 'string'
+    ? adminDb.doc(`ateliers/${atelierId}/publicQuoteSubmissions/${createHash('sha256').update(submissionKey).digest('hex')}`)
+    : null;
+  const payloadHash = createHash('sha256').update(JSON.stringify({
+    input: Object.fromEntries(Object.entries(quoteRequest).filter(([key]) => key !== 'createdAt' && key !== 'updatedAt')),
+    descriptors,
+  })).digest('hex');
   const requestRef = adminDb.collection('ateliers').doc(atelierId).collection('quoteRequests').doc();
-  const batch = adminDb.batch();
-  batch.create(requestRef, quoteRequest);
-
   const references = descriptors.map((descriptor) => {
     const uploadId = randomUUID();
     const storagePath = `ateliers/${atelierId}/quoteRequests/${requestRef.id}/references/${uploadId}`;
-    batch.create(requestRef.collection('references').doc(uploadId), {
+    return { uploadId, storagePath, descriptor };
+  });
+  return adminDb.runTransaction(async tx => {
+    const [atelier, publicTenant, slug, previous, rate] = await Promise.all([
+      tx.get(adminDb.doc(`ateliers/${atelierId}`)),
+      tx.get(adminDb.doc(`publicAteliers/${atelierId}`)),
+      tx.get(adminDb.doc(`publicAtelierSlugs/${lookup.tenant!.slug}`)),
+      submissionRef ? tx.get(submissionRef) : Promise.resolve(null),
+      rateRef ? tx.get(rateRef) : Promise.resolve(null),
+    ]);
+    if (atelier.data()?.active !== true || publicTenant.data()?.published !== true ||
+        publicTenant.data()?.quoteRequestsEnabled !== true || slug.data()?.atelierId !== atelierId ||
+        publicTenant.data()?.slug !== lookup.tenant!.slug) {
+      throw new HttpsError('failed-precondition', 'O recebimento de solicitações está fechado.');
+    }
+    if (previous?.exists) {
+      const saved = previous.data()!;
+      if (saved.payloadHash !== payloadHash) throw new HttpsError('already-exists', 'Este envio já foi usado para outro conteúdo.');
+      return { requestId: saved.requestId as string, references: saved.references as Array<{uploadId:string;storagePath:string}> };
+    }
+    if (rateRef) {
+      const now = Date.now();
+      const current = rate?.data();
+      const sameWindow = typeof current?.startedAt === 'number' && now - current.startedAt < 10 * 60 * 1000;
+      const count = sameWindow && typeof current?.count === 'number' ? current.count : 0;
+      if (count >= 5) throw new HttpsError('resource-exhausted', 'Limite de solicitações atingido. Aguarde alguns minutos.');
+      tx.set(rateRef,{startedAt:sameWindow ? current!.startedAt : now,count:count+1});
+    }
+    tx.create(requestRef, quoteRequest);
+    for (const {uploadId, storagePath, descriptor} of references) tx.create(requestRef.collection('references').doc(uploadId), {
       storagePath,
       originalName: descriptor.name,
       contentType: descriptor.contentType,
@@ -206,11 +261,10 @@ export const createPublicQuoteRequest = onCall(async (call) => {
       uploadStatus: 'pending',
       createdAt: FieldValue.serverTimestamp(),
     });
-    return { uploadId, storagePath };
+    const response = {requestId: requestRef.id, references: references.map(({uploadId,storagePath}) => ({uploadId,storagePath}))};
+    if (submissionRef) tx.create(submissionRef, {...response,payloadHash,createdAt:FieldValue.serverTimestamp()});
+    return response;
   });
-
-  await batch.commit();
-  return { requestId: requestRef.id, references };
 });
 
 function hasValidImageSignature(contentType: string, bytes: Uint8Array) {

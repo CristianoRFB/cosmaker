@@ -59,3 +59,75 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm run test:commercial
+
+  dogstar-browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm --prefix functions ci
+      - run: npm run functions:build
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/test-dogstar-browser.mjs
+      # Screenshots include authorized reference media. Keep them off public Git/artifacts.
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dogstar-sanitized-test-report
+          path: test-results/.last-run.json
+          retention-days: 1
+
+  dogstar-spark-feasibility:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npm ci --prefix infrastructure/dogstar-spark
+      - run: node --test infrastructure/dogstar-spark/test/*.test.mjs
+      - run: node infrastructure/dogstar-spark/inventory.mjs > infrastructure/dogstar-spark/inventory-current.json
+      - run: node infrastructure/dogstar-spark/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dogstar-spark-transport-metrics
+          path: .local/dogstar-spark/*.json
+          include-hidden-files: true
+          retention-days: 1
+
+  dogstar-spark-hosting:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm ci --prefix infrastructure/dogstar-spark/hosting
+      - run: node scripts/prepare-dogstar-qa.mjs
+      - run: npx playwright install --with-deps chromium
+      - run: node infrastructure/dogstar-spark/hosting/run.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: dogstar-spark-hosting-metrics
+          path: .local/dogstar-spark/hosting.json
+          include-hidden-files: true
+          retention-days: 1

@@ -1,0 +1,47 @@
+# Dogstar — liberação, acesso e reversão
+
+## Destinos confirmados pelo usuário
+
+- Firebase compartilhado: `cosmaker-7c53c`, aplicativo web `cosmaker`.
+- Aplicação compartilhada: `https://cosmaker.on7.workers.dev` (reservada, em manutenção na consulta).
+- Tenant: `dogstar-cap`.
+- Entrada exclusiva autorizada: `https://dogstar-cap-oficial.on7.workers.dev`, ainda não provisionada nesta rodada. O módulo `cloudflare/dogstar-entry.mjs` roteia ao tenant compartilhado; não contém backend ou banco paralelo.
+- A demo `77-dogstar-cap-conceito` permanece intacta.
+
+## Impedimentos comprovados antes de publicar
+
+Consulta autenticada em 2026-12-05: projeto ACTIVE, `billingEnabled:false`, Auth getConfig 404, listagem Firestore/Functions 403, releases de regras vazias. Um 403 isolado não prova ausência de banco/funções: conferir o motivo de API/permissão antes de provisionar. Nenhuma API, cobrança, identidade ou dado produtivo foi alterado.
+
+A base usa Cloud Functions for Firebase. O deploy exige Blaze, conforme https://firebase.google.com/docs/functions e https://firebase.google.com/docs/projects/billing/firebase-pricing-plans. O pedido proíbe ativar plano pago; não tentar deploy que habilite faturamento nem substituir o backend por outro silenciosamente. A decisão sobre essa incompatibilidade precisa ser resolvida pelo responsável antes da operação real.
+
+Resultado atual: CI 47553806742 passou build padrão, lint, TypeScript, 100 unitários, 17 integrações oficiais, usabilidade e 2 jornadas Dogstar Chromium. Ainda não há artefato OpenNext/Worker homologado. Ver a adaptação proposta em ../implementation/DOGSTAR_SPARK_ADAPTATION.md.
+
+Histórico do ambiente local: build padrão bloqueou em `spawn EPERM`. A alternativa local de threads compilou, mas falhou na geração estática com `DataCloneError: ()=>null could not be cloned`. Naquele checkpoint não havia build aprovado; o CI Linux posterior resolveu esse gate. Rodar `npm ci`, `npm --prefix functions ci`, checks e `npm run build` em executor compatível antes de adaptar/publicar Next na Cloudflare. O Worker de entrada não hospeda sozinho a aplicação Next.
+
+Navegador local: Chromium falhou na criação de canais Mojo; CUA retornou native pipe indisponível. A retomada obteve capturas próprias por Browser Rendering remoto, Loja completa 320/1440 sem overflow, fontes/imagens carregadas, e comparação 390. Não declarar paridade integral de Produção/Gestão: screenshots do job foram capturados, mas não inspecionados visualmente nesta sessão. As duas capturas fornecidas no pacote são históricas, não evidências desta execução.
+
+## Como liberar o acesso do cliente depois dos gates
+
+1. Confirmar responsável e escopo contratado, canal de atendimento, aviso de privacidade, consentimento, retenção e procedimento de exclusão. Ainda pendentes; não inventar dados comerciais.
+2. Obter UID de uma identidade Firebase Auth existente, com e-mail efetivamente verificado e sem perfil Cosmaker. Não criar senha, conta ou convite em nome do cliente. O cadastro comum não deve ser convertido silenciosamente em owner.
+3. Confirmar operador Platform Owner já autorizado (claim, perfil ativo e e-mail verificado). Credenciais administrativas ficam em cofre/ADC, nunca no frontend ou chat.
+4. Executar o preflight do runbook original com `--project-id=cosmaker-7c53c --slug=dogstar-cap --business-type=caps --name="Dogstar Cap" --owner-uid=<UID_VERIFICADO> --owner-email=<EMAIL_CONFIRMADO> --operator-uid=<UID_OPERADOR>`. Conferir que o projeto é o confirmado, não `cosmaker-os-dev`.
+5. Após autorização específica das identidades/dados, executar o mesmo CLI com `--mode=apply --production-apply=true --confirm-project=cosmaker-7c53c --confirm-slug=dogstar-cap --confirm-owner-uid=<UID_VERIFICADO>`. Flags não substituem autorização. A criação é transacional, repetível e mantém publicação/intake desligados.
+6. Configurar o ID criado em `NEXT_PUBLIC_DOGSTAR_ATELIER_ID`; atribuir somente plano/permissões aprovados pelos fluxos existentes. Não conceder permissões financeiras a quem não precisa delas.
+7. Confirmar configuração Auth e domínios autorizados, rules/indexes, Functions, App Check/site key, segredo `COSMAKER_PUBLIC_INTAKE_RATE_SALT`, isolamento A×B, uploads, backups/restore e aceite de navegador no runtime de produção. O backend Dogstar recusa novas solicitações sem App Check e proteção de limite configurados. Não há token de debug em produção.
+8. Publicar o aplicativo compartilhado aprovado, validar `/<tenantSlug>` e o painel privado e somente depois provisionar/habilitar o alias. Publicação da vitrine e recebimento de solicitações são operações distintas. Manter intake falso até o aceite operacional.
+9. O cliente acessará o login existente e `/atelier/dogstar` com sua própria conta verificada. O proprietário do projeto libera o acesso; nenhum convite ou credencial foi enviado nesta sessão.
+
+## Validação local reproduzível
+
+Projeto exclusivo de emulação: `demo-cosmaker`. Portas de `firebase.commercial-test.json`: Auth 19099, Firestore 18080, Functions 15001. Gerar a vitrine com `node scripts/build-dogstar-storefront.mjs <baseline-absoluto>`. Compilar Functions antes dos testes.
+
+O laboratório desta rodada usa Firestore/Auth Emulators com os handlers reais, incluindo wrapper HTTP callable do SDK, por `scripts/dogstar-lab.mjs`. Ele não substitui o Functions Emulator, reCAPTCHA/App Check real ou a infraestrutura produtiva. Não apontar esse harness para um projeto real.
+
+`node scripts/dev-dogstar-local.mjs` reabre o Next em `http://127.0.0.1:3107/dogstar-cap-preview` depois de iniciar os emuladores e o seed sintético. Definir `COSMAKER_PREVIEW_PASSWORD` somente no ambiente privado para recriar a conta local; nunca usar uma senha de produção. O seed recusa sobrescrever tenant existente.
+
+## Rollback
+
+Antes do primeiro deploy, registrar SHA, hash do artefato e IDs Cloudflare/Firebase. Nesta rodada não há ID de implantação: nada foi publicado.
+
+Em incidente, fechar `quoteRequestsEnabled`, desligar `NEXT_PUBLIC_DOGSTAR_STOREFRONT` ou a entrada `DOGSTAR_RELEASE_ENABLED`, restaurar a versão anterior verificada do aplicativo e preservar as solicitações. Revogar acesso com associação e perfil inativos; o teste de emulador comprovou a negação após revogação. Não apagar dados para reverter código. Não alterar o Worker da demo. Regras, banco e código têm recuperação distinta.

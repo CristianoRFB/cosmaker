@@ -3,6 +3,8 @@
 import Link from 'next/link';
 import { ArrowRight, Scissors, Sparkles } from 'lucide-react';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
+import { DogstarStorefront } from '@/components/public/dogstar-storefront';
+import { isDogstarCapSlug } from '@/lib/dogstar-cap-colors';
 import { CapTenantLanding } from '@/components/public/cap-tenant-landing';
 
 function TenantMessage({ title, detail }: { title: string; detail: string }) {
@@ -18,6 +20,7 @@ export default function TenantLandingPage() {
   if (status === 'error') return <TenantMessage detail="Não foi possível carregar esta página agora. Tente novamente em instantes." title="Falha ao carregar o ateliê" />;
   if (!tenant?.published) return <TenantMessage detail={tenant?.quoteRequestsEnabled ? 'Esta página ainda não foi publicada. Se recebeu o link do formulário, use-o para continuar.' : 'Esta página ainda não foi publicada pelo ateliê.'} title="Página ainda não publicada" />;
 
+  if (tenant.businessType === 'caps' && isDogstarCapSlug(tenant.slug) && process.env.NEXT_PUBLIC_DOGSTAR_STOREFRONT === 'true') return <DogstarStorefront />;
   if (tenant.businessType === 'caps') return <CapTenantLanding tenant={tenant} />;
   const brandColor = tenant.brandColor;
   return <main>

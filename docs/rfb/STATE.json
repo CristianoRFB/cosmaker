@@ -1,0 +1,72 @@
+{
+  "schema": 1,
+  "repo": "CristianoRFB/cosmaker",
+  "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
+  "phase": "SPARK_LOCAL_FEASIBILITY_PASS_IDENTITY_AUTHORIZATION_CANDIDATE",
+  "source_local_sha": "7190595",
+  "source_remote_sha": "6420580fe43de03cf1723619aa798bc436214687",
+  "verified_source_tree": "6bd6f34282afe125de55d9c1cb590fa53fa970ed",
+  "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
+  "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
+  "slice": "S006-spark-identity-and-workspace-authorization",
+  "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
+  "branch": "feat/dogstar-official-20261205",
+  "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+  "authorizations": {
+    "tenant": "dogstar-cap",
+    "firebaseProject": "cosmaker-7c53c",
+    "sharedOrigin": "https://cosmaker.on7.workers.dev",
+    "entryUrl": "https://dogstar-cap-oficial.on7.workers.dev",
+    "sharedFirebase": true,
+    "all15PhotosCommercialUse": true
+  },
+  "completed": [
+    "base e patch conferidos",
+    "15 mídias e HTML por SHA256",
+    "paleta compartilhada e seleção server-side",
+    "idempotência transacional",
+    "guards App Check/limite fail-closed",
+    "Rules Dogstar e filtros privados",
+    "onboarding em emulador/repetição/revogação",
+    "inventário produtivo read-only",
+    "Spark local workerd/RTDB and OpenNext feasibility CI 47585563195: 6 jobs passed",
+    "Candidate signed Firebase identity and workspace permission guard implemented; no production route"
+  ],
+  "tests": {
+    "unit": 100,
+    "officialIntegration": 17,
+    "dogstarBrowser": 2,
+    "productionBuild": "PASS_LINUX_CI",
+    "visual": "Loja 390 viewport diff; full page 320/1440 captured; private browser assertions pass, screenshot review pending",
+    "productionRuntime": "NOT_DEPLOYED",
+    "sparkLocalFeasibility": "PASS_CI_47585563195",
+    "sparkIdentityAndAuthorization": "NEW_TESTS_PENDING_CI"
+  },
+  "deployment": "NOT_DEPLOYED",
+  "blockers": [
+    "No Blaze or paid plan; actual Worker CPU/quotas not measured",
+    "Shared REST transactions, App Check, operation port and secure upload lifecycle not completed",
+    "Firebase production identity/API/IAM configuration, tenant onboarding and acceptance not verified",
+    "Complete visual parity and full RFB not proven",
+    "New authentication and authorization tests pending; workerd/live Google integration not verified"
+  ],
+  "next_action": "Validate new tests; test identity with workerd and synthetic signed token; port bounded Firestore transactional adapter and App Check, then domain operations and authenticated end-to-end; no production deploy before gates.",
+  "updated_at": "2026-12-05",
+  "ci_run": 47586239127,
+  "ci_conclusion": "PENDING_AT_CHECKPOINT",
+  "previous_spark_ci": {
+    "run": 47555513654,
+    "conclusion": "FAILURE",
+    "passedJobs": [
+      "verify",
+      "integration",
+      "usability",
+      "dogstar-browser"
+    ],
+    "failedJobs": [
+      "dogstar-spark-feasibility",
+      "dogstar-spark-hosting"
+    ],
+    "cause": "workerd supports 2026-10-26; requested 2026-12-05"
+  }
+}

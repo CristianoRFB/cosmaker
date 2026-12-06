@@ -1,0 +1,33 @@
+## S006 — identidade e autorização do gateway (2026-12-05)
+
+O [CI 47585563195](https://github.com/CristianoRFB/cosmaker/actions/runs/47585563195), fonte `15771e1d73679eb2fbaa5db8b0b22017a01a88d1`, terminou SUCCESS nos seis jobs. Transporte fragmentado workerd/RTDB e OpenNext locais passaram; CPU faturável, capacidade Free e backend sem Functions continuam não comprovados.
+
+Código candidato: `ed6ed4c201f90c5ee8dfc4c33ba9899a9341296c` (RS256, certificado Google/cache limitado, issuer/audience/projeto, consulta de estado e revogação via token de usuário, e-mail verificado, sem fallback para token unsigned); `6420580fe43de03cf1723619aa798bc436214687` (perfil, associação, ateliê ativo, escopo e isolamento de tenant a partir de leitor confiável). Testes sintéticos novos para assinatura, token de outro projeto, revogação, falhas de upstream e permissões. Status na gravação: [{"id":47586239127,"status":"queued","conclusion":null}]. Estes módulos são isolados; nenhuma rota ou transporte do produto foi conectado a eles. Certificados reais e contrato accounts:lookup, workerd, IAM e App Check ainda precisam homologação. A consulta pública continua dependente de Functions; nenhum deploy, merge, conta ou billing alterado. RFB main d7ee917af1b601604fc64a45ab2f5a4df8138a54 reconsultada; leitura completa/CLI e QA independente não comprovados.
+
+Fontes: https://firebase.google.com/docs/auth/admin/verify-id-tokens ; https://firebase.google.com/docs/reference/rest/auth ; https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/ .
+
+## S005 — Compatibilidade do runtime Spark (2026-12-05)
+
+CI [47555513654](https://github.com/CristianoRFB/cosmaker/actions/runs/47555513654) falhou em dois jobs: workerd instalado aceita até `2026-10-26`, mas Miniflare e Wrangler solicitavam `2026-12-05`. Os quatro jobs de produto passaram. Commit de código `60e97746934d9703fe624a9d91500daac8c07360` fixa a data suportada na configuração local, compartilha o valor nos dois ambientes Miniflare e adiciona asserção de regressão no teste de hospedagem. Não atualiza dependências nem muda flags, visual, dados, rotas ou produção. [CI da correção](https://github.com/CristianoRFB/cosmaker/actions/runs/47585504874) estava enfileirado ao registrar; resultado NOT_RUN nesta sessão. Worker `cosmaker` encontrado e consultado somente em leitura, sem bindings; alias oficial Dogstar ainda ausente. Não se confirma runtime operacional, medição de CPU, orçamento gratuito ou publicação. RFB Method main `d7ee917af1b601604fc64a45ab2f5a4df8138a54`: AGENTS/bootstrap/catálogo/Compliance consultados; fila completa e CLI não executados, conformidade parcial. Nenhum merge, alteração Cloudflare, Firebase ou faturamento.
+
+> Atualização 2026-12-05: o CI 47553806742 no código 5fec773c60abe98f430beb8e4601e2566cb70061 passou os quatro jobs (build/100 unitários, 17 integrações oficiais, usabilidade geral e 2 jornadas Dogstar em Chromium). Capturas próprias da Loja foram inspecionadas, incluindo página completa em 320/1440; diff de viewport 390 preserva geometria fora das três áreas de texto autorizadas. Isso não comprova paridade integral das telas privadas nem runtime produtivo. O usuário decidiu manter sem plano pago e preparar adaptação: ver docs/implementation/DOGSTAR_SPARK_ADAPTATION.md. NOT_DEPLOYED. Os parágrafos abaixo são checkpoint histórico e seus bloqueios locais não substituem este resultado de CI.
+
+# Dogstar oficial — candidata não publicada
+
+Base 939fedf6b64739ad096ab51f661120bbba827902, branch feat/dogstar-official-20261205. Patch conferido e aplicado em worktree isolado. Demo, main e checkout anterior preservados.
+
+Implementado: 15 fotos/HTML verificados por SHA256; paleta compartilhada com Jeans; validação server-side de modelo/cor; idempotência transacional; guards Dogstar de App Check e limite (cinco novas solicitações por dez minutos, HMAC sem IP em claro); Rules contra membro Dogstar não verificado; painel privado com filtros/limites explícitos; entrada Cloudflare preparada e fechada; onboarding testado em emulador.
+
+Verificações: 99 testes unitários originais passaram com adaptador de threads, sem mudar asserções; 7 testes cap-intake passaram pelo SDK/HTTP callable wrapper em harness local; 14 testes Node complementares passaram (roteamento, contratos, política, replay/concorrência, App Check/limite fail-closed, matriz Rules e onboarding CLI real/repetição/revogação). TypeScript raiz/Functions, lint e diff check executados. Harness não substitui Functions Emulator nem App Check real.
+
+Local HTTP: /dogstar-cap-preview e /dogstar-storefront/index.html retornaram 200 em http://127.0.0.1:3107. Reabrir após emuladores/seed: node scripts/dev-dogstar-local.mjs. Não é URL pública nem prova de navegação em navegador.
+
+Build: padrão bloqueou em spawn EPERM; alternativa threads compilou e falhou na geração estática com DataCloneError. Não existe artefato de produção aprovado. Chromium falhou em canais Mojo; CUA native pipe indisponível. Capturas próprias/diff 320/390/1440, paridade integral, Functions Emulator e Storage integral NOT_RUN.
+
+O usuário confirmou cosmaker-7c53c (app web cosmaker) como projeto oficial compartilhado; não criar cosmaker-os-prod. Entrada autorizada dogstar-cap-oficial.on7.workers.dev; tenant dogstar-cap; mídia comercial autorizada para as 15 fotos. Imagens não entram no repo público.
+
+Inventário autenticado: projeto ACTIVE, billingEnabled false, Auth config 404, Firestore/Functions list 403, nenhuma release de Rules. Ver PRODUCTION-INVENTORY.json. Um 403 não comprova ausência de recurso. Nenhuma infraestrutura, identidade, dado ou Worker produtivo foi alterado. CLI Firebase desconectado após as consultas; informou refresh token inválido. Credenciais não incluídas no código/documentação.
+
+Bloqueios: Cloud Functions exige Blaze e o pedido proíbe plano pago; configuração produtiva/owner/operação/privacidade, build final e QA visual pendentes. Status NOT_DEPLOYED / INCOMPLETE. Não anunciar manutenção 503 ou demo como sistema operacional pronto. Instruções: docs/operations/DOGSTAR_RELEASE.md.
+
+RFB parcial: leituras truncadas e gates executáveis do método não comprovados. Autorrevisão da mesma sessão, sem auditor independente. Próximo passo: resolver infraestrutura autorizada e validar build/runtime/browser antes de provisionar o tenant e publicar.
