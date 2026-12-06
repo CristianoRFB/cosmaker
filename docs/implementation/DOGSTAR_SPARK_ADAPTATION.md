@@ -1,3 +1,11 @@
+## S006 — identidade e autorização do gateway (2026-12-05)
+
+O [CI 47585563195](https://github.com/CristianoRFB/cosmaker/actions/runs/47585563195), fonte `15771e1d73679eb2fbaa5db8b0b22017a01a88d1`, terminou SUCCESS nos seis jobs. Transporte fragmentado workerd/RTDB e OpenNext locais passaram; CPU faturável, capacidade Free e backend sem Functions continuam não comprovados.
+
+Código candidato: `ed6ed4c201f90c5ee8dfc4c33ba9899a9341296c` (RS256, certificado Google/cache limitado, issuer/audience/projeto, consulta de estado e revogação via token de usuário, e-mail verificado, sem fallback para token unsigned); `6420580fe43de03cf1723619aa798bc436214687` (perfil, associação, ateliê ativo, escopo e isolamento de tenant a partir de leitor confiável). Testes sintéticos novos para assinatura, token de outro projeto, revogação, falhas de upstream e permissões. Status na gravação: [{"id":47586239127,"status":"queued","conclusion":null}]. Estes módulos são isolados; nenhuma rota ou transporte do produto foi conectado a eles. Certificados reais e contrato accounts:lookup, workerd, IAM e App Check ainda precisam homologação. A consulta pública continua dependente de Functions; nenhum deploy, merge, conta ou billing alterado. RFB main d7ee917af1b601604fc64a45ab2f5a4df8138a54 reconsultada; leitura completa/CLI e QA independente não comprovados.
+
+Fontes: https://firebase.google.com/docs/auth/admin/verify-id-tokens ; https://firebase.google.com/docs/reference/rest/auth ; https://developers.cloudflare.com/workers/runtime-apis/nodejs/crypto/ .
+
 # Adaptação Cosmaker/Dogstar sem plano pago — proposta de execução
 
 Data: 2026-12-05. Decisão do usuário: manter sem plano pago e preparar adaptação. Estado: desenho proposto; não implementado nem publicado. Projeto canônico `cosmaker-7c53c`, tenant `dogstar-cap`, origem `cosmaker.on7.workers.dev`. Não criar outro Firebase, não habilitar billing, R2 ou serviços pagos; preservar a demo e outros tenants.
