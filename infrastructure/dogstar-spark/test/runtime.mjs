@@ -2,10 +2,11 @@ import {test,before,after} from 'node:test';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {createHash,randomUUID} from 'node:crypto';
-import {mkdir,writeFile} from 'node:fs/promises';
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
 import {build} from 'esbuild';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 if(process.env.GCLOUD_PROJECT!=='demo-cosmaker'||process.env.FIREBASE_DATABASE_EMULATOR_HOST!=='127.0.0.1:19100')throw Error('Only isolated synthetic emulators');
+const {compatibility_date:compatibilityDate}=JSON.parse(await readFile(new URL('../hosting/wrangler.jsonc',import.meta.url),'utf8'));
 const env={MODE:'emulator',PROJECT_ID:'demo-cosmaker',DATABASE_ORIGIN:'http://127.0.0.1:19100'};
 const digest=b=>createHash('sha256').update(b).digest('hex');
 const evidence={mode:'LOCAL_WORKERD_RTDB_EMULATOR_ONLY',billingCpu:'NOT_MEASURED',productionReady:false,samples:[]};
@@ -16,7 +17,7 @@ async function raw(path,method='GET',value){const r=await fetch(env.DATABASE_ORI
 async function put(name,bytes,hash=digest(bytes)){return mf.dispatchFetch('http://localhost/objects/'+name,{method:'PUT',headers:{'x-file-size':String(bytes.length),'x-content-sha256':hash},body:bytes});}
 before(async()=>{
   const built=await build({entryPoints:[fileURLToPath(new URL('../src/worker.mjs',import.meta.url))],bundle:true,write:false,format:'esm',platform:'neutral',external:['node:crypto','node:buffer']});script=built.outputFiles[0].text;
-  mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'chunk-proof',modules:true,script,compatibilityDate:'2026-12-05',compatibilityFlags:['nodejs_compat'],bindings:env}]}));await mf.ready;
+  mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'chunk-proof',modules:true,script,compatibilityDate,compatibilityFlags:['nodejs_compat'],bindings:env}]}));await mf.ready;
 },{timeout:60000});
 after(async()=>{await mf?.dispose();await mkdir('.local/dogstar-spark',{recursive:true});await writeFile('.local/dogstar-spark/transport.json',JSON.stringify(evidence,null,2)+'\n');});
 for(const size of [64*1024,10*1024*1024,20*1024*1024])test('exact byte/hash roundtrip in workerd/RTDB '+size,async()=>{
@@ -43,5 +44,5 @@ test('failed partial upload remains unreadable and absent body is rejected',asyn
 });
 test('raw RTDB is closed; production and remote origin refuse before transport',async()=>{
   const closed=await fetch(env.DATABASE_ORIGIN+'/transport-proof.json?ns=demo-cosmaker-default-rtdb');assert.equal(closed.status,401);assert.match(await closed.text(),/Permission denied/i);
-  for(const bindings of [{},{...env,PROJECT_ID:'cosmaker-7c53c'},{...env,DATABASE_ORIGIN:'https://example.com'}]){const disabled=new Miniflare(convertV4MiniflareOptions({workers:[{name:'disabled',modules:true,script,compatibilityDate:'2026-12-05',compatibilityFlags:['nodejs_compat'],bindings}]}));try{assert.equal((await disabled.dispatchFetch('http://localhost/objects/test')).status,503);}finally{await disabled.dispose();}}
+  for(const bindings of [{},{...env,PROJECT_ID:'cosmaker-7c53c'},{...env,DATABASE_ORIGIN:'https://example.com'}]){const disabled=new Miniflare(convertV4MiniflareOptions({workers:[{name:'disabled',modules:true,script,compatibilityDate,compatibilityFlags:['nodejs_compat'],bindings}]}));try{assert.equal((await disabled.dispatchFetch('http://localhost/objects/test')).status,503);}finally{await disabled.dispose();}}
 });
