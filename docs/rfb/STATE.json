@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "CANDIDATE_CI_PASSED_SPARK_ADAPTATION_PROPOSED",
+  "phase": "SPARK_RUNTIME_COMPATIBILITY_FIX_CI_PENDING",
   "source_local_sha": "7190595",
-  "source_remote_sha": "5fec773c60abe98f430beb8e4601e2566cb70061",
-  "verified_source_tree": "858eab79cf6983cf4312a1ea4de8edf78d091b2a",
+  "source_remote_sha": "60e97746934d9703fe624a9d91500daac8c07360",
+  "verified_source_tree": "ab268a4f489d3718db03ef327098ca32c17e67e6",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S004-browser-verification-and-spark-preparation",
+  "slice": "S005-spark-local-runtime-compatibility",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -43,10 +43,26 @@
     "Blaze forbidden; user selected prepare no-paid adaptation",
     "Worker transport and file replacement not implemented or accepted",
     "Production owner, App Check and operation not homologated",
-    "Complete visual parity and full RFB not proven"
+    "Complete visual parity and full RFB not proven",
+    "Spark runtime and hosting CI pending after compatibility correction"
   ],
-  "next_action": "Review DOGSTAR_SPARK_ADAPTATION.md and prove free file/hosting feasibility before switching shared transport",
+  "next_action": "Confirm CI 47585504874 or successor at same runtime source, inspect transport and hosting metrics, resolve further errors only from evidence; preserve emulator-only and no billing.",
   "updated_at": "2026-12-05",
-  "ci_run": 47553806742,
-  "ci_conclusion": "SUCCESS"
+  "ci_run": 47585504874,
+  "ci_conclusion": "PENDING_AT_CHECKPOINT",
+  "previous_spark_ci": {
+    "run": 47555513654,
+    "conclusion": "FAILURE",
+    "passedJobs": [
+      "verify",
+      "integration",
+      "usability",
+      "dogstar-browser"
+    ],
+    "failedJobs": [
+      "dogstar-spark-feasibility",
+      "dogstar-spark-hosting"
+    ],
+    "cause": "workerd supports 2026-10-26; requested 2026-12-05"
+  }
 }
