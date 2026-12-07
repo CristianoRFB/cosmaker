@@ -1,0 +1,3 @@
+# S007 — ledger de regressão
+
+Baseline 74ed0e3646a083b88085b4b4738f33c657f2148a (corrected). [First CI](https://github.com/CristianoRFB/cosmaker/actions/runs/47930124343/job/147016010754): 19/19 unit, 8/11 runtime, 3 FAIL COMMIT_UNKNOWN after read-only transaction. One hypothesis, one focused patch, no assertion weakened. [Retest](https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611): 20/20 unit, 11/11 runtime, 0 fail; four Firestore cases and seven previous RTDB cases. Production runtime not run. Remaining jobs at checkpoint: {"dogstar-spark-hosting":"success","verify":"success","usability":"success","dogstar-spark-feasibility":"success","integration":"success","dogstar-browser":"success"}.

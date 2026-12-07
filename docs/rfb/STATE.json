@@ -2,10 +2,10 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "R005_RUNTIME_FAILURE_PATCHED_RETEST_REQUIRED",
+  "phase": "R005_EMULATOR_VERIFIED_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "a5d7d7687bd4aa961884cd0ddfb7f89dd337859c",
-  "verified_source_tree": "6bd6f34282afe125de55d9c1cb590fa53fa970ed",
+  "source_remote_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "verified_source_tree": "c288fdb5ecf3c9d541cc65ac619f6f96de9714c7",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
   "slice": "S007-firestore-rest-transaction",
@@ -18,7 +18,8 @@
     "sharedOrigin": "https://cosmaker.on7.workers.dev",
     "entryUrl": "https://dogstar-cap-oficial.on7.workers.dev",
     "sharedFirebase": true,
-    "all15PhotosCommercialUse": true
+    "all15PhotosCommercialUse": true,
+    "releaseAfterGates": true
   },
   "completed": [
     "base e patch conferidos",
@@ -30,7 +31,8 @@
     "onboarding em emulador/repetição/revogação",
     "inventário produtivo read-only",
     "Spark local workerd/RTDB and OpenNext feasibility CI 47585563195: 6 jobs passed",
-    "Candidate signed Firebase identity and workspace permission guard implemented; no production route"
+    "Candidate signed Firebase identity and workspace permission guard implemented; no production route",
+    "R005 candidate emulator adapter 20/20 unit and 11/11 runtime, source 74ed0e3646a083b88085b4b4738f33c657f2148a"
   ],
   "tests": {
     "unit": 100,
@@ -41,19 +43,20 @@
     "productionRuntime": "NOT_DEPLOYED",
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
-    "firestoreRest": "SYNTHETIC_PASS_RUNTIME_FAIL_47930124343"
+    "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
+    "currentCi": "PASS_6_JOBS"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
-    "No Blaze or paid plan; actual Worker CPU/quotas not measured",
-    "Shared REST transactions, App Check, operation port and secure upload lifecycle not completed",
-    "Firebase production identity/API/IAM configuration, tenant onboarding and acceptance not verified",
-    "Complete visual parity and full RFB not proven",
-    "Identity real Google/workerd integration, production App Check and full QA remain unverified."
+    "Firestore production OAuth/IAM and worker runtime integration not verified",
+    "App Check, operation port and private uploads incomplete",
+    "Product-level tenant RBAC, visual parity, three-round QA and real onboarding not verified",
+    "Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan",
+    "Official entry not provisioned; shared Worker remains reserved; release blocked"
   ],
-  "next_action": "Verify corrected CI; read-only transaction must close using rollback. Keep release disabled until all gates pass.",
+  "next_action": "Verify remaining CI jobs. Implement server-only OAuth token provider and fixed-project production candidate adapter behind no public route; validate workerd and IAM before App Check/operation port. Production remains closed.",
   "updated_at": "2026-12-07",
-  "ci_run": 47586283939,
+  "ci_run": 47930588517,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -70,7 +73,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+  "last_verified_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
   "last_failure": {
     "run": 47930124343,
     "sha": "a5d7d7687bd4aa961884cd0ddfb7f89dd337859c",
@@ -79,5 +82,16 @@
     "unitStep": "PASS",
     "runtime": "8 PASS / 3 FAIL",
     "hypothesis": "No-write transactions must close without expecting write-result metadata; write commits remain strict."
+  },
+  "last_commit_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "verified_slice_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "acceptance": {
+    "criteria": 419,
+    "counts": {
+      "PASS": 45,
+      "NOT_RUN": 374
+    },
+    "accepted_rounds": 0,
+    "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
   }
 }

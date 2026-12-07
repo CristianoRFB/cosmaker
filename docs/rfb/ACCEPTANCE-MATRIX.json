@@ -1,0 +1,3365 @@
+{
+  "schema_version": 1,
+  "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
+  "target_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+  "created_at": "2026-12-07T21:53:47.139233+00:00",
+  "release_status": "BLOQUEADO",
+  "rounds": [
+    {
+      "id": "R001",
+      "title": "RETOMADA E INVENTÁRIO",
+      "status": "IN_PROGRESS",
+      "criteria": [
+        {
+          "id": "R001-C01",
+          "description": "HEAD, branch, PR e merge consultados diretamente.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub API read-only",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "GitHub get_pr_info",
+            "expected": "HEAD, branch, PR e merge consultados diretamente.",
+            "observed": "PR #38 draft, HEAD 74ed0e3646a083b88085b4b4738f33c657f2148a, main unchanged; no merge.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/pull/38",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C02",
+          "description": "Checkpoints reconciliados com o estado real.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub API read-only",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "STATE / PROGRESS / CI reconciliation",
+            "expected": "Checkpoints reconciliados com o estado real.",
+            "observed": "Historical pending CI reconciled; failed and corrected S007 tracked.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/commit/74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C03",
+          "description": "Issues e PRs relevantes inventariadas.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub API read-only",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "GitHub open issue/PR inventory",
+            "expected": "Issues e PRs relevantes inventariadas.",
+            "observed": "22 open PRs, 0 independent issues; #1/#33/#38 preserved.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/blob/f12e992dffb00a58b40619a3a459c41732de3fe6/docs/rfb/GITHUB-TRIAGE.md",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C04",
+          "description": "SHA vigente do RFB Method fixado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub API read-only",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Resolve main of method",
+            "expected": "SHA vigente do RFB Method fixado.",
+            "observed": "Fixed SHA d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "reference": "https://github.com/CristianoRFB/rfb-method-gpt/tree/d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C05",
+          "description": "Normas aplicáveis integralmente lidas, recibos FULL e preflight registrados.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub read / JS executor",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Official checkCompliance(catalog,manifest,independent tree hashes,'read')",
+            "expected": "Normas aplicáveis integralmente lidas, recibos FULL e preflight registrados.",
+            "observed": "READ_RECEIPTS_COMPLETE; 75 documents, 31 modules, zero errors/pending documents.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/blob/f12e992dffb00a58b40619a3a459c41732de3fe6/docs/rfb/PREFLIGHT-R005.json",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Structural read gate only, not final compliance.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C06",
+          "description": "Rotas, telas, operações, dependências e infraestrutura inventariadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R001-C07",
+          "description": "Todos os exports Functions atuais mapeados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R001-C08",
+          "description": "Todos os consumidores, gatilhos e cron associados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R001-C09",
+          "description": "Demo distinguida de implementação real.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Cloudflare API read-only",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Cloudflare inventory and existing Worker code",
+            "expected": "Demo distinguida de implementação real.",
+            "observed": "Shared cosmaker reserved, official entry absent; no production release.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/blob/74ed0e3646a083b88085b4b4738f33c657f2148a/docs/operations/DOGSTAR_RELEASE.md",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R001-C10",
+          "description": "Riscos, autorizações, bloqueios e próxima fatia registrados.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub API",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Checkpoint before code and post-failure",
+            "expected": "Riscos, autorizações, bloqueios e próxima fatia registrados.",
+            "observed": "Scope, no-billing authorization, rollback, defect and next slice persisted.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/blob/74ed0e3646a083b88085b4b4738f33c657f2148a/docs/rfb/STATE.json",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "R002",
+      "title": "CI E REGRESSÕES",
+      "status": "VALIDATING",
+      "criteria": [
+        {
+          "id": "R002-C01",
+          "description": "Jobs relevantes do CI atual inspecionados.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "GitHub Actions list jobs + steps",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "6/6 jobs success no HEAD candidato",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Inspect all six jobs of corrected run",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "{\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-browser\":\"success\"}",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C02",
+          "description": "Logs de falhas analisados e causas identificadas.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Inspect failed runtime job logs",
+            "expected": "Logs de falhas analisados e causas identificadas.",
+            "observed": "Three empty-commit COMMIT_UNKNOWN failures; corrected read-only closure; real emulator retest 11/11.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930124343/job/147016010754",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C03",
+          "description": "Lint sem erros.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção etapa lint do CI",
+            "expected": "Lint sem erros.",
+            "observed": "success",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959167",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "npm run lint",
+            "expected": "Lint sem erros.",
+            "observed": "Successful verify job; Spark unit suite 20/20.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C04",
+          "description": "TypeScript sem erros.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção etapa tsc --noEmit do CI",
+            "expected": "TypeScript sem erros.",
+            "observed": "success",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959167",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "npx tsc --noEmit",
+            "expected": "TypeScript sem erros.",
+            "observed": "Successful verify job; Spark unit suite 20/20.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C05",
+          "description": "Build de produção concluído.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção etapa build do CI",
+            "expected": "Build de produção concluído.",
+            "observed": "success; não equivale a artefato produtivo homologado",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959167",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "npm run build",
+            "expected": "Build de produção concluído.",
+            "observed": "Successful verify job; Spark unit suite 20/20.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C06",
+          "description": "Testes unitários aprovados.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção npm test no CI",
+            "expected": "Testes unitários aprovados.",
+            "observed": "success",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959167",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "npm test and Spark unit suite",
+            "expected": "Testes unitários aprovados.",
+            "observed": "Successful verify job; Spark unit suite 20/20.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C07",
+          "description": "Testes de integração aprovados.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção npm run test:commercial",
+            "expected": "Testes de integração aprovados.",
+            "observed": "success em emuladores",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959165",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "npm run test:commercial + Spark real-emulator runner",
+            "expected": "Testes de integração aprovados.",
+            "observed": "Both integration and dogstar-spark-feasibility jobs success; 11/11 Spark runtime cases.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C08",
+          "description": "Testes de navegador aprovados.",
+          "mandatory": true,
+          "status": "PASS",
+          "historical_evidence": {
+            "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
+            "environment": "GitHub/Cloudflare read-only; CI laboratory",
+            "utc": "2026-12-07T21:53:47.139233+00:00",
+            "procedure": "Inspeção job dogstar-browser",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "success; não equivale à matriz visual integral",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939/job/145881959122",
+            "responsible": "sessão ChatGPT + CI remoto",
+            "limitations": "Verificação de evidência histórica do SHA, não nova execução integral; sem aceite de produção.",
+            "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
+          },
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Chromium; synthetic",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Chromium Dogstar and usability jobs",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "Both browser jobs succeeded on corrected source.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Browser test success only; complete visual screenshot review still pending.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C09",
+          "description": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Same-session static review and CI",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Review correction diff and new regression",
+            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+            "observed": "Commit-specific tests now actually stage writes, still assert abort/unknown; new read-only rollback failure case; no weakened prior assertions.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/commit/74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R002-C10",
+          "description": "Regressões corrigidas e retestadas.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "GitHub Actions Linux; synthetic Firebase emulators",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Reexecute full six-job CI after correction",
+            "expected": "Regressões corrigidas e retestadas.",
+            "observed": "All 6 jobs success; original three failures retested.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "R003",
+      "title": "IDENTIDADE FIREBASE",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "criteria": [
+        {
+          "id": "R003-C01",
+          "description": "Token RS256 legítimo aceito.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Token RS256 legítimo aceito.",
+            "observed": "signed session accepted with synthetic RSA certificate",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C02",
+          "description": "Assinatura adulterada recusada.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Assinatura adulterada recusada.",
+            "observed": "wrong signing key rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C03",
+          "description": "Algoritmo não permitido recusado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Algoritmo não permitido recusado.",
+            "observed": "alg none rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C04",
+          "description": "Token expirado recusado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Token expirado recusado.",
+            "observed": "expired token rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C05",
+          "description": "Outro projeto recusado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Outro projeto recusado.",
+            "observed": "foreign project rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C06",
+          "description": "Issuer/audience incorretos recusados.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Issuer/audience incorretos recusados.",
+            "observed": "wrong issuer/audience rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C07",
+          "description": "Token unsigned recusado fora do emulador.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Token unsigned recusado fora do emulador.",
+            "observed": "malformed/unsigned token rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C08",
+          "description": "Usuário inexistente/desativado recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R003-C09",
+          "description": "Sessão revogada recusada.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Sessão revogada recusada.",
+            "observed": "validSince revocation rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C10",
+          "description": "E-mail não verificado recusado quando exigido.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "E-mail não verificado recusado quando exigido.",
+            "observed": "email verification required in token and lookup",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C11",
+          "description": "Indisponibilidade do provedor falha de forma segura.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "Node firebase-identity.test.mjs within 20/20 suite",
+            "expected": "Indisponibilidade do provedor falha de forma segura.",
+            "observed": "provider lookup outage denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Acceptance limited to the cited case and SHA; no production certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R003-C12",
+          "description": "Rotação e cache de certificados testados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R003-C13",
+          "description": "Execução no workerd real comprovada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R003-C14",
+          "description": "Contrato com Firebase real homologado em ambiente autorizado sem expor credenciais.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R004",
+      "title": "AUTORIZAÇÃO MULTI-TENANT",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "criteria": [
+        {
+          "id": "R004-C01",
+          "description": "Perfil ativo obrigatório.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Perfil ativo obrigatório.",
+            "observed": "inactive profile denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C02",
+          "description": "Associação ativa obrigatória.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Associação ativa obrigatória.",
+            "observed": "missing/inactive membership denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C03",
+          "description": "Tenant ativo obrigatório.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Tenant ativo obrigatório.",
+            "observed": "inactive tenant denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C04",
+          "description": "Permissões consultadas em fonte confiável.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Permissões consultadas em fonte confiável.",
+            "observed": "permissions obtained from trusted reader",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C05",
+          "description": "Usuário acessa apenas seu escopo.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Usuário acessa apenas seu escopo.",
+            "observed": "insufficient scope denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C06",
+          "description": "Tenant A não lê privados do B.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R004-C07",
+          "description": "Tenant A não escreve no B.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R004-C08",
+          "description": "Cliente não acessa administração.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R004-C09",
+          "description": "Usuário comum não eleva privilégios.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R004-C10",
+          "description": "Manipulação de IDs não concede acesso.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R004-C11",
+          "description": "Revogação impede a próxima operação protegida.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Revogação impede a próxima operação protegida.",
+            "observed": "real emulator membership revoked; next operation denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C12",
+          "description": "Escrita sensível revalida autorização em transação.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit tests",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "workspace-access unit and firestore-runtime integration",
+            "expected": "Escrita sensível revalida autorização em transação.",
+            "observed": "real emulator authorization executed in same transaction before write",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Specific authorization guard proof; not full product RBAC E2E.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R004-C13",
+          "description": "Segurança independente do frontend.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R005",
+      "title": "FIRESTORE REST TRANSACIONAL",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "criteria": [
+        {
+          "id": "R005-C01",
+          "description": "Leitura REST funcional.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Leitura REST funcional.",
+            "observed": "real emulator read and reread",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C02",
+          "description": "Criação funcional.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Criação funcional.",
+            "observed": "real emulator created synthetic documents",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C03",
+          "description": "Atualização funcional.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Atualização funcional.",
+            "observed": "real emulator field-mask update preserves other fields",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C04",
+          "description": "Tipos Firestore usados corretamente serializados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R005-C05",
+          "description": "Atomicidade comprovada.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Atomicidade comprovada.",
+            "observed": "multi-document write committed and aborted update did not change either document",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C06",
+          "description": "Rollback comprovado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Rollback comprovado.",
+            "observed": "real emulator rollback; both data values preserved",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C07",
+          "description": "Conflito concorrente tratado.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Conflito concorrente tratado.",
+            "observed": "two concurrent logical create operations; single record; bounded explicit ABORTED retries",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C08",
+          "description": "Retries limitados e fundamentados.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Retries limitados e fundamentados.",
+            "observed": "synthetic explicit ABORTED retries, maximum three and reauthorization",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C09",
+          "description": "Idempotência preserva integridade.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R005-C10",
+          "description": "Falha intermediária não confirma registros parciais.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Falha intermediária não confirma registros parciais.",
+            "observed": "failed staged writes did not alter records; ambiguous commit no automatic replay",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C11",
+          "description": "Caminhos de documentos validados.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Caminhos de documentos validados.",
+            "observed": "traversal, encoded slash, query injection and invalid document paths rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C12",
+          "description": "Credenciais privilegiadas ausentes do navegador.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R005-C13",
+          "description": "Autorização explícita onde Rules são contornadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R005-C14",
+          "description": "Integração com emulador real comprovada.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Integração com emulador real comprovada.",
+            "observed": "real Firestore Emulator four runtime cases passed",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        },
+        {
+          "id": "R005-C15",
+          "description": "Orçamento de subrequests aplicado com recusa controlada.",
+          "mandatory": true,
+          "status": "PASS",
+          "evidence": {
+            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+            "environment": "Synthetic Firestore emulator / unit harness",
+            "utc": "2026-12-07T22:08:48Z",
+            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "expected": "Orçamento de subrequests aplicado com recusa controlada.",
+            "observed": "low-budget test rejects and reserves rollback; hard maximum 40",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
+        }
+      ]
+    },
+    {
+      "id": "R006",
+      "title": "APP CHECK E ANTIABUSO",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R006-C01",
+          "description": "App Check legítimo aceito.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C02",
+          "description": "Token ausente recusado quando obrigatório.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C03",
+          "description": "Token inválido recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C04",
+          "description": "Aplicação não autorizada recusada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C05",
+          "description": "Token expirado recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C06",
+          "description": "Rate limiting server-side.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C07",
+          "description": "Limite por janela testado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C08",
+          "description": "Replay idempotente não consome cota duplicada indevidamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C09",
+          "description": "Concorrência não ultrapassa limite.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C10",
+          "description": "Falha da proteção fecha operações sensíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C11",
+          "description": "Payload excessivo recusado antes de processamento oneroso.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C12",
+          "description": "Logs/respostas não revelam segredos ou identificadores sensíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R006-C13",
+          "description": "Proteção real homologada, sem debug token produtivo.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R007",
+      "title": "INTAKE E BRIEFING",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R007-C01",
+          "description": "Formulário válido cria exatamente uma solicitação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C02",
+          "description": "Protocolo corresponde a registro persistido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C03",
+          "description": "Tenant resolvido pelo servidor.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C04",
+          "description": "Campos obrigatórios ausentes recusados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C05",
+          "description": "Modelos/cores inválidos recusados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C06",
+          "description": "Jeans aceito e persistido corretamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C07",
+          "description": "atelierId manipulado recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C08",
+          "description": "Tenant suspenso/não publicado não recebe solicitações.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C09",
+          "description": "Intake desabilitado impede novas solicitações.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C10",
+          "description": "Vinte replays concorrentes da mesma chave geram no máximo uma solicitação confirmada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C11",
+          "description": "Chave reaproveitada com conteúdo divergente recusada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C12",
+          "description": "Gestão visualiza dados persistidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C13",
+          "description": "Erro de rede não gera confirmação falsa.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C14",
+          "description": "Reload não elimina registro confirmado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R007-C15",
+          "description": "Gateway homologado utilizado sem Function indisponível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R008",
+      "title": "CONTEXTO COMERCIAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R008-C01",
+          "description": "Estado comercial resolvido corretamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C02",
+          "description": "Tenant sem plano tratado conforme contrato.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C03",
+          "description": "Plano ativo reconhecido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C04",
+          "description": "Suspensão reconhecida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C05",
+          "description": "Trial expirado reconhecido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C06",
+          "description": "Funcionalidades indisponíveis bloqueadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C07",
+          "description": "Frontend não eleva benefícios.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C08",
+          "description": "Alteração comercial exige autorização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C09",
+          "description": "TEST_ONLY indisponível em produção.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C10",
+          "description": "Estado inconsistente produz erro controlado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R008-C11",
+          "description": "Nenhuma cobrança real automática.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R009",
+      "title": "ORÇAMENTOS E APROVAÇÕES",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R009-C01",
+          "description": "Orçamento vinculado à solicitação correta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C02",
+          "description": "Criação e edição autorizadas persistem.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C03",
+          "description": "Precisão monetária e regras existentes preservadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C04",
+          "description": "Cliente correto consulta proposta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C05",
+          "description": "Cliente indevido é recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C06",
+          "description": "Aprovação válida persistida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C07",
+          "description": "Rejeição registrada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C08",
+          "description": "Orçamento expirado não é aprovado indevidamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C09",
+          "description": "Aprovação concorrente não duplica pedidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C10",
+          "description": "Alteração pós-aprovação respeita contrato.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C11",
+          "description": "Histórico preservado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R009-C12",
+          "description": "Aprovação -> pedido atômica ou idempotente recuperável.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R010",
+      "title": "PEDIDOS E PRODUÇÃO",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R010-C01",
+          "description": "Pedido vinculado ao orçamento/cliente corretos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C02",
+          "description": "Não há duplicação indevida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C03",
+          "description": "Estados permitidos explicitamente definidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C04",
+          "description": "Transições válidas persistem.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C05",
+          "description": "Transições inválidas recusadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C06",
+          "description": "Responsável e timestamp registrados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C07",
+          "description": "Histórico preservado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C08",
+          "description": "Alterações simultâneas não sobrescrevem silenciosamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C09",
+          "description": "Conclusão refletida no acompanhamento.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C10",
+          "description": "Cancelamento respeita contrato.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C11",
+          "description": "Gestão altera apenas tenant autorizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C12",
+          "description": "Reinicialização não elimina andamento.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R010-C13",
+          "description": "Expiração e recuperação privadas, limitadas e idempotentes.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R011",
+      "title": "ARMAZENAMENTO PRIVADO",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R011-C01",
+          "description": "Upload legítimo concluído.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C02",
+          "description": "Download reproduz bytes autorizados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C03",
+          "description": "SHA-256 integral idêntico.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C04",
+          "description": "Referências de 10 MiB funcionam onde previstas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C05",
+          "description": "Limites superiores reais documentados e respeitados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C06",
+          "description": "Arquivo excessivo recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C07",
+          "description": "Formato/conteúdo inválido ou malicioso recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C08",
+          "description": "Interrupção não gera ready.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C09",
+          "description": "Fragmento ausente impede conclusão/leitura indevida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C10",
+          "description": "Corrupção detectada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C11",
+          "description": "Manifestos protegidos contra sobrescrita.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C12",
+          "description": "Replay concorrente não corrompe dados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C13",
+          "description": "Outro tenant recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C14",
+          "description": "Revogado não obtém novos downloads.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C15",
+          "description": "Sem URL pública permanente para arquivo privado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C16",
+          "description": "Limpeza de órfãos e retenção comprovadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C17",
+          "description": "CPU, memória, tráfego e subrequests medidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C18",
+          "description": "Quota global/tenant aplicada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R011-C19",
+          "description": "Sem dados reais em teste destrutivo.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R012",
+      "title": "INTEGRAÇÃO FRONTEND",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R012-C01",
+          "description": "Vitrine usa dados autorizados do tenant.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C02",
+          "description": "Formulário usa transporte homologado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C03",
+          "description": "Gestão consulta registros reais.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C04",
+          "description": "Produção consulta/altera registros reais.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C05",
+          "description": "Acompanhamento usa dados autorizados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C06",
+          "description": "Loading implementado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C07",
+          "description": "Estados vazios implementados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C08",
+          "description": "Erros compreensíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C09",
+          "description": "Botões essenciais funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C10",
+          "description": "Zero confirmação falsa.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C11",
+          "description": "Zero chamada a Function indisponível nas jornadas homologadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C12",
+          "description": "Rotas privadas verificam autorização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C13",
+          "description": "Demo não é fonte produtiva.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R012-C14",
+          "description": "Visual aprovado preservado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R013",
+      "title": "PERSISTÊNCIA COMPLETA",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R013-C01",
+          "description": "Solicitação persiste após reload.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C02",
+          "description": "Orçamento persiste após logout/login.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C03",
+          "description": "Pedido persiste após reinicialização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C04",
+          "description": "Produção consistente em outra sessão.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C05",
+          "description": "Registros em outro dispositivo autorizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C06",
+          "description": "Limpar localStorage não elimina registros confirmados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C07",
+          "description": "Falha de rede não causa perda silenciosa.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C08",
+          "description": "Pendentes distintos dos confirmados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C09",
+          "description": "Concorrência não sobrescreve silenciosamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C10",
+          "description": "Leitura após escrita confirma integridade.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C11",
+          "description": "Nenhuma entidade essencial depende só de localStorage.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R013-C12",
+          "description": "Histórico conforme retenção autorizada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R014",
+      "title": "ACOMPANHAMENTO DO CLIENTE",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R014-C01",
+          "description": "Cliente consulta somente suas solicitações/pedidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C02",
+          "description": "Manipulação de IDs não concede acesso.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C03",
+          "description": "Status igual ao persistido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C04",
+          "description": "Atualização da gestão aparece na próxima sincronização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C05",
+          "description": "Histórico ordenado corretamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C06",
+          "description": "Arquivos privados autorizados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C07",
+          "description": "Pedido inexistente tratado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C08",
+          "description": "Sessão expirada tratada com segurança.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C09",
+          "description": "Mobile e desktop funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C10",
+          "description": "Dados da equipe não expostos indevidamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R014-C11",
+          "description": "Conclusão consultável conforme retenção.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R015",
+      "title": "AUDITORIA DE SEGURANÇA",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R015-C01",
+          "description": "Threat model atualizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C02",
+          "description": "IDOR testado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C03",
+          "description": "Cross-tenant testado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C04",
+          "description": "Escalada de privilégios testada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C05",
+          "description": "XSS testado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C06",
+          "description": "CSRF testado quando aplicável.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C07",
+          "description": "SSRF testado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C08",
+          "description": "Entradas maliciosas/excessivas tratadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C09",
+          "description": "Replay e race conditions avaliados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C10",
+          "description": "Upload malicioso avaliado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C11",
+          "description": "Segredos pesquisados em código e alterações.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C12",
+          "description": "Dependências auditadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C13",
+          "description": "Logs e cache privados revisados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C14",
+          "description": "Rules testadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C15",
+          "description": "Requisitos aplicáveis de privacidade mapeados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C16",
+          "description": "Zero vulnerabilidade crítica conhecida aberta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R015-C17",
+          "description": "Zero vulnerabilidade alta conhecida aberta no escopo de publicação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R016",
+      "title": "QA FUNCIONAL INTEGRAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R016-C01",
+          "description": "Navegação da vitrine funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C02",
+          "description": "Personalização funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C03",
+          "description": "Briefing funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C04",
+          "description": "Gestão recebe solicitação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C05",
+          "description": "Orçamento funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C06",
+          "description": "Aprovação funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C07",
+          "description": "Pedido criado corretamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C08",
+          "description": "Produção atualizada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C09",
+          "description": "Acompanhamento atualizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C10",
+          "description": "Conclusão registrada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C11",
+          "description": "Histórico preservado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C12",
+          "description": "Filtros e busca essenciais funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C13",
+          "description": "Erros tratados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C14",
+          "description": "Jornada completa executada em três sessões sintéticas independentes.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R016-C15",
+          "description": "Zero P0/P1 aberto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R017",
+      "title": "QA ADVERSARIAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R017-C01",
+          "description": "Formulários inválidos recusados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C02",
+          "description": "IDs inexistentes tratados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C03",
+          "description": "Tokens inválidos recusados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C04",
+          "description": "Permissões insuficientes recusadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C05",
+          "description": "Dupla submissão não duplica.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C06",
+          "description": "Concorrência não compromete integridade.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C07",
+          "description": "Timeout tratado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C08",
+          "description": "Backend indisponível tratado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C09",
+          "description": "Upload interrompido tratado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C10",
+          "description": "Quota esgotada fecha operação de forma controlada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C11",
+          "description": "Navegação durante pendência não corrompe.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C12",
+          "description": "Falha intermediária recuperável ou revertida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R017-C13",
+          "description": "Erros não revelam informação sensível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R018",
+      "title": "QA VISUAL E ACESSIBILIDADE",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R018-C01",
+          "description": "Capturas reais em 320, 360, 390, 768, 1024, 1440 e 1920 px.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C02",
+          "description": "Todas as capturas efetivamente inspecionadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C03",
+          "description": "Zero overflow horizontal não intencional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C04",
+          "description": "Zero texto essencial cortado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C05",
+          "description": "Zero sobreposição impeditiva.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C06",
+          "description": "Botões essenciais acessíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C07",
+          "description": "Imagens sem deformação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C08",
+          "description": "Quinze fotos autorizadas preservadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C09",
+          "description": "Paleta aprovada preservada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C10",
+          "description": "Jeans consistente em todas as ocorrências.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C11",
+          "description": "Tipografia e composição preservadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C12",
+          "description": "Navegação por teclado funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C13",
+          "description": "Foco visível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C14",
+          "description": "Labels acessíveis nos formulários.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C15",
+          "description": "Contraste WCAG 2.2 AA aplicável, exceções documentadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C16",
+          "description": "Movimento reduzido respeitado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C17",
+          "description": "Zero violação crítica/séria conhecida nas jornadas obrigatórias.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C18",
+          "description": "Diferenças não autorizadas corrigidas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R018-C19",
+          "description": "Pelo menos dois ciclos reais de captura, observação, correção quando necessária, recaptura e comparação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R019",
+      "title": "REGRESSÃO COSMAKER",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R019-C01",
+          "description": "Dogstar funciona.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C02",
+          "description": "Tenant A sintético funciona.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C03",
+          "description": "Tenant B sintético funciona.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C04",
+          "description": "Rotas antigas preservadas conforme contrato.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C05",
+          "description": "Categorias não relacionadas a bonés funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C06",
+          "description": "Regras comerciais anteriores preservadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C07",
+          "description": "Permissões anteriores preservadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C08",
+          "description": "Operações anteriores não perdem dados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C09",
+          "description": "Contratos preservados ou migrados explicitamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C10",
+          "description": "Demo Dogstar intacta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C11",
+          "description": "Outros projetos Cloudflare não alterados indevidamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R019-C12",
+          "description": "Suíte de regressão aprovada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R020",
+      "title": "PERFORMANCE E QUOTAS GRATUITAS",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R020-C01",
+          "description": "Limites Cloudflare atuais verificados em fonte oficial.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C02",
+          "description": "Limites Firebase atuais verificados em fonte oficial.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C03",
+          "description": "CPU real por invocação medida ou gate marcado BLOCKED/NOT_RUN se indisponível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C04",
+          "description": "Memória medida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C05",
+          "description": "Subrequests medidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C06",
+          "description": "Armazenamento estimado e medido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C07",
+          "description": "Tráfego de arquivos medido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C08",
+          "description": "Latência p50/p95/p99 das operações essenciais registrada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C09",
+          "description": "Pelo menos 30 amostras controladas por operação essencial quando viável; limitação explicitada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C10",
+          "description": "Cenários frio/quente avaliados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C11",
+          "description": "Capacidade diária sustentável calculada com metodologia.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C12",
+          "description": "Limites conservadores configurados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C13",
+          "description": "Quota esgotada não causa corrupção/exposição.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C14",
+          "description": "Operações homologadas dentro dos limites vigentes do plano.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C15",
+          "description": "Custo adicional recorrente R$ 0 demonstrado na capacidade homologada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R020-C16",
+          "description": "Nenhuma contratação automática necessária.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R021",
+      "title": "HOMOLOGAÇÃO CLOUDFLARE",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R021-C01",
+          "description": "OpenNext compatível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C02",
+          "description": "Build Worker concluído.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C03",
+          "description": "Wrangler validado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C04",
+          "description": "Assets carregados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C05",
+          "description": "Rotas dinâmicas funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C06",
+          "description": "Deep links funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C07",
+          "description": "Login/redirecionamentos funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C08",
+          "description": "Gateway real disponível em homologação.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C09",
+          "description": "Bindings/secrets seguros.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C10",
+          "description": "Cache público/privado separado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C11",
+          "description": "Cabeçalhos de segurança adequados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C12",
+          "description": "HTTPS válido no ambiente remoto autorizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C13",
+          "description": "Staging sintético isolado de produção.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C14",
+          "description": "Jornada central no runtime Worker comprovada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C15",
+          "description": "Rollback testado em ambiente isolado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R021-C16",
+          "description": "Nenhum recurso pago ativado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R022",
+      "title": "CONFIGURAÇÃO FIREBASE",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R022-C01",
+          "description": "Projeto cosmaker-7c53c confirmado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C02",
+          "description": "Billing verificado conforme restrição.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C03",
+          "description": "Auth disponível/configurado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C04",
+          "description": "Firestore disponível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C05",
+          "description": "Armazenamento autorizado disponível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C06",
+          "description": "Rules homologadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C07",
+          "description": "Índices necessários disponíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C08",
+          "description": "App Check configurado para ambiente correspondente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C09",
+          "description": "Domínios autorizados configurados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C10",
+          "description": "IAM revisado com menor privilégio.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C11",
+          "description": "Segredos fora do Git/frontend.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C12",
+          "description": "Backup/restauração definidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C13",
+          "description": "Restauração testada isoladamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C14",
+          "description": "Nenhuma alteração destrutiva indevida.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R022-C15",
+          "description": "Autorizações materiais registradas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R023",
+      "title": "ONBOARDING DOGSTAR",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R023-C01",
+          "description": "Slug dogstar-cap disponível ou corretamente associado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C02",
+          "description": "ID interno seguro.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C03",
+          "description": "businessType caps.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C04",
+          "description": "Identidade/responsável autorizados confirmados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C05",
+          "description": "Associação criada por fluxo autorizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C06",
+          "description": "Plano/permissões conforme autorização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C07",
+          "description": "Repetição não duplica tenant.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C08",
+          "description": "Nenhum tenant anterior sobrescrito.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C09",
+          "description": "Catálogo e mídia autorizados preparados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C10",
+          "description": "Publicação desabilitada antes do aceite.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C11",
+          "description": "Intake desabilitado antes do aceite.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C12",
+          "description": "Revogação disponível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C13",
+          "description": "Auditoria das alterações.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R023-C14",
+          "description": "Informações comerciais e privacidade necessárias confirmadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R024",
+      "title": "HOMOLOGAÇÃO DE ACESSO",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R024-C01",
+          "description": "Acesso autorizado por responsável.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C02",
+          "description": "Login legítimo funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C03",
+          "description": "Login inválido recusado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C04",
+          "description": "E-mail verificado quando exigido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C05",
+          "description": "Painel acessível ao usuário correto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C06",
+          "description": "Externo não acessa gestão.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C07",
+          "description": "Permissões de equipe respeitadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C08",
+          "description": "Logout funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C09",
+          "description": "Sessão expirada tratada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C10",
+          "description": "Revogação impede novo acesso.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C11",
+          "description": "Recuperação legítima de acesso.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C12",
+          "description": "Sem compartilhamento de senha com ChatGPT.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R024-C13",
+          "description": "Aceite operacional do responsável registrado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R025",
+      "title": "IMPLANTAÇÃO OFICIAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R025-C01",
+          "description": "Rodadas críticas anteriores aceitas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C02",
+          "description": "SHA de publicação congelado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C03",
+          "description": "Artefato identificado/hash registrado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C04",
+          "description": "CI obrigatório aprovado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C05",
+          "description": "Permissões de deploy confirmadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C06",
+          "description": "Autorizações de merge/publicação satisfeitas conforme governança.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C07",
+          "description": "Custo dentro da restrição.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C08",
+          "description": "Cosmaker compartilhado publicado corretamente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C09",
+          "description": "Entrada Dogstar exclusiva configurada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C10",
+          "description": "URL oficial encaminha ao tenant correto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C11",
+          "description": "HTTPS funcional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C12",
+          "description": "Demo original preservada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C13",
+          "description": "Outros Workers preservados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C14",
+          "description": "IDs de deployment/versão registrados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C15",
+          "description": "Rollback preparado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C16",
+          "description": "Intake habilitado somente após autorização e aceite operacional.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R025-C17",
+          "description": "Nenhum backend demonstrativo apresentado como oficial.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R026",
+      "title": "SMOKE TEST PRODUTIVO",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R026-C01",
+          "description": "URL oficial responde conforme esperado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C02",
+          "description": "Origem compartilhada responde conforme esperado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C03",
+          "description": "Identidade Dogstar correta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C04",
+          "description": "Imagens e fontes carregadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C05",
+          "description": "Links essenciais funcionam.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C06",
+          "description": "Rotas privadas recusam acesso indevido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C07",
+          "description": "Cabeçalhos/cache conferidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C08",
+          "description": "Versão implantada corresponde ao SHA homologado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C09",
+          "description": "Ausência de erros críticos nos logs observados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C10",
+          "description": "Nenhum segredo exposto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C11",
+          "description": "Nenhuma escrita produtiva sem autorização.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C12",
+          "description": "Fluxo produtivo controlado validado quando explicitamente autorizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R026-C13",
+          "description": "Demais tenants disponíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R027",
+      "title": "AUDITORIA FINAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R027-C01",
+          "description": "Inventário atualizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C02",
+          "description": "Critérios de todas as rodadas aplicáveis reconciliados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C03",
+          "description": "Nenhuma funcionalidade essencial cenográfica.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C04",
+          "description": "Nenhuma dependência indisponível nas jornadas homologadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C05",
+          "description": "Zero P0 aberto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C06",
+          "description": "Zero P1 aberto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C07",
+          "description": "Zero vulnerabilidade crítica/alta conhecida aberta.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C08",
+          "description": "Isolamento comprovado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C09",
+          "description": "Persistência comprovada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C10",
+          "description": "Visual aprovado preservado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C11",
+          "description": "Custos/quotas comprovados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C12",
+          "description": "Backup/rollback disponíveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C13",
+          "description": "Documentação coerente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C14",
+          "description": "Compliance Gate executado conforme capacidade e norma; ausência não é PASS.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C15",
+          "description": "Revisão por evidências, distinguindo autorrevisão e independente.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R027-C16",
+          "description": "Nenhuma pendência obrigatória ocultada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R028",
+      "title": "DOCUMENTAÇÃO E ENTREGA",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R028-C01",
+          "description": "README atualizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C02",
+          "description": "Arquitetura documentada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C03",
+          "description": "Instalação reproduzível.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C04",
+          "description": "Configuração sem segredos documentada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C05",
+          "description": "Contratos API documentados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C06",
+          "description": "Permissões documentadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C07",
+          "description": "Manual de gestão.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C08",
+          "description": "Jornada cliente documentada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C09",
+          "description": "Backup documentado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C10",
+          "description": "Recuperação documentada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C11",
+          "description": "Rollback documentado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C12",
+          "description": "Limites gratuitos documentados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C13",
+          "description": "Riscos residuais documentados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C14",
+          "description": "Screenshots reais autorizados quando disponíveis; não inventar.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C15",
+          "description": "Checkpoints atualizados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C16",
+          "description": "Links de entrega verificados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R028-C17",
+          "description": "Aceite do responsável quando necessário.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R029",
+      "title": "MONITORAMENTO OPERACIONAL",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R029-C01",
+          "description": "Endpoints inventariados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C02",
+          "description": "Disponibilidade verificável/configurada conforme capacidade autorizada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C03",
+          "description": "Erros relevantes monitoráveis.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C04",
+          "description": "Quota monitorável.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C05",
+          "description": "Logs sem dados privados indevidos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C06",
+          "description": "Procedimento de incidente definido.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C07",
+          "description": "Alertas sem cobrança não autorizada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C08",
+          "description": "Limites/cadências documentados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C09",
+          "description": "Alerta controlado testado quando viável.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C10",
+          "description": "Responsáveis por decisões críticas identificados.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C11",
+          "description": "Monitoramento não excede quotas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R029-C12",
+          "description": "Monitoramento, se implementado, executado por recursos autorizados do próprio sistema/CI; nenhuma dependência de ChatGPT ativo entre turnos.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    },
+    {
+      "id": "R030",
+      "title": "EVOLUÇÃO CONTÍNUA (ACEITE POR CICLO)",
+      "status": "NOT_STARTED",
+      "criteria": [
+        {
+          "id": "R030-C01",
+          "description": "Backlog atualizado por evidências.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C02",
+          "description": "Vulnerabilidades relevantes avaliadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C03",
+          "description": "Regressões investigadas.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C04",
+          "description": "Melhorias priorizadas por impacto.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C05",
+          "description": "Critérios próprios por melhoria.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C06",
+          "description": "Implementação versionada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C07",
+          "description": "Regressão executada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C08",
+          "description": "Contrato visual respeitado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C09",
+          "description": "Custo controlado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C10",
+          "description": "Checkpoint atualizado.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C11",
+          "description": "Incidentes encerrados só após correção verificada.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        },
+        {
+          "id": "R030-C12",
+          "description": "Publicações respeitam governança e autorizações.",
+          "mandatory": true,
+          "status": "NOT_RUN"
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Criteria IDs and descriptions verified 419/419 against original TXT, exact order preserved.",
+    "PASS scoped to cited test; no round accepted without all applicable gates. Source SHA 74ed0e3646a083b88085b4b4738f33c657f2148a. Documentation-only checkpoint may have later branch SHA.",
+    "CI statuses at checkpoint: {\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-browser\":\"success\"}",
+    "Historical CI failure preserved in REGRESSION-LEDGER.md. No production changes."
+  ],
+  "updated_at": "2026-12-07T22:08:48Z"
+}

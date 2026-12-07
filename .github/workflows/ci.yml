@@ -12,6 +12,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - run: python3 scripts/validate-dogstar-acceptance.py docs/rfb/ACCEPTANCE-MATRIX.json docs/rfb/ACCEPTANCE-CRITERIA.json
+      - run: python3 scripts/test-dogstar-acceptance.py
       - run: npm run lint
       - run: npx tsc --noEmit
       - run: npm test

@@ -1,3 +1,46 @@
+# Protocolos RFB utilizados — R005 / INCOMPLETE
+
+Método d7ee917af1b601604fc64a45ab2f5a4df8138a54; source 74ed0e3646a083b88085b4b4738f33c657f2148a. Read gate READ_RECEIPTS_COMPLETE (75 documentos). Final structural result INCOMPLETE; pending documents 0; remaining gate errors 28. Não certifica produção. Mesma sessão, sem auditor independente.
+
+| Protocolo | Classe | Estado | Recibos | Ação/limitação |
+|---|---|---|---|---|
+| CORE | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 10/10 | Goal preserved as shared tenant; Emulator-only slice; no payment or visual changes; Exact synthetic destination guards; no production changes |
+| GITHUB | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 4/4 | 22 PRs/0 issues triaged; PR #38 HEAD confirmed and prior failed CI reconciled; no closures |
+| ORCHESTRATOR | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 6/6 | Source and prior CI reconciled; Before-write and corrected source checkpoints versioned |
+| ANTI_LOOP | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 4/4 | One focused correction after reproduced CI failure; retest passed |
+| ANTI_VIBE | INEGOCIAVEL_GLOBAL | PARTIAL | 7/7 | AV-03/05/07/14/17 addressed by scoped adapter and test |
+| AP | INEGOCIAVEL_GLOBAL | NOT_RUN | 2/2 | Gates de produto não executados integralmente |
+| PRV | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 3/3 | Identified empty commit issue through actual CI; Corrected close path without changing production; Retest evidence and next blocker recorded |
+| CR | INEGOCIAVEL_GLOBAL | PARTIAL | 2/2 | Existing prototype, isolated emulator and production candidate paths assessed; Selected isolated REST adapter before IAM/production |
+| BEYOND | INEGOCIAVEL_GLOBAL | PARTIAL | 3/3 | Mapped transactional gap and preserved architecture; Committed adapter and executed CI; Diagnosed actual failure, corrected and retested |
+| COMPLIANCE | INEGOCIAVEL_GLOBAL | PARTIAL | 3/3 | Canonical main and 31 modules fixed; 75 read receipts independently checked; READ_RECEIPTS_COMPLETE |
+| ANTI_AI | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 5/5 | Real code and real tests, explicitly not production-ready |
+| QA | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 7/7 | Gates de produto não executados integralmente |
+| DESIGN | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 7/7 | Gates de produto não executados integralmente |
+| DEMOS | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/17 | Produto oficial em continuidade; demo é baseline preservada, não objeto de nova demo. |
+| HUMAN | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/7 | Sem negociação, comunicação ou dados comerciais novos. |
+| MYOWN | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/8 | Alvo Cosmaker, não o método. |
+| PORTFOLIO | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/4 | Produto cliente, não portfólio. |
+| STARTER | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/3 | Sistema existente e PR aberta, não Starter Pack. |
+| CODEX_PC | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/2 | Execução neste chat, não prompt para PC. |
+| INITIAL_DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/1 | Continuação de base existente. |
+| DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Bounded adapter, regression correction and synthetic tests passed |
+| AUDIT | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 1/1 | Gates de produto não executados integralmente |
+| PAYMENTS | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/1 | Cobranças e checkout expressamente fora do escopo. |
+| INTEGRATIONS | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 1/1 | Gates de produto não executados integralmente |
+| API_DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Internal REST contract, request bounds and failure semantics tested |
+| API_CONTRACTS | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Read/create/update/rollback/unknown-commit contract validated in lab |
+| ALTERNATIVES | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 2/2 | Emulator-only REST alternative to Blaze; no billing change |
+| CLOUDFLARE_INTEGRATION | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 1/1 | Gates de produto não executados integralmente |
+| FULL_SYSTEM_LIFECYCLE | INEGOCIAVEL_GLOBAL | PARTIAL | 3/3 | 13 areas/15 stages inventoried; no unsupported promotion; S007 code and CI evidence persisted |
+| TRIPLE_VERIFICATION | INEGOCIAVEL_GLOBAL | NOT_RUN | 1/1 | Gates de produto não executados integralmente |
+| COMMERCIAL_STRICT | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 3/3 | Gates de produto não executados integralmente |
+
+[Manifesto final e saída oficial](PROTOCOL-REPORT-R005.json). [Matriz](ACCEPTANCE-MATRIX.json). [CI](https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517). Sem conformidade integral; sem aprovação de release.
+
+
+## Histórico preservado
+
 > Atualização 2026-12-05: o CI 47553806742 no código 5fec773c60abe98f430beb8e4601e2566cb70061 passou os quatro jobs (build/100 unitários, 17 integrações oficiais, usabilidade geral e 2 jornadas Dogstar em Chromium). Capturas próprias da Loja foram inspecionadas, incluindo página completa em 320/1440; diff de viewport 390 preserva geometria fora das três áreas de texto autorizadas. Isso não comprova paridade integral das telas privadas nem runtime produtivo. O usuário decidiu manter sem plano pago e preparar adaptação: ver docs/implementation/DOGSTAR_SPARK_ADAPTATION.md. NOT_DEPLOYED. Os parágrafos abaixo são checkpoint histórico e seus bloqueios locais não substituem este resultado de CI.
 
 # Protocolos RFB utilizados — estado INCOMPLETE

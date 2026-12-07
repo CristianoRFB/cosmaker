@@ -1,0 +1,3 @@
+# S007 security scope
+
+AV-03/05/07/14/17: loopback and demo project fixed; trusted authorize callback reevaluated per transaction, path and size validation, no client authority, CAS, bounded retry, no replay on ambiguous commit. Real Firestore Emulator tested revocation and deny unauthenticated access. Generic internal adapter is not an endpoint; full domain/tenant authorization still required. No production OAuth token, App Check, secrets or upload approval. Independent review and real Firebase IAM NOT_RUN. [Evidence](https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611).

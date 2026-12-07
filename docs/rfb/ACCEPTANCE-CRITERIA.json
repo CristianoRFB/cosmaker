@@ -1,0 +1,1682 @@
+{
+  "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
+  "description": "Acceptance criterion IDs and wording copied from authorized technical TXT; no private data.",
+  "criteria": [
+    {
+      "id": "R001-C01",
+      "description": "HEAD, branch, PR e merge consultados diretamente."
+    },
+    {
+      "id": "R001-C02",
+      "description": "Checkpoints reconciliados com o estado real."
+    },
+    {
+      "id": "R001-C03",
+      "description": "Issues e PRs relevantes inventariadas."
+    },
+    {
+      "id": "R001-C04",
+      "description": "SHA vigente do RFB Method fixado."
+    },
+    {
+      "id": "R001-C05",
+      "description": "Normas aplicáveis integralmente lidas, recibos FULL e preflight registrados."
+    },
+    {
+      "id": "R001-C06",
+      "description": "Rotas, telas, operações, dependências e infraestrutura inventariadas."
+    },
+    {
+      "id": "R001-C07",
+      "description": "Todos os exports Functions atuais mapeados."
+    },
+    {
+      "id": "R001-C08",
+      "description": "Todos os consumidores, gatilhos e cron associados."
+    },
+    {
+      "id": "R001-C09",
+      "description": "Demo distinguida de implementação real."
+    },
+    {
+      "id": "R001-C10",
+      "description": "Riscos, autorizações, bloqueios e próxima fatia registrados."
+    },
+    {
+      "id": "R002-C01",
+      "description": "Jobs relevantes do CI atual inspecionados."
+    },
+    {
+      "id": "R002-C02",
+      "description": "Logs de falhas analisados e causas identificadas."
+    },
+    {
+      "id": "R002-C03",
+      "description": "Lint sem erros."
+    },
+    {
+      "id": "R002-C04",
+      "description": "TypeScript sem erros."
+    },
+    {
+      "id": "R002-C05",
+      "description": "Build de produção concluído."
+    },
+    {
+      "id": "R002-C06",
+      "description": "Testes unitários aprovados."
+    },
+    {
+      "id": "R002-C07",
+      "description": "Testes de integração aprovados."
+    },
+    {
+      "id": "R002-C08",
+      "description": "Testes de navegador aprovados."
+    },
+    {
+      "id": "R002-C09",
+      "description": "Nenhum teste ou asserção enfraquecido para obter CI verde."
+    },
+    {
+      "id": "R002-C10",
+      "description": "Regressões corrigidas e retestadas."
+    },
+    {
+      "id": "R003-C01",
+      "description": "Token RS256 legítimo aceito."
+    },
+    {
+      "id": "R003-C02",
+      "description": "Assinatura adulterada recusada."
+    },
+    {
+      "id": "R003-C03",
+      "description": "Algoritmo não permitido recusado."
+    },
+    {
+      "id": "R003-C04",
+      "description": "Token expirado recusado."
+    },
+    {
+      "id": "R003-C05",
+      "description": "Outro projeto recusado."
+    },
+    {
+      "id": "R003-C06",
+      "description": "Issuer/audience incorretos recusados."
+    },
+    {
+      "id": "R003-C07",
+      "description": "Token unsigned recusado fora do emulador."
+    },
+    {
+      "id": "R003-C08",
+      "description": "Usuário inexistente/desativado recusado."
+    },
+    {
+      "id": "R003-C09",
+      "description": "Sessão revogada recusada."
+    },
+    {
+      "id": "R003-C10",
+      "description": "E-mail não verificado recusado quando exigido."
+    },
+    {
+      "id": "R003-C11",
+      "description": "Indisponibilidade do provedor falha de forma segura."
+    },
+    {
+      "id": "R003-C12",
+      "description": "Rotação e cache de certificados testados."
+    },
+    {
+      "id": "R003-C13",
+      "description": "Execução no workerd real comprovada."
+    },
+    {
+      "id": "R003-C14",
+      "description": "Contrato com Firebase real homologado em ambiente autorizado sem expor credenciais."
+    },
+    {
+      "id": "R004-C01",
+      "description": "Perfil ativo obrigatório."
+    },
+    {
+      "id": "R004-C02",
+      "description": "Associação ativa obrigatória."
+    },
+    {
+      "id": "R004-C03",
+      "description": "Tenant ativo obrigatório."
+    },
+    {
+      "id": "R004-C04",
+      "description": "Permissões consultadas em fonte confiável."
+    },
+    {
+      "id": "R004-C05",
+      "description": "Usuário acessa apenas seu escopo."
+    },
+    {
+      "id": "R004-C06",
+      "description": "Tenant A não lê privados do B."
+    },
+    {
+      "id": "R004-C07",
+      "description": "Tenant A não escreve no B."
+    },
+    {
+      "id": "R004-C08",
+      "description": "Cliente não acessa administração."
+    },
+    {
+      "id": "R004-C09",
+      "description": "Usuário comum não eleva privilégios."
+    },
+    {
+      "id": "R004-C10",
+      "description": "Manipulação de IDs não concede acesso."
+    },
+    {
+      "id": "R004-C11",
+      "description": "Revogação impede a próxima operação protegida."
+    },
+    {
+      "id": "R004-C12",
+      "description": "Escrita sensível revalida autorização em transação."
+    },
+    {
+      "id": "R004-C13",
+      "description": "Segurança independente do frontend."
+    },
+    {
+      "id": "R005-C01",
+      "description": "Leitura REST funcional."
+    },
+    {
+      "id": "R005-C02",
+      "description": "Criação funcional."
+    },
+    {
+      "id": "R005-C03",
+      "description": "Atualização funcional."
+    },
+    {
+      "id": "R005-C04",
+      "description": "Tipos Firestore usados corretamente serializados."
+    },
+    {
+      "id": "R005-C05",
+      "description": "Atomicidade comprovada."
+    },
+    {
+      "id": "R005-C06",
+      "description": "Rollback comprovado."
+    },
+    {
+      "id": "R005-C07",
+      "description": "Conflito concorrente tratado."
+    },
+    {
+      "id": "R005-C08",
+      "description": "Retries limitados e fundamentados."
+    },
+    {
+      "id": "R005-C09",
+      "description": "Idempotência preserva integridade."
+    },
+    {
+      "id": "R005-C10",
+      "description": "Falha intermediária não confirma registros parciais."
+    },
+    {
+      "id": "R005-C11",
+      "description": "Caminhos de documentos validados."
+    },
+    {
+      "id": "R005-C12",
+      "description": "Credenciais privilegiadas ausentes do navegador."
+    },
+    {
+      "id": "R005-C13",
+      "description": "Autorização explícita onde Rules são contornadas."
+    },
+    {
+      "id": "R005-C14",
+      "description": "Integração com emulador real comprovada."
+    },
+    {
+      "id": "R005-C15",
+      "description": "Orçamento de subrequests aplicado com recusa controlada."
+    },
+    {
+      "id": "R006-C01",
+      "description": "App Check legítimo aceito."
+    },
+    {
+      "id": "R006-C02",
+      "description": "Token ausente recusado quando obrigatório."
+    },
+    {
+      "id": "R006-C03",
+      "description": "Token inválido recusado."
+    },
+    {
+      "id": "R006-C04",
+      "description": "Aplicação não autorizada recusada."
+    },
+    {
+      "id": "R006-C05",
+      "description": "Token expirado recusado."
+    },
+    {
+      "id": "R006-C06",
+      "description": "Rate limiting server-side."
+    },
+    {
+      "id": "R006-C07",
+      "description": "Limite por janela testado."
+    },
+    {
+      "id": "R006-C08",
+      "description": "Replay idempotente não consome cota duplicada indevidamente."
+    },
+    {
+      "id": "R006-C09",
+      "description": "Concorrência não ultrapassa limite."
+    },
+    {
+      "id": "R006-C10",
+      "description": "Falha da proteção fecha operações sensíveis."
+    },
+    {
+      "id": "R006-C11",
+      "description": "Payload excessivo recusado antes de processamento oneroso."
+    },
+    {
+      "id": "R006-C12",
+      "description": "Logs/respostas não revelam segredos ou identificadores sensíveis."
+    },
+    {
+      "id": "R006-C13",
+      "description": "Proteção real homologada, sem debug token produtivo."
+    },
+    {
+      "id": "R007-C01",
+      "description": "Formulário válido cria exatamente uma solicitação."
+    },
+    {
+      "id": "R007-C02",
+      "description": "Protocolo corresponde a registro persistido."
+    },
+    {
+      "id": "R007-C03",
+      "description": "Tenant resolvido pelo servidor."
+    },
+    {
+      "id": "R007-C04",
+      "description": "Campos obrigatórios ausentes recusados."
+    },
+    {
+      "id": "R007-C05",
+      "description": "Modelos/cores inválidos recusados."
+    },
+    {
+      "id": "R007-C06",
+      "description": "Jeans aceito e persistido corretamente."
+    },
+    {
+      "id": "R007-C07",
+      "description": "atelierId manipulado recusado."
+    },
+    {
+      "id": "R007-C08",
+      "description": "Tenant suspenso/não publicado não recebe solicitações."
+    },
+    {
+      "id": "R007-C09",
+      "description": "Intake desabilitado impede novas solicitações."
+    },
+    {
+      "id": "R007-C10",
+      "description": "Vinte replays concorrentes da mesma chave geram no máximo uma solicitação confirmada."
+    },
+    {
+      "id": "R007-C11",
+      "description": "Chave reaproveitada com conteúdo divergente recusada."
+    },
+    {
+      "id": "R007-C12",
+      "description": "Gestão visualiza dados persistidos."
+    },
+    {
+      "id": "R007-C13",
+      "description": "Erro de rede não gera confirmação falsa."
+    },
+    {
+      "id": "R007-C14",
+      "description": "Reload não elimina registro confirmado."
+    },
+    {
+      "id": "R007-C15",
+      "description": "Gateway homologado utilizado sem Function indisponível."
+    },
+    {
+      "id": "R008-C01",
+      "description": "Estado comercial resolvido corretamente."
+    },
+    {
+      "id": "R008-C02",
+      "description": "Tenant sem plano tratado conforme contrato."
+    },
+    {
+      "id": "R008-C03",
+      "description": "Plano ativo reconhecido."
+    },
+    {
+      "id": "R008-C04",
+      "description": "Suspensão reconhecida."
+    },
+    {
+      "id": "R008-C05",
+      "description": "Trial expirado reconhecido."
+    },
+    {
+      "id": "R008-C06",
+      "description": "Funcionalidades indisponíveis bloqueadas."
+    },
+    {
+      "id": "R008-C07",
+      "description": "Frontend não eleva benefícios."
+    },
+    {
+      "id": "R008-C08",
+      "description": "Alteração comercial exige autorização."
+    },
+    {
+      "id": "R008-C09",
+      "description": "TEST_ONLY indisponível em produção."
+    },
+    {
+      "id": "R008-C10",
+      "description": "Estado inconsistente produz erro controlado."
+    },
+    {
+      "id": "R008-C11",
+      "description": "Nenhuma cobrança real automática."
+    },
+    {
+      "id": "R009-C01",
+      "description": "Orçamento vinculado à solicitação correta."
+    },
+    {
+      "id": "R009-C02",
+      "description": "Criação e edição autorizadas persistem."
+    },
+    {
+      "id": "R009-C03",
+      "description": "Precisão monetária e regras existentes preservadas."
+    },
+    {
+      "id": "R009-C04",
+      "description": "Cliente correto consulta proposta."
+    },
+    {
+      "id": "R009-C05",
+      "description": "Cliente indevido é recusado."
+    },
+    {
+      "id": "R009-C06",
+      "description": "Aprovação válida persistida."
+    },
+    {
+      "id": "R009-C07",
+      "description": "Rejeição registrada."
+    },
+    {
+      "id": "R009-C08",
+      "description": "Orçamento expirado não é aprovado indevidamente."
+    },
+    {
+      "id": "R009-C09",
+      "description": "Aprovação concorrente não duplica pedidos."
+    },
+    {
+      "id": "R009-C10",
+      "description": "Alteração pós-aprovação respeita contrato."
+    },
+    {
+      "id": "R009-C11",
+      "description": "Histórico preservado."
+    },
+    {
+      "id": "R009-C12",
+      "description": "Aprovação -> pedido atômica ou idempotente recuperável."
+    },
+    {
+      "id": "R010-C01",
+      "description": "Pedido vinculado ao orçamento/cliente corretos."
+    },
+    {
+      "id": "R010-C02",
+      "description": "Não há duplicação indevida."
+    },
+    {
+      "id": "R010-C03",
+      "description": "Estados permitidos explicitamente definidos."
+    },
+    {
+      "id": "R010-C04",
+      "description": "Transições válidas persistem."
+    },
+    {
+      "id": "R010-C05",
+      "description": "Transições inválidas recusadas."
+    },
+    {
+      "id": "R010-C06",
+      "description": "Responsável e timestamp registrados."
+    },
+    {
+      "id": "R010-C07",
+      "description": "Histórico preservado."
+    },
+    {
+      "id": "R010-C08",
+      "description": "Alterações simultâneas não sobrescrevem silenciosamente."
+    },
+    {
+      "id": "R010-C09",
+      "description": "Conclusão refletida no acompanhamento."
+    },
+    {
+      "id": "R010-C10",
+      "description": "Cancelamento respeita contrato."
+    },
+    {
+      "id": "R010-C11",
+      "description": "Gestão altera apenas tenant autorizado."
+    },
+    {
+      "id": "R010-C12",
+      "description": "Reinicialização não elimina andamento."
+    },
+    {
+      "id": "R010-C13",
+      "description": "Expiração e recuperação privadas, limitadas e idempotentes."
+    },
+    {
+      "id": "R011-C01",
+      "description": "Upload legítimo concluído."
+    },
+    {
+      "id": "R011-C02",
+      "description": "Download reproduz bytes autorizados."
+    },
+    {
+      "id": "R011-C03",
+      "description": "SHA-256 integral idêntico."
+    },
+    {
+      "id": "R011-C04",
+      "description": "Referências de 10 MiB funcionam onde previstas."
+    },
+    {
+      "id": "R011-C05",
+      "description": "Limites superiores reais documentados e respeitados."
+    },
+    {
+      "id": "R011-C06",
+      "description": "Arquivo excessivo recusado."
+    },
+    {
+      "id": "R011-C07",
+      "description": "Formato/conteúdo inválido ou malicioso recusado."
+    },
+    {
+      "id": "R011-C08",
+      "description": "Interrupção não gera ready."
+    },
+    {
+      "id": "R011-C09",
+      "description": "Fragmento ausente impede conclusão/leitura indevida."
+    },
+    {
+      "id": "R011-C10",
+      "description": "Corrupção detectada."
+    },
+    {
+      "id": "R011-C11",
+      "description": "Manifestos protegidos contra sobrescrita."
+    },
+    {
+      "id": "R011-C12",
+      "description": "Replay concorrente não corrompe dados."
+    },
+    {
+      "id": "R011-C13",
+      "description": "Outro tenant recusado."
+    },
+    {
+      "id": "R011-C14",
+      "description": "Revogado não obtém novos downloads."
+    },
+    {
+      "id": "R011-C15",
+      "description": "Sem URL pública permanente para arquivo privado."
+    },
+    {
+      "id": "R011-C16",
+      "description": "Limpeza de órfãos e retenção comprovadas."
+    },
+    {
+      "id": "R011-C17",
+      "description": "CPU, memória, tráfego e subrequests medidos."
+    },
+    {
+      "id": "R011-C18",
+      "description": "Quota global/tenant aplicada."
+    },
+    {
+      "id": "R011-C19",
+      "description": "Sem dados reais em teste destrutivo."
+    },
+    {
+      "id": "R012-C01",
+      "description": "Vitrine usa dados autorizados do tenant."
+    },
+    {
+      "id": "R012-C02",
+      "description": "Formulário usa transporte homologado."
+    },
+    {
+      "id": "R012-C03",
+      "description": "Gestão consulta registros reais."
+    },
+    {
+      "id": "R012-C04",
+      "description": "Produção consulta/altera registros reais."
+    },
+    {
+      "id": "R012-C05",
+      "description": "Acompanhamento usa dados autorizados."
+    },
+    {
+      "id": "R012-C06",
+      "description": "Loading implementado."
+    },
+    {
+      "id": "R012-C07",
+      "description": "Estados vazios implementados."
+    },
+    {
+      "id": "R012-C08",
+      "description": "Erros compreensíveis."
+    },
+    {
+      "id": "R012-C09",
+      "description": "Botões essenciais funcionam."
+    },
+    {
+      "id": "R012-C10",
+      "description": "Zero confirmação falsa."
+    },
+    {
+      "id": "R012-C11",
+      "description": "Zero chamada a Function indisponível nas jornadas homologadas."
+    },
+    {
+      "id": "R012-C12",
+      "description": "Rotas privadas verificam autorização."
+    },
+    {
+      "id": "R012-C13",
+      "description": "Demo não é fonte produtiva."
+    },
+    {
+      "id": "R012-C14",
+      "description": "Visual aprovado preservado."
+    },
+    {
+      "id": "R013-C01",
+      "description": "Solicitação persiste após reload."
+    },
+    {
+      "id": "R013-C02",
+      "description": "Orçamento persiste após logout/login."
+    },
+    {
+      "id": "R013-C03",
+      "description": "Pedido persiste após reinicialização."
+    },
+    {
+      "id": "R013-C04",
+      "description": "Produção consistente em outra sessão."
+    },
+    {
+      "id": "R013-C05",
+      "description": "Registros em outro dispositivo autorizado."
+    },
+    {
+      "id": "R013-C06",
+      "description": "Limpar localStorage não elimina registros confirmados."
+    },
+    {
+      "id": "R013-C07",
+      "description": "Falha de rede não causa perda silenciosa."
+    },
+    {
+      "id": "R013-C08",
+      "description": "Pendentes distintos dos confirmados."
+    },
+    {
+      "id": "R013-C09",
+      "description": "Concorrência não sobrescreve silenciosamente."
+    },
+    {
+      "id": "R013-C10",
+      "description": "Leitura após escrita confirma integridade."
+    },
+    {
+      "id": "R013-C11",
+      "description": "Nenhuma entidade essencial depende só de localStorage."
+    },
+    {
+      "id": "R013-C12",
+      "description": "Histórico conforme retenção autorizada."
+    },
+    {
+      "id": "R014-C01",
+      "description": "Cliente consulta somente suas solicitações/pedidos."
+    },
+    {
+      "id": "R014-C02",
+      "description": "Manipulação de IDs não concede acesso."
+    },
+    {
+      "id": "R014-C03",
+      "description": "Status igual ao persistido."
+    },
+    {
+      "id": "R014-C04",
+      "description": "Atualização da gestão aparece na próxima sincronização."
+    },
+    {
+      "id": "R014-C05",
+      "description": "Histórico ordenado corretamente."
+    },
+    {
+      "id": "R014-C06",
+      "description": "Arquivos privados autorizados."
+    },
+    {
+      "id": "R014-C07",
+      "description": "Pedido inexistente tratado."
+    },
+    {
+      "id": "R014-C08",
+      "description": "Sessão expirada tratada com segurança."
+    },
+    {
+      "id": "R014-C09",
+      "description": "Mobile e desktop funcionam."
+    },
+    {
+      "id": "R014-C10",
+      "description": "Dados da equipe não expostos indevidamente."
+    },
+    {
+      "id": "R014-C11",
+      "description": "Conclusão consultável conforme retenção."
+    },
+    {
+      "id": "R015-C01",
+      "description": "Threat model atualizado."
+    },
+    {
+      "id": "R015-C02",
+      "description": "IDOR testado."
+    },
+    {
+      "id": "R015-C03",
+      "description": "Cross-tenant testado."
+    },
+    {
+      "id": "R015-C04",
+      "description": "Escalada de privilégios testada."
+    },
+    {
+      "id": "R015-C05",
+      "description": "XSS testado."
+    },
+    {
+      "id": "R015-C06",
+      "description": "CSRF testado quando aplicável."
+    },
+    {
+      "id": "R015-C07",
+      "description": "SSRF testado."
+    },
+    {
+      "id": "R015-C08",
+      "description": "Entradas maliciosas/excessivas tratadas."
+    },
+    {
+      "id": "R015-C09",
+      "description": "Replay e race conditions avaliados."
+    },
+    {
+      "id": "R015-C10",
+      "description": "Upload malicioso avaliado."
+    },
+    {
+      "id": "R015-C11",
+      "description": "Segredos pesquisados em código e alterações."
+    },
+    {
+      "id": "R015-C12",
+      "description": "Dependências auditadas."
+    },
+    {
+      "id": "R015-C13",
+      "description": "Logs e cache privados revisados."
+    },
+    {
+      "id": "R015-C14",
+      "description": "Rules testadas."
+    },
+    {
+      "id": "R015-C15",
+      "description": "Requisitos aplicáveis de privacidade mapeados."
+    },
+    {
+      "id": "R015-C16",
+      "description": "Zero vulnerabilidade crítica conhecida aberta."
+    },
+    {
+      "id": "R015-C17",
+      "description": "Zero vulnerabilidade alta conhecida aberta no escopo de publicação."
+    },
+    {
+      "id": "R016-C01",
+      "description": "Navegação da vitrine funcional."
+    },
+    {
+      "id": "R016-C02",
+      "description": "Personalização funcional."
+    },
+    {
+      "id": "R016-C03",
+      "description": "Briefing funcional."
+    },
+    {
+      "id": "R016-C04",
+      "description": "Gestão recebe solicitação."
+    },
+    {
+      "id": "R016-C05",
+      "description": "Orçamento funcional."
+    },
+    {
+      "id": "R016-C06",
+      "description": "Aprovação funcional."
+    },
+    {
+      "id": "R016-C07",
+      "description": "Pedido criado corretamente."
+    },
+    {
+      "id": "R016-C08",
+      "description": "Produção atualizada."
+    },
+    {
+      "id": "R016-C09",
+      "description": "Acompanhamento atualizado."
+    },
+    {
+      "id": "R016-C10",
+      "description": "Conclusão registrada."
+    },
+    {
+      "id": "R016-C11",
+      "description": "Histórico preservado."
+    },
+    {
+      "id": "R016-C12",
+      "description": "Filtros e busca essenciais funcionam."
+    },
+    {
+      "id": "R016-C13",
+      "description": "Erros tratados."
+    },
+    {
+      "id": "R016-C14",
+      "description": "Jornada completa executada em três sessões sintéticas independentes."
+    },
+    {
+      "id": "R016-C15",
+      "description": "Zero P0/P1 aberto."
+    },
+    {
+      "id": "R017-C01",
+      "description": "Formulários inválidos recusados."
+    },
+    {
+      "id": "R017-C02",
+      "description": "IDs inexistentes tratados."
+    },
+    {
+      "id": "R017-C03",
+      "description": "Tokens inválidos recusados."
+    },
+    {
+      "id": "R017-C04",
+      "description": "Permissões insuficientes recusadas."
+    },
+    {
+      "id": "R017-C05",
+      "description": "Dupla submissão não duplica."
+    },
+    {
+      "id": "R017-C06",
+      "description": "Concorrência não compromete integridade."
+    },
+    {
+      "id": "R017-C07",
+      "description": "Timeout tratado."
+    },
+    {
+      "id": "R017-C08",
+      "description": "Backend indisponível tratado."
+    },
+    {
+      "id": "R017-C09",
+      "description": "Upload interrompido tratado."
+    },
+    {
+      "id": "R017-C10",
+      "description": "Quota esgotada fecha operação de forma controlada."
+    },
+    {
+      "id": "R017-C11",
+      "description": "Navegação durante pendência não corrompe."
+    },
+    {
+      "id": "R017-C12",
+      "description": "Falha intermediária recuperável ou revertida."
+    },
+    {
+      "id": "R017-C13",
+      "description": "Erros não revelam informação sensível."
+    },
+    {
+      "id": "R018-C01",
+      "description": "Capturas reais em 320, 360, 390, 768, 1024, 1440 e 1920 px."
+    },
+    {
+      "id": "R018-C02",
+      "description": "Todas as capturas efetivamente inspecionadas."
+    },
+    {
+      "id": "R018-C03",
+      "description": "Zero overflow horizontal não intencional."
+    },
+    {
+      "id": "R018-C04",
+      "description": "Zero texto essencial cortado."
+    },
+    {
+      "id": "R018-C05",
+      "description": "Zero sobreposição impeditiva."
+    },
+    {
+      "id": "R018-C06",
+      "description": "Botões essenciais acessíveis."
+    },
+    {
+      "id": "R018-C07",
+      "description": "Imagens sem deformação."
+    },
+    {
+      "id": "R018-C08",
+      "description": "Quinze fotos autorizadas preservadas."
+    },
+    {
+      "id": "R018-C09",
+      "description": "Paleta aprovada preservada."
+    },
+    {
+      "id": "R018-C10",
+      "description": "Jeans consistente em todas as ocorrências."
+    },
+    {
+      "id": "R018-C11",
+      "description": "Tipografia e composição preservadas."
+    },
+    {
+      "id": "R018-C12",
+      "description": "Navegação por teclado funcional."
+    },
+    {
+      "id": "R018-C13",
+      "description": "Foco visível."
+    },
+    {
+      "id": "R018-C14",
+      "description": "Labels acessíveis nos formulários."
+    },
+    {
+      "id": "R018-C15",
+      "description": "Contraste WCAG 2.2 AA aplicável, exceções documentadas."
+    },
+    {
+      "id": "R018-C16",
+      "description": "Movimento reduzido respeitado."
+    },
+    {
+      "id": "R018-C17",
+      "description": "Zero violação crítica/séria conhecida nas jornadas obrigatórias."
+    },
+    {
+      "id": "R018-C18",
+      "description": "Diferenças não autorizadas corrigidas."
+    },
+    {
+      "id": "R018-C19",
+      "description": "Pelo menos dois ciclos reais de captura, observação, correção quando necessária, recaptura e comparação."
+    },
+    {
+      "id": "R019-C01",
+      "description": "Dogstar funciona."
+    },
+    {
+      "id": "R019-C02",
+      "description": "Tenant A sintético funciona."
+    },
+    {
+      "id": "R019-C03",
+      "description": "Tenant B sintético funciona."
+    },
+    {
+      "id": "R019-C04",
+      "description": "Rotas antigas preservadas conforme contrato."
+    },
+    {
+      "id": "R019-C05",
+      "description": "Categorias não relacionadas a bonés funcionam."
+    },
+    {
+      "id": "R019-C06",
+      "description": "Regras comerciais anteriores preservadas."
+    },
+    {
+      "id": "R019-C07",
+      "description": "Permissões anteriores preservadas."
+    },
+    {
+      "id": "R019-C08",
+      "description": "Operações anteriores não perdem dados."
+    },
+    {
+      "id": "R019-C09",
+      "description": "Contratos preservados ou migrados explicitamente."
+    },
+    {
+      "id": "R019-C10",
+      "description": "Demo Dogstar intacta."
+    },
+    {
+      "id": "R019-C11",
+      "description": "Outros projetos Cloudflare não alterados indevidamente."
+    },
+    {
+      "id": "R019-C12",
+      "description": "Suíte de regressão aprovada."
+    },
+    {
+      "id": "R020-C01",
+      "description": "Limites Cloudflare atuais verificados em fonte oficial."
+    },
+    {
+      "id": "R020-C02",
+      "description": "Limites Firebase atuais verificados em fonte oficial."
+    },
+    {
+      "id": "R020-C03",
+      "description": "CPU real por invocação medida ou gate marcado BLOCKED/NOT_RUN se indisponível."
+    },
+    {
+      "id": "R020-C04",
+      "description": "Memória medida."
+    },
+    {
+      "id": "R020-C05",
+      "description": "Subrequests medidos."
+    },
+    {
+      "id": "R020-C06",
+      "description": "Armazenamento estimado e medido."
+    },
+    {
+      "id": "R020-C07",
+      "description": "Tráfego de arquivos medido."
+    },
+    {
+      "id": "R020-C08",
+      "description": "Latência p50/p95/p99 das operações essenciais registrada."
+    },
+    {
+      "id": "R020-C09",
+      "description": "Pelo menos 30 amostras controladas por operação essencial quando viável; limitação explicitada."
+    },
+    {
+      "id": "R020-C10",
+      "description": "Cenários frio/quente avaliados."
+    },
+    {
+      "id": "R020-C11",
+      "description": "Capacidade diária sustentável calculada com metodologia."
+    },
+    {
+      "id": "R020-C12",
+      "description": "Limites conservadores configurados."
+    },
+    {
+      "id": "R020-C13",
+      "description": "Quota esgotada não causa corrupção/exposição."
+    },
+    {
+      "id": "R020-C14",
+      "description": "Operações homologadas dentro dos limites vigentes do plano."
+    },
+    {
+      "id": "R020-C15",
+      "description": "Custo adicional recorrente R$ 0 demonstrado na capacidade homologada."
+    },
+    {
+      "id": "R020-C16",
+      "description": "Nenhuma contratação automática necessária."
+    },
+    {
+      "id": "R021-C01",
+      "description": "OpenNext compatível."
+    },
+    {
+      "id": "R021-C02",
+      "description": "Build Worker concluído."
+    },
+    {
+      "id": "R021-C03",
+      "description": "Wrangler validado."
+    },
+    {
+      "id": "R021-C04",
+      "description": "Assets carregados."
+    },
+    {
+      "id": "R021-C05",
+      "description": "Rotas dinâmicas funcionam."
+    },
+    {
+      "id": "R021-C06",
+      "description": "Deep links funcionam."
+    },
+    {
+      "id": "R021-C07",
+      "description": "Login/redirecionamentos funcionam."
+    },
+    {
+      "id": "R021-C08",
+      "description": "Gateway real disponível em homologação."
+    },
+    {
+      "id": "R021-C09",
+      "description": "Bindings/secrets seguros."
+    },
+    {
+      "id": "R021-C10",
+      "description": "Cache público/privado separado."
+    },
+    {
+      "id": "R021-C11",
+      "description": "Cabeçalhos de segurança adequados."
+    },
+    {
+      "id": "R021-C12",
+      "description": "HTTPS válido no ambiente remoto autorizado."
+    },
+    {
+      "id": "R021-C13",
+      "description": "Staging sintético isolado de produção."
+    },
+    {
+      "id": "R021-C14",
+      "description": "Jornada central no runtime Worker comprovada."
+    },
+    {
+      "id": "R021-C15",
+      "description": "Rollback testado em ambiente isolado."
+    },
+    {
+      "id": "R021-C16",
+      "description": "Nenhum recurso pago ativado."
+    },
+    {
+      "id": "R022-C01",
+      "description": "Projeto cosmaker-7c53c confirmado."
+    },
+    {
+      "id": "R022-C02",
+      "description": "Billing verificado conforme restrição."
+    },
+    {
+      "id": "R022-C03",
+      "description": "Auth disponível/configurado."
+    },
+    {
+      "id": "R022-C04",
+      "description": "Firestore disponível."
+    },
+    {
+      "id": "R022-C05",
+      "description": "Armazenamento autorizado disponível."
+    },
+    {
+      "id": "R022-C06",
+      "description": "Rules homologadas."
+    },
+    {
+      "id": "R022-C07",
+      "description": "Índices necessários disponíveis."
+    },
+    {
+      "id": "R022-C08",
+      "description": "App Check configurado para ambiente correspondente."
+    },
+    {
+      "id": "R022-C09",
+      "description": "Domínios autorizados configurados."
+    },
+    {
+      "id": "R022-C10",
+      "description": "IAM revisado com menor privilégio."
+    },
+    {
+      "id": "R022-C11",
+      "description": "Segredos fora do Git/frontend."
+    },
+    {
+      "id": "R022-C12",
+      "description": "Backup/restauração definidos."
+    },
+    {
+      "id": "R022-C13",
+      "description": "Restauração testada isoladamente."
+    },
+    {
+      "id": "R022-C14",
+      "description": "Nenhuma alteração destrutiva indevida."
+    },
+    {
+      "id": "R022-C15",
+      "description": "Autorizações materiais registradas."
+    },
+    {
+      "id": "R023-C01",
+      "description": "Slug dogstar-cap disponível ou corretamente associado."
+    },
+    {
+      "id": "R023-C02",
+      "description": "ID interno seguro."
+    },
+    {
+      "id": "R023-C03",
+      "description": "businessType caps."
+    },
+    {
+      "id": "R023-C04",
+      "description": "Identidade/responsável autorizados confirmados."
+    },
+    {
+      "id": "R023-C05",
+      "description": "Associação criada por fluxo autorizado."
+    },
+    {
+      "id": "R023-C06",
+      "description": "Plano/permissões conforme autorização."
+    },
+    {
+      "id": "R023-C07",
+      "description": "Repetição não duplica tenant."
+    },
+    {
+      "id": "R023-C08",
+      "description": "Nenhum tenant anterior sobrescrito."
+    },
+    {
+      "id": "R023-C09",
+      "description": "Catálogo e mídia autorizados preparados."
+    },
+    {
+      "id": "R023-C10",
+      "description": "Publicação desabilitada antes do aceite."
+    },
+    {
+      "id": "R023-C11",
+      "description": "Intake desabilitado antes do aceite."
+    },
+    {
+      "id": "R023-C12",
+      "description": "Revogação disponível."
+    },
+    {
+      "id": "R023-C13",
+      "description": "Auditoria das alterações."
+    },
+    {
+      "id": "R023-C14",
+      "description": "Informações comerciais e privacidade necessárias confirmadas."
+    },
+    {
+      "id": "R024-C01",
+      "description": "Acesso autorizado por responsável."
+    },
+    {
+      "id": "R024-C02",
+      "description": "Login legítimo funcional."
+    },
+    {
+      "id": "R024-C03",
+      "description": "Login inválido recusado."
+    },
+    {
+      "id": "R024-C04",
+      "description": "E-mail verificado quando exigido."
+    },
+    {
+      "id": "R024-C05",
+      "description": "Painel acessível ao usuário correto."
+    },
+    {
+      "id": "R024-C06",
+      "description": "Externo não acessa gestão."
+    },
+    {
+      "id": "R024-C07",
+      "description": "Permissões de equipe respeitadas."
+    },
+    {
+      "id": "R024-C08",
+      "description": "Logout funcional."
+    },
+    {
+      "id": "R024-C09",
+      "description": "Sessão expirada tratada."
+    },
+    {
+      "id": "R024-C10",
+      "description": "Revogação impede novo acesso."
+    },
+    {
+      "id": "R024-C11",
+      "description": "Recuperação legítima de acesso."
+    },
+    {
+      "id": "R024-C12",
+      "description": "Sem compartilhamento de senha com ChatGPT."
+    },
+    {
+      "id": "R024-C13",
+      "description": "Aceite operacional do responsável registrado."
+    },
+    {
+      "id": "R025-C01",
+      "description": "Rodadas críticas anteriores aceitas."
+    },
+    {
+      "id": "R025-C02",
+      "description": "SHA de publicação congelado."
+    },
+    {
+      "id": "R025-C03",
+      "description": "Artefato identificado/hash registrado."
+    },
+    {
+      "id": "R025-C04",
+      "description": "CI obrigatório aprovado."
+    },
+    {
+      "id": "R025-C05",
+      "description": "Permissões de deploy confirmadas."
+    },
+    {
+      "id": "R025-C06",
+      "description": "Autorizações de merge/publicação satisfeitas conforme governança."
+    },
+    {
+      "id": "R025-C07",
+      "description": "Custo dentro da restrição."
+    },
+    {
+      "id": "R025-C08",
+      "description": "Cosmaker compartilhado publicado corretamente."
+    },
+    {
+      "id": "R025-C09",
+      "description": "Entrada Dogstar exclusiva configurada."
+    },
+    {
+      "id": "R025-C10",
+      "description": "URL oficial encaminha ao tenant correto."
+    },
+    {
+      "id": "R025-C11",
+      "description": "HTTPS funcional."
+    },
+    {
+      "id": "R025-C12",
+      "description": "Demo original preservada."
+    },
+    {
+      "id": "R025-C13",
+      "description": "Outros Workers preservados."
+    },
+    {
+      "id": "R025-C14",
+      "description": "IDs de deployment/versão registrados."
+    },
+    {
+      "id": "R025-C15",
+      "description": "Rollback preparado."
+    },
+    {
+      "id": "R025-C16",
+      "description": "Intake habilitado somente após autorização e aceite operacional."
+    },
+    {
+      "id": "R025-C17",
+      "description": "Nenhum backend demonstrativo apresentado como oficial."
+    },
+    {
+      "id": "R026-C01",
+      "description": "URL oficial responde conforme esperado."
+    },
+    {
+      "id": "R026-C02",
+      "description": "Origem compartilhada responde conforme esperado."
+    },
+    {
+      "id": "R026-C03",
+      "description": "Identidade Dogstar correta."
+    },
+    {
+      "id": "R026-C04",
+      "description": "Imagens e fontes carregadas."
+    },
+    {
+      "id": "R026-C05",
+      "description": "Links essenciais funcionam."
+    },
+    {
+      "id": "R026-C06",
+      "description": "Rotas privadas recusam acesso indevido."
+    },
+    {
+      "id": "R026-C07",
+      "description": "Cabeçalhos/cache conferidos."
+    },
+    {
+      "id": "R026-C08",
+      "description": "Versão implantada corresponde ao SHA homologado."
+    },
+    {
+      "id": "R026-C09",
+      "description": "Ausência de erros críticos nos logs observados."
+    },
+    {
+      "id": "R026-C10",
+      "description": "Nenhum segredo exposto."
+    },
+    {
+      "id": "R026-C11",
+      "description": "Nenhuma escrita produtiva sem autorização."
+    },
+    {
+      "id": "R026-C12",
+      "description": "Fluxo produtivo controlado validado quando explicitamente autorizado."
+    },
+    {
+      "id": "R026-C13",
+      "description": "Demais tenants disponíveis."
+    },
+    {
+      "id": "R027-C01",
+      "description": "Inventário atualizado."
+    },
+    {
+      "id": "R027-C02",
+      "description": "Critérios de todas as rodadas aplicáveis reconciliados."
+    },
+    {
+      "id": "R027-C03",
+      "description": "Nenhuma funcionalidade essencial cenográfica."
+    },
+    {
+      "id": "R027-C04",
+      "description": "Nenhuma dependência indisponível nas jornadas homologadas."
+    },
+    {
+      "id": "R027-C05",
+      "description": "Zero P0 aberto."
+    },
+    {
+      "id": "R027-C06",
+      "description": "Zero P1 aberto."
+    },
+    {
+      "id": "R027-C07",
+      "description": "Zero vulnerabilidade crítica/alta conhecida aberta."
+    },
+    {
+      "id": "R027-C08",
+      "description": "Isolamento comprovado."
+    },
+    {
+      "id": "R027-C09",
+      "description": "Persistência comprovada."
+    },
+    {
+      "id": "R027-C10",
+      "description": "Visual aprovado preservado."
+    },
+    {
+      "id": "R027-C11",
+      "description": "Custos/quotas comprovados."
+    },
+    {
+      "id": "R027-C12",
+      "description": "Backup/rollback disponíveis."
+    },
+    {
+      "id": "R027-C13",
+      "description": "Documentação coerente."
+    },
+    {
+      "id": "R027-C14",
+      "description": "Compliance Gate executado conforme capacidade e norma; ausência não é PASS."
+    },
+    {
+      "id": "R027-C15",
+      "description": "Revisão por evidências, distinguindo autorrevisão e independente."
+    },
+    {
+      "id": "R027-C16",
+      "description": "Nenhuma pendência obrigatória ocultada."
+    },
+    {
+      "id": "R028-C01",
+      "description": "README atualizado."
+    },
+    {
+      "id": "R028-C02",
+      "description": "Arquitetura documentada."
+    },
+    {
+      "id": "R028-C03",
+      "description": "Instalação reproduzível."
+    },
+    {
+      "id": "R028-C04",
+      "description": "Configuração sem segredos documentada."
+    },
+    {
+      "id": "R028-C05",
+      "description": "Contratos API documentados."
+    },
+    {
+      "id": "R028-C06",
+      "description": "Permissões documentadas."
+    },
+    {
+      "id": "R028-C07",
+      "description": "Manual de gestão."
+    },
+    {
+      "id": "R028-C08",
+      "description": "Jornada cliente documentada."
+    },
+    {
+      "id": "R028-C09",
+      "description": "Backup documentado."
+    },
+    {
+      "id": "R028-C10",
+      "description": "Recuperação documentada."
+    },
+    {
+      "id": "R028-C11",
+      "description": "Rollback documentado."
+    },
+    {
+      "id": "R028-C12",
+      "description": "Limites gratuitos documentados."
+    },
+    {
+      "id": "R028-C13",
+      "description": "Riscos residuais documentados."
+    },
+    {
+      "id": "R028-C14",
+      "description": "Screenshots reais autorizados quando disponíveis; não inventar."
+    },
+    {
+      "id": "R028-C15",
+      "description": "Checkpoints atualizados."
+    },
+    {
+      "id": "R028-C16",
+      "description": "Links de entrega verificados."
+    },
+    {
+      "id": "R028-C17",
+      "description": "Aceite do responsável quando necessário."
+    },
+    {
+      "id": "R029-C01",
+      "description": "Endpoints inventariados."
+    },
+    {
+      "id": "R029-C02",
+      "description": "Disponibilidade verificável/configurada conforme capacidade autorizada."
+    },
+    {
+      "id": "R029-C03",
+      "description": "Erros relevantes monitoráveis."
+    },
+    {
+      "id": "R029-C04",
+      "description": "Quota monitorável."
+    },
+    {
+      "id": "R029-C05",
+      "description": "Logs sem dados privados indevidos."
+    },
+    {
+      "id": "R029-C06",
+      "description": "Procedimento de incidente definido."
+    },
+    {
+      "id": "R029-C07",
+      "description": "Alertas sem cobrança não autorizada."
+    },
+    {
+      "id": "R029-C08",
+      "description": "Limites/cadências documentados."
+    },
+    {
+      "id": "R029-C09",
+      "description": "Alerta controlado testado quando viável."
+    },
+    {
+      "id": "R029-C10",
+      "description": "Responsáveis por decisões críticas identificados."
+    },
+    {
+      "id": "R029-C11",
+      "description": "Monitoramento não excede quotas."
+    },
+    {
+      "id": "R029-C12",
+      "description": "Monitoramento, se implementado, executado por recursos autorizados do próprio sistema/CI; nenhuma dependência de ChatGPT ativo entre turnos."
+    },
+    {
+      "id": "R030-C01",
+      "description": "Backlog atualizado por evidências."
+    },
+    {
+      "id": "R030-C02",
+      "description": "Vulnerabilidades relevantes avaliadas."
+    },
+    {
+      "id": "R030-C03",
+      "description": "Regressões investigadas."
+    },
+    {
+      "id": "R030-C04",
+      "description": "Melhorias priorizadas por impacto."
+    },
+    {
+      "id": "R030-C05",
+      "description": "Critérios próprios por melhoria."
+    },
+    {
+      "id": "R030-C06",
+      "description": "Implementação versionada."
+    },
+    {
+      "id": "R030-C07",
+      "description": "Regressão executada."
+    },
+    {
+      "id": "R030-C08",
+      "description": "Contrato visual respeitado."
+    },
+    {
+      "id": "R030-C09",
+      "description": "Custo controlado."
+    },
+    {
+      "id": "R030-C10",
+      "description": "Checkpoint atualizado."
+    },
+    {
+      "id": "R030-C11",
+      "description": "Incidentes encerrados só após correção verificada."
+    },
+    {
+      "id": "R030-C12",
+      "description": "Publicações respeitam governança e autorizações."
+    }
+  ]
+}
