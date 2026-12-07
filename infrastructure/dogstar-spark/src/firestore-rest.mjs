@@ -1,0 +1,149 @@
+/** Internal server-side adapter, isolated Firestore emulator only.
+ * Never expose a generic document endpoint or accept client-provided authorization.
+ * Real OAuth/IAM binding and workerd verification are separate release gates.
+ */
+const PROJECT='demo-cosmaker';
+const ORIGIN='http://127.0.0.1:18085';
+const ROOT='projects/'+PROJECT+'/databases/(default)/documents';
+const MAX_BYTES=512*1024, MAX_WRITES=16, MAX_DEPTH=16;
+export class FirestoreFault extends Error {
+  constructor(code,status=503){super(code);this.code=code;this.status=status;}
+}
+const fail=(code,status)=>{throw new FirestoreFault(code,status);};
+const plain=v=>v!==null&&typeof v==='object'&&(Object.getPrototypeOf(v)===Object.prototype||Object.getPrototypeOf(v)===null);
+const field=k=>typeof k==='string'&&/^[A-Za-z_][A-Za-z0-9_]{0,127}$/.test(k)&&!/^__.*__$/.test(k)&&!['constructor','prototype'].includes(k);
+const fields=(obj,depth)=>{if(!plain(obj)||depth>MAX_DEPTH)fail('INVALID_VALUE',400);return Object.fromEntries(Object.entries(obj).map(([k,v])=>{if(!field(k))fail('INVALID_FIELD',400);return [k,encodeValue(v,depth+1)];}));};
+export function encodeValue(v,depth=0){
+  if(depth>MAX_DEPTH)fail('INVALID_VALUE',400);
+  if(v===null)return {nullValue:null};
+  if(typeof v==='boolean')return {booleanValue:v};
+  if(typeof v==='string')return {stringValue:v};
+  if(typeof v==='number'&&Number.isFinite(v)){
+    if(Number.isInteger(v)&&!Number.isSafeInteger(v))fail('INVALID_INTEGER',400);
+    return Number.isSafeInteger(v)?{integerValue:String(v)}:{doubleValue:v};
+  }
+  if(v instanceof Date&&Number.isFinite(v.getTime()))return {timestampValue:v.toISOString()};
+  if(Array.isArray(v)){if(v.some(Array.isArray))fail('NESTED_ARRAY',400);return {arrayValue:{values:v.map(x=>encodeValue(x,depth+1))}};}
+  if(plain(v))return {mapValue:{fields:fields(v,depth)}};
+  fail('INVALID_VALUE',400);
+}
+function decodeFields(obj,depth=0){
+  if(!plain(obj)||depth>MAX_DEPTH)fail('INVALID_RESPONSE');
+  return Object.fromEntries(Object.entries(obj).map(([k,v])=>{if(!field(k))fail('UNSUPPORTED_FIELD');return [k,decodeValue(v,depth+1)];}));
+}
+export function decodeValue(v,depth=0){
+  if(!plain(v)||Object.keys(v).length!==1||depth>MAX_DEPTH)fail('INVALID_RESPONSE');
+  const [key]=Object.keys(v),val=v[key];
+  switch(key){
+    case 'nullValue': if(val===null)return null;break;
+    case 'booleanValue': if(typeof val==='boolean')return val;break;
+    case 'stringValue': if(typeof val==='string')return val;break;
+    case 'integerValue': if(typeof val==='string'&&/^-?\d+$/.test(val)&&Number.isSafeInteger(Number(val)))return Number(val);break;
+    case 'doubleValue': if(typeof val==='number'&&Number.isFinite(val))return val;break;
+    case 'timestampValue': if(typeof val==='string'&&Number.isFinite(Date.parse(val)))return new Date(val);break;
+    case 'mapValue': if(plain(val))return decodeFields(val.fields??{},depth);break;
+    case 'arrayValue': if(plain(val)&&Array.isArray(val.values??[]))return (val.values??[]).map(x=>decodeValue(x,depth+1));break;
+  }
+  fail('UNSUPPORTED_FIRESTORE_VALUE');
+}
+function documentName(path){
+  if(typeof path!=='string'||path.length>1024)fail('INVALID_PATH',400);
+  const parts=path.split('/');
+  if(parts.length<2||parts.length>20||parts.length%2||parts.some(x=>! /^[A-Za-z0-9_-]{1,128}$/.test(x)||/^__.*__$/.test(x)))fail('INVALID_PATH',400);
+  return ROOT+'/'+path;
+}
+async function boundedJson(response){
+  if(!response.body)fail('INVALID_RESPONSE');
+  const reader=response.body.getReader(), decoder=new TextDecoder('utf-8',{fatal:true});
+  let bytes=0, body='';
+  try{
+    for(;;){const {done,value}=await reader.read();if(done)break;
+      bytes+=value.byteLength;if(bytes>MAX_BYTES){await reader.cancel();fail('RESPONSE_LIMIT');}
+      body+=decoder.decode(value,{stream:true});
+    }
+    body+=decoder.decode();
+    return JSON.parse(body);
+  }catch(e){if(e instanceof FirestoreFault)throw e;fail('INVALID_RESPONSE');}
+  finally{reader.releaseLock();}
+}
+export function createFirestoreRest({mode,project,origin,fetcher=fetch,maxRequests=40,maxAttempts=3}={}){
+  if(mode!=='emulator'||project!==PROJECT||origin!==ORIGIN)fail('EMULATOR_ONLY');
+  if(typeof fetcher!=='function'||!Number.isInteger(maxRequests)||maxRequests<4||maxRequests>40||!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>3)fail('INVALID_CONFIG',400);
+  // One instance per operation; counts include all attempts and rollback calls.
+  let used=false,requests=0;
+  async function rpc(suffix,payload,rollback=false){
+    if(requests>=maxRequests-(rollback?0:1))fail('SUBREQUEST_BUDGET',429);
+    const body=JSON.stringify(payload);
+    if(new TextEncoder().encode(body).byteLength>MAX_BYTES)fail('REQUEST_LIMIT',413);
+    requests++;
+    let r;
+    try{r=await fetcher(ORIGIN+'/v1/'+ROOT+suffix,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(8000)});}
+    catch{fail(suffix===':commit'?'COMMIT_UNKNOWN':'FIRESTORE_UNAVAILABLE');}
+    let j;
+    try{j=await boundedJson(r);}
+    catch(e){if(suffix===':commit')fail('COMMIT_UNKNOWN');throw e;}
+    if(!r.ok){
+      if(r.status===409&&j?.error?.status==='ABORTED')fail('ABORTED',409);
+      if(suffix===':commit'&&r.status>=500)fail('COMMIT_UNKNOWN');
+      if(['ALREADY_EXISTS','FAILED_PRECONDITION'].includes(j?.error?.status))fail('CONFLICT',409);
+      fail('FIRESTORE_REJECTED',503);
+    }
+    return j;
+  }
+  async function transaction({authorize,execute}={}){
+    if(used)fail('OPERATION_ALREADY_USED',400);
+    used=true;
+    if(typeof authorize!=='function'||typeof execute!=='function')fail('AUTHORIZATION_REQUIRED',403);
+    for(let attempt=1;attempt<=maxAttempts;attempt++){
+      let token,closed=false,writePhase=false,pending=0;
+      const seen=new Map(),writes=new Map();
+      async function read(path){
+        if(closed||writePhase)fail('READ_AFTER_WRITE',400);
+        const name=documentName(path);
+        if(seen.has(path))return structuredClone(seen.get(path)?.data??null);
+        pending++;
+        try{
+          const rows=await rpc(':batchGet',{documents:[name],transaction:token});
+          if(!Array.isArray(rows)||rows.length!==1)fail('INVALID_RESPONSE');
+          const row=rows[0];
+          if(row?.missing===name&&!row.found){seen.set(path,null);return null;}
+          if(row?.found?.name!==name||row.missing||typeof row.found.updateTime!=='string'||!Number.isFinite(Date.parse(row.found.updateTime)))fail('INVALID_RESPONSE');
+          const record={version:row.found.updateTime,data:decodeFields(row.found.fields??{})};
+          seen.set(path,record);return structuredClone(record.data);
+        }finally{pending--;}
+      }
+      function write(path,value,create){
+        if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=MAX_WRITES)fail('INVALID_WRITE_SEQUENCE',400);
+        const name=documentName(path), prior=seen.get(path);
+        if(create?prior!==null:prior===null)fail('CONFLICT',409);
+        const encoded=fields(value,0),keys=Object.keys(encoded);
+        if(!keys.length)fail('EMPTY_WRITE',400);
+        writePhase=true;
+        writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create?{}:{updateMask:{fieldPaths:keys}})});
+      }
+      try{
+        const started=await rpc(':beginTransaction',{options:{readWrite:{}}});
+        token=started?.transaction;
+        if(typeof token!=='string'||! /^[A-Za-z0-9+/=_-]{1,4096}$/.test(token))fail('INVALID_TRANSACTION');
+        // Authorization is reevaluated inside every transaction attempt, before exposing writes.
+        const grant=await authorize(Object.freeze({read}));
+        if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
+        const result=await execute(Object.freeze({read,create:(p,v)=>write(p,v,true),update:(p,v)=>write(p,v,false)}),grant);
+        closed=true;
+        if(pending)fail('UNAWAITED_READ',400);
+        const commit=await rpc(':commit',{transaction:token,writes:[...writes.values()]});
+        if(!Array.isArray(commit?.writeResults??[])||(commit.writeResults??[]).length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
+        return {result,attempts:attempt,subrequests:requests};
+      }catch(e){
+        closed=true;
+        // An ambiguous commit must not be replayed automatically. Caller must reconcile
+        // the domain idempotency record before reporting success or retrying the request.
+        if(token){try{await rpc(':rollback',{transaction:token},true);}catch{/* server transaction expires */}}
+        if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=maxRequests-3)throw e;
+        await new Promise(resolve=>setTimeout(resolve,10*attempt));
+      }
+    }
+    fail('ABORTED',409);
+  }
+  return Object.freeze({transaction});
+}

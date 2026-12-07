@@ -1,3 +1,7 @@
+## S007 — REST transacional candidato / 2026-12-07
+
+Adaptador isolado demo-cosmaker/127.0.0.1:18085 com tipos limitados, validação paths, commit/rollback, precondições, retries ABORTED, orçamento e callback de autorização em cada tentativa. Nenhuma rota, dependência nova, segredo ou infraestrutura produtiva. Testes sintéticos + emulador adicionados ao CI existente, ainda NOT_RUN no candidato no momento do commit. R005 não aceito. Próximo: verificar CI, corrigir regressões, validar workerd e OAuth/IAM antes de portar operações. RFB preflight registrado no commit anterior.
+
 ## S007 — BEFORE_WRITE / 2026-12-07
 
 Preflight estrutural de leitura READ_RECEIPTS_COMPLETE; ver PREFLIGHT-R005.json. Candidata 23b383137165b554b37a632ccbef7a8d91e6f6e1 CI 47586283939 success; identidade ainda não homologada em produção. Próxima fatia: adaptador REST Firestore isolado, limites, rollback, conflitos e testes; sem ativar transporte produtivo, sem merge/deploy/billing. Rollback: reverter a fatia em branch, preservar dados e demo.
