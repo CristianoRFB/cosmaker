@@ -1,9 +1,3 @@
-# Triagem Cosmaker — 2026-12-05
+# GitHub triage — 2026-12-07
 
-Repo público CristianoRFB/cosmaker, main/base 939fedf6b64739ad096ab51f661120bbba827902. Nenhum AGENTS.md na árvore da main consultada.
-
-Consultas inicial/final via GitHub: 21 PRs abertos (incluindo drafts), nenhuma Issue aberta sem PR. Limite 100, retorno abaixo do limite. PRs: #37, #36, #35, #34, #33, #32, #30, #28, #26, #22, #21, #20, #18, #17, #12, #11, #10, #9, #8, #5, #1.
-
-#1 é a demo Dogstar, aberta/draft e preservada. #31 está fechado/MERGED e fornece a base exata. #33 é o readiness preparatório, aberto/draft, e permanece com seus gates. Demais demos fora do escopo, preservadas.
-
-A candidata integra o patch privado fornecido e correções de persistência/segurança. Nenhum merge, fechamento ou exclusão de branch executado. Não substituir os gates de #33 por esta candidata.
+HEAD 23b383137165b554b37a632ccbef7a8d91e6f6e1; main 939fedf6b64739ad096ab51f661120bbba827902. API /issues state=open per_page=100: 22 PRs, 0 independent issues. PR #38 draft candidate, #33 gates pending, #1 demo preserved; #31 merged (historical verified). Others out of scope: #37,36,35,34,32,30,28,26,22,21,20,18,17,12,11,10,9,8,5. No closures. CI [47586283939](https://github.com/CristianoRFB/cosmaker/actions/runs/47586283939) success; PR #38 comments empty. Cloudflare shared Worker present, official entry absent. No write to production. R005 transport adapter next, no route activation.

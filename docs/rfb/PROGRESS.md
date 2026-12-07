@@ -1,3 +1,7 @@
+## S007 — BEFORE_WRITE / 2026-12-07
+
+Preflight estrutural de leitura READ_RECEIPTS_COMPLETE; ver PREFLIGHT-R005.json. Candidata 23b383137165b554b37a632ccbef7a8d91e6f6e1 CI 47586283939 success; identidade ainda não homologada em produção. Próxima fatia: adaptador REST Firestore isolado, limites, rollback, conflitos e testes; sem ativar transporte produtivo, sem merge/deploy/billing. Rollback: reverter a fatia em branch, preservar dados e demo.
+
 ## S006 — identidade e autorização do gateway (2026-12-05)
 
 O [CI 47585563195](https://github.com/CristianoRFB/cosmaker/actions/runs/47585563195), fonte `15771e1d73679eb2fbaa5db8b0b22017a01a88d1`, terminou SUCCESS nos seis jobs. Transporte fragmentado workerd/RTDB e OpenNext locais passaram; CPU faturável, capacidade Free e backend sem Functions continuam não comprovados.
