@@ -44,7 +44,7 @@
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
-    "currentCi": "PASS_6_JOBS"
+    "currentCi": "PASS_6_JOBS_SOURCE_74ed0e3"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -93,5 +93,7 @@
     },
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
-  }
+  },
+  "matrix_validation": "CI_PENDING_AFTER_SYNTAX_CORRECTION",
+  "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07"
 }

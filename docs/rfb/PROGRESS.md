@@ -1,3 +1,7 @@
+## Acceptance validator correction — 2026-12-07
+
+Remote inspection detected invalid generated Python syntax in 125ba71. Replaced the validator with explicit source (no templated string replacement); original evidence, source wording, 419 criteria, seven structural tests and CI step unchanged. Actual new validator CI pending. Source application 74ed0e3 remains six-job PASS; no deployment.
+
 # Dogstar — 2026-12-07 / R005
 
 Source SHA: 74ed0e3646a083b88085b4b4738f33c657f2148a. [CI corrected](https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517). 20/20 unit and 11/11 runtime (4 Firestore + 7 RTDB). [Initial failure](https://github.com/CristianoRFB/cosmaker/actions/runs/47930124343/job/147016010754): 8/11 runtime, 3 failures on read-only commit; corrected via rollback and verified. CI snapshot: {"dogstar-spark-hosting":"success","verify":"success","usability":"success","dogstar-spark-feasibility":"success","integration":"success","dogstar-browser":"success"}. No production deployment, no billing, no client account. Matrix {"PASS":45,"NOT_RUN":374}; no accepted rounds. Read preflight https://github.com/CristianoRFB/cosmaker/blob/f12e992dffb00a58b40619a3a459c41732de3fe6/docs/rfb/PREFLIGHT-R005.json. Next: server-side OAuth/IAM adapter, workerd and App Check; no gateway activation until gates.
