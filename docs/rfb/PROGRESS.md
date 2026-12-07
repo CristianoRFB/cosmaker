@@ -1,3 +1,7 @@
+## S007 — focused correction / 2026-12-07
+
+[CI 47930124343](https://github.com/CristianoRFB/cosmaker/actions/runs/47930124343) at a5d7d7687bd4aa961884cd0ddfb7f89dd337859c: unit step PASS; runtime 8/11 PASS, three FAIL. Stack traces identify COMMIT_UNKNOWN on no-write transaction endings (first and third runtime tests after successful writes, concurrent replay test). Existing write-commit confirmation remains strict. Corrected read-only path to close via rollback; added focused regression including close failure; adjusted commit-specific synthetic tests to actually stage a write. Retest pending, no acceptance/deploy. AntiLoop attempt 1; do not repeat without new evidence.
+
 ## S007 — REST transacional candidato / 2026-12-07
 
 Adaptador isolado demo-cosmaker/127.0.0.1:18085 com tipos limitados, validação paths, commit/rollback, precondições, retries ABORTED, orçamento e callback de autorização em cada tentativa. Nenhuma rota, dependência nova, segredo ou infraestrutura produtiva. Testes sintéticos + emulador adicionados ao CI existente, ainda NOT_RUN no candidato no momento do commit. R005 não aceito. Próximo: verificar CI, corrigir regressões, validar workerd e OAuth/IAM antes de portar operações. RFB preflight registrado no commit anterior.

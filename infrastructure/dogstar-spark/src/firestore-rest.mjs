@@ -131,8 +131,15 @@ export function createFirestoreRest({mode,project,origin,fetcher=fetch,maxReques
         const result=await execute(Object.freeze({read,create:(p,v)=>write(p,v,true),update:(p,v)=>write(p,v,false)}),grant);
         closed=true;
         if(pending)fail('UNAWAITED_READ',400);
+        // A transaction that made only reads has no durable write to confirm. Close it
+        // with rollback instead of requiring write metadata on an empty commit.
+        if(!writes.size){
+          const readToken=token;token=undefined;
+          await rpc(':rollback',{transaction:readToken},true);
+          return {result,attempts:attempt,subrequests:requests};
+        }
         const commit=await rpc(':commit',{transaction:token,writes:[...writes.values()]});
-        if(!Array.isArray(commit?.writeResults??[])||(commit.writeResults??[]).length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
+        if(!plain(commit)||!Array.isArray(commit.writeResults)||commit.writeResults.length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
         return {result,attempts:attempt,subrequests:requests};
       }catch(e){
         closed=true;

@@ -19,7 +19,7 @@ function harness(opts={}){
       const data=opts.records?.[path];
       return Response.json([data?{found:{name,updateTime:time,fields:encodeValue(data).mapValue.fields}}:{missing:name}]);
     }
-    if(op===':rollback')return Response.json({});
+    if(op===':rollback'){if(opts.rollbackNetwork)throw Error('rollback unavailable');return Response.json({});}
     if(op===':commit'){
       commits++;
       if(opts.network)throw Error('private provider error');
@@ -62,12 +62,12 @@ test('explicit ABORTED retries entire transaction and authorization, at most thr
   assert.equal(out.attempts,3);assert.equal(auth,3);
   assert.equal(calls.filter(c=>c.op===':rollback').length,2);
   const blocked=harness({aborted:3});
-  await assert.rejects(call(blocked.db,async()=>null),{code:'ABORTED'});
+  await assert.rejects(call(blocked.db,async tx=>{await tx.read('orders/two');tx.create('orders/two',{qty:1});}),{code:'ABORTED'});
   assert.equal(blocked.calls.filter(c=>c.op===':commit').length,3);
 });
 test('ambiguous commit never retries; business rejection rolls back with no commit',async()=>{
   const a=harness({network:true});let count=0;
-  await assert.rejects(call(a.db,async()=>{count++;return 1;}),{code:'COMMIT_UNKNOWN'});
+  await assert.rejects(call(a.db,async tx=>{count++;await tx.read('orders/one');tx.create('orders/one',{qty:1});return 1;}),{code:'COMMIT_UNKNOWN'});
   assert.equal(count,1);assert.equal(a.calls.filter(c=>c.op===':commit').length,1);
   const b=harness();
   await assert.rejects(call(b.db,async tx=>{await tx.read('orders/one');tx.create('orders/one',{qty:1});throw Error('abort');}),/abort/);
@@ -88,4 +88,13 @@ test('reject unsafe paths, response substitution, read-after-write and budget ex
   const seq=harness();await assert.rejects(call(seq.db,async tx=>{await tx.read('orders/a');tx.create('orders/a',{qty:1});await tx.read('orders/b');}),{code:'READ_AFTER_WRITE'});
   const low=harness({config:{maxRequests:4}});await assert.rejects(call(low.db,async tx=>{for(const p of ['a','b','c'])await tx.read('orders/'+p);}),{code:'SUBREQUEST_BUDGET'});
   assert.equal(low.calls.length,4);assert.equal(low.calls.at(-1).op,':rollback');
+});
+
+test('read-only transaction closes with rollback; never expects write metadata or reports success if close fails',async()=>{
+  const a=harness({records:{'orders/one':{qty:7}}});
+  assert.deepEqual((await call(a.db,tx=>tx.read('orders/one'))).result,{qty:7});
+  assert.deepEqual(a.calls.map(c=>c.op),[':beginTransaction',':batchGet',':rollback']);
+  const b=harness({rollbackNetwork:true});
+  await assert.rejects(call(b.db,tx=>tx.read('orders/one')),{code:'FIRESTORE_UNAVAILABLE'});
+  assert.deepEqual(b.calls.map(c=>c.op),[':beginTransaction',':batchGet',':rollback']);
 });
