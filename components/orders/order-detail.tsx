@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowLeft, CalendarDays, ClipboardList, Ruler } from 'lucide-react';
+import {DogstarOrderPanel} from '@/components/orders/dogstar-order-panel';
 import { ClientProductionApprovals } from '@/components/production/client-production-approvals';
 import { OrderDepositConfirmation } from '@/components/production/order-deposit-confirmation';
 import { ProductionTimeline } from '@/components/production/production-timeline';
@@ -42,6 +43,7 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
 
     {clientView && onRefresh ? <ClientProductionApprovals record={record} reload={onRefresh} /> : null}
     <ProductionTimeline clientView={clientView} record={record} />
+    <DogstarOrderPanel atelierId={order.atelierId} orderId={order.id} clientView={clientView}/>
 
     <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardList className="text-violet-700" size={18} />Itens aprovados</CardTitle></CardHeader><CardContent>{items.length ? <div className="divide-y divide-slate-100">{items.map((item) => <div className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-center" key={item.id}><div><p className="font-medium text-slate-900">{item.description}</p><p className="text-xs capitalize text-slate-500">{item.category} · {item.quantity} un. × {formatOrderMoney(item.unitPrice)}</p></div><p className="font-semibold text-slate-900">{formatOrderMoney(item.total)}</p></div>)}</div> : <p className="text-sm text-slate-600">Os itens detalhados não foram registrados neste pedido.</p>}</CardContent></Card>
 

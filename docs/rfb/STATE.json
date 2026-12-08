@@ -2,10 +2,10 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S017_B_CANDIDATE_CI_IN_PROGRESS",
+  "phase": "S017_D_ORDER_PANEL_CANDIDATE_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "b38c85e685580195e1fa0d806723a9e2d2df8ee0",
-  "verified_source_tree": "0f8e4c8d1edd159f9d473e35e8aa13e9372428cb",
+  "source_remote_sha": "a758a0300c990ab6b694d2a83587b98fd8e2fe02",
+  "verified_source_tree": "5534ce7854e3e431f5c0ac4ed33bbf50d351a9b4",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
   "slice": "S017-file-sdk-messaging-tracking",
@@ -116,7 +116,7 @@
       }
     ],
     "privateSdk": "PASS 8/8 SDK unit tests, all six jobs CI 47999876073",
-    "messaging": "S017-B candidate CI 48000793379 in progress; direct Rules test plus tracking schema tests added in follow-up"
+    "messaging": "PASS 48/48 Spark unit, 76/76 actual emulator runtime including messaging Node/workerd, all six jobs CI 48000793379"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -127,10 +127,10 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Verify S017-B exact CI; review rules and legacy data, add pagination/global budget, browser cutover and provider verification, finish remaining R010/R012/R014 criteria. Keep production disabled.",
-  "updated_at": "2026-12-08T06:18:00Z",
-  "ci_run": 48000793379,
-  "ci_conclusion": "in_progress",
+  "next_action": "Reconcile S017-C/D exact CI; exercise enabled candidate UI against actual gateway, implement pagination and global quota, legacy data audit, upload browser cutover and other R012 actions; no production release until real provider, retention, quota, independent QA and matrix gates.",
+  "updated_at": "2026-12-08T06:21:00Z",
+  "ci_run": 48001140616,
+  "ci_conclusion": "five success, browser still completing at last observation",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -146,7 +146,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "d7ed694670e42ccc560807f6f742a8facf0f0569",
+  "last_verified_sha": "b38c85e685580195e1fa0d806723a9e2d2df8ee0",
   "last_failure": {
     "run": 47992000069,
     "job": 147226225669,
@@ -162,8 +162,8 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "b38c85e685580195e1fa0d806723a9e2d2df8ee0",
-  "verified_slice_sha": "d7ed694670e42ccc560807f6f742a8facf0f0569",
+  "last_commit_sha": "a758a0300c990ab6b694d2a83587b98fd8e2fe02",
+  "verified_slice_sha": "b38c85e685580195e1fa0d806723a9e2d2df8ee0",
   "acceptance": {
     "criteria": 419,
     "counts": {
@@ -401,6 +401,10 @@
     "acceptance": "unchanged 126/419",
     "candidateBRun": 48000793379,
     "sdkConclusion": "6/6 success; 8/8 SDK tests",
-    "followup": "rules/typed tracking regressions and non-string validation"
+    "followup": "rules/typed tracking regressions and non-string validation",
+    "candidateBConclusion": "6/6 success; runtime 76/76, new cases Node and workerd passed",
+    "followupCommit": "a758a0300c990ab6b694d2a83587b98fd8e2fe02",
+    "followupRun": 48001140616,
+    "panel": "candidate integrated into existing order detail, explicit tenant-specific flag default off"
   }
 }

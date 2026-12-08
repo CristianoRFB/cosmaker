@@ -270,3 +270,6 @@ S017-A source d7ed694670e42ccc560807f6f742a8facf0f0569; CI 47999876073 verified 
 
 
 S017-A final: CI 47999876073 all six jobs success, log 147252138818 reports eight private file SDK tests passed. S017-B published b38c85e685580195e1fa0d806723a9e2d2df8ee0, CI 48000793379 in progress at this checkpoint. Follow-up: reject non-string message input before trim, direct rules regression in actual Dogstar browser emulator before seeding, typed tracking parser tests. No matrix promotion or production activation.
+
+
+S017-B final CI 48000793379: 6/6 success; Spark 48/48 unit and 76/76 emulator runtime, order messaging/notifications in both Node and workerd. S017-C a758a0300c990ab6b694d2a83587b98fd8e2fe02 CI 48001140616 five jobs green, browser completing at last observation. S017-D adds an opt-in order detail panel for client and management, existing visual unchanged when off, explicit matching tenant ID, no automatic polling or browser persistence, manual refresh, accessible loading/empty/error, same UUID for retries in current mounted session, no optimistic confirmation. No real UI gateway E2E yet, old order detail provider remains until cutover. Pending state does not persist across reload; confirmed records do. No production deployment or billing.
