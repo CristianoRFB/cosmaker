@@ -1,3 +1,7 @@
+## S013 runtime and client COMMITTED
+
+Source 11954d287902144afa57e7cad079065565f91751; real Firestore Emulator fixtures and Node/workerd tests of all plans, subscription status/trial boundary, forged benefits and TEST_ONLY, authenticated scopes and invalid state; SDK contract parsers and literal nested key regression. CI [{"id":47985512484,"status":"queued","conclusion":null}]. Prior [{"name":"dogstar-spark-feasibility","status":"in_progress","conclusion":null},{"name":"usability","status":"in_progress","conclusion":null},{"name":"verify","status":"in_progress","conclusion":null},{"name":"dogstar-browser","status":"in_progress","conclusion":null},{"name":"integration","status":"in_progress","conclusion":null},{"name":"dogstar-spark-hosting","status":"in_progress","conclusion":null}]. No production switch/billing.
+
 ## S013 commercial context COMMITTED
 
 Source 6b7a74c554d68faf3ec9fcd15f5aa7f918649699; existing shared entitlement policy and exact callable projections; explicit read-only operations, transaction-scoped membership and settings authorization, no TEST_ONLY route or billing. Nested literal map-key decoding supports existing catalog keys; write mask unchanged. CI [{"id":47985352862,"status":"in_progress","conclusion":null}]. Next runtime tests.
