@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S010_RUNTIME_IMPLEMENTED_UNVERIFIED",
+  "phase": "S010_RUNTIME_RETEST_PENDING",
   "source_local_sha": "7190595",
-  "source_remote_sha": "774208b6a2c8cc493485222edcf9dbb69eb93463",
+  "source_remote_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
   "verified_source_tree": "501a5b21f3e43c0868836d753a467c0cccd99c57",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -51,8 +51,8 @@
     "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
     "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
-    "intakeGuard": "CI_PENDING_47978088941",
-    "intakeConcurrency": "CI_PENDING_47978088941"
+    "intakeGuard": "CI_PENDING_47978263656",
+    "intakeConcurrency": "CI_PENDING_47978263656"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -62,9 +62,9 @@
     "Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan",
     "Official entry absent; shared Worker reserved; release blocked"
   ],
-  "next_action": "Inspect CI 47978088941; investigate actual failures, bounded retest; update R006 matrix, then R007 domain validator/operation port. Keep ingress and release disabled.",
+  "next_action": "Inspect CI 47978263656 for actual guard unit/emulator/workerd results, correct failures within budget, update R006 acceptance and then port domain validation R007.",
   "updated_at": "2026-12-08",
-  "ci_run": 47978088941,
+  "ci_run": 47978263656,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -91,7 +91,7 @@
     "rootCause": "write() omitted root argument after documentName refactor; undefined document prefix",
     "patch": "pass root and assert both emulator and fixed Google write document names"
   },
-  "last_commit_sha": "774208b6a2c8cc493485222edcf9dbb69eb93463",
+  "last_commit_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
   "verified_slice_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
   "acceptance": {
     "criteria": 419,

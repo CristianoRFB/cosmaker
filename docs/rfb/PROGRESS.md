@@ -1,3 +1,7 @@
+## S010 security parity SLICE_COMMITTED
+
+Source a4a495cb49a59b906c19fc454787b4a5f88a779b; comparison against functions/src/public/tenant.ts found missing slug document identity and private atelier demo flag checks. Both enforced; additional tests for demo/inconsistent mapping and direct count of durable quotes in the isolated Firestore Emulator. Latest CI https://github.com/CristianoRFB/cosmaker/actions/runs/47978263656 pending. First S010 guard CI 47977904050 Spark job passed 37/37 unit and 15/15 prior runtime; new runtime proof not yet established. Production remains disabled.
+
 ## S010 runtime SLICE_COMMITTED
 
 Source 774208b6a2c8cc493485222edcf9dbb69eb93463; stage restricted to generated quote/reference paths; real Firestore Emulator concurrency and signed synthetic App Check tests in Node and workerd; CI https://github.com/CristianoRFB/cosmaker/actions/runs/47978088941 pending. No production endpoint. Retest required.
