@@ -66,7 +66,7 @@ jobs:
 
   dogstar-browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -82,6 +82,7 @@ jobs:
       - run: npm run functions:build
       - run: npx playwright install --with-deps chromium
       - run: node scripts/test-dogstar-browser.mjs
+      - run: node scripts/test-dogstar-private-pages.mjs
       # Screenshots include authorized reference media. Keep them off public Git/artifacts.
       - uses: actions/upload-artifact@v4
         if: always()

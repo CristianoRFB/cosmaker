@@ -8,6 +8,7 @@ import { listAtelierOrders } from '@/repositories/orders.repository';
 import { listQuoteRequests } from '@/repositories/quotes.repository';
 import { useTenant } from '@/providers/tenant-provider';
 import { useAuth } from '@/providers/auth-provider';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 
 type View = { key: string; state: 'loading' | 'ready' | 'error'; rows: DogstarBoardRow[] };
 
@@ -16,7 +17,8 @@ export default function DogstarOperationsPage() {
   const { firebaseUser } = useAuth();
   const [revision, setRevision] = useState(0);
   const [view, setView] = useState<View | null>(null);
-  const expectedDogstarId = process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true'
+  const configuredPrivateId=process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID??'';
+  const expectedDogstarId = dogstarWorkflowEnabled(configuredPrivateId)?configuredPrivateId:process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true'
     ? 'atelier-dogstar-preview'
     : process.env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID;
   const allowed = Boolean(!loading && atelierId && expectedDogstarId && atelierId === expectedDogstarId && membershipValid &&

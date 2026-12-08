@@ -1,0 +1,157 @@
+/** Full Next pages, real Auth/Firestore emulators, actual Node gateway with synthetic Google
+ * signatures only. No production credentials, no mock successful domain responses.
+ */
+import {spawn,execFileSync} from 'node:child_process';
+import {createServer} from 'node:http';
+import {createRequire} from 'node:module';
+import {generateKeyPairSync,randomUUID,sign} from 'node:crypto';
+import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import assert from 'node:assert/strict';
+import {chromium} from '@playwright/test';
+const tenant='synthetic-dogstar-full-pages',other='synthetic-other-full-pages',root='ateliers/'+tenant,port=3101,origin='http://127.0.0.1:'+port;
+const env={...process.env,GCLOUD_PROJECT:'demo-cosmaker',GOOGLE_CLOUD_PROJECT:'demo-cosmaker',FIREBASE_ADMIN_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_API_KEY:'demo-api-key',NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-cosmaker.firebaseapp.com',NEXT_PUBLIC_FIREBASE_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_APP_ID:'1:000000000000:web:cosmaker-demo',NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:'demo-cosmaker.appspot.com',NEXT_PUBLIC_USE_FIREBASE_EMULATORS:'true',NEXT_PUBLIC_FIREBASE_EMULATOR_HOST:'127.0.0.1',NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT:'19099',NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT:'18080',NEXT_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_PORT:'15001',NEXT_PUBLIC_DOGSTAR_WORKFLOW:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID:tenant,NEXT_PUBLIC_COSMAKER_LEGACY_PORTAL_GATEWAY:'true',NEXT_TELEMETRY_DISABLED:'1',METADATA_SERVER_DETECTION:'none'};
+if(process.env.FIREBASE_ADMIN_PROJECT_ID&&process.env.FIREBASE_ADMIN_PROJECT_ID!=='demo-cosmaker')throw Error('Synthetic QA only');
+if(!process.argv.includes('--inside')){
+ const child=spawn(process.execPath,['node_modules/firebase-tools/lib/bin/firebase.js','emulators:exec','--config','firebase.commercial-test.json','--project','demo-cosmaker','--only','auth,firestore,functions,pubsub','node scripts/test-dogstar-private-pages.mjs --inside'],{env,stdio:'inherit'});
+ process.exitCode=await new Promise((r,j)=>{child.once('error',j);child.once('exit',c=>r(c??1));});
+}else{
+ assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18080');assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:19099');
+ const require=createRequire(import.meta.url),requireAdmin=createRequire(resolve('functions/package.json'));
+ const {initializeApp,deleteApp}=requireAdmin('firebase-admin/app'),{getFirestore}=requireAdmin('firebase-admin/firestore'),{getAuth}=requireAdmin('firebase-admin/auth');
+ const {build}=require('esbuild');
+ const app=initializeApp({projectId:'demo-cosmaker'},'private-page-qa'),db=getFirestore(app),auth=getAuth(app);
+ const temp=await mkdtemp(join(tmpdir(),'dogstar-private-qa-')),out=resolve('.local/dogstar-private-qa');await mkdir(out,{recursive:true});
+ const report={environment:'NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY',appCheck:'SYNTHETIC_SIGNED_FIXTURE',provider:'NOT_PRODUCTION',pages:[],calls:[],errors:[],outstanding:['Visual screenshots not independently inspected','RTDB uploads tested in separate Spark suite','Placeholder-only pages not accepted']};
+ let proxy,server,browser;
+ const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048}),jwk=publicKey.export({format:'jwk'}),epoch=1800000000;
+ const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
+ const jwt=claims=>{const p=enc({alg:'RS256',typ:'JWT',kid:'synthetic-intake'})+'.'+enc(claims);return p+'.'+sign('RSA-SHA256',Buffer.from(p),privateKey).toString('base64url');};
+ const appToken=jwt({iss:'https://firebaseappcheck.googleapis.com/123456789012',aud:['projects/123456789012'],sub:'1:123456789012:web:1234567890abcdef',iat:epoch-10,exp:epoch+300});
+ const identities={
+  'synthetic-owner':{email:'other@example.invalid',accountType:'atelier_member',atelierId:tenant,role:'owner'},
+  'synthetic-client':{email:'test@example.invalid',accountType:'client',role:'client'},
+  'synthetic-outsider':{email:'outsider@example.invalid',accountType:'atelier_member',atelierId:other,role:'owner'},
+ };
+ // The existing Google lookup fixture reports other@example.invalid for non-client UIDs.
+ // Outsider only exercises management identity (not quote-client email authority).
+ const tokenFor=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email:identities[uid].email,email_verified:true,firebase:{sign_in_provider:'password'}});
+ const password=randomUUID()+'Qa!123';
+ try{
+  await writeFile(join(temp,'key.pem'),privateKey.export({type:'pkcs8',format:'pem'}),{mode:0o600});
+  execFileSync('openssl',['req','-new','-x509','-key',join(temp,'key.pem'),'-subj','/CN=synthetic-private-page-qa','-days','1','-out',join(temp,'cert.pem')],{stdio:'ignore'});
+  const cert=await readFile(join(temp,'cert.pem'),'utf8');
+  const built=await build({entryPoints:['infrastructure/dogstar-spark/test/gateway-fixture.mjs'],bundle:true,write:false,format:'esm',platform:'node'});
+  const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
+  // The lab adapter deliberately permits only 18085. Forward that fixed loopback
+  // endpoint to this job's real Firestore emulator, never any external destination.
+  proxy=createServer(async(req,res)=>{
+   try{
+    if(req.method!=='POST'||req.headers.authorization!=='Bearer owner'||!req.url?.startsWith('/v1/projects/demo-cosmaker/databases/(default)/documents')){res.writeHead(403).end();return;}
+    const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024*1024){res.writeHead(413).end();return;}chunks.push(chunk);}
+    const target=await fetch('http://127.0.0.1:18080'+req.url,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:Buffer.concat(chunks),redirect:'error'});
+    res.writeHead(target.status,{'content-type':'application/json'}).end(Buffer.from(await target.arrayBuffer()));
+   }catch{if(!res.headersSent)res.writeHead(503);res.end();}
+  });
+  await new Promise((r,j)=>{proxy.once('error',j);proxy.listen(18085,'127.0.0.1',r);});
+  const gateway=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
+  const call=async(op,data,uid)=>{
+   const response=await gateway.fetch(new Request('http://localhost/api/callable/'+op,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,...(uid?{authorization:'Bearer '+tokenFor(uid)}:{})},body:JSON.stringify({data})}));
+   const result=await response.json();assert.equal(response.status,200,op+' '+JSON.stringify(result));return result.result;
+  };
+  for(const [uid,identity] of Object.entries(identities))await auth.createUser({uid,email:identity.email,emailVerified:true,password});
+  const batch=db.batch();
+  batch.create(db.doc(root),{active:true,ownerId:'synthetic-owner',name:'Synthetic Dogstar'});
+  batch.create(db.doc('ateliers/'+other),{active:true,ownerId:'synthetic-outsider',name:'Synthetic other'});
+  batch.create(db.doc('publicAteliers/'+tenant),{slug:'dogstar-cap',published:true,quoteRequestsEnabled:true,businessType:'caps',name:'Synthetic Dogstar'});
+  batch.create(db.doc('publicAtelierSlugs/dogstar-cap'),{slug:'dogstar-cap',atelierId:tenant});
+  batch.create(db.doc('publicAteliers/'+other),{slug:'synthetic-other',published:true,quoteRequestsEnabled:true,businessType:'cosmaker'});
+  batch.create(db.doc('dogstarPrivatePortalCutover/active'),{enabled:true,atelierId:tenant});
+  for(const [uid,identity] of Object.entries(identities)){
+   batch.create(db.doc('users/'+uid),{...identity,id:uid,name:uid,active:true,permissions:[]});
+   if(identity.atelierId)batch.create(db.doc('ateliers/'+identity.atelierId+'/members/'+uid),{active:true,role:'owner',permissions:[]});
+  }
+  await batch.commit();
+  const brief=await call('createPublicQuoteRequest',{tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{name:'Synthetic private customer',email:'test@example.invalid',category:'custom_cap',urgency:'normal',desiredDeliveryDate:'2027-12-15',capCustomization:{model:'Épica',capColor:'Jeans',frontArtwork:'Synthetic browser embroidery',quantity:2}},references:[]});
+  const requestId=brief.requestId;
+  // Clean only generated Next cache before second isolated dev server.
+  await rm(resolve('.next'),{recursive:true,force:true});
+  server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env,stdio:'inherit'});
+  let ready=false;const deadline=Date.now()+120000;
+  while(Date.now()<deadline&&server.exitCode===null){try{if((await fetch(origin+'/login',{signal:AbortSignal.timeout(10000)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}
+  assert.equal(ready,true,'Next server not ready');
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const createPage=async(uid,width)=>{
+   const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
+   await ctx.route('**/api/callable/**',async route=>{
+    const request=route.request(),url=new URL(request.url());
+    if(url.origin!==origin||request.method()!=='POST'){await route.abort();return;}
+    const operation=url.pathname.split('/').at(-1),bearer=request.headers().authorization?.match(/^Bearer (.+)$/)?.[1];
+    try{
+     assert.ok(bearer);const verified=await auth.verifyIdToken(bearer,true),live=await auth.getUser(verified.uid);
+     assert.equal(verified.uid,uid);assert.equal(live.email,identities[uid].email);assert.equal(live.emailVerified,true);assert.equal(live.disabled,false);
+     const response=await gateway.fetch(new Request('http://localhost'+url.pathname,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,authorization:'Bearer '+tokenFor(uid)},body:request.postData()}));
+     report.calls.push({operation,role:identities[uid].accountType,status:response.status});
+     await route.fulfill({status:response.status,contentType:'application/json',headers:{'cache-control':'no-store'},body:await response.text()});
+    }catch{report.errors.push('Bridge denied '+operation);await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:{status:'UNAUTHENTICATED',message:'Synthetic bridge authentication denied'}})});}
+   });
+   const page=await ctx.newPage();page.on('pageerror',e=>report.errors.push(String(e.message).slice(0,300)));
+   await page.goto(origin+'/login');await page.locator('#email').fill(identities[uid].email);await page.locator('#password').fill(password);await page.getByRole('button',{name:'Entrar',exact:true}).click();
+   await page.waitForURL(url=>url.pathname===(identities[uid].accountType==='client'?'/cliente':'/atelier'),{timeout:45000});
+   return page;
+  };
+  const visit=async(page,path,operation,locator,label)=>{
+   const reply=operation?page.waitForResponse(r=>r.url()===origin+'/api/callable/'+operation&&r.status()===200,{timeout:45000}):null;
+   await page.goto(origin+path);if(reply)await reply;await locator(page).first().waitFor({timeout:45000});
+   for(const width of [390,1440]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.locator('html').evaluate(e=>e.scrollWidth<=innerWidth+1),label+' overflow at '+width);
+    await page.screenshot({path:join(out,label+'-'+width+'.png'),fullPage:true});
+   }
+   report.pages.push({label,operation,viewports:[390,1440],status:'PASS'});
+  };
+  const team=await createPage('synthetic-owner',1440),client=await createPage('synthetic-client',390),foreign=await createPage('synthetic-outsider',390);
+  await visit(team,'/atelier/solicitacoes','listManagementBriefings',p=>p.locator('a[href="/atelier/solicitacoes/'+requestId+'"]'),'management-briefings');
+  await visit(team,'/atelier/solicitacoes/'+requestId,'getManagementBriefingRecord',p=>p.getByText('Synthetic browser embroidery',{exact:false}),'management-briefing-detail');
+  await visit(team,'/atelier/orcamentos/novo?solicitacaoId='+requestId,'getManagementBriefingRecord',p=>p.getByLabel('Descrição do item 1'),'management-new-quote');
+  await team.getByLabel('Descrição do item 1').fill('Synthetic cap browser item');
+  await team.getByLabel('Quantidade do item 1').fill('2');await team.getByLabel('Preço unitário do item 1').fill('100');
+  await team.getByLabel('Entrada (%)').fill('0');await team.getByLabel('Válido até').fill('2028-01-01');
+  const draft=team.waitForResponse(r=>r.url()===origin+'/api/callable/createQuoteDraft'&&r.status()===200);
+  await team.getByRole('button',{name:'Salvar rascunho'}).click();const quoteId=(await (await draft).json()).result.quoteId;
+  await team.waitForURL('**/atelier/orcamentos/'+quoteId);assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'draft');
+  await visit(team,'/atelier/orcamentos','listManagementQuotes',p=>p.locator('a[href="/atelier/orcamentos/'+quoteId+'"]'),'management-quotes');
+  await visit(team,'/atelier/orcamentos/'+quoteId,'getManagementQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'management-quote-detail');
+  await team.getByRole('button',{name:'Disponibilizar ao cliente'}).click();
+  const publish=team.waitForResponse(r=>r.url()===origin+'/api/callable/publishQuote'&&r.status()===200);
+  await team.getByRole('button',{name:'Disponibilizar',exact:true}).click();await publish;
+  assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'sent');
+  await visit(client,'/cliente/orcamentos?atelierId='+tenant,'listClientQuotes',p=>p.locator('a[href="/cliente/orcamentos/'+quoteId+'?atelierId='+tenant+'"]'),'client-quotes');
+  await visit(client,'/cliente/orcamentos/'+quoteId+'?atelierId='+tenant,'getClientQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'client-quote-detail');
+  await client.getByRole('button',{name:'Aprovar proposta'}).click();const approval=client.waitForResponse(r=>r.url()===origin+'/api/callable/respondToQuote'&&r.status()===200);
+  await client.getByRole('button',{name:'Aprovar orçamento',exact:true}).click();await approval;
+  assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'approved');assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
+  await visit(client,'/cliente/pedidos?atelierId='+tenant,'listClientOrders',p=>p.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]'),'client-orders');
+  await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
+  await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
+  await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
+  await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
+  await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
+  await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
+  await visit(team,'/atelier/producao/kanban','listProductionBoard',p=>p.getByRole('heading',{name:'Etapas ativas por pedido'}),'management-kanban');
+  await visit(team,'/atelier/dogstar','listManagementBriefings',p=>p.getByLabel('Cor: Jeans'),'management-dogstar-board');
+  await visit(client,'/cliente/pedidos','listLegacyClientOrders',p=>p.getByText('Nenhum pedido encontrado',{exact:true}),'client-shared-empty');
+  assert.equal(await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').count(),0);
+  await foreign.goto(origin+'/atelier/dogstar');await foreign.getByRole('heading',{name:'Área indisponível'}).waitFor({timeout:45000});
+  assert.equal(await foreign.getByText('Synthetic full page message',{exact:true}).count(),0);
+  await client.reload();await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
+  assert.equal(report.errors.length,0,JSON.stringify(report.errors));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,foreignDenied:true}));
+ }finally{
+  await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
+  await browser?.close();if(server&&server.exitCode===null)server.kill('SIGTERM');
+  if(proxy)await new Promise(r=>proxy.close(r));await deleteApp(app);await rm(temp,{recursive:true,force:true});
+ }
+}
