@@ -5,74 +5,18 @@ import { adminDb, adminStorage } from '../admin';
 import { validateDogstarSelection } from './cap-policy';
 import { allowedImageTypes, maxReferenceSize, PublicIntakeValidationError, validateQuoteInput, validateReferenceDescriptors } from './intake-policy';
 
-const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-type TenantStatus = 'available' | 'unpublished' | 'suspended' | 'not_found' | 'invalid_slug';
-
-interface TenantLookup {
-  status: TenantStatus;
-  atelierId?: string;
-  tenant?: {
-    slug: string;
-    name?: string;
-    tagline?: string;
-    brandColor?: string;
-    published: boolean;
-    quoteRequestsEnabled: boolean;
-    businessType: 'cosmaker' | 'caps';
-    demoWorkspace: boolean;
-  };
-}
-
-function normalizeSlug(value: unknown) {
-  if (typeof value !== 'string') return null;
-  const slug = value.trim();
-  return slug.length <= 63 && slugPattern.test(slug) ? slug : null;
-}
+import { lookupTenant as lookupPublicTenant, publicTenantResult, type TenantLookup } from './tenant-resolution';
 
 async function lookupTenant(tenantSlug: unknown): Promise<TenantLookup> {
-  const slug = normalizeSlug(tenantSlug);
-  if (!slug) return { status: 'invalid_slug' };
-
-  const slugSnapshot = await adminDb.doc(`publicAtelierSlugs/${slug}`).get();
-  if (!slugSnapshot.exists) return { status: 'not_found' };
-  const slugData = slugSnapshot.data()!;
-  const atelierId = typeof slugData.atelierId === 'string' ? slugData.atelierId : '';
-  if (!atelierId || atelierId.includes('/') || slugData.slug !== slug) return { status: 'not_found' };
-
-  const [atelierSnapshot, publicSnapshot] = await Promise.all([
-    adminDb.doc(`ateliers/${atelierId}`).get(),
-    adminDb.doc(`publicAteliers/${atelierId}`).get(),
-  ]);
-  if (!atelierSnapshot.exists) return { status: 'not_found' };
-  if (atelierSnapshot.data()?.active !== true) return { status: 'suspended' };
-  if (!publicSnapshot.exists) return { status: 'unpublished' };
-
-  const publicData = publicSnapshot.data()!;
-  if (publicData.slug !== slug) return { status: 'not_found' };
-  const published = publicData.published === true;
-  const quoteRequestsEnabled = publicData.quoteRequestsEnabled === true;
-  const tenant = {
-    slug,
-    ...(typeof publicData.name === 'string' && publicData.name.trim() ? { name: publicData.name.trim().slice(0, 100) } : {}),
-    ...(typeof publicData.tagline === 'string' && publicData.tagline.trim() ? { tagline: publicData.tagline.trim().slice(0, 180) } : {}),
-    ...(typeof publicData.brandColor === 'string' && /^#[0-9a-fA-F]{6}$/.test(publicData.brandColor) ? { brandColor: publicData.brandColor } : {}),
-    published,
-    quoteRequestsEnabled,
-    businessType: publicData.businessType === 'caps' ? 'caps' as const : 'cosmaker' as const,
-    demoWorkspace: atelierSnapshot.data()?.demoWorkspace === true,
-  };
-
-  return {
-    status: published ? 'available' : 'unpublished',
-    atelierId,
-    tenant,
-  };
+  return lookupPublicTenant(tenantSlug, async path => {
+    const snapshot = await adminDb.doc(path).get();
+    return snapshot.exists ? snapshot.data()! : null;
+  });
 }
 
 export const resolvePublicTenant = onCall(async (call) => {
   const lookup = await lookupTenant(call.data?.tenantSlug);
-  if (lookup.status !== 'available' || !lookup.tenant) return { status: lookup.status };
-  return { status: lookup.status, tenant: lookup.tenant };
+  return publicTenantResult(lookup);
 });
 
 function assertIntakeAvailable(lookup: TenantLookup) {

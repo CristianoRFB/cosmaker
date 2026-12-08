@@ -13,6 +13,6 @@ export async function requireWorkspaceAccess({identity,read,scope,expectedAtelie
   if (expectedAtelierId !== undefined && expectedAtelierId !== atelierId) deny();
   const [atelier,member] = await Promise.all([read('ateliers/'+atelierId),read('ateliers/'+atelierId+'/members/'+identity.uid)]);
   if (!record(atelier) || atelier.active !== true || !record(member) || member.active !== true) deny();
-  if (!['owner','admin'].includes(member.role) && !(Array.isArray(member.permissions) && member.permissions.includes(scope))) deny();
+  if (!['owner','admin'].includes(member.role) && !(Array.isArray(member.permissions) && (member.permissions.includes(scope) || (scope==='quotes:read'&&member.permissions.includes('quotes:write'))))) deny();
   return Object.freeze({atelierId,uid:identity.uid,role:typeof member.role==='string'?member.role:null,demoWorkspace:atelier.demoWorkspace===true});
 }

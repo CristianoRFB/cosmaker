@@ -25,7 +25,7 @@ function normalizedAddress(value){
   return v;
  }catch{unavailable();}
 }
-async function readBody(request){
+export async function readBody(request){
  if(request.method!=='POST')fail('METHOD_NOT_ALLOWED',405);
  if(!/^application\/json(?:\s*;\s*charset=utf-8)?$/i.test(request.headers.get('content-type')||''))fail('UNSUPPORTED_MEDIA_TYPE',415);
  if(request.headers.has('content-encoding')&&request.headers.get('content-encoding')!=='identity')fail('UNSUPPORTED_MEDIA_TYPE',415);
