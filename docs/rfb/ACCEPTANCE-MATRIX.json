@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
+  "target_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -180,6 +180,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual current CI API and logs",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "{\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          },
+          "previous_evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -190,18 +202,6 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
-          },
-          "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Jobs relevantes do CI atual inspecionados.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
           }
         },
         {
@@ -210,6 +210,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "CI regression logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "CI regression logs",
+            "expected": "Logs de falhas analisados e causas identificadas.",
+            "observed": "Initial workerd empty-body regression and wrong revoked HTTP expectation diagnosed and corrected; final 48/48 and 74/74.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          },
+          "previous_evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI regression logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -220,18 +232,6 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
-          },
-          "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Logs de falhas analisados e causas identificadas.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
           }
         },
         {
@@ -252,18 +252,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Lint sem erros.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -274,6 +262,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Lint sem erros.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -294,18 +294,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "TypeScript sem erros.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -316,6 +304,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "TypeScript sem erros.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -336,18 +336,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Build de produção concluído.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -358,6 +346,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Build de produção concluído.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -378,18 +378,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Testes unitários aprovados.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -400,6 +388,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Testes unitários aprovados.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -420,18 +420,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Testes de integração aprovados.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -442,6 +430,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Testes de integração aprovados.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -462,18 +462,6 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Testes de navegador aprovados.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -484,6 +472,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         },
         {
@@ -492,6 +492,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Source diff and actual CI logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Source diff and actual CI logs",
+            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+            "observed": "Preserved existing assertions; added 11 runtime cases across Node and workerd plus 2 fixed OAuth scope tests, explicit quota/format assertions; no tests removed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/commit/5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          },
+          "previous_evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "Source diff and CI logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -502,18 +514,6 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
-          },
-          "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
           }
         },
         {
@@ -522,18 +522,6 @@
           "mandatory": true,
           "status": "PASS",
           "previous_evidence": {
-            "sha": "788132c93856274779160e6c9b0306143692dcff",
-            "environment": "CI 47987089080; isolated Node/workerd/Firestore Emulator; synthetic providers",
-            "utc": "2026-12-08T04:34:57.6549666Z",
-            "procedure": "Six completed jobs and actual Spark logs",
-            "expected": "Regressões corrigidas e retestadas.",
-            "observed": "All six jobs success, 46/46 unit and 53/53 runtime.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47987089080",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab only.",
-            "next_action": "Revalidate S015 affected paths."
-          },
-          "evidence": {
             "sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
             "environment": "CI API and logs",
             "utc": "2026-12-08T04:49:42.1306534Z",
@@ -544,6 +532,18 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
             "limitations": "Laboratory only. Real provider, production, browser cutover and independent audit not certified.",
             "next_action": "Revalidate affected changes and release gates."
+          },
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Current CI API and logs",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Current CI API and logs",
+            "expected": "Regressões corrigidas e retestadas.",
+            "observed": "Current relevant CI jobs success.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
           }
         }
       ]
@@ -2977,121 +2977,316 @@
     {
       "id": "R011",
       "title": "ARMAZENAMENTO PRIVADO",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R011-C01",
           "description": "Upload legítimo concluído.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Upload legítimo concluído.",
+            "observed": "Receipt-bound reference and actual original photo callable create, chunk upload and complete persisted ready in both runtimes.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C02",
           "description": "Download reproduz bytes autorizados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Download reproduz bytes autorizados.",
+            "observed": "Full 10MiB PNG, small real JPEG/WebP and customer-visible production photo downloaded with identical bytes; verified authorized manager/client.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C03",
           "description": "SHA-256 integral idêntico.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "SHA-256 integral idêntico.",
+            "observed": "Per-chunk SHA-256 and full SHA-256 match actual original and reconstructed downloads.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C04",
           "description": "Referências de 10 MiB funcionam onde previstas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Referências de 10 MiB funcionam onde previstas.",
+            "observed": "Exactly 10485760-byte valid PNG through Firestore reservation, RTDB ten chunks and workerd/Node end-to-end.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C05",
           "description": "Limites superiores reais documentados e respeitados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Limites superiores reais documentados e respeitados.",
+            "observed": "10MiB maximum, 1MiB per chunk, ten indices, exact byte lengths, bounded RTDB JSON, 14-request Firestore transaction cap and observed 27 transport subrequests; production CPU/memory separate.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C06",
           "description": "Arquivo excessivo recusado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Arquivo excessivo recusado.",
+            "observed": "10MiB+1 rejected 413 and excess chunk byte rejected 413 before RTDB write.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C07",
           "description": "Formato/conteúdo inválido ou malicioso recusado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "NOT_RUN",
+          "reason": "Partial evidence: actual JPEG/WebP/PNG valid, HTML/mislabeled MIME and CRC-valid invalid PNG scanline rejected, PNG bounded zlib and Adam7, JPEG markers/WebP container. Full JPEG/WebP decode, metadata safety and malware-defense certification NOT_RUN. Stricter 8192px/25M pixels, 64MiB decoded PNG and no animation require compatibility review."
         },
         {
           "id": "R011-C08",
           "description": "Interrupção não gera ready.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Interrupção não gera ready.",
+            "observed": "Interrupted/missing chunk remains pending; download and completion denied before ready.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C09",
           "description": "Fragmento ausente impede conclusão/leitura indevida.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Fragmento ausente impede conclusão/leitura indevida.",
+            "observed": "Missing chunk prevents ready; deliberate deletion of ready photo chunk refuses subsequent download; no partial response.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C10",
           "description": "Corrupção detectada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Corrupção detectada.",
+            "observed": "Deliberate RTDB base64 corruption with original hash refused, pending metadata preserved.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C11",
           "description": "Manifestos protegidos contra sobrescrita.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Manifestos protegidos contra sobrescrita.",
+            "observed": "Conflicting hash reservation refused; no client write path, immutable Firestore manifest binding and RTDB null_etag CAS.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C12",
           "description": "Replay concorrente não corrompe dados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Replay concorrente não corrompe dados.",
+            "observed": "Concurrent same chunk and competing divergent manifest reservation, same replay accepted, conflicting bytes refused, stale writer after tombstone refused.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C13",
           "description": "Outro tenant recusado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Outro tenant recusado.",
+            "observed": "Wrong tenant and outsider/capability refused; direct raw RTDB without owner denied.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C14",
           "description": "Revogado não obtém novos downloads.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Revogado não obtém novos downloads.",
+            "observed": "Existing revoked identity returns 401; deactivated current member denied 403; wrong verified client denied.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C15",
           "description": "Sem URL pública permanente para arquivo privado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Sem URL pública permanente para arquivo privado.",
+            "observed": "Private authorized gateway, no permanent download capability or public storage URL; direct anonymous RTDB denied, attachment/no-store/nosniff headers.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C16",
           "description": "Limpeza de órfãos e retenção comprovadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "NOT_RUN",
+          "reason": "Technical cleanup proved: pending, discarding, unstarted metadata, expiry by exact authorized manager ID, tombstones and storage release, replay. Automatic discovery/scheduler, production retention policy for ready data, real cleanup/backup/restore NOT_RUN; TXT prohibits inventing legal retention."
         },
         {
           "id": "R011-C17",
           "description": "CPU, memória, tráfego e subrequests medidos.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "NOT_RUN",
+          "reason": "Actual 10485760 bytes; 13982070 JSON bytes download/complete; 27 transport subrequests. Node process CPU/RSS and local wall recorded; billed Worker isolate CPU/memory, real TLS/billing traffic/account usage NOT_RUN."
         },
         {
           "id": "R011-C18",
           "description": "Quota global/tenant aplicada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Quota global/tenant aplicada.",
+            "observed": "Actual tenant/global storage, daily and monthly traffic budgets rejected before bytes; UTC month rollover preserves storage/count, exact 3.2MB reservation on chunk; concurrent manifest quota counted once.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         },
         {
           "id": "R011-C19",
           "description": "Sem dados reais em teste destrutivo.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+            "environment": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "utc": "2026-12-08T05:25:59.8754465Z",
+            "procedure": "Actual isolated Firestore and RTDB Emulators, Node/pinned workerd, signed synthetic identity and App Check",
+            "expected": "Sem dados reais em teste destrutivo.",
+            "observed": "All synthetic data in demo-cosmaker; destructive corruption/deletion only isolated emulators.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47993934538/job/147232569308",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e GitHub Actions",
+            "limitations": "Scoped laboratory evidence only; real provider, full account quotas, Worker billed CPU and production/frontend cutover not certified.",
+            "next_action": "Revalidate affected changes, real provider and release gates."
+          }
         }
       ]
     },
@@ -4889,7 +5084,8 @@
     "S013 exact final CI 47985512484 6/6. S014 restricted administrative write candidate planned.",
     "S014 admin 9defb976b614a969d026168cce05ebe9e5adecb7, CI 47986424662 6/6, Spark 45/45 and 47/47; draft 40a6c5243d00ab3991d6b80ba83ab2791dfef854, CI 47986654360 {\"dogstar-spark-feasibility\":\"success\",\"dogstar-browser\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}, Spark 46/46 and 49/49; latest approval/order 788132c93856274779160e6c9b0306143692dcff, CI 47987089080: {\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"in_progress\"}, Spark 46/46 unit, 53/53 runtime. No accepted rounds, no production; R008 admin positive lab proof, R009 current approval candidate lab verified.",
     "S014 exact final CI 47987089080 6/6. S015 recovery and production transitions.",
-    "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected."
+    "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
+    "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-08T04:49:42.1306534Z"
+  "updated_at": "2026-12-08T05:25:59.8754465Z"
 }
