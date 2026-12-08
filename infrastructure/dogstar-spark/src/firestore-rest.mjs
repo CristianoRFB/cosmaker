@@ -28,7 +28,7 @@ export function encodeValue(v,depth=0){
 }
 function decodeFields(obj,depth=0){
   if(!plain(obj)||depth>MAX_DEPTH)fail('INVALID_RESPONSE');
-  return Object.fromEntries(Object.entries(obj).map(([k,v])=>{if(!field(k))fail('UNSUPPORTED_FIELD');return [k,decodeValue(v,depth+1)];}));
+  return Object.fromEntries(Object.entries(obj).map(([k,v])=>{if(!field(k)&&!(depth>0&&typeof k==='string'&&k.length<=128&&/^[a-z][a-z0-9_]*(?:[.:][a-z][a-z0-9_-]*)+$/.test(k)&&!k.split(/[.:]/).some(p=>['constructor','prototype','__proto__'].includes(p)||/^__.*__$/.test(p))))fail('UNSUPPORTED_FIELD');return [k,decodeValue(v,depth+1)];}));
 }
 export function decodeValue(v,depth=0){
   if(!plain(v)||Object.keys(v).length!==1||depth>MAX_DEPTH)fail('INVALID_RESPONSE');
