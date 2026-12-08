@@ -3,6 +3,7 @@
  */
 import {defaultProductionStages} from '../../../functions/src/orders/production-template.ts';
 import {IntakeFault} from './intake-guard.mjs';
+import {projectQuote,projectItem,projectResponse,projectReference,projectMeasurement} from './order-projection.mjs';
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
 const deny=()=>fail('PERMISSION_DENIED',403),invalid=()=>fail('INVALID_INPUT',400),closed=()=>fail('QUOTE_PRECONDITION',400);
@@ -27,9 +28,8 @@ export async function getDogstarClientQuote({firestore,identity,data}){
   const path=g.root+'/quotes/'+data.quoteId,q=await tx.read(path);quoteAccess(q,g,identity);
   if(!['sent','approved','rejected','expired'].includes(q.status))deny();
   const items=await tx.queryCollection(path+'/items'),responses=await tx.queryCollection(path+'/responses');
-  const quote={id:data.quoteId};
-  for(const key of ['atelierId','requestId','clientId','email','status','materialsCost','laborCost','otherCost','urgencyFee','shipping','discount','subtotal','total','depositPercentage','depositAmount','validUntil','expectedStartDate','expectedCompletionDate','createdAt','updatedAt','sentAt','approvedAt','rejectedAt','clientComment','approvedSnapshot'])if(Object.hasOwn(q,key))quote[key]=q[key];
-  return {quote,items:items.map(x=>({id:x.id,...x.data})),responses:responses.map(x=>({id:x.id,...x.data}))};
+  // ID is derived from the path, never a stored spoofed id; nested fields explicitly projected.
+  return {quote:{...projectQuote(q),id:data.quoteId},items:items.map(x=>({...projectItem(x.data),id:x.id})),responses:responses.map(x=>({...projectResponse(x.data),id:x.id}))};
  }})).result;
 }
 export async function respondDogstarQuote({firestore,identity,data,clock}){
@@ -90,12 +90,12 @@ export async function respondDogstarQuote({firestore,identity,data,clock}){
    const initialStatus=payment?'waiting_deposit':'confirmed';
    tx.create(orderPath,{quoteId,requestId:q.requestId,clientId,clientUserId:identity.uid,clientName:typeof request.name==='string'?request.name:'Cliente',email:identity.email,character:request.character,franchise:request.franchise,category:request.category,description:request.description,status:initialStatus,priority:request.urgency==='urgent'?'high':'normal',progress:0,amountPaid:0,amountRemaining:q.total,expectedDeliveryDate:request.desiredDeliveryDate,approvedQuoteSnapshot:snapshot},['createdAt','updatedAt']);
    for(const i of items){
-    const approved={...i.data,snapshotAt:now};
+    const approved={...projectItem(i.data),snapshotAt:now};
     tx.create(path+'/approvedItems/'+i.id,approved);
     tx.create(orderPath+'/items/'+i.id,{...approved,sourceQuoteItemId:i.id});
    }
-   for(const r of references){const {createdAt,...value}=r.data;tx.create(orderPath+'/files/'+r.id,{...value,source:'quote_request'},['createdAt']);}
-   for(const m of measurements){const {capturedAt,...value}=m.data;tx.create(orderPath+'/measurementSnapshot/'+m.id,{...value,sourceProfileId:measurementProfile.id,sourceMeasurementId:m.id,profileName:measurementProfile.data.name??null},['capturedAt']);}
+   for(const r of references){const {createdAt,...value}=projectReference(r.data);if(value.storagePath!==requestPath+'/references/'+r.id)closed();tx.create(orderPath+'/files/'+r.id,{...value,source:'quote_request'},['createdAt']);}
+   for(const m of measurements){const value=projectMeasurement(m.data);tx.create(orderPath+'/measurementSnapshot/'+m.id,{...value,sourceProfileId:measurementProfile.id,sourceMeasurementId:m.id,profileName:measurementProfile.data.name??null},['capturedAt']);}
    if(payment)tx.create(payment,{type:'deposit',amount:q.depositAmount,method:null,status:'pending',gateway:null,gatewayPaymentId:null},['createdAt','updatedAt']);
    for(const stage of stages)tx.create(orderPath+'/productionStages/'+stage.id,{...stage,atelierId:g.target,orderId:quoteId,status:'pending',progress:0},['createdAt','updatedAt']);
    tx.create(history,{status:initialStatus,actorId:identity.uid,source:'quote_approved'},['createdAt']);

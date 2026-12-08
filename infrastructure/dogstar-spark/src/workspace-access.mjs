@@ -19,6 +19,6 @@ export async function requireWorkspaceAccess({identity,read,scope,expectedAtelie
   if(typeof scope!=='string'||! /^[a-z]+:[a-z]+$/.test(scope))deny();
   const membership=await requireWorkspaceMembership({identity,read,expectedAtelierId});
   const {permissions,...grant}=membership;
-  if(!['owner','admin'].includes(grant.role)&&!permissions.includes(scope)&&!(scope==='quotes:read'&&permissions.includes('quotes:write')))deny();
+  if(!['owner','admin'].includes(grant.role)&&!permissions.includes(scope)&&!(scope==='quotes:read'&&permissions.includes('quotes:write'))&&!(scope==='orders:read'&&permissions.includes('orders:manage'))&&!(scope==='payments:write'&&permissions.includes('finance:write')))deny();
   return Object.freeze(grant);
 }

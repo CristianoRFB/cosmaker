@@ -9,10 +9,11 @@ import {CommercialContextFault,projectTenantCommercialContext,projectTenantFeatu
 import {updateDogstarCommercialState} from './commercial-admin.mjs';
 import {createDogstarQuoteDraft,publishDogstarQuote} from './quote-draft.mjs';
 import {getDogstarClientQuote,respondDogstarQuote} from './quote-response.mjs';
+import {recoverDogstarOrder,expireDogstarQuote} from './order-recovery.mjs';
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote']);
-const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote']);
+const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote']);
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
@@ -117,7 +118,7 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
  return Object.freeze({async fetch(request){
@@ -126,6 +127,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(url.origin!==origin||(callerOrigin!==null&&callerOrigin!==origin))deny();
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
+   if(['recoverApprovedOrder','expireQuote'].includes(op)&&recoveryEnabled!==true)fail('NOT_FOUND',404);
    if(['getClientQuote','respondToQuote'].includes(op)&&approvalEnabled!==true)fail('NOT_FOUND',404);
    if(['createQuoteDraft','publishQuote'].includes(op)&&quotesEnabled!==true)fail('NOT_FOUND',404);
    if(op==='updatePlatformTenantCommercialState'&&adminEnabled!==true)fail('NOT_FOUND',404);
@@ -141,6 +143,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(privateOperations.has(op)){
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
+    if(op==='recoverApprovedOrder'||op==='expireQuote')return result(await (op==='recoverApprovedOrder'?recoverDogstarOrder:expireDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='getClientQuote'||op==='respondToQuote')return result(await (op==='getClientQuote'?getDogstarClientQuote:respondDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='createQuoteDraft'||op==='publishQuote')return result(await (op==='createQuoteDraft'?createDogstarQuoteDraft:publishDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='updatePlatformTenantCommercialState')return result(await updateDogstarCommercialState({firestore,identity:user,data,clock}));
