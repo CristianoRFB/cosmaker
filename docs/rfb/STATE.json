@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S009_LAB_VERIFIED_RELEASE_BLOCKED",
+  "phase": "S010_BEFORE_WRITE",
   "source_local_sha": "7190595",
   "source_remote_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
   "verified_source_tree": "501a5b21f3e43c0868836d753a467c0cccd99c57",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S009-app-check-workerd",
+  "slice": "S010-transactional-intake-guard",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -60,9 +60,9 @@
     "Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan",
     "Official entry absent; shared Worker reserved; release blocked"
   ],
-  "next_action": "Port existing intake rate/idempotency transaction to Worker with trusted address, HMAC salt, payload bound, App Check and tenant checks; test concurrency in emulator/workerd. Confirm full CI and real IAM/App Check configuration before activation.",
-  "updated_at": "2026-12-08T02:39:37.0507194Z",
-  "ci_run": 47972344415,
+  "next_action": "Implement isolated intake guard; preserve 5/10 min, SHA256 submission key, same-transaction tenant/replay/rate/domain effect; bounded body before attestation; trusted ingress address only; no production endpoint. Test adversarial concurrency. S011 full business operation follows.",
+  "updated_at": "2026-12-08",
+  "ci_run": 47972795390,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -79,7 +79,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+  "last_verified_sha": "46d54d45ed9704523b1e7912b650de9d1a1b12ed",
   "last_failure": {
     "run": 47971151246,
     "job": 147157285755,

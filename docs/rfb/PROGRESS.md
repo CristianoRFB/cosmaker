@@ -1,3 +1,7 @@
+## S010 BEFORE_WRITE
+
+Baseline 46d54d45ed9704523b1e7912b650de9d1a1b12ed; CI 47972795390 6/6. Original TXT R006/R007 read; existing Functions contract inspected. Structural read gate READ_RECEIPTS_COMPLETE using prior exact-SHA same-scope receipts; no claim of fresh full reading. Compare alternatives: in-memory limiter rejected (isolate-local), standalone counter rejected (quota and business write could diverge), transaction chosen (same commit and replay). No production route, no secret, no billing. AV-03/04/05/06/14/17/19. Rollback: revert candidate slice. Sources: https://firebase.google.com/docs/firestore/transaction-data-contention ; https://firebase.google.com/docs/app-check/custom-resource-backend ; https://developers.cloudflare.com/fundamentals/reference/http-headers/ .
+
 # S008/S009 checkpoint — 2026-12-07 BRT / 2026-12-08 UTC
 
 Code candidate d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. [PR #38](https://github.com/CristianoRFB/cosmaker/pull/38). CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15.
