@@ -1,3 +1,7 @@
+## S010 guard SLICE_COMMITTED
+
+Source e83099de8816d8588e3ba75d309ead3e86ba6661; same transaction rate/replay/tenant/domain stage, HMAC, body limit and App Check; unit tests written, CI pending. No production route. Next real emulator/workerd tests.
+
 ## S010 BEFORE_WRITE
 
 Baseline 46d54d45ed9704523b1e7912b650de9d1a1b12ed; CI 47972795390 6/6. Original TXT R006/R007 read; existing Functions contract inspected. Structural read gate READ_RECEIPTS_COMPLETE using prior exact-SHA same-scope receipts; no claim of fresh full reading. Compare alternatives: in-memory limiter rejected (isolate-local), standalone counter rejected (quota and business write could diverge), transaction chosen (same commit and replay). No production route, no secret, no billing. AV-03/04/05/06/14/17/19. Rollback: revert candidate slice. Sources: https://firebase.google.com/docs/firestore/transaction-data-contention ; https://firebase.google.com/docs/app-check/custom-resource-backend ; https://developers.cloudflare.com/fundamentals/reference/http-headers/ .
