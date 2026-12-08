@@ -89,7 +89,7 @@ export async function updateProductionStage(input: {
 }
 
 export async function respondToProductionApproval(input: {
-  atelierId: string; orderId: string; approvalId: string; decision: 'approved' | 'changes_requested'; comment: string;
+  atelierId: string; orderId: string; approvalId: string; decision: 'approved' | 'changes_requested'; comment: string;photoId?:string;photoSha256?:string;
 }) {
   const { functions } = requireFirebase();
   if(dogstarWorkflowEnabled(input.atelierId))return withDogstarWorkflow(input.atelierId,g=>g.respondToProductionApproval(input));

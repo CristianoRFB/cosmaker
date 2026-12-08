@@ -48,6 +48,7 @@ export interface ProductionApproval {
   respondedAt?: unknown;
   responseComment?: string;
   respondedBy?: string;
+  reviewPhotos?: Array<{photoId:string;sha256:string}>;
 }
 
 export type ProductionStageAction = 'start' | 'progress' | 'complete' | 'block';

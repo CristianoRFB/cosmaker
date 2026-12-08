@@ -187,10 +187,10 @@ const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture
 const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
 const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
-async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null}={}){
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
- const r=mode==='node'?await (loseCommit?labGateway(jwk,cert,{loseCommit:true,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const r=mode==='node'?await (loseCommit||privateApprovalRequired?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
 async function seedManagers(f){
@@ -652,12 +652,12 @@ async function newReference(mode,f,tenant,bytes,contentType='image/png'){
  const saved=out.body.result,ref=saved.references[0],parent=saved.requestId;
  return {kind:'reference',tenant,parent,file:ref.uploadId,secret:input.submissionKey,metadata:ref.storagePath,manifest:f.root+'/privateFileManifests/'+ref.uploadId};
 }
-async function fileRequest(mode,s,action,{token=null,secret=s.secret,app=tok,bytes,hash,size,index,quotaMode='',expire=false,shortTtl=false,filesEnabled=true}={}){
+async function fileRequest(mode,s,action,{token=null,secret=s.secret,app=tok,bytes,hash,size,index,quotaMode='',expire=false,shortTtl=false,filesEnabled=true,privateApprovalRequired=false}={}){
  const url='http://localhost/api/files/'+s.kind+'/'+s.tenant+'/'+s.parent+'/'+s.file+'/'+action+(index===undefined?'':'/'+index);
  const method=action==='chunk'?'PUT':['status','download','client-download'].includes(action)?'GET':'POST';
- const headers={...(token?{authorization:'Bearer '+token}:{}),...(secret?{'x-submission-key':secret}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(hash?{'x-file-sha256':hash}:{}),...(size!==undefined?{'x-file-size':String(size)}:{}),...(bytes?{'content-type':'application/octet-stream'}:{}),...(quotaMode?{'x-lab-quota':quotaMode}:{}),...(expire?{'x-lab-expire':'1'}:{}),...(shortTtl?{'x-lab-short-ttl':'1'}:{})};
+ const headers={...(token?{authorization:'Bearer '+token}:{}),...(secret?{'x-submission-key':secret}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(hash?{'x-file-sha256':hash}:{}),...(size!==undefined?{'x-file-size':String(size)}:{}),...(bytes?{'content-type':'application/octet-stream'}:{}),...(quotaMode?{'x-lab-quota':quotaMode}:{}),...(expire?{'x-lab-expire':'1'}:{}),...(shortTtl?{'x-lab-short-ttl':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{})};
  const init={method,headers,...(bytes?{body:bytes}:{})};
- return mode==='node'?labGateway(jwk,cert,{clock:()=>now,quotaMode,fileOffset:expire?2000:0,shortTtl,filesEnabled}).fetch(new Request(url,init)):mf.dispatchFetch(url,init);
+ return mode==='node'?labGateway(jwk,cert,{clock:()=>now,quotaMode,fileOffset:expire?2000:0,shortTtl,filesEnabled,privateApprovalRequired}).fetch(new Request(url,init)):mf.dispatchFetch(url,init);
 }
 async function fileJson(mode,s,action,opts){const r=await fileRequest(mode,s,action,opts);return {status:r.status,body:await r.json()};}
 const beginFile=(mode,s,b,extra={})=>fileJson(mode,s,'begin',{hash:fileHash(b),size:b.length,...extra});
@@ -1126,5 +1126,39 @@ for(const mode of ['node','workerd']){
   const second=await gatewaySend(mode,op,{...scope,afterId:first.body.result.nextCursor},managerAuth);assert.equal(second.status,200,JSON.stringify(second));
   assert.deepEqual([...first.body.result.rows,...second.body.result.rows].map(x=>x.id),[...ids,orderId]);assert.equal(second.body.result.nextCursor,null);
   assert.equal((await gatewaySend(mode,op,{...scope,afterId:key()},managerAuth)).status,403);
+ });
+}
+
+for(const mode of ['node','workerd']){
+ test(mode+': strict production approval requires actual verified private download receipt and immutable photo hash',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant,orderId},root=f.root+'/orders/'+orderId,strict={...managerAuth,privateApprovalRequired:true};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const stage=(stageId,action)=>gatewaySend(mode,'updateProductionStage',{...scope,stageId,action},strict);
+  for(const sid of ['stage-start','stage-modeling','stage-production']){assert.equal((await stage(sid,'start')).status,200);assert.equal((await stage(sid,'complete')).status,200);}
+  assert.equal((await stage('stage-fitting','start')).status,200);
+  await put(root+'/photos/synthetic-ready',{atelierId:tenant,orderId,stageId:'stage-fitting',visibleToClient:true,uploadStatus:'ready'});
+  assert.equal((await stage('stage-fitting','complete')).status,400);
+  const bytes=syntheticPng(),photoId=key();
+  const reserved=await gatewaySend(mode,'createProductionPhotoUpload',{...scope,stageId:'stage-fitting',uploadId:photoId,originalName:'review.png',contentType:'image/png',caption:'Synthetic review',visibleToClient:true},strict);assert.equal(reserved.status,200,JSON.stringify(reserved));
+  const s={kind:'photo',tenant,parent:orderId,file:photoId,secret:null,metadata:root+'/photos/'+photoId,manifest:f.root+'/privateFileManifests/'+photoId};
+  assert.equal((await beginFile(mode,s,bytes,fileManager)).status,200);
+  assert.equal((await uploadChunk(mode,s,bytes,0,fileManager)).status,200);
+  assert.equal((await fileJson(mode,s,'complete',fileManager)).status,200);
+  const completed=await stage('stage-fitting','complete');assert.equal(completed.status,200,JSON.stringify(completed));
+  const approvalId=(await read(root+'/productionStages/stage-fitting')).pendingApprovalId,ap=root+'/approvals/'+approvalId,hash=fileHash(bytes);
+  assert.deepEqual((await read(ap)).reviewPhotos,[{photoId,sha256:hash}]);
+  const input={...scope,approvalId,decision:'approved',comment:'OK',photoId,photoSha256:hash},client={...clientAuth,privateApprovalRequired:true};
+  assert.equal((await gatewaySend(mode,'respondToProductionApproval',input,client)).status,400);
+  assert.equal((await gatewaySend(mode,'respondToProductionApproval',{...scope,approvalId,decision:'approved',comment:'OK'},client)).status,400);
+  const downloaded=await fileRequest(mode,s,'client-download',{...fileClient,privateApprovalRequired:true});assert.equal(downloaded.status,200);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),bytes);
+  const proof=await read(ap+'/reviewReceipts/'+photoId);assert.equal(proof.actorId,'synthetic-client');assert.equal(proof.sha256,hash);
+  assert.equal((await gatewaySend(mode,'respondToProductionApproval',{...input,photoSha256:'0'.repeat(64)},client)).status,400);
+  await put(s.metadata,{visibleToClient:false});assert.equal((await gatewaySend(mode,'respondToProductionApproval',input,client)).status,400);
+  await put(s.metadata,{visibleToClient:true});await put(ap+'/reviewReceipts/'+photoId,{reviewedMs:1});assert.equal((await gatewaySend(mode,'respondToProductionApproval',input,client)).status,400);
+  assert.equal((await fileRequest(mode,s,'client-download',{...fileClient,privateApprovalRequired:true})).status,200);
+  const accepted=await gatewaySend(mode,'respondToProductionApproval',input,client);assert.equal(accepted.status,200,JSON.stringify(accepted));
+  assert.equal((await read(ap)).reviewedPhotoId,photoId);assert.equal((await read(ap)).reviewedPhotoSha256,hash);
+  assert.deepEqual((await gatewaySend(mode,'respondToProductionApproval',input,client)).body,accepted.body);
+  assert.equal((await read(root+'/productionStages/stage-fitting')).status,'completed');
  });
 }

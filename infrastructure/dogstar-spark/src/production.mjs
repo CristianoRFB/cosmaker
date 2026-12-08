@@ -1,6 +1,7 @@
 /** Candidate production operations; no real payment or upload provider is invoked. */
 import {defaultProductionStages,calculateWeightedProductionProgress,orderStatusForStage} from '../../../functions/src/orders/production-template.ts';
 import {authorizeDogstarManager,authorizeDogstarClient,id,fail,invalid,closed,deny,exact,email} from './order-access.mjs';
+import {privateApprovalPhoto} from './private-files.mjs';
 import {pick,approvedSnapshot,projectItem} from './order-projection.mjs';
 const uuid=()=>crypto.randomUUID();
 const activeOrderStatuses=new Set(['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','ready_to_ship','paused']);
@@ -44,7 +45,7 @@ export async function confirmDogstarDeposit({firestore,identity,data,clock}){
   return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:false};
  }})).result;
 }
-export async function updateDogstarProductionStage({firestore,identity,data,clock}){
+export async function updateDogstarProductionStage({firestore,identity,data,clock,privateApprovalRequired=false}){
  exact(data,['atelierId','orderId','stageId','action','progress','note']);const {orderId,stageId,action}=data;
  if(!id(orderId)||!id(stageId)||!['start','progress','complete','block'].includes(action))invalid();
  const note=typeof data.note==='string'?data.note.trim():'',progress=data.progress===undefined?undefined:Number(data.progress);
@@ -61,15 +62,20 @@ export async function updateDogstarProductionStage({firestore,identity,data,cloc
   if(action==='progress'&&progress<current.progress)closed();
   if(action==='progress'&&progress===current.progress&&(!note||note===current.notes))return {orderId,stageId,status:order.status,progress:order.progress};
   const now=stamp(clock);
-  let stageStatus=current.status,stageProgress=current.progress,orderStatus=order.status,approvalId=null,approvalPath,event,notification;
+  let stageStatus=current.status,stageProgress=current.progress,orderStatus=order.status,approvalId=null,approvalPath,event,notification,reviewPhotos;
   if(action==='start'){stageStatus='in_progress';orderStatus=orderStatusForStage(stageId,'start');}
   if(action==='progress')stageProgress=progress;
   if(action==='block'){stageStatus='blocked';orderStatus='paused';}
   if(action==='complete'){
    stageProgress=100;
    if(current.requiresClientApproval===true){
-    const photos=await tx.queryCollection(path+'/photos',{filters:[{fieldPath:'stageId',value:stageId},{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}],limit:1,truncate:true});
-    if(!photos.length||photos[0].data.atelierId!==g.target||photos[0].data.orderId!==orderId)closed();
+    const photos=await tx.queryCollection(path+'/photos',{filters:[{fieldPath:'stageId',value:stageId},{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}],limit:privateApprovalRequired?50:1,truncate:!privateApprovalRequired});
+    if(!photos.length||photos.some(x=>x.data.atelierId!==g.target||x.data.orderId!==orderId))closed();
+    if(privateApprovalRequired){
+     const manifests=await tx.readMany(photos.map(x=>g.root+'/privateFileManifests/'+x.id));
+     reviewPhotos=photos.map((x,i)=>privateApprovalPhoto(x.data,manifests[i],{tenant:g.target,orderId,stageId,photoId:x.id})).filter(Boolean);
+     if(!reviewPhotos.length)closed();
+    }
     if(current.pendingApprovalId)closed();
     stageStatus='waiting_approval';approvalId=uuid();approvalPath=path+'/approvals/'+approvalId;event=approvalPath+'/events/'+uuid();
     if(id(order.clientUserId))notification=g.root+'/notifications/'+uuid();
@@ -79,7 +85,7 @@ export async function updateDogstarProductionStage({firestore,identity,data,cloc
   await tx.readMany([update,history,audit,...(approvalPath?[approvalPath,event]:[]),...(notification?[notification]:[])]);
   const resultProgress=weighted(stages,stageId,stageProgress);
   if(approvalPath){
-   tx.create(approvalPath,{atelierId:g.target,orderId,stageId,stageName:current.name,clientId:order.clientId??null,status:'pending',requestedBy:identity.uid,requestedAt:now,comment:note||null});
+   tx.create(approvalPath,{atelierId:g.target,orderId,stageId,stageName:current.name,clientId:order.clientId??null,status:'pending',requestedBy:identity.uid,requestedAt:now,comment:note||null,...(reviewPhotos?{reviewPhotos}:{})});
    tx.create(event,{actorId:identity.uid,action:'requested',comment:note||null,createdAt:now});
    if(notification)tx.create(notification,{userId:order.clientUserId,type:'approval_required',title:'Aprovação de etapa necessária',message:'A etapa '+current.name+' do projeto '+String(order.character)+' aguarda sua aprovação.',orderId,createdAt:now,read:false});
   }
@@ -91,22 +97,30 @@ export async function updateDogstarProductionStage({firestore,identity,data,cloc
   return {orderId,stageId,status:orderStatus,progress:resultProgress};
  }})).result;
 }
-export async function respondDogstarProductionApproval({firestore,identity,data,clock}){
- exact(data,['atelierId','orderId','approvalId','decision','comment']);const {orderId,approvalId,decision}=data;
+export async function respondDogstarProductionApproval({firestore,identity,data,clock,privateApprovalRequired=false,reviewClock=clock,reviewMaxAgeMs}){
+ exact(data,['atelierId','orderId','approvalId','decision','comment','photoId','photoSha256']);const {orderId,approvalId,decision,photoId,photoSha256}=data;
+ if(privateApprovalRequired&&(!id(photoId)||typeof photoSha256!=='string'||! /^[a-f0-9]{64}$/.test(photoSha256)))invalid();
+ if(!privateApprovalRequired&&(photoId!==undefined||photoSha256!==undefined))fail('UNAVAILABLE',503);
  if(!id(orderId)||!id(approvalId)||!['approved','changes_requested'].includes(decision))invalid();
  const comment=typeof data.comment==='string'?data.comment.trim():'';if(comment.length>1000||(decision==='changes_requested'&&comment.length<5))invalid();
  return (await firestore().transaction({authorize:tx=>authorizeDogstarClient(tx,identity,data.atelierId),execute:async(tx,g)=>{
   const {path,order}=await clientOrder(tx,g,identity,orderId);
   const ap=path+'/approvals/'+approvalId,approval=await tx.read(ap);if(!approval)fail('NOT_FOUND',404);
   if(approval.atelierId!==g.target||approval.orderId!==orderId||approval.clientId!==order.clientId||!id(approval.stageId))deny();
-  if(approval.status===decision&&approval.respondedBy===identity.uid&&approval.responseComment===(comment||null))return {orderId,approvalId,status:decision,progress:order.progress};
+  if(approval.status===decision&&approval.respondedBy===identity.uid&&approval.responseComment===(comment||null)&&(!privateApprovalRequired||(approval.reviewedPhotoId===photoId&&approval.reviewedPhotoSha256===photoSha256)))return {orderId,approvalId,status:decision,progress:order.progress};
   if(approval.status!=='pending'||!activeOrderStatuses.has(order.status))closed();
   const stageId=approval.stageId,sp=path+'/productionStages/'+stageId,stages=await stagesOf(tx,path,g.target,orderId),current=stages.find(s=>s.id===stageId);
   if(!current||current.status!=='waiting_approval'||current.pendingApprovalId!==approvalId)closed();
+  if(privateApprovalRequired){
+   if(!Array.isArray(approval.reviewPhotos)||!approval.reviewPhotos.some(x=>x.photoId===photoId&&x.sha256===photoSha256))closed();
+   const [metadata,manifest,receipt]=await tx.readMany([path+'/photos/'+photoId,g.root+'/privateFileManifests/'+photoId,ap+'/reviewReceipts/'+photoId]);
+   const eligible=privateApprovalPhoto(metadata,manifest,{tenant:g.target,orderId,stageId,photoId}),nowMs=reviewClock();
+   if(!eligible||eligible.sha256!==photoSha256||receipt?.actorId!==identity.uid||receipt.approvalId!==approvalId||receipt.photoId!==photoId||receipt.sha256!==photoSha256||!Number.isSafeInteger(receipt.reviewedMs)||!Number.isSafeInteger(nowMs)||!Number.isSafeInteger(reviewMaxAgeMs)||reviewMaxAgeMs<1||receipt.reviewedMs>nowMs||nowMs-receipt.reviewedMs>reviewMaxAgeMs)closed();
+  }
   const now=stamp(clock),accepted=decision==='approved',stageStatus=accepted?'completed':'in_progress',stageProgress=accepted?100:50,orderStatus=accepted?order.status:'adjustments',progress=weighted(stages,stageId,stageProgress);
   const event=ap+'/events/'+uuid(),history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid();await tx.readMany([event,history,audit]);
-  tx.update(ap,{status:decision,respondedBy:identity.uid,responseComment:comment||null,respondedAt:now});
-  tx.create(event,{actorId:identity.uid,action:decision,comment:comment||null,createdAt:now});
+  tx.update(ap,{status:decision,respondedBy:identity.uid,responseComment:comment||null,respondedAt:now,...(privateApprovalRequired?{reviewedPhotoId:photoId,reviewedPhotoSha256:photoSha256}:{})});
+  tx.create(event,{actorId:identity.uid,action:decision,comment:comment||null,createdAt:now,...(privateApprovalRequired?{photoId,photoSha256}:{})});
   tx.update(sp,{status:stageStatus,progress:stageProgress,pendingApprovalId:null,...(accepted?{completedAt:now}:{notes:comment}),updatedAt:now});
   tx.update(path,{status:orderStatus,progress,updatedAt:now});
   tx.create(history,{status:orderStatus,actorId:identity.uid,source:accepted?'client_approved_production_stage':'client_requested_production_adjustment',createdAt:now});
@@ -161,7 +175,9 @@ async function getDogstarOrderRecord({firestore,identity,data},management){
   }).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id));
   const approvalRows=approvals.map(({id:approvalId,data:a})=>{
    if(a.atelierId!==g.target||a.orderId!==data.orderId||a.clientId!==order.clientId||!knownStages.has(a.stageId))closed();
-   return {...pick(a,['stageId','stageName','clientId','status','requestedAt','respondedAt','responseComment',...(management?['respondedBy']:[])]),id:approvalId,...scope};
+   const reviewPhotos=a.reviewPhotos;
+   if(reviewPhotos!==undefined&&(!Array.isArray(reviewPhotos)||reviewPhotos.length<1||reviewPhotos.length>50||reviewPhotos.some(x=>!id(x?.photoId)||typeof x.sha256!=='string'||! /^[a-f0-9]{64}$/.test(x.sha256))||new Set(reviewPhotos.map(x=>x.photoId)).size!==reviewPhotos.length))closed();
+   return {...pick(a,['stageId','stageName','clientId','status','requestedAt','respondedAt','responseComment',...(management?['respondedBy']:[])]),id:approvalId,...scope,...(reviewPhotos?{reviewPhotos:reviewPhotos.map(x=>({photoId:x.photoId,sha256:x.sha256}))}:{})};
   }).sort((a,b)=>Number(a.requestedAt)-Number(b.requestedAt)||a.id.localeCompare(b.id));
   const fileRows=files.map(({id:fileId,data:f})=>{
    if(f.storagePath!==g.root+'/quoteRequests/'+order.requestId+'/references/'+fileId)closed();

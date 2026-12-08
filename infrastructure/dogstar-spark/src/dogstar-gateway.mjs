@@ -139,8 +139,9 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,privateApprovalRequired=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
+ if(privateApprovalRequired===true&&(!filesEnabled||!productionEnabled||!Number.isSafeInteger(fileLimits?.receiptMaxAgeMs)||fileLimits.receiptMaxAgeMs<1||fileLimits.receiptMaxAgeMs>604800000))throw Error('Invalid private approval configuration');
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
  return Object.freeze({async fetch(request){
   try{
@@ -148,7 +149,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(url.origin!==origin||(callerOrigin!==null&&callerOrigin!==origin))deny();
    if(url.pathname.startsWith('/api/files/')){
     if(filesEnabled!==true)fail('NOT_FOUND',404);
-    return await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,clock:fileClock??clock}).fetch(request);
+    return await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,privateApprovalRequired,clock:fileClock??clock}).fetch(request);
    }
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
@@ -185,7 +186,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     if(!id(target)||!id(parent)||!id(file))invalid();
     const h=new Headers();
     for(const k of ['authorization','x-firebase-appcheck','x-submission-key'])if(request.headers.has(k))h.set(k,request.headers.get(k));
-    const r=await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,clock:fileClock??clock}).fetch(new Request(origin+'/api/files/'+(photo?'photo':'reference')+'/'+target+'/'+parent+'/'+file+'/'+(discard?'discard':'complete'),{method:'POST',headers:h}));
+    const r=await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,privateApprovalRequired,clock:fileClock??clock}).fetch(new Request(origin+'/api/files/'+(photo?'photo':'reference')+'/'+target+'/'+parent+'/'+file+'/'+(discard?'discard':'complete'),{method:'POST',headers:h}));
     const saved=await r.json();
     if(discard){if(saved.status!=='discarded')fail('FILE_STATE_CONFLICT',409);return result({discarded:true});}
     if(saved.status!=='ready')fail('FILE_STATE_CONFLICT',409);
@@ -201,8 +202,8 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     if(messagingOperations.has(op))return result(await dogstarMessaging({firestore,identity:user,data,op,clock}));
     if(op==='createProductionPhotoUpload')return result(await createDogstarProductionPhoto({firestore,identity:user,data,limits:fileLimits,clock:fileClock??clock}));
     if(op==='confirmOrderDeposit')return result(await confirmDogstarDeposit({firestore,identity:user,data,clock}));
-    if(op==='updateProductionStage')return result(await updateDogstarProductionStage({firestore,identity:user,data,clock}));
-    if(op==='respondToProductionApproval')return result(await respondDogstarProductionApproval({firestore,identity:user,data,clock}));
+    if(op==='updateProductionStage')return result(await updateDogstarProductionStage({firestore,identity:user,data,clock,privateApprovalRequired}));
+    if(op==='respondToProductionApproval')return result(await respondDogstarProductionApproval({firestore,identity:user,data,clock,privateApprovalRequired,reviewClock:fileClock??clock,reviewMaxAgeMs:fileLimits?.receiptMaxAgeMs}));
     if(op==='getManagementOrderRecord')return result(await getDogstarManagementOrderRecord({firestore,identity:user,data,clock}));
     if(op==='getClientOrderRecord')return result(await getDogstarClientOrderRecord({firestore,identity:user,data,clock}));
     if(op==='getClientOrderTracking')return result(await getDogstarOrderTracking({firestore,identity:user,data,clock}));

@@ -29,14 +29,15 @@ export function ClientProductionApprovals({ record, reload }: { record: OrderRec
   async function respond(approvalId: string, decision: 'approved' | 'changes_requested') {
     const comment = comments[approvalId] ?? '';
     const approval=record.approvals.find(a=>a.id===approvalId&&a.status==='pending');
-    if(privateMode&&(!approval||!record.productionPhotos.some(p=>p.stageId===approval.stageId&&p.visibleToClient&&p.uploadStatus==='ready'&&verified[verifiedKey(p.id,p.sha256)]))){toast('Confirme o acesso à foto privada antes de responder.','error');return;}
+    const reviewed=approval&&record.productionPhotos.find(p=>p.stageId===approval.stageId&&p.visibleToClient&&p.uploadStatus==='ready'&&p.sha256&&approval.reviewPhotos?.some(x=>x.photoId===p.id&&x.sha256===p.sha256)&&verified[verifiedKey(p.id,p.sha256)]);
+    if(privateMode&&!reviewed){toast('Confirme a foto privada vinculada à aprovação antes de responder.','error');return;}
     if (decision === 'changes_requested' && comment.trim().length < 5) {
       toast('Descreva o ajuste desejado para a equipe.', 'error');
       return;
     }
     setBusyId(approvalId);
     try {
-      await respondToProductionApproval({ atelierId: record.order.atelierId, orderId: record.order.id, approvalId, decision, comment });
+      await respondToProductionApproval({ atelierId: record.order.atelierId, orderId: record.order.id, approvalId, decision, comment,...(privateMode&&reviewed?{photoId:reviewed.id,photoSha256:reviewed.sha256}:{}) });
       toast(decision === 'approved' ? 'Etapa aprovada. A equipe já pode continuar.' : 'Ajuste solicitado e registrado no histórico.', 'success');
       await reload();
     } catch (error) {
@@ -48,8 +49,8 @@ export function ClientProductionApprovals({ record, reload }: { record: OrderRec
     <CardHeader><CardTitle className="flex items-center gap-2"><MessageSquareText className="text-fuchsia-700" size={19} />Sua aprovação é necessária</CardTitle><p className="text-sm text-slate-600">Revise as fotos e aprove ou descreva o ajuste solicitado. Sua resposta ficará registrada no pedido.</p></CardHeader>
     <CardContent className="grid gap-4">
       {pending.map((approval) => {
-        const photos = record.productionPhotos.filter((photo) => photo.stageId === approval.stageId && photo.visibleToClient && photo.uploadStatus === 'ready');
-        const canReview=!privateMode?photos.length>0:photos.some(p=>verified[verifiedKey(p.id,p.sha256)]);
+        const photos = record.productionPhotos.filter((photo) => photo.stageId === approval.stageId && photo.visibleToClient && photo.uploadStatus === 'ready'&&(!privateMode||approval.reviewPhotos?.some(x=>x.photoId===photo.id&&x.sha256===photo.sha256)));
+        const canReview=!privateMode?photos.length>0:photos.some(p=>p.sha256&&verified[verifiedKey(p.id,p.sha256)]);
         return <section className="rounded-2xl border border-fuchsia-100 bg-fuchsia-50/50 p-4" key={approval.id}>
           <h3 className="font-semibold text-slate-950">{approval.stageName}</h3>
           <p className="mt-1 text-sm text-slate-600">A equipe enviou esta etapa para sua revisão.</p>

@@ -22,6 +22,13 @@ function manifest(m,scope,metadata){
  if(!m||m.kind!==scope.kind||m.parent!==scope.parent||m.file!==scope.file||!integer(m.size,1,MAX_FILE_BYTES)||m.count!==Math.ceil(m.size/CHUNK_BYTES)||!hashValid(m.sha256)||!imageType(m.contentType)||m.contentType!==metadata.contentType||!integer(m.createdMs,0,Number.MAX_SAFE_INTEGER)||!integer(m.expiresMs,m.createdMs+1,Number.MAX_SAFE_INTEGER)||m.reservedBytes!==storageCost(m.size,m.count)||typeof m.owner!=='string'||!['pending','ready','discarding','discarded'].includes(m.status))conflict();
  return m;
 }
+/** Transaction-scoped readiness: no legacy metadata-only photo is eligible. */
+export function privateApprovalPhoto(metadata,m,{tenant,orderId,stageId,photoId}){
+ if(!uuid(photoId)||!metadata||metadata.atelierId!==tenant||metadata.orderId!==orderId||metadata.stageId!==stageId||metadata.visibleToClient!==true||metadata.uploadStatus!=='ready'||metadata.transport!=='private-rtdb-v1'||metadata.storagePath!=='ateliers/'+tenant+'/orders/'+orderId+'/production/'+photoId||!id(metadata.uploadedBy))return null;
+ try{manifest(m,{kind:'photo',parent:orderId,file:photoId},metadata);}catch(e){if(e?.code==='FILE_STATE_CONFLICT')return null;throw e;}
+ if(m.status!=='ready'||m.owner!==metadata.uploadedBy||m.size!==metadata.size||m.sha256!==metadata.sha256)return null;
+ return {photoId,sha256:m.sha256};
+}
 function ledger(old,day){
  const month=day.slice(0,7);
  if(old===null)return {day,month,reservedBytes:0,objects:0,trafficBytes:0,monthTrafficBytes:0};
@@ -98,7 +105,7 @@ async function load(tx,s,p,g,user){
 }
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const publicManifest=m=>({status:m.status,size:m.size,sha256:m.sha256,count:m.count,chunkBytes:CHUNK_BYTES,expiresMs:m.expiresMs});
-export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck,limits,clock=()=>Date.now()}){
+export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck,limits,privateApprovalRequired=false,clock=()=>Date.now()}){
  limits=validateLimits(limits);
  if(typeof firestore!=='function'||typeof chunkStore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')unavailable();
  return Object.freeze({async fetch(request){
@@ -194,7 +201,24 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
    return reply({...publicManifest(result.result),...store.stats()});
   }
   // Reauthorize after reading bytes; no content is returned before entire hash and current access check.
-  const last=await transact(async(tx,g)=>{const {metadata,m:current}=await load(tx,s,p,g,user);if(!same(m,current)||current.status!=='ready'||metadata.uploadStatus!=='ready'||metadata.sha256!==m.sha256||metadata.size!==m.size)conflict();return true;});
+  const last=await transact(async(tx,g)=>{
+   const {parent,metadata,m:current}=await load(tx,s,p,g,user);
+   if(!same(m,current)||current.status!=='ready'||metadata.uploadStatus!=='ready'||metadata.sha256!==m.sha256||metadata.size!==m.size)conflict();
+   // A private review receipt is issued only after full byte/hash verification and current authorization.
+   // One deterministic document per approval/photo; no new object per repeated download.
+   if(privateApprovalRequired===true&&action==='client-download'&&s.kind==='photo'){
+    const stage=await tx.read(p.parent+'/productionStages/'+metadata.stageId);
+    if(stage?.status==='waiting_approval'&&stage.atelierId===s.tenant&&stage.orderId===s.parent&&id(stage.pendingApprovalId)){
+     const ap=p.parent+'/approvals/'+stage.pendingApprovalId,approval=await tx.read(ap);
+     if(approval?.status==='pending'&&approval.atelierId===s.tenant&&approval.orderId===s.parent&&approval.stageId===metadata.stageId&&approval.clientId===parent.clientId&&Array.isArray(approval.reviewPhotos)&&approval.reviewPhotos.some(x=>x.photoId===s.file&&x.sha256===m.sha256)){
+      const receipt=ap+'/reviewReceipts/'+s.file,prior=await tx.read(receipt),value={actorId:user.uid,photoId:s.file,sha256:m.sha256,approvalId:stage.pendingApprovalId,reviewedMs:clock()};
+      if(!integer(value.reviewedMs,0,Number.MAX_SAFE_INTEGER))unavailable();
+      if(prior)tx.update(receipt,value);else tx.create(receipt,value);
+     }
+    }
+   }
+   return true;
+  });
   return new Response(bytes,{headers:{'Content-Type':m.contentType,'Content-Length':String(m.size),'Content-Disposition':'attachment','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'X-Content-SHA256':m.sha256,'X-Transport-Subrequests':String(first.subrequests+last.subrequests+store.stats().subrequests),'X-Transport-JSON-Bytes':String(store.stats().jsonBytes)}});
  }});
 }

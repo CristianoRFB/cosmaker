@@ -248,6 +248,7 @@ service cloud.firestore {
           allow create, update, delete: if false;
           match /{nestedCollection}/{nestedId} {
             allow read: if canReadOrder(atelierId, orderId)
+              && nestedCollection != 'reviewReceipts'
               && (nestedCollection != 'updates' || hasAtelierPermission(atelierId, 'orders:read'));
             allow create, update, delete: if false;
           }

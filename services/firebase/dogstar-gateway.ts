@@ -148,7 +148,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
-  const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string}>('respondToProductionApproval');
+  const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string;photoId?:string;photoSha256?:string}>('respondToProductionApproval');
   const messaging=(role:'Client'|'Management')=>{
    const getChat=call<OrderScope&{afterId?:string}>('get'+role+'OrderConversation');
    const send=call<OrderScope&{messageId:string;text:string}>('send'+role+'OrderMessage');
@@ -204,8 +204,8 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const r=parseCandidate(z.object({orderId:trackingId,stageId:trackingId,status:orderStatus,progress:percent}),(await stage(data)).data);
       if(r.orderId!==input.orderId||r.stageId!==input.stageId)throw invalid();return r;
     },
-    async respondToProductionApproval(input:OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string}){
-      const r=parseCandidate(z.object({orderId:trackingId,approvalId:trackingId,status:z.enum(['approved','changes_requested']),progress:percent}),(await approval({...orderScope(input.atelierId,input.orderId),approvalId:trackingId.parse(input.approvalId),decision:input.decision,comment:input.comment})).data);
+    async respondToProductionApproval(input:OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string;photoId?:string;photoSha256?:string}){
+      const r=parseCandidate(z.object({orderId:trackingId,approvalId:trackingId,status:z.enum(['approved','changes_requested']),progress:percent}),(await approval({...orderScope(input.atelierId,input.orderId),approvalId:trackingId.parse(input.approvalId),decision:input.decision,comment:input.comment,...(input.photoId!==undefined?{photoId:trackingId.parse(input.photoId),photoSha256:z.string().regex(/^[a-f0-9]{64}$/).parse(input.photoSha256)}:{})})).data);
       if(r.orderId!==input.orderId||r.approvalId!==input.approvalId||r.status!==input.decision)throw invalid();return r;
     },
     clientMessaging:messaging('Client'),
@@ -223,7 +223,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
         measurements:z.array(z.object({id:trackingId,type:z.string(),label:z.string(),value:z.number().finite(),unit:z.string(),capturedAt:stamp,notes:management?z.string().optional():z.never().optional(),profileName:management?z.string().nullish():z.never().optional(),sourceProfileId:management?trackingId.optional():z.never().optional(),sourceMeasurementId:management?trackingId.optional():z.never().optional()})).max(100),
         productionStages:z.array(z.object({...scoped,id:trackingId,name:z.string(),order:z.number().int().nonnegative(),status:z.enum(['pending','in_progress','waiting_approval','approved','completed','blocked']),progress:percent,progressWeight:percent,requiresClientApproval:z.boolean(),pendingApprovalId:trackingId.nullish(),updatedAt:stamp,notes:management?z.string().nullish().transform(v=>v??undefined):z.never().optional(),assignedTo:management?trackingId.nullish():z.never().optional(),deadline:management?z.string().nullish():z.never().optional()})).max(100),
         productionPhotos:z.array(z.object({...scoped,id:trackingId,stageId:trackingId,storagePath:z.string(),caption:z.string(),originalName:z.string(),contentType:z.enum(['image/png','image/jpeg','image/webp']),size:z.number().int().min(0).max(10*1024*1024),visibleToClient:z.boolean(),uploadStatus:z.enum(['pending','ready','rejected']),createdAt:trackingDate,transport:z.enum(['private-rtdb-v1','unavailable']).optional(),uploadedBy:management?trackingId.optional():z.never().optional(),sha256:z.string().regex(/^[a-f0-9]{64}$/).optional()})).max(100),
-        approvals:z.array(z.object({...scoped,id:trackingId,stageId:trackingId,stageName:z.string(),clientId:trackingId,status:z.enum(['pending','approved','changes_requested']),requestedAt:trackingDate,respondedAt:stamp,responseComment:z.string().nullish().transform(v=>v??undefined),respondedBy:management?trackingId.optional():z.never().optional()})).max(100),
+        approvals:z.array(z.object({...scoped,id:trackingId,stageId:trackingId,stageName:z.string(),clientId:trackingId,status:z.enum(['pending','approved','changes_requested']),requestedAt:trackingDate,respondedAt:stamp,responseComment:z.string().nullish().transform(v=>v??undefined),respondedBy:management?trackingId.optional():z.never().optional(),reviewPhotos:z.array(z.object({photoId:trackingId,sha256:z.string().regex(/^[a-f0-9]{64}$/)})).min(1).max(50).optional()})).max(100),
         payments:z.array(z.object({id:trackingId,type:z.enum(['deposit','installment','final','refund']),amount:money,status:z.enum(['pending','generated','paid','overdue','cancelled','refunded']),dueDate:plainDate,paidAt:stamp,createdAt:trackingDate,method:management?z.enum(['pix','bank_transfer','cash','card','other']).nullish():z.never().optional(),reference:management?z.string().nullish():z.never().optional()})).max(100)
       });
       const r=parseCandidate(schema,(await (management?managementOrderRecord:clientOrderRecord)(scope)).data);
