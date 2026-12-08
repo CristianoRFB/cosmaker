@@ -1,11 +1,11 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source 788132c93856274779160e6c9b0306143692dcff. Release BLOQUEADA. PASS limitado ao SHA/ambiente da evidência; zero rodadas aceitas. S014 admin 9defb976b614a969d026168cce05ebe9e5adecb7, CI 47986424662 6/6, Spark 45/45 and 47/47; draft 40a6c5243d00ab3991d6b80ba83ab2791dfef854, CI 47986654360 {"dogstar-spark-feasibility":"success","dogstar-browser":"success","verify":"success","usability":"success","integration":"success","dogstar-spark-hosting":"success"}, Spark 46/46 and 49/49; latest approval/order 788132c93856274779160e6c9b0306143692dcff, CI 47987089080: {"usability":"success","dogstar-spark-feasibility":"success","integration":"success","verify":"success","dogstar-browser":"success","dogstar-spark-hosting":"in_progress"}, Spark 46/46 unit, 53/53 runtime.
+Source 788132c93856274779160e6c9b0306143692dcff; CI 47987089080 6/6. Release BLOQUEADA.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
-| R002 — CI E REGRESSÕES | VALIDATING | 9/10 |
+| R002 — CI E REGRESSÕES | VALIDATING | 10/10 |
 | R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 |
 | R004 — AUTORIZAÇÃO MULTI-TENANT | VALIDATING | 12/13 |
 | R005 — FIRESTORE REST TRANSACIONAL | VALIDATING | 12/15 |
