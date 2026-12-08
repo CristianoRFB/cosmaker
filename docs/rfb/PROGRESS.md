@@ -1,3 +1,7 @@
+## S014 admin source COMMITTED
+
+Source e9b121b79ba8d86931506e8bb64c91456090b8b9; extracted existing commercial mutation calculation, explicit default-off flag, signed and current lookup claim, active global profile, fixed Dogstar target; full replacement and audit in one commit. CI [{"id":47986250715,"status":"queued","conclusion":null}]. No production data/charges. Runtime proof next.
+
 ## S014 BEFORE_WRITE
 
 S013 11954d287902144afa57e7cad079065565f91751 CI 47985512484 6/6, 44/44 + 42/42. {"PASS":86,"NOT_RUN":333}. S014 choose fixed Dogstar restricted operation with separately default-off admin flag, shared pure policy, signed platformAdmin and current lookup claim (fail closed if absent), active platform profile within tx, full state replace and audit same commit, no billing. No TEST_ONLY override. R009 existing max100 items vs adapter max16 writes/40 RPC; do not silently reduce. AV-03/04/05/06/14/17/19. Prior exact SHA receipts structural only; fresh full read not asserted.
