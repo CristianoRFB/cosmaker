@@ -29,7 +29,7 @@ async function seed(){
  const tenant='proof-'+randomUUID(),root='ateliers/'+tenant,slug='publicAtelierSlugs/dogstar-cap',pub='publicAteliers/'+tenant;
  await run(async tx=>{
   const old=await tx.read(slug);await tx.read(root);await tx.read(pub);
-  if(old===null)tx.create(slug,{atelierId:tenant});else tx.update(slug,{atelierId:tenant});
+  if(old===null)tx.create(slug,{atelierId:tenant,slug:'dogstar-cap'});else tx.update(slug,{atelierId:tenant,slug:'dogstar-cap'});
   tx.create(root,{active:true});tx.create(pub,{published:true,quoteRequestsEnabled:true,businessType:'caps',slug:'dogstar-cap'});
  });
  return {root,pub,rate:root+'/publicIntakeLimits/'+bucket};
@@ -40,6 +40,7 @@ async function send(mode,p,token=tok,extra={}){
  return {status:r.status,body:await r.json()};
 }
 async function read(path){return (await run(tx=>tx.read(path))).result;}
+async function quoteCount(root){const r=await fetch('http://127.0.0.1:18085/v1/projects/demo-cosmaker/databases/(default)/documents/'+root+'/quoteRequests',{headers:{Authorization:'Bearer owner'}});assert.equal(r.status,200);const data=await r.json();assert.ok(!data.nextPageToken);return (data.documents??[]).length;}
 for(const mode of ['node','workerd']){
  test(mode+': App Check, limits and transaction failure close before any durable effect',async()=>{
   now=epoch*1000;const f=await seed(),p=body();
@@ -51,7 +52,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await send(mode,{...p,atelierId:'other'})).status,400);
   const failed=body(key(),999);
   assert.deepEqual(await send(mode,failed),{status:503,body:{code:'INTAKE_UNAVAILABLE'}});
-  assert.equal(await read(f.rate),null);assert.equal(await read(submissionPath(f.root,failed.submissionKey)),null);
+  assert.equal(await read(f.rate),null);assert.equal(await read(submissionPath(f.root,failed.submissionKey)),null);assert.equal(await quoteCount(f.root),0);
   await run(async tx=>{await tx.read(f.pub);tx.update(f.pub,{quoteRequestsEnabled:false});});
   assert.equal((await send(mode,p)).status,403);assert.equal(await read(f.rate),null);
  });
@@ -69,7 +70,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(f.root+'/quoteRequests/'+saved.requestId)).color,'Jeans');
   assert.deepEqual(await send(mode,p),successes[0]);
   assert.equal((await send(mode,{...p,input:{color:'Jeans',quantity:2}})).status,409);
-  assert.equal((await read(f.rate)).count,1);
+  assert.equal((await read(f.rate)).count,1);assert.equal(await quoteCount(f.root),1);
  });
  test(mode+': concurrent distinct submissions never exceed cap; replay at cap and window boundary',{timeout:120000},async()=>{
   now=epoch*1000;const f=await seed(),ps=Array.from({length:10},()=>body());
@@ -83,7 +84,7 @@ for(const mode of ['node','workerd']){
   for(let i=committed.length;i<5;i++){const p=body();const r=await send(mode,p);assert.equal(r.status,200,JSON.stringify(r));}
   assert.equal((await send(mode,body())).status,429);
   assert.deepEqual(await send(mode,committed[0].p),{status:200,body:{requestId:committed[0].saved.requestId,references:[]}});
-  assert.equal((await read(f.rate)).count,5);
+  assert.equal((await read(f.rate)).count,5);assert.equal(await quoteCount(f.root),5);
   if(mode==='node'){now+=599999;assert.equal((await send(mode,body())).status,429);now++;assert.equal((await send(mode,body())).status,200);assert.equal((await read(f.rate)).count,1);}
  });
 }

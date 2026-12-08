@@ -8,7 +8,7 @@ const valid=()=>({tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{col
 const req=(body,headers={})=>new Request('https://synthetic.invalid/intake',{method:'POST',headers:{'content-type':'application/json',...headers},body:typeof body==='string'?body:JSON.stringify(body)});
 function harness(overrides={}){
  let checks=0,transactions=0,now=1800000000000,stageCount=0;
- const db=new Map([['publicAtelierSlugs/dogstar-cap',{atelierId:'proof-tenant'}],[root,{active:true}],['publicAteliers/proof-tenant',{published:true,quoteRequestsEnabled:true,slug:'dogstar-cap',businessType:'caps'}]]);
+ const db=new Map([['publicAtelierSlugs/dogstar-cap',{atelierId:'proof-tenant',slug:'dogstar-cap'}],[root,{active:true}],['publicAteliers/proof-tenant',{published:true,quoteRequestsEnabled:true,slug:'dogstar-cap',businessType:'caps'}]]);
  const guard=createIntakeGuard({rateSalt:salt,appCheck:{verifyRequest:async()=>{checks++;return {appId:'synthetic'};}},readTrustedAddress:()=>address,clock:()=>now,
   firestore:()=>({transaction:async({authorize,execute})=>{
    transactions++;const writes=new Map(),read=async p=>structuredClone(db.get(p)??null);
@@ -60,5 +60,13 @@ test('domain stage cannot report a fake quote, create across tenants or leave pa
  ]){
   const h=harness({stage});assert.deepEqual(await h.handle(valid()),{status:503,body:{code:'INTAKE_UNAVAILABLE'}});
   assert.equal(h.db.size,3);
+ }
+});
+
+test('private atelier demo flag and inconsistent slug mapping close intake',async()=>{
+ for(const [path,patch] of [[root,{demoWorkspace:true}],['publicAtelierSlugs/dogstar-cap',{slug:'other'}],[root,{active:false}]]){
+  const h=harness();Object.assign(h.db.get(path),patch);
+  assert.equal((await h.handle(valid())).status,403);
+  assert.equal(h.stats().stageCount,0);
  }
 });

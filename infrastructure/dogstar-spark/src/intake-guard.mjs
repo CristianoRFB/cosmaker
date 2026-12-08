@@ -90,10 +90,10 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
    const outcome=await firestore().transaction({
     authorize:async({read})=>{
      const slug=await read('publicAtelierSlugs/'+SLUG);
-     if(!tenantId(slug?.atelierId))fail('INTAKE_CLOSED',403);
+     if(slug?.slug!==SLUG||!tenantId(slug?.atelierId))fail('INTAKE_CLOSED',403);
      const root='ateliers/'+slug.atelierId;
      const [atelier,tenant]=await Promise.all([read(root),read('publicAteliers/'+slug.atelierId)]);
-     if(atelier?.active!==true||tenant?.published!==true||tenant?.quoteRequestsEnabled!==true||tenant?.slug!==SLUG||tenant?.businessType!=='caps'||tenant?.demoWorkspace===true)fail('INTAKE_CLOSED',403);
+     if(atelier?.active!==true||atelier?.demoWorkspace===true||tenant?.published!==true||tenant?.quoteRequestsEnabled!==true||tenant?.slug!==SLUG||tenant?.businessType!=='caps'||tenant?.demoWorkspace===true)fail('INTAKE_CLOSED',403);
      return {root,tenant};
     },
     execute:async(tx,{root,tenant})=>{
