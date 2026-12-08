@@ -33,7 +33,7 @@ export async function listClientOrders(email: string) {
 }
 
 export async function getOrder(atelierId: string, orderId: string, viewer: 'atelier' | 'client' = 'atelier'): Promise<OrderRecord | null> {
-  if(viewer==='client'&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.getClientOrderRecord(atelierId,orderId));
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.getClientOrderRecord(atelierId,orderId,viewer));
   const { db, storage } = requireFirebase();
   const orderRef = doc(db, 'ateliers', atelierId, 'orders', orderId);
   const orderSnapshot = await getDoc(orderRef);

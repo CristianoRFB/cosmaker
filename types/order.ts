@@ -60,6 +60,7 @@ export interface OrderHistoryEntry {
 }
 
 export interface OrderRecord {
+  paymentsRestricted?: boolean;
   order: Order;
   items: OrderLineItem[];
   files: OrderFile[];

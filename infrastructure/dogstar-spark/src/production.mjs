@@ -120,39 +120,48 @@ export async function getDogstarOrderTracking({firestore,identity,data}){
   const {path,order}=await clientOrder(tx,g,identity,data.orderId);
   const [stages,history,approvals]=await Promise.all([tx.queryCollection(path+'/productionStages'),tx.queryCollection(path+'/statusHistory'),tx.queryCollection(path+'/approvals')]);
   const project=(rows,fields)=>rows.map(x=>({...pick(x.data,fields),id:x.id}));
-  return {order:{...pick(order,['quoteId','requestId','character','status','progress','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target},stages:project(stages,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']).sort((a,b)=>a.order-b.order),history:project(history,['status','source','createdAt']).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)),approvals:project(approvals,['stageId','stageName','status','requestedAt','respondedAt','responseComment'])};
+  return {...(management?{paymentsRestricted}:{}),order:{...pick(order,['quoteId','requestId','character','status','progress','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target},stages:project(stages,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']).sort((a,b)=>a.order-b.order),history:project(history,['status','source','createdAt',...(management?['actorId']:[])]).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)),approvals:project(approvals,['stageId','stageName','status','requestedAt','respondedAt','responseComment'])};
  }})).result;
 }
 
 /** Full client-facing record. Never return internal team notes, actor IDs or provider data.
  * The bounded reads are performed inside the same authorized Firestore transaction.
  */
-export async function getDogstarClientOrderRecord({firestore,identity,data}){
+export async function getDogstarClientOrderRecord(options){return getDogstarOrderRecord(options,false);}
+export async function getDogstarManagementOrderRecord(options){return getDogstarOrderRecord(options,true);}
+async function getDogstarOrderRecord({firestore,identity,data},management){
  exact(data,['atelierId','orderId']);if(!id(data.orderId))invalid();
- return (await firestore().transaction({authorize:tx=>authorizeDogstarClient(tx,identity,data.atelierId),execute:async(tx,g)=>{
-  const {path,order}=await clientOrder(tx,g,identity,data.orderId);
+ return (await firestore().transaction({authorize:tx=>management?authorizeDogstarManager(tx,identity,data.atelierId,'orders:read'):authorizeDogstarClient(tx,identity,data.atelierId),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+data.orderId;
+  const order=management?await tx.read(path):(await clientOrder(tx,g,identity,data.orderId)).order;
+  orderCheck(order,data.orderId);
+  let paymentsRestricted=false;
+  if(management&&!['owner','admin'].includes(g.role)){
+   const member=await tx.read(g.root+'/members/'+identity.uid);
+   paymentsRestricted=!Array.isArray(member?.permissions)||!member.permissions.includes('finance:read');
+  }
   const snapshot=approvedSnapshot(order.approvedQuoteSnapshot);
   if(snapshot.requestId!==order.requestId)closed();
   const [items,files,history,measurements,stages,photos,approvals,payments]=await Promise.all([
     tx.queryCollection(path+'/items'),tx.queryCollection(path+'/files'),tx.queryCollection(path+'/statusHistory'),tx.queryCollection(path+'/measurementSnapshot'),
-    tx.queryCollection(path+'/productionStages'),tx.queryCollection(path+'/photos',{filters:[{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}]}),
-    tx.queryCollection(path+'/approvals'),tx.queryCollection(path+'/payments')
+    tx.queryCollection(path+'/productionStages'),tx.queryCollection(path+'/photos',management?{}:{filters:[{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}]}),
+    tx.queryCollection(path+'/approvals'),paymentsRestricted?Promise.resolve([]):tx.queryCollection(path+'/payments')
   ]);
   const project=(rows,fields)=>rows.map(x=>({...pick(x.data,fields),id:x.id}));
   const scope={atelierId:g.target,orderId:data.orderId};
   const stageRows=stages.map(({id:stageId,data:s})=>{
    if(s.atelierId!==g.target||s.orderId!==data.orderId)closed();
-   return {...pick(s,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']),id:stageId,...scope};
+   return {...pick(s,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt',...(management?['notes','assignedTo','deadline']:[])]),id:stageId,...scope};
   }).sort((a,b)=>a.order-b.order);
   const knownStages=new Set(stageRows.map(s=>s.id));
   const photoRows=photos.map(({id:photoId,data:r})=>{
-   if(r.atelierId!==g.target||r.orderId!==data.orderId||!knownStages.has(r.stageId)||r.storagePath!==path+'/production/'+photoId||r.visibleToClient!==true||r.uploadStatus!=='ready')closed();
-   const privateReady=r.transport==='private-rtdb-v1'&&typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[0-9a-f]{12}$/i.test(photoId);
-   return {...pick(r,['stageId','storagePath','caption','originalName','contentType','size','visibleToClient','uploadStatus','createdAt']),id:photoId,...scope,...(privateReady?{sha256:r.sha256,transport:'private-rtdb-v1'}:{transport:'unavailable'})};
+   if(r.atelierId!==g.target||r.orderId!==data.orderId||!knownStages.has(r.stageId)||r.storagePath!==path+'/production/'+photoId||typeof r.visibleToClient!=='boolean'||!['pending','ready','rejected'].includes(r.uploadStatus)||(!management&&(r.visibleToClient!==true||r.uploadStatus!=='ready')))closed();
+   const privateReady=r.uploadStatus==='ready'&&r.transport==='private-rtdb-v1'&&typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[0-9a-f]{12}$/i.test(photoId);
+   return {...pick(r,['stageId','storagePath','caption','originalName','contentType','size','visibleToClient','uploadStatus','createdAt',...(management?['uploadedBy']:[])]),size:r.size??0,id:photoId,...scope,...(privateReady?{sha256:r.sha256,transport:'private-rtdb-v1'}:r.uploadStatus==='ready'?{transport:'unavailable'}:{})};
   }).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id));
   const approvalRows=approvals.map(({id:approvalId,data:a})=>{
    if(a.atelierId!==g.target||a.orderId!==data.orderId||a.clientId!==order.clientId||!knownStages.has(a.stageId))closed();
-   return {...pick(a,['stageId','stageName','clientId','status','requestedAt','respondedAt','responseComment']),id:approvalId,...scope};
+   return {...pick(a,['stageId','stageName','clientId','status','requestedAt','respondedAt','responseComment',...(management?['respondedBy']:[])]),id:approvalId,...scope};
   }).sort((a,b)=>Number(a.requestedAt)-Number(b.requestedAt)||a.id.localeCompare(b.id));
   const fileRows=files.map(({id:fileId,data:f})=>{
    if(f.storagePath!==g.root+'/quoteRequests/'+order.requestId+'/references/'+fileId)closed();
@@ -161,7 +170,7 @@ export async function getDogstarClientOrderRecord({firestore,identity,data}){
   return {order:{...pick(order,['quoteId','requestId','clientId','clientName','email','character','franchise','category','description','status','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target,approvedQuoteSnapshot:pick(snapshot,['total','depositAmount','depositPercentage','expectedStartDate','expectedCompletionDate'])},
    items:items.map(x=>({...projectItem(x.data),id:x.id})),files:fileRows,
    history:project(history,['status','source','createdAt']).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id)),
-   measurements:project(measurements,['type','label','value','unit','capturedAt']),productionStages:stageRows,productionPhotos:photoRows,approvals:approvalRows,
-   payments:project(payments,['type','amount','status','dueDate','paidAt','createdAt'])};
+   measurements:project(measurements,['type','label','value','unit','capturedAt',...(management?['notes','profileName','sourceProfileId','sourceMeasurementId']:[])]),productionStages:stageRows,productionPhotos:photoRows,approvals:approvalRows,
+   payments:project(payments,['type','amount','status','dueDate','paidAt','createdAt',...(management?['method','reference']:[])])};
  }})).result;
 }

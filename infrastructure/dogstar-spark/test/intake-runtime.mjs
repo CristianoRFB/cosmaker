@@ -1065,3 +1065,21 @@ for(const mode of ['node','workerd']){
   const legacy=await gatewaySend(mode,op,scope,clientAuth);assert.equal(legacy.body.result.productionPhotos[0].transport,'unavailable');assert.ok(!('sha256' in legacy.body.result.productionPhotos[0]));
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': management full order record preserves operational fields and separates finance permission',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,20),scope={atelierId:tenant,orderId};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const root=f.root+'/orders/'+orderId;
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{...scope,method:'cash',reference:'internal finance ref'},managerAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'updateProductionStage',{...scope,stageId:'stage-start',action:'start',note:'Internal operational note'},managerAuth)).status,200);
+  const uploadId=key();
+  const photo=await gatewaySend(mode,'createProductionPhotoUpload',{...scope,stageId:'stage-start',uploadId,originalName:'private.png',contentType:'image/png',caption:'Private pending',visibleToClient:false},managerAuth);assert.equal(photo.status,200,JSON.stringify(photo));
+  const op='getManagementOrderRecord',owner=await gatewaySend(mode,op,scope,managerAuth);assert.equal(owner.status,200,JSON.stringify(owner));
+  const r=owner.body.result;assert.equal(r.paymentsRestricted,false);assert.equal(r.payments[0].reference,'internal finance ref');assert.equal(r.productionPhotos[0].uploadStatus,'pending');assert.equal(r.productionPhotos[0].visibleToClient,false);assert.equal(r.productionStages[0].notes,'Internal operational note');
+  const restricted=await gatewaySend(mode,op,scope,{token:bearer('synthetic-no-scope')});assert.equal(restricted.status,200,JSON.stringify(restricted));assert.equal(restricted.body.result.paymentsRestricted,true);assert.deepEqual(restricted.body.result.payments,[]);
+  for(const auth of [clientAuth,wrongClient,{token:bearer('synthetic-reader')}])assert.equal((await gatewaySend(mode,op,scope,auth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...scope,atelierId:other},managerAuth)).status,403);
+  const client=await gatewaySend(mode,'getClientOrderRecord',scope,clientAuth);assert.equal(client.status,200);assert.deepEqual(client.body.result.productionPhotos,[]);assert.ok(!JSON.stringify(client).includes('Internal operational note'));assert.ok(!JSON.stringify(client).includes('internal finance ref'));
+ });
+}

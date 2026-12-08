@@ -29,7 +29,8 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
       <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">Saldo registrado</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.amountRemaining ?? order.approvedQuoteSnapshot.total)}</p></div>
     </div></CardContent></Card>
 
-    {!clientView && onRefresh ? <OrderDepositConfirmation record={record} reload={onRefresh} /> : null}
+    {!clientView&&record.paymentsRestricted?<p className="rounded-xl border border-slate-200 p-3 text-sm text-slate-600">Os registros de pagamento exigem permissão financeira.</p>:null}
+    {!clientView && onRefresh && !record.paymentsRestricted ? <OrderDepositConfirmation record={record} reload={onRefresh} /> : null}
 
     <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="text-violet-700" size={18} />Prazo do projeto</CardTitle></CardHeader><CardContent>
       <p className="text-sm text-slate-600">Entrega desejada</p><p className="mt-1 font-semibold text-slate-900">{formatOrderDate(order.expectedDeliveryDate)}</p>

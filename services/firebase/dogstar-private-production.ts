@@ -5,8 +5,8 @@ import {createDogstarGatewayClient} from './dogstar-gateway';
 import {createDogstarPrivateFileClient} from './dogstar-private-files';
 import type {ProductionPhoto} from '@/types/production';
 
-export function dogstarPrivateProductionEnabled(atelierId:string,enabled=process.env.NEXT_PUBLIC_DOGSTAR_PRIVATE_PRODUCTION,configuredAtelierId=process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID){
- return enabled==='true'&&Boolean(configuredAtelierId)&&configuredAtelierId===atelierId;
+export function dogstarPrivateProductionEnabled(atelierId:string,enabled=process.env.NEXT_PUBLIC_DOGSTAR_PRIVATE_PRODUCTION,configuredAtelierId=process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID,workflow=process.env.NEXT_PUBLIC_DOGSTAR_WORKFLOW){
+ return (enabled==='true'||workflow==='true')&&Boolean(configuredAtelierId)&&configuredAtelierId===atelierId;
 }
 type PhotoInput={atelierId:string;orderId:string;stageId:string;file:File;caption:string;visibleToClient:boolean;uploadId:string};
 type Reserve=ReturnType<typeof createDogstarGatewayClient>['createProductionPhoto'];
