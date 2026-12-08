@@ -17,6 +17,7 @@ export async function listQuoteRequests(atelierId: string) {
 
 export async function getQuoteRequest(atelierId: string, requestId: string) {
   const { db, storage } = requireFirebase();
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.getManagementBriefingRecord(atelierId,requestId));
   const requestSnapshot = await getDoc(doc(db, 'ateliers', atelierId, 'quoteRequests', requestId));
   if (!requestSnapshot.exists()) return null;
   const referenceSnapshots = await getDocs(query(collection(db, 'ateliers', atelierId, 'quoteRequests', requestId, 'references'), orderBy('createdAt', 'asc')));

@@ -31,4 +31,6 @@ export interface QuoteRequestReference {
   size: number;
   createdAt: unknown;
   downloadUrl?: string | null;
+  uploadStatus?: 'pending' | 'ready' | 'rejected' | 'unavailable';
+  sha256?: string;
 }

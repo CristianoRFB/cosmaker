@@ -5,7 +5,7 @@ import { z } from 'zod';
 import type {QuoteDraftInput} from '@/schemas/quote.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 import type { PublicTenantResolution } from '@/services/firebase/public-tenant';
-import type { QuoteRequest } from '@/types/quote-request';
+import type { QuoteRequest,QuoteRequestReference } from '@/types/quote-request';
 import type { TenantCommercialContext,TenantFeatureAccess } from '@/repositories/commercial.repository';
 import { resolveCommercialState } from '@/lib/commercial/entitlements';
 
@@ -119,6 +119,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const resolve=call<{tenantSlug:string}>('resolvePublicTenant');
   const submit=call<{tenantSlug:string;submissionKey:string;input:CapQuotePayload;references:DogstarReferenceDescriptor[]}>('createPublicQuoteRequest');
   const detail=call<{requestId:string}>('getManagementBriefing');
+  const briefingRecord=call<{atelierId:string;requestId:string}>('getManagementBriefingRecord');
   const commercial=call<void>('getTenantCommercialContext');
   const feature=call<{featureKey:string}>('getTenantFeatureAccess');
   type OrderScope={atelierId:string;orderId:string};
@@ -188,6 +189,16 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     async submit(input:CapQuotePayload,submissionKey:string,references:DogstarReferenceDescriptor[]=[]):Promise<DogstarSubmission>{
       if(!uuid.test(submissionKey))throw invalid();
       return parseDogstarSubmission((await submit({tenantSlug:'dogstar-cap',submissionKey,input,references})).data,references.length);
+    },
+    async getManagementBriefingRecord(atelierId:string,requestId:string):Promise<{request:QuoteRequest;references:QuoteRequestReference[]}>{
+      const scope={atelierId:trackingId.parse(atelierId),requestId:trackingId.parse(requestId)};
+      const schema=z.object({atelierId:trackingId,request:z.unknown(),references:z.array(z.object({id:trackingId,storagePath:z.string(),originalName:z.string().min(1).max(160),contentType:z.enum(['image/png','image/jpeg','image/webp']),size:z.number().int().min(1).max(10*1024*1024),createdAt:trackingDate,uploadStatus:z.enum(['pending','ready','rejected','unavailable']),sha256:z.string().regex(/^[a-f0-9]{64}$/).optional()})).max(5)});
+      const r=parseCandidate(schema,(await briefingRecord(scope)).data);
+      if(r.atelierId!==atelierId||new Set(r.references.map(x=>x.id)).size!==r.references.length)throw invalid();
+      for(const ref of r.references){
+        if(ref.storagePath!=='ateliers/'+atelierId+'/quoteRequests/'+requestId+'/references/'+ref.id||(ref.uploadStatus==='ready'?(!uuid.test(ref.id)||!ref.sha256):ref.sha256!==undefined))throw invalid();
+      }
+      return {request:parseDogstarManagementBriefing(r.request,requestId),references:r.references.map(ref=>({...ref,downloadUrl:null}))};
     },
     async getManagementBriefing(requestId:string):Promise<QuoteRequest>{
       if(!protocol.test(requestId))throw invalid();

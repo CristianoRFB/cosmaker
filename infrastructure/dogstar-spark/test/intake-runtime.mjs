@@ -996,3 +996,24 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(requestPath)).activeQuoteId,next.body.result.quoteId);
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': scoped management briefing record and private reference projection, no public URL',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),bytes=syntheticPng(),s=await newReference(mode,f,tenant,bytes),scope={atelierId:tenant,requestId:s.parent};
+  const op='getManagementBriefingRecord';
+  assert.equal((await gatewaySend(mode,op,scope,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...scope,atelierId:other},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,scope,{token:bearer('synthetic-outsider')})).status,403);
+  const pending=await gatewaySend(mode,op,scope,managerAuth);assert.equal(pending.status,200,JSON.stringify(pending));
+  assert.equal(pending.body.result.atelierId,tenant);assert.equal(pending.body.result.request.id,s.parent);
+  assert.equal(pending.body.result.references.length,1);assert.equal(pending.body.result.references[0].uploadStatus,'pending');
+  assert.equal((await beginFile(mode,s,bytes)).status,200);assert.equal((await uploadChunk(mode,s,bytes,0)).status,200);assert.equal((await fileJson(mode,s,'complete')).status,200);
+  await put(s.metadata,{downloadUrl:'https://example.invalid/private',internalSecret:'never returned'});
+  const ready=await gatewaySend(mode,op,scope,managerAuth);assert.equal(ready.status,200,JSON.stringify(ready));
+  const ref=ready.body.result.references[0];assert.equal(ref.uploadStatus,'ready');assert.equal(ref.sha256,fileHash(bytes));assert.equal(ref.id,s.file);
+  assert.ok(!('downloadUrl' in ref));assert.ok(!('internalSecret' in ref));assert.ok(!('uploadedBy' in ref));
+  const downloaded=await fileRequest(mode,s,'download',fileManager);assert.equal(downloaded.status,200);assert.equal(fileHash(Buffer.from(await downloaded.arrayBuffer())),fileHash(bytes));
+  await put(s.metadata,{transport:'legacy-storage'});
+  const legacy=await gatewaySend(mode,op,scope,managerAuth);assert.equal(legacy.body.result.references[0].uploadStatus,'unavailable');assert.ok(!('sha256' in legacy.body.result.references[0]));
+ });
+}

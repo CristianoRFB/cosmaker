@@ -16,8 +16,8 @@ import {dogstarMessaging} from './messaging.mjs';
 const messagingOperations=new Set(['getClientOrderConversation','sendClientOrderMessage','getManagementOrderConversation','sendManagementOrderMessage','getClientOrderNotifications','getManagementOrderNotifications','readClientOrderNotification','readManagementOrderNotification']);
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
-const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 for(const op of messagingOperations){operations.add(op);privateOperations.add(op);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
@@ -81,13 +81,14 @@ function managementProjection(doc,requestId){
  out.capCustomization=cap;
  return out;
 }
-async function management(firestore,identity,data){
- keys(data,['requestId']);
- if(!id(data.requestId))invalid();
+async function management(firestore,identity,data,record=false){
+ keys(data,record?['atelierId','requestId']:['requestId']);
+ if(!id(data.requestId)||(record&&!id(data.atelierId)))invalid();
  return (await firestore().transaction({
   authorize:async({read})=>{
    const mapping=await read('publicAtelierSlugs/'+SLUG);
    if(mapping?.slug!==SLUG||!id(mapping.atelierId))deny();
+   if(record&&mapping.atelierId!==data.atelierId)deny();
    const grant=await requireWorkspaceAccess({identity,read,scope:'quotes:read',expectedAtelierId:mapping.atelierId});
    if(grant.demoWorkspace)deny();
    const pub=await read('publicAteliers/'+grant.atelierId);
@@ -95,8 +96,17 @@ async function management(firestore,identity,data){
    return grant;
   },
   execute:async(tx,grant)=>{
-   const doc=await tx.read('ateliers/'+grant.atelierId+'/quoteRequests/'+data.requestId);
-   return managementProjection(doc,data.requestId);
+   const path='ateliers/'+grant.atelierId+'/quoteRequests/'+data.requestId;
+   const doc=await tx.read(path),request=managementProjection(doc,data.requestId);
+   if(!record)return request;
+   const rows=await tx.queryCollection(path+'/references',{limit:5});
+   const references=rows.map(({id:refId,data:r})=>{
+    if(!id(refId)||r.storagePath!==path+'/references/'+refId||typeof r.originalName!=='string'||!r.originalName.trim()||r.originalName.length>160||!['image/png','image/jpeg','image/webp'].includes(r.contentType)||!Number.isSafeInteger(r.size)||r.size<1||r.size>10*1024*1024||!(r.createdAt instanceof Date)||!Number.isFinite(r.createdAt.getTime()))fail('QUOTE_PRECONDITION',400);
+    const privateReady=r.uploadStatus==='ready'&&r.transport==='private-rtdb-v1'&&typeof r.sha256==='string'&&/^[a-f0-9]{64}$/.test(r.sha256)&&/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(refId);
+    const uploadStatus=privateReady?'ready':r.uploadStatus==='pending'?'pending':r.uploadStatus==='rejected'?'rejected':'unavailable';
+    return {id:refId,storagePath:r.storagePath,originalName:r.originalName,contentType:r.contentType,size:r.size,createdAt:r.createdAt,uploadStatus,...(privateReady?{sha256:r.sha256}:{})};
+   }).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id));
+   return {atelierId:grant.atelierId,request,references};
   }
  })).result;
 }
@@ -194,7 +204,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     if(op==='getClientQuote'||op==='respondToQuote')return result(await (op==='getClientQuote'?getDogstarClientQuote:respondDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='createQuoteDraft'||op==='publishQuote')return result(await (op==='createQuoteDraft'?createDogstarQuoteDraft:publishDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='updatePlatformTenantCommercialState')return result(await updateDogstarCommercialState({firestore,identity:user,data,clock}));
-    return result(op==='getManagementBriefing'?await management(firestore,user,data):await commercial(firestore,user,op,data,clock));
+    return result(['getManagementBriefing','getManagementBriefingRecord'].includes(op)?await management(firestore,user,data,op==='getManagementBriefingRecord'):await commercial(firestore,user,op,data,clock));
    }
    // The guard verifies App Check and parses the normalized envelope data. Preserve trusted
    // address provenance from the original ingress request, not a reconstructed header.
