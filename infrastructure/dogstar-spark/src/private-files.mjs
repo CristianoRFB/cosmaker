@@ -10,11 +10,12 @@ const unavailable=()=>fail('FILE_STORE_UNAVAILABLE',503);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
 const storageCost=(size,count)=>Math.ceil(size/3)*4+count*1024;
-const trafficCost=(count)=>count*1500000;
+// Worst-case bounded RTDB JSON (1.5 MB) plus headroom for protocol/TLS per request.
+const trafficCost=(count)=>count*1600000;
 const same=(a,b)=>a&&b&&['kind','parent','file','size','sha256','contentType','count','owner','createdMs','expiresMs','reservedBytes'].every(k=>a[k]===b[k]);
-const limitFields=['globalBytes','tenantBytes','globalObjects','tenantObjects','globalDailyBytes','tenantDailyBytes','pendingTtlMs','receiptMaxAgeMs'];
+const limitFields=['globalBytes','tenantBytes','globalObjects','tenantObjects','globalDailyBytes','tenantDailyBytes','globalMonthlyBytes','tenantMonthlyBytes','pendingTtlMs','receiptMaxAgeMs'];
 function validateLimits(l){
- if(!l||limitFields.some(k=>!integer(l[k],1,1073741824))||l.tenantBytes>l.globalBytes||l.tenantObjects>l.globalObjects||l.tenantDailyBytes>l.globalDailyBytes||l.pendingTtlMs>604800000||l.receiptMaxAgeMs>604800000)unavailable();
+ if(!l||limitFields.some(k=>!integer(l[k],1,1073741824))||l.tenantBytes>l.globalBytes||l.tenantObjects>l.globalObjects||l.tenantDailyBytes>l.globalDailyBytes||l.tenantMonthlyBytes>l.globalMonthlyBytes||l.globalBytes>256*1024*1024||l.globalDailyBytes>512*1024*1024||l.pendingTtlMs>604800000||l.receiptMaxAgeMs>604800000)unavailable();
  return Object.freeze(Object.fromEntries(limitFields.map(k=>[k,l[k]])));
 }
 function manifest(m,scope,metadata){
@@ -22,20 +23,21 @@ function manifest(m,scope,metadata){
  return m;
 }
 function ledger(old,day){
- if(old===null)return {day,reservedBytes:0,objects:0,trafficBytes:0};
- if(!integer(old.reservedBytes,0,Number.MAX_SAFE_INTEGER)||!integer(old.objects,0,Number.MAX_SAFE_INTEGER)||!integer(old.trafficBytes,0,Number.MAX_SAFE_INTEGER)||typeof old.day!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(old.day)||old.day>day)unavailable();
- return {reservedBytes:old.reservedBytes,objects:old.objects,day,trafficBytes:old.day===day?old.trafficBytes:0};
+ const month=day.slice(0,7);
+ if(old===null)return {day,month,reservedBytes:0,objects:0,trafficBytes:0,monthTrafficBytes:0};
+ if(!integer(old.reservedBytes,0,Number.MAX_SAFE_INTEGER)||!integer(old.objects,0,Number.MAX_SAFE_INTEGER)||!integer(old.trafficBytes,0,Number.MAX_SAFE_INTEGER)||!integer(old.monthTrafficBytes,old.trafficBytes,Number.MAX_SAFE_INTEGER)||typeof old.day!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(old.day)||old.day>day||old.month!==old.day.slice(0,7))unavailable();
+ return {reservedBytes:old.reservedBytes,objects:old.objects,day,month,trafficBytes:old.day===day?old.trafficBytes:0,monthTrafficBytes:old.month===month?old.monthTrafficBytes:0};
 }
 async function prepareQuota(tx,scope,limits,now,{storage=0,objects=0,traffic=0}={}){
  const day=new Date(now).toISOString().slice(0,10),paths=['privateFileQuotas/global','ateliers/'+scope.tenant+'/privateFileQuotas/ledger'];
  const records=await tx.readMany(paths);
  const results=records.map((old,i)=>{
   const next=ledger(old,day);
-  next.reservedBytes+=storage;next.objects+=objects;next.trafficBytes+=traffic;
-  if(!integer(next.reservedBytes,0,Number.MAX_SAFE_INTEGER)||!integer(next.objects,0,Number.MAX_SAFE_INTEGER)||!integer(next.trafficBytes,0,Number.MAX_SAFE_INTEGER))unavailable();
+  next.reservedBytes+=storage;next.objects+=objects;next.trafficBytes+=traffic;next.monthTrafficBytes+=traffic;
+  if(!integer(next.reservedBytes,0,Number.MAX_SAFE_INTEGER)||!integer(next.objects,0,Number.MAX_SAFE_INTEGER)||!integer(next.trafficBytes,0,Number.MAX_SAFE_INTEGER)||!integer(next.monthTrafficBytes,0,Number.MAX_SAFE_INTEGER))unavailable();
   const prefix=i===0?'global':'tenant';
   // Cleanup must still work when a budget was lowered. No increase bypass.
-  if((storage>0&&next.reservedBytes>limits[prefix+'Bytes'])||(objects>0&&next.objects>limits[prefix+'Objects'])||(traffic>0&&next.trafficBytes>limits[prefix+'DailyBytes']))quota();
+  if((storage>0&&next.reservedBytes>limits[prefix+'Bytes'])||(objects>0&&next.objects>limits[prefix+'Objects'])||(traffic>0&&(next.trafficBytes>limits[prefix+'DailyBytes']||next.monthTrafficBytes>limits[prefix+'MonthlyBytes'])))quota();
   return next;
  });
  return ()=>results.forEach((next,i)=>records[i]===null?tx.create(paths[i],next):tx.update(paths[i],next));

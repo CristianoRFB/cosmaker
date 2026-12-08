@@ -18,8 +18,11 @@ export function labGateway(jwk,cert,{enabled=true,intakeEnabled=true,adminEnable
  const options=labOptions(jwk,clock);
  if(loseCommit)options.firestore=()=>createFirestoreRest({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085',fetcher:async(url,init)=>{const response=await fetch(url,init);if(url.endsWith(':commit')&&response.ok){await response.body?.cancel();throw Error('synthetic lost commit response');}return response;}});
  const MiB=1024*1024;
- const fileLimits={globalBytes:256*MiB,tenantBytes:48*MiB,globalObjects:1000,tenantObjects:50,globalDailyBytes:512*MiB,tenantDailyBytes:192*MiB,pendingTtlMs:shortTtl?1000:86400000,receiptMaxAgeMs:86400000};
+ const fileLimits={globalBytes:256*MiB,tenantBytes:48*MiB,globalObjects:1000,tenantObjects:50,globalDailyBytes:512*MiB,tenantDailyBytes:192*MiB,globalMonthlyBytes:1024*MiB,tenantMonthlyBytes:384*MiB,pendingTtlMs:shortTtl?1000:86400000,receiptMaxAgeMs:86400000};
  if(quotaMode==='tenant')fileLimits.tenantBytes=1;
  if(quotaMode==='global'){fileLimits.globalBytes=MiB;fileLimits.tenantBytes=MiB;}
+ if(quotaMode==='monthlyTenant')fileLimits.tenantMonthlyBytes=1;
+ if(quotaMode==='monthlyGlobal'){fileLimits.globalMonthlyBytes=4*MiB;fileLimits.tenantMonthlyBytes=4*MiB;}
+ if(quotaMode==='dailyTenant')fileLimits.tenantDailyBytes=1;
  return createDogstarGateway({...options,filesEnabled,fileLimits,fileClock:()=>Date.now()+fileOffset,chunkStore:()=>createPrivateChunkStore({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:19100'}),enabled,intakeEnabled,adminEnabled,quotesEnabled,approvalEnabled,recoveryEnabled,productionEnabled,origin:'http://localhost',identity});
 }

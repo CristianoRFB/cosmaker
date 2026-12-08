@@ -741,6 +741,19 @@ for(const mode of ['node','workerd']){
   assert.equal(contenders.filter(x=>x.status===200).length,1,JSON.stringify(contenders));assert.ok(contenders.every(x=>[200,409,429,503].includes(x.status)));
   const m=await read(s.manifest);assert.ok([fileHash(bytes),'f'.repeat(64)].includes(m.sha256));assert.equal((await read(f.root+'/privateFileQuotas/ledger')).objects,1);
   assert.equal((await fileJson(mode,s,'discard')).status,200);
+  const trafficFile=await newReference(mode,f,tenant,bytes);
+  const ledgerPath=f.root+'/privateFileQuotas/ledger',prior=await read(ledgerPath),currentMonth=new Date().toISOString().slice(0,7);
+  const previousDay=new Date(Date.parse(currentMonth+'-01T00:00:00Z')-86400000).toISOString().slice(0,10);
+  // Synthetic old-month ledger to prove both windows reset without resetting storage.
+  await put(ledgerPath,{day:previousDay,month:previousDay.slice(0,7),trafficBytes:1234,monthTrafficBytes:1234});
+  assert.equal((await beginFile(mode,trafficFile,bytes)).status,200);
+  const reset=await read(ledgerPath);assert.equal(reset.month,currentMonth);assert.equal(reset.trafficBytes,0);assert.equal(reset.monthTrafficBytes,0);assert.ok(reset.reservedBytes>prior.reservedBytes);
+  for(const quotaMode of ['dailyTenant','monthlyTenant','monthlyGlobal']){
+   const denied=await uploadChunk(mode,trafficFile,bytes,0,{quotaMode});assert.equal(denied.status,429,JSON.stringify({quotaMode,denied}));assert.equal(await fileRaw(trafficFile,0),null);
+  }
+  assert.equal((await uploadChunk(mode,trafficFile,bytes,0)).status,200);
+  const used=await read(ledgerPath);assert.equal(used.trafficBytes,3200000);assert.equal(used.monthTrafficBytes,3200000);
+  assert.equal((await fileJson(mode,trafficFile,'discard')).status,200);
  });
  test(mode+': existing production photo contract uses private bytes and client visibility',{timeout:120000},async()=>{
   now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,0);
