@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {PrivateListPagination} from '@/components/common/private-list-pagination';
 import { useMemo, useState } from 'react';
 import { ArrowRight, CalendarDays, ClipboardList, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { EmptyState } from '@/components/common/empty-state';
@@ -16,7 +17,7 @@ const filterOptions = [
 ] as const;
 
 export default function QuoteRequestsPage() {
-  const { requests, loading, error, reload } = useAtelierQuoteRequests();
+  const { requests, loading, error, reload,nextCursor,loadMore } = useAtelierQuoteRequests();
   const [filter, setFilter] = useState<string>('all');
   const [search, setSearch] = useState('');
   const filtered = useMemo(() => requests.filter((request) => {
@@ -50,6 +51,7 @@ export default function QuoteRequestsPage() {
         <Link className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-violet-700 px-4 text-sm font-semibold text-white transition hover:bg-violet-800" href={`/atelier/solicitacoes/${encodeURIComponent(request.id)}`}>Analisar <ArrowRight size={16} /></Link>
       </article>;
     })}</div> : null}
+    <PrivateListPagination nextCursor={nextCursor} loading={loading} loadMore={loadMore}/>
   </section>;
 }
 

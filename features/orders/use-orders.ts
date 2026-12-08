@@ -1,42 +1,24 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { getOrder, getProductionBoard, listAtelierOrders, listClientOrders } from '@/repositories/orders.repository';
+import {useScopedPagedList,useDogstarClientListScope} from '@/features/shared/use-scoped-paged-list';
+import { getOrder, getProductionBoard, listManagementOrderPage,listClientOrderPage } from '@/repositories/orders.repository';
 import { useAuth } from '@/providers/auth-provider';
 import { useTenant } from '@/providers/tenant-provider';
 import type { Order, OrderRecord } from '@/types/order';
 
-export function useAtelierOrders() {
-  const { atelierId, membershipValid } = useTenant();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const reload = useCallback(async () => {
-    if (!atelierId || !membershipValid) { setOrders([]); setLoading(false); return; }
-    setLoading(true); setError('');
-    try { setOrders(await listAtelierOrders(atelierId)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os pedidos.'); }
-    finally { setLoading(false); }
-  }, [atelierId, membershipValid]);
-  useEffect(() => { void reload(); }, [reload]);
-  return { atelierId, orders, loading, error, reload };
+export function useAtelierOrders(){
+ const {atelierId,membershipValid}=useTenant(),{firebaseUser}=useAuth();
+ const load=useCallback((cursor?:string)=>listManagementOrderPage(atelierId??'',cursor),[atelierId]);
+ const page=useScopedPagedList(JSON.stringify([firebaseUser?.uid,atelierId]),Boolean(atelierId&&membershipValid),load);
+ return {...page,atelierId,orders:page.rows};
 }
 
-export function useClientOrders() {
-  const { user, firebaseUser } = useAuth();
-  const [orders, setOrders] = useState<Order[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let active = true;
-    if (!user?.email || firebaseUser?.emailVerified !== true) { setOrders([]); setLoading(false); return; }
-    setLoading(true); setError('');
-    listClientOrders(user.email).then((result) => { if (active) setOrders(result); })
-      .catch((reason) => { if (active) setError(reason instanceof Error ? reason.message : 'Não foi possível carregar os pedidos.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [user?.email, firebaseUser?.emailVerified]);
-  return { orders, loading, error };
+export function useClientOrders(){
+ const {user,firebaseUser}=useAuth(),scope=useDogstarClientListScope();
+ const load=useCallback((cursor?:string)=>listClientOrderPage(user?.email??'',scope.atelierId,cursor),[user?.email,scope.atelierId]);
+ const page=useScopedPagedList(JSON.stringify([firebaseUser?.uid,user?.email,scope.atelierId,scope.ready]),Boolean(scope.ready&&user?.email&&firebaseUser?.emailVerified),load);
+ return {...page,orders:page.rows,loading:!scope.ready||page.loading,privateAtelierId:scope.atelierId,availablePrivateAtelierId:scope.available};
 }
 
 export function useOrderDetail(atelierId: string, orderId: string, viewer: 'atelier' | 'client' = 'atelier') {

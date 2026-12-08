@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
+import {PrivateListPagination} from '@/components/common/private-list-pagination';
 import { ArrowRight, CalendarClock, CircleCheck, Scissors } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAtelierOrders } from '@/features/orders/use-orders';
 
 export default function ProductionPage() {
-  const { orders, loading, error } = useAtelierOrders();
+  const { orders, loading, error,nextCursor,loadMore } = useAtelierOrders();
   const active = orders.filter((order) => !['completed', 'cancelled', 'refunded'].includes(order.status));
   const inProduction = active.filter((order) => ['confirmed', 'scheduled', 'modeling', 'in_production', 'fitting', 'adjustments', 'finishing', 'paused', 'waiting_final_payment'].includes(order.status));
   const approvals = orders.filter((order) => order.status === 'fitting' || order.status === 'adjustments');
@@ -20,5 +21,6 @@ export default function ProductionPage() {
       <Card><CardHeader><CardTitle className="flex items-center gap-2 text-base"><CalendarClock className="text-fuchsia-700" size={18} />Confirmações de cliente</CardTitle></CardHeader><CardContent><p className="text-3xl font-bold text-slate-950">{approvals.length}</p><p className="mt-1 text-xs text-slate-500">Etapas de prova ou ajustes que exigem atenção.</p></CardContent></Card>
     </div>}
     <Card><CardHeader><CardTitle>Pedidos que aguardam uma entrada</CardTitle><p className="text-sm text-slate-600">A equipe financeira confirma o recebimento antes de iniciar as etapas de produção.</p></CardHeader><CardContent>{loading ? <Skeleton className="h-16 rounded-xl" /> : orders.filter((order) => order.status === 'waiting_deposit').length ? <ul className="grid gap-2">{orders.filter((order) => order.status === 'waiting_deposit').map((order) => <li className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-100 bg-amber-50/60 p-3" key={order.id}><div><p className="font-semibold text-slate-900">{order.character}</p><p className="text-sm text-slate-600">{order.clientName}</p></div><Link className="text-sm font-semibold text-violet-800 underline" href={`/atelier/pedidos/${encodeURIComponent(order.id)}`}>Abrir pedido</Link></li>)}</ul> : <p className="text-sm text-slate-500">Nenhum pedido aguarda confirmação da entrada.</p>}</CardContent></Card>
+    <PrivateListPagination nextCursor={nextCursor} loading={loading} loadMore={loadMore}/>
   </div>;
 }

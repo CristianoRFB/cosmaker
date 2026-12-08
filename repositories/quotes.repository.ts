@@ -9,7 +9,8 @@ import type { QuoteRequest, QuoteRequestReference } from '@/types/quote-request'
 import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
 import type { QuoteDraftInput } from '@/schemas/quote.schema';
 
-export async function listQuoteRequests(atelierId: string) {
+export async function listQuoteRequests(atelierId: string):Promise<QuoteRequest[]> {
+  if(dogstarWorkflowEnabled(atelierId)){const page=await withDogstarWorkflow(atelierId,g=>g.listManagementBriefings(atelierId));if(page.nextCursor)throw Error('Abra a lista paginada para consultar todos os registros.');return page.rows;}
   const { db } = requireFirebase();
   const result = await getDocs(query(collection(db, 'ateliers', atelierId, 'quoteRequests'), orderBy('createdAt', 'desc'), limit(100)));
   return result.docs.map((snapshot) => ({ id: snapshot.id, ...snapshot.data() }) as QuoteRequest);
@@ -32,7 +33,8 @@ export async function getQuoteRequest(atelierId: string, requestId: string) {
   };
 }
 
-export async function listQuotes(atelierId: string) {
+export async function listQuotes(atelierId: string):Promise<Quote[]> {
+  if(dogstarWorkflowEnabled(atelierId)){const page=await withDogstarWorkflow(atelierId,g=>g.listQuotes(atelierId,'atelier'));if(page.nextCursor)throw Error('Abra a lista paginada para consultar todos os registros.');return page.rows;}
   const { db } = requireFirebase();
   const result = await getDocs(query(collection(db, 'ateliers', atelierId, 'quotes'), orderBy('createdAt', 'desc'), limit(100)));
   return result.docs.map((snapshot) => ({ id: snapshot.id, atelierId, ...snapshot.data() } as Quote));
@@ -90,4 +92,20 @@ export async function respondToQuote(atelierId: string, quoteId: string, decisio
   if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.respondToQuote(atelierId,quoteId,decision,comment));
   const respond = httpsCallable<{ atelierId: string; quoteId: string; decision: string; comment: string }, { quoteId: string; decision: string }>(functions, 'respondToQuote');
   return (await respond({ atelierId, quoteId, decision, comment })).data;
+}
+
+export async function listManagementBriefingPage(atelierId:string,afterId?:string){
+ if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listManagementBriefings(atelierId,afterId));
+ if(afterId)throw Error('Paginação indisponível nesta consulta.');
+ return {rows:await listQuoteRequests(atelierId),nextCursor:null};
+}
+export async function listManagementQuotePage(atelierId:string,afterId?:string){
+ if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listQuotes(atelierId,'atelier',afterId));
+ if(afterId)throw Error('Paginação indisponível nesta consulta.');
+ return {rows:await listQuotes(atelierId),nextCursor:null};
+}
+export async function listClientQuotePage(email:string,atelierId:string,afterId?:string){
+ if(atelierId&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listQuotes(atelierId,'client',afterId));
+ if(atelierId||afterId)throw Error('Consulta privada indisponível.');
+ return {rows:await listClientQuotes(email),nextCursor:null};
 }

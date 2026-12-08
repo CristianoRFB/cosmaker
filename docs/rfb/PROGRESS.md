@@ -320,3 +320,6 @@ S019-A static follow-up: scoped two projection replacements to full order record
 
 
 S019-B: fixed 25-row private list endpoints for management briefing/quotes/orders and client quotes/orders. Live role or linked client UID + verified email; narrow quote visible-status IN adapter, authenticated anchor checked before cursor, bounded batch link reads, safe projection. No arbitrary collection/field/limit. Actual Node/workerd cases for wrong tenant, same email wrong UID, missing cursor, 28-row timestamp tie pagination. Candidate SDK validators added; UI wiring pending. A fix CI 48120454864 pending. No production or matrix promotion; existing shared portal collection-group legacy migration remains a separate gate.
+
+
+S019-C: paginated private list consumers in management briefing/quote/order/production pages and explicit Dogstar customer lists, 25-row pages, clear loaded-only counts, load more, stale session response rejection, duplicate cursor conflict and refresh. Shared Cosmaker customer route deliberately unchanged; explicit Dogstar selection avoids globally hijacking other tenants. Remaining direct collection-group access must be migrated and rules tested before release. SDK/route opt-in remains false. B CI 48120961084 in progress, C pending. No production writes or matrix changes.

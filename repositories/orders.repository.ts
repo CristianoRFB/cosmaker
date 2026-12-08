@@ -13,7 +13,8 @@ function orderFromSnapshot(snapshot: { id: string; ref: { path: string }; data: 
   return { id: snapshot.id, atelierId: atelierId ?? pathParts[1], ...snapshot.data() } as Order;
 }
 
-export async function listAtelierOrders(atelierId: string) {
+export async function listAtelierOrders(atelierId: string):Promise<Order[]> {
+  if(dogstarWorkflowEnabled(atelierId)){const page=await withDogstarWorkflow(atelierId,g=>g.listOrders(atelierId,'atelier'));if(page.nextCursor)throw Error('Abra a lista paginada para consultar todos os registros.');return page.rows;}
   const { db } = requireFirebase();
   const result = await getDocs(query(collection(db, 'ateliers', atelierId, 'orders'), orderBy('updatedAt', 'desc'), limit(100)));
   return result.docs.map((snapshot) => orderFromSnapshot(snapshot, atelierId));
@@ -125,4 +126,15 @@ export async function getProductionBoard(atelierId: string) {
     priority: Order['priority']; orderStatus: Order['status']; orderProgress: number;
   }> }>(functions, 'listProductionBoard');
   return (await call({ atelierId })).data.stages;
+}
+
+export async function listManagementOrderPage(atelierId:string,afterId?:string){
+ if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listOrders(atelierId,'atelier',afterId));
+ if(afterId)throw Error('Paginação indisponível nesta consulta.');
+ return {rows:await listAtelierOrders(atelierId),nextCursor:null};
+}
+export async function listClientOrderPage(email:string,atelierId:string,afterId?:string){
+ if(atelierId&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listOrders(atelierId,'client',afterId));
+ if(atelierId||afterId)throw Error('Consulta privada indisponível.');
+ return {rows:await listClientOrders(email),nextCursor:null};
 }
