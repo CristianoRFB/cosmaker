@@ -4,7 +4,7 @@ const PROJECT='demo-cosmaker';
 const ORIGIN='http://127.0.0.1:18085';
 const REAL_PROJECT='cosmaker-7c53c';
 const REAL_ORIGIN='https://firestore.googleapis.com';
-const MAX_BYTES=512*1024, MAX_WRITES=110, MAX_DEPTH=16;
+const MAX_BYTES=512*1024, MAX_WRITES=330, MAX_DEPTH=16;
 export class FirestoreFault extends Error {
   constructor(code,status=503){super(code);this.code=code;this.status=status;}
 }
@@ -138,6 +138,37 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         return paths.map(path=>structuredClone(seen.get(path)?.data??null));
       }
       async function read(path){return (await readMany([path]))[0];}
+      // Server-owned domain queries only. No generic HTTP query route.
+      async function queryCollection(path,{filters=[],orderBy,limit=100,truncate=false}={}){
+        if(closed||writePhase)fail('READ_AFTER_WRITE',400);
+        const parts=typeof path==='string'?path.split('/'):[];
+        const collection=parts.pop(),parent=parts.join('/');
+        if(!parent||!field(collection)||!Number.isSafeInteger(limit)||limit<1||limit>100||!Array.isArray(filters)||filters.length>2)fail('INVALID_QUERY',400);
+        documentName(parent,root);
+        const clauses=filters.map(({fieldPath,value})=>{
+          if(!['email','clientId','active'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
+          return {fieldFilter:{field:{fieldPath},op:'EQUAL',value:encodeValue(value)}};
+        });
+        if(orderBy!==undefined&&orderBy!=='updatedAt')fail('INVALID_QUERY',400);
+        const structuredQuery={from:[{collectionId:collection}],limit:limit+(truncate?0:1),...(clauses.length?{where:clauses.length===1?clauses[0]:{compositeFilter:{op:'AND',filters:clauses}}}:{}),...(orderBy?{orderBy:[{field:{fieldPath:orderBy},direction:'DESCENDING'}]}:{})};
+        pending++;
+        try{
+          const rows=await rpc('/'+parent+':runQuery',{structuredQuery,transaction:token});
+          if(!Array.isArray(rows)||rows.length>limit+2)fail('INVALID_RESPONSE');
+          const prefix=root+'/'+path+'/',out=[],ids=new Set();
+          for(const row of rows){
+            if(!row?.document){if(typeof row?.readTime!=='string'||row.skippedResults)fail('INVALID_RESPONSE');continue;}
+            const d=row.document;
+            if(typeof d.name!=='string'||!d.name.startsWith(prefix)||typeof d.updateTime!=='string'||!Number.isFinite(Date.parse(d.updateTime)))fail('INVALID_RESPONSE');
+            const id=d.name.slice(prefix.length),key=path+'/'+id;
+            if(documentName(key,root)!==d.name||id.includes('/')||ids.has(id))fail('INVALID_RESPONSE');
+            ids.add(id);const data=decodeFields(d.fields??{});
+            seen.set(key,{version:d.updateTime,data});out.push({id,data:structuredClone(data)});
+          }
+          if(out.length>limit)fail('QUERY_LIMIT',503);
+          return out;
+        }finally{pending--;}
+      }
       function write(path,value,create,serverTimestamps=[],replace=false){
         if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=writeLimit)fail('INVALID_WRITE_SEQUENCE',400);
         const name=documentName(path,root), prior=seen.get(path);
@@ -145,7 +176,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         const encoded=fields(value,0),keys=Object.keys(encoded);
         if(!keys.length)fail('EMPTY_WRITE',400);
         // Only these server-owned top-level timestamps are supported. No arbitrary transforms.
-        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp','supersededAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.some(k=>!['updatedAt','supersededAt'].includes(k))))fail('INVALID_TRANSFORM',400);
+        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp','supersededAt','capturedAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.some(k=>!['updatedAt','supersededAt'].includes(k))))fail('INVALID_TRANSFORM',400);
         const transforms=serverTimestamps.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}));
         writePhase=true;
         writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create||replace?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
@@ -157,7 +188,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // Authorization is reevaluated inside every transaction attempt, before exposing writes.
         const grant=await authorize(Object.freeze({read}));
         if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
-        const result=await execute(Object.freeze({read,readMany,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
+        const result=await execute(Object.freeze({read,readMany,queryCollection,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
         closed=true;
         if(pending)fail('UNAWAITED_READ',400);
         // A transaction that made only reads has no durable write to confirm. Close it

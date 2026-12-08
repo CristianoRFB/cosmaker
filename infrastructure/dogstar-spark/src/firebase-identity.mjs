@@ -80,7 +80,7 @@ export function createFirebaseIdentity({apiKey, fetcher=fetch, clock=seconds} = 
     })().finally(()=>{inFlight=undefined;});
     return inFlight;
   }
-  async function authenticate(requestObject, platform=false) {
+  async function authenticate(requestObject, platform=false, quoteClient=false) {
     const token = requestObject.headers.get('authorization')?.match(/^Bearer ([^\s]+)$/)?.[1];
     const now = clock(), {header,claims,signature,signed} = parse(token,now);
     const key = (await keys(now)).get(header.kid);
@@ -98,6 +98,11 @@ export function createFirebaseIdentity({apiKey, fetcher=fetch, clock=seconds} = 
     const validSince = u.validSince;
     if (typeof validSince !== 'string' || !/^\d{1,16}$/.test(validSince) || !Number.isSafeInteger(Number(validSince)) || Number(validSince)>claims.auth_time || claims.exp<=clock()) invalid();
     if (claims.email_verified !== true || u.emailVerified !== true) throw new IdentityFault('EMAIL_NOT_VERIFIED',403);
+    if(quoteClient){
+      const email=typeof claims.email==='string'?claims.email.trim().toLowerCase():'';
+      if(!email||email.length>254||typeof u.email!=='string'||u.email.trim().toLowerCase()!==email)throw new IdentityFault('PERMISSION_DENIED',403);
+      return Object.freeze({uid:claims.sub,authTime:claims.auth_time,email});
+    }
     if(platform){
       let live;try{live=typeof u.customAttributes==='string'&&u.customAttributes.length<=4096?JSON.parse(u.customAttributes):null;}catch{live=null;}
       if(claims.platformAdmin!==true||!record(live)||live.platformAdmin!==true)throw new IdentityFault('PERMISSION_DENIED',403);
@@ -105,5 +110,5 @@ export function createFirebaseIdentity({apiKey, fetcher=fetch, clock=seconds} = 
     }
     return Object.freeze({uid:claims.sub,authTime:claims.auth_time});
   }
-  return Object.freeze({authenticate:request=>authenticate(request),authenticatePlatformAdmin:request=>authenticate(request,true)});
+  return Object.freeze({authenticate:request=>authenticate(request),authenticatePlatformAdmin:request=>authenticate(request,true),authenticateQuoteClient:request=>authenticate(request,false,true)});
 }

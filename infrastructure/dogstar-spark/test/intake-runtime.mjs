@@ -452,6 +452,54 @@ for(const mode of ['node','workerd']){
   assert.equal((await countItems(f.root,quoteId)).length,100);
   assert.equal((await gatewaySend(mode,'publishQuote',{atelierId:tenant,quoteId},writerAuth)).status,400);
   assert.equal((await audits(tenant)).filter(x=>x.entity?.stringValue==='quote').length,3);
-  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},writerAuth)).status,404);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},writerAuth)).status,403);
+ });
+}
+
+const quoteClientToken=(uid,email)=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email,email_verified:true,firebase:{sign_in_provider:'password'}});
+const clientAuth={token:quoteClientToken('synthetic-client','test@example.invalid')};
+const wrongClient={token:quoteClientToken('synthetic-reader','other@example.invalid')};
+async function sentQuote(mode,f,tenant,depositPercentage=20,n=1){
+ const intake=await gatewaySend(mode,'createPublicQuoteRequest',brief());assert.equal(intake.status,200,JSON.stringify(intake));
+ const requestId=intake.body.result.requestId,draft=await gatewaySend(mode,'createQuoteDraft',{...draftPayload(tenant,requestId,n),depositPercentage},writerAuth);
+ assert.equal(draft.status,200,JSON.stringify(draft));const quoteId=draft.body.result.quoteId;
+ const sent=await gatewaySend(mode,'publishQuote',{atelierId:tenant,quoteId},writerAuth);assert.equal(sent.status,200,JSON.stringify(sent));
+ return {quoteId,requestId,draft:draft.body.result};
+}
+for(const mode of ['node','workerd']){
+ test(mode+': correct client reads and concurrent approval creates one deterministic order, immutable item snapshots and pending deposit',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant}=await seedManagers(f);
+  const {quoteId,requestId,draft}=await sentQuote(mode,f,tenant,20,100),data={atelierId:tenant,quoteId,decision:'approved',comment:'Synthetic acceptance'};
+  assert.equal((await gatewaySend(mode,'getClientQuote',{atelierId:tenant,quoteId},wrongClient)).status,403);
+  const detail=await gatewaySend(mode,'getClientQuote',{atelierId:tenant,quoteId},clientAuth);assert.equal(detail.status,200,JSON.stringify(detail));assert.equal(detail.body.result.items.length,100);
+  assert.equal((await gatewaySend(mode,'respondToQuote',data,wrongClient)).status,403);
+  const results=await Promise.all(Array.from({length:4},()=>gatewaySend(mode,'respondToQuote',data,clientAuth)));
+  assert.ok(results.some(r=>r.status===200),JSON.stringify(results.map(r=>({status:r.status,code:r.body.error?.status}))));
+  const replay=await gatewaySend(mode,'respondToQuote',data,clientAuth);assert.equal(replay.status,200,JSON.stringify(replay));
+  const order=await read(f.root+'/orders/'+quoteId),quote=await read(f.root+'/quotes/'+quoteId);
+  assert.equal(quote.status,'approved');assert.equal(order.quoteId,quoteId);assert.equal(order.requestId,requestId);assert.equal(order.clientUserId,'synthetic-client');assert.equal(order.amountPaid,0);assert.equal(order.amountRemaining,draft.total);assert.equal(order.status,'waiting_deposit');
+  assert.equal((await read(f.root+'/orders/'+quoteId+'/payments/deposit')).status,'pending');
+  assert.equal((await read(f.root+'/quoteRequests/'+requestId)).status,'approved');
+  const docs=await countItems(f.root,quoteId);
+  for(const row of docs.slice(0,2)){const itemId=row.name.split('/').at(-1);assert.ok(await read(f.root+'/quotes/'+quoteId+'/approvedItems/'+itemId));assert.ok(await read(f.root+'/orders/'+quoteId+'/items/'+itemId));}
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='order.created_from_approved_quote').length,1);
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='quote.client_approved').length,1);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',draftPayload(tenant,requestId),writerAuth)).status,400);
+ });
+ test(mode+': rejection, expiry, adjustments and zero-deposit approval preserve lifecycle',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant}=await seedManagers(f);
+  const first=await sentQuote(mode,f,tenant),data={atelierId:tenant,quoteId:first.quoteId,decision:'request_changes',comment:'Synthetic revision requested'};
+  assert.equal((await gatewaySend(mode,'respondToQuote',data,clientAuth)).status,200);
+  assert.equal((await read(f.root+'/quoteRequests/'+first.requestId)).status,'adjustment_requested');
+  assert.equal((await gatewaySend(mode,'respondToQuote',{...data,decision:'rejected'},clientAuth)).status,200);
+  assert.equal((await read(f.root+'/quotes/'+first.quoteId)).status,'rejected');assert.equal(await read(f.root+'/orders/'+first.quoteId),null);
+  const expired=await sentQuote(mode,f,tenant);
+  await run(async tx=>{const p=f.root+'/quotes/'+expired.quoteId;await tx.read(p);tx.update(p,{validUntil:'2000-01-01'});});
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:expired.quoteId,decision:'approved'},clientAuth)).status,400);
+  assert.equal(await read(f.root+'/orders/'+expired.quoteId),null);
+  const zero=await sentQuote(mode,f,tenant,0);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:zero.quoteId,decision:'approved'},clientAuth)).status,200);
+  const order=await read(f.root+'/orders/'+zero.quoteId);assert.equal(order.status,'confirmed');assert.equal(await read(f.root+'/orders/'+zero.quoteId+'/payments/deposit'),null);
+  assert.equal((await read(f.root+'/orders/'+zero.quoteId+'/productionStages/stage-start')).status,'pending');
  });
 }
