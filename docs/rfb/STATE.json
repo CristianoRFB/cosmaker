@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S011_CONTENTION_PATCHED_RETEST_REQUIRED",
+  "phase": "S011_TIMESTAMP_PARITY_COMMITTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "4aa922f673e534484714553852104d2f8571b61e",
+  "source_remote_sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
   "verified_source_tree": "4d4daa4ca84333370aa318af1f67b0449d80802f",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -56,7 +56,7 @@
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
     "intakeGuard": "PASS 39/39 unit 47978411280",
     "intakeConcurrency": "PASS 21/21 runtime 47978411280; two 20-way same-key races and two 10-way distinct races",
-    "briefing": "CI_PENDING_47980842896"
+    "briefing": "CI_PENDING_47981141862"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -66,9 +66,9 @@
     "Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan",
     "Official entry absent; shared Worker reserved; no release"
   ],
-  "next_action": "Retest S010 and S011 concurrency on patched code; inspect actual error codes if any remaining failure; no promotion.",
+  "next_action": "Inspect CI 47981141862 with REQUEST_TIME transform and randomized retry; compare prior runtime 47980842896, preserve regression evidence; do not promote until all gates.",
   "updated_at": "2026-12-08T03:28:31.8931994Z",
-  "ci_run": 47980842896,
+  "ci_run": 47981141862,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -94,7 +94,7 @@
     "case": "node 20 concurrent identical keys all 409",
     "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
-  "last_commit_sha": "4aa922f673e534484714553852104d2f8571b61e",
+  "last_commit_sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
   "verified_slice_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "acceptance": {
     "criteria": 419,

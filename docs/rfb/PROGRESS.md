@@ -1,3 +1,7 @@
+## S011 timestamp parity COMMITTED
+
+Source f8b401e2afd102996cf294f854be2fcdddbf8acb; Firestore REQUEST_TIME transforms for createdAt/updatedAt, atomic metadata and ledger; strict transform results confirmation and tests. No arbitrary transforms. Randomized backoff limited to explicit ABORTED; no ambiguous commit replay. CI https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862 pending. Prior full domain runtime jobs: [{"name":"integration","status":"completed","conclusion":"success"},{"name":"dogstar-browser","status":"in_progress","conclusion":null},{"name":"dogstar-spark-hosting","status":"in_progress","conclusion":null},{"name":"dogstar-spark-feasibility","status":"completed","conclusion":"success"},{"name":"usability","status":"in_progress","conclusion":null},{"name":"verify","status":"in_progress","conclusion":null}].
+
 ## S011 AntiLoop patch 1
 
 CI 47980678297 job 147188960094: 42/42 unit, 20/21 runtime; 20 same-key Node requests all returned 409, while the equivalent workerd and other runtime cases passed. Hypothesis: synchronized 10/20 ms retries amplify contention; randomized bounded exponential backoff only on explicit ABORTED, three attempts unchanged. Added sanitized response-code diagnostics, no relaxation. Official REST error guidance: https://firebase.google.com/docs/firestore/use-rest-api . Retest required.
