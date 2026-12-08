@@ -288,3 +288,6 @@ S017-F final CI 48003037629: all six jobs success, 121 root unit, 48 Spark unit,
 
 
 S017-H: extract same React order panel content and named typed consumer, leaving production wrapper's default-off flag and official Firebase SDK intact. Test-only Chromium bundle and loopback HTTP bridge run against existing workerd and Firestore/RTDB emulators with synthetic signed identity/App Check. Test exercises customer→management→customer, lost response and same UUID, notification read, stage progress refresh, clearing browser stores, fresh context, unauthorized account denial, real binary SDK private photo transfer/download. The bridge forwards synthetic tokens, does not grant production authorization or simulate successful data. Browser test does not run full Next page/Tailwind styling or real Firebase provider; no visual QA promotion. CI G 48005460623 pending at checkpoint, H pending. No release or acceptance promotion.
+
+
+G CI 48005460623: actual Spark runtime passed, verify and hosting failed due to duplicate block-scoped input declaration in production-stage-controls.tsx (TS2451, TS2339, webpack parser). Fixed by renaming DOM input reference to fileInput. H 8726c583 CI 48005962770 started before fix. Follow-up retest required. No weakened assertion or production activation.

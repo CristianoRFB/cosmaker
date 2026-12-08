@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S017_H_ENABLED_BROWSER_GATE_CANDIDATE",
+  "phase": "S017_H_BROWSER_GATE_AND_G_FIX_CANDIDATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "b99b05d72a463f1c6b6136578a29c3611f3159bd",
+  "source_remote_sha": "8726c5838ab2b354146b325be31c71b23064c10e",
   "verified_source_tree": "71dea0bb63008a6ceddd883c2cab87789d68d022",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -129,7 +129,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Inspect G/H CI. Correct confirmed regressions. Real Firebase Auth/AppCheck browser provider, whole-page visual comparison, legacy audit/retention and remaining R012 gates still blocked.",
+  "next_action": "Inspect H/follow-up CI, correct evidence-backed browser failures within anti-loop budget; no acceptance promotion before enabled UI verification.",
   "updated_at": "2026-12-08T06:23:00Z",
   "ci_run": 48003037629,
   "ci_conclusion": "success",
@@ -164,7 +164,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "b99b05d72a463f1c6b6136578a29c3611f3159bd",
+  "last_commit_sha": "8726c5838ab2b354146b325be31c71b23064c10e",
   "verified_slice_sha": "9e1a36938c00e7c212f49f8e1484f049fd578569",
   "acceptance": {
     "criteria": 419,
@@ -427,6 +427,10 @@
     "productionPhoto": "candidate optional idempotent UUID reservation, scoped opt-in production UI uploads/downloads, no Storage URL when flag enabled; CI pending",
     "productionPhotoCommit": "b99b05d72a463f1c6b6136578a29c3611f3159bd",
     "productionPhotoRun": 48005460623,
-    "browserHarness": "candidate: actual production panel content and typed consumer compiled into test-only browser entry; loopback bridge forwards signed synthetic tokens and requests to workerd, actual Firestore/RTDB; mobile/desktop, lost response, same UUID, cross-session, refresh and file bytes; no real Firebase provider or full-page styling claim"
+    "browserHarness": "candidate: actual production panel content and typed consumer compiled into test-only browser entry; loopback bridge forwards signed synthetic tokens and requests to workerd, actual Firestore/RTDB; mobile/desktop, lost response, same UUID, cross-session, refresh and file bytes; no real Firebase provider or full-page styling claim",
+    "productionPhotoConclusion": "G runtime pass, verify/hosting failed TS2451 duplicate input; scoped rename in follow-up",
+    "browserHarnessCommit": "8726c5838ab2b354146b325be31c71b23064c10e",
+    "browserHarnessRun": 48005962770,
+    "photoFollowup": "rename DOM file input variable; no behavioral change"
   }
 }

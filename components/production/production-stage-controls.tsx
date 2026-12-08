@@ -75,8 +75,8 @@ export function ProductionStageControls({ record, reload }: { record: OrderRecor
       }else await uploadProductionPhoto(input);
       toast('Foto de progresso enviada.', 'success');
       setFiles((current) => ({ ...current, [stage.id]: null }));
-      const input = document.getElementById(`production-photo-${stage.id}`) as HTMLInputElement | null;
-      if (input) input.value = '';
+      const fileInput = document.getElementById(`production-photo-${stage.id}`) as HTMLInputElement | null;
+      if (fileInput) fileInput.value = '';
       await reload();
     } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível enviar a foto.', 'error'); }
     finally { photoLock.current=false;setBusy(''); }
