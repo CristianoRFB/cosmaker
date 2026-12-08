@@ -9,11 +9,11 @@ export function prepareDogstarBriefing({input,references,tenant}){
  try{
   quote=validateQuoteInput(input,'caps',name);
   descriptors=validateReferenceDescriptors(references);
-  validateDogstarSelection(quote.capCustomization);
  }catch(e){
-  if(e instanceof PublicIntakeValidationError||e instanceof Error)throw new IntakeFault('INVALID_INPUT',400);
+  if(e instanceof PublicIntakeValidationError)throw new IntakeFault('INVALID_INPUT',400);
   throw e;
  }
+ try{validateDogstarSelection(quote.capCustomization);}catch{throw new IntakeFault('INVALID_INPUT',400);}
  // Shared validator preserves original normalized property order. No server timestamps in digest.
  return {input:quote,descriptors};
 }
