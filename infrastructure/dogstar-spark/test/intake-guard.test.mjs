@@ -12,7 +12,7 @@ function harness(overrides={}){
  const guard=createIntakeGuard({rateSalt:salt,appCheck:{verifyRequest:async()=>{checks++;return {appId:'synthetic'};}},readTrustedAddress:()=>address,clock:()=>now,
   firestore:()=>({transaction:async({authorize,execute})=>{
    transactions++;const writes=new Map(),read=async p=>structuredClone(db.get(p)??null);
-   const grant=await authorize({read});const result=await execute({read,create:(p,v)=>{assert.ok(!db.has(p));writes.set(p,v);},update:(p,v)=>{assert.ok(db.has(p));writes.set(p,{...db.get(p),...v});}},grant);
+   const grant=await authorize({read});const result=await execute({read,readMany:async paths=>Promise.all(paths.map(read)),create:(p,v)=>{assert.ok(!db.has(p));writes.set(p,v);},update:(p,v)=>{assert.ok(db.has(p));writes.set(p,{...db.get(p),...v});}},grant);
    for(const [p,v] of writes)db.set(p,v);return {result};
   }}),prepare:async({input,references})=>({input,descriptors:references}),stage:async({tx,root,requestId,normalized,now})=>{stageCount++;const p=root+'/quoteRequests/'+requestId;await tx.read(p);tx.create(p,{...normalized.input,createdAt:new Date(now)});return {requestId,references:[]};},...overrides});
  return {guard,db,advance:n=>now+=n,stats:()=>({checks,transactions,stageCount}),handle:async body=>{const r=await guard.handle(req(body));return {status:r.status,body:await r.json()};}};

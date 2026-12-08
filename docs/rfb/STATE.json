@@ -537,6 +537,10 @@
     "photoFixConclusion": "CI 48187836253 6/6, real legacy Functions denial, existing Firestore/Storage suite passed, pinned storage 2/2 actual",
     "privatePagesCommit": "6f70019d41e2695bc021ec1d558bc745de01b85b",
     "privatePagesRun": 48188497376,
-    "intakeBudgets": "candidate global/tenant daily and monthly aggregate new request and pending reference descriptor caps, atomic with receipt and rate ledger; no second charge for replay, rollback/no data on denial; server-owned config, high explicit synthetic test ceiling; new Node/workerd tests pending. Actual shared Spark quota not certified."
+    "intakeBudgets": "candidate global/tenant daily and monthly aggregate new request and pending reference descriptor caps, atomic with receipt and rate ledger; no second charge for replay, rollback/no data on denial; server-owned config, high explicit synthetic test ceiling; new Node/workerd tests pending. Actual shared Spark quota not certified.",
+    "privatePagesConclusion": "CI 48188497376 6/6; PRIVATE_NEXT_PAGES_PASS 15 pages, 52 calls, 390/1440, persisted quote/order/message and foreign denied; local screenshots not independently inspected.",
+    "intakeBudgetsCommit": "10893bb304adddac0374b58861319291bd84162d",
+    "intakeBudgetsRun": 48188940742,
+    "intakeBudgetsInitialFailure": "Spark unit 2 failures 503 instead of 200; fake transaction missing readMany. Restore fixture API parity, keep assertions. Real runtime still to execute."
   }
 }
