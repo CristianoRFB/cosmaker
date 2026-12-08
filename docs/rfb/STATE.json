@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_TEST_CANDIDATE_COMMITTED_UNVERIFIED",
+  "phase": "S016_PRIVATE_RUNTIME_CORRECTED_UNVERIFIED",
   "source_local_sha": "7190595",
   "source_remote_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
   "verified_source_tree": "3be410bde80045dcec4af7277f2aeb26018ee130",
@@ -95,7 +95,7 @@
     "Production stage approval lab uses synthetic ready-photo metadata; real private bytes, complete/discard, quota and orphan cleanup required",
     "Existing frontend remains original transport; new gateway routes default off, no independent QA or deployment"
   ],
-  "next_action": "Inspect actual CI and repair real failures. Add existing production photo create/complete callable adapter if feasible. Real providers/full decoder/CPU/retention and frontend cutover remain blocked.",
+  "next_action": "Verify corrected runtime plus separate RTDB OAuth candidate; all current tests retained.",
   "updated_at": "2026-12-08T04:49:42.1306534Z",
   "ci_run": 47992000069,
   "ci_conclusion": "pending",
@@ -116,14 +116,19 @@
   },
   "last_verified_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
   "last_failure": {
-    "run": 47988559892,
-    "job": 147214908810,
-    "case": "workerd hook startup ReferenceError: bearer is not defined",
+    "run": 47992000069,
+    "job": 147226225669,
     "unit": "46/46",
-    "runtime": "15/54; 39 hooks failed",
-    "cause": "New recovery test cases accidentally appended to workerd default entrypoint instead of Node test harness",
-    "fix": "Restore default-only entrypoint, relocate all tests without weakening assertions, add actual 101-item overflow and explicit test-only lost-commit header.",
-    "next_action": "Run focused real emulator and workerd CI and inspect logs."
+    "runtime": "67/72",
+    "fingerprint": "Node 10 MiB reference downloaded exactly, revoked status 401 not expected 403; workerd non-chunk POST empty stream rejected as non-null body",
+    "fix": "Read and require zero bytes for non-chunk request instead of rejecting all streams; exact 401 revoked assertion. No weakening body bound or auth.",
+    "metrics": {
+      "bytes": 10485760,
+      "downloadJsonBytes": 13982070,
+      "transportSubrequests": 27,
+      "wallMs": 3306,
+      "billingCpu": "NOT_MEASURED"
+    }
   },
   "last_commit_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
   "verified_slice_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
@@ -310,6 +315,21 @@
       },
       "unit": "46/46",
       "runtime": "63/63"
+    },
+    {
+      "run": 47992000069,
+      "job": 147226225669,
+      "unit": "46/46",
+      "runtime": "67/72",
+      "fingerprint": "Node 10 MiB reference downloaded exactly, revoked status 401 not expected 403; workerd non-chunk POST empty stream rejected as non-null body",
+      "fix": "Read and require zero bytes for non-chunk request instead of rejecting all streams; exact 401 revoked assertion. No weakening body bound or auth.",
+      "metrics": {
+        "bytes": 10485760,
+        "downloadJsonBytes": 13982070,
+        "transportSubrequests": 27,
+        "wallMs": 3306,
+        "billingCpu": "NOT_MEASURED"
+      }
     }
   ]
 }

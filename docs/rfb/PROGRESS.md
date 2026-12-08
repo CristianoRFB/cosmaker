@@ -1,3 +1,7 @@
+## S016 first integrated CI — actual failures diagnosed
+
+CI 47992000069 5/6 jobs pass, Spark 46/46 unit, 67/72 runtime. Node exact 10MiB upload/download and hash passed before revoked credential test expected 403 but actual existing auth returns 401. Node incomplete/corrupt/malformed/discard/expiry/quota/photo passed. All four workerd cases initially failed 400 due empty stream POST body not null; corrected by bounded empty-body read, rejecting any actual bytes. Revocation assertion corrected to existing 401 semantics. Separate production RTDB fixed-scope OAuth candidate committed d7e1c4e99785fa31a94f9ce636e82b3b51824b8d; no actual IAM/provider enable. Metrics local 10485760 bytes, 13982070 JSON, 27 transport subrequests, 3306ms whole scenario before later client download; billed CPU NOT_MEASURED. Retest.
+
 ## S016 real-runtime tests COMMITTED
 
 Source a67e66083c7a1b35910b2f778ccd160a8fa9e889; real Node/workerd Firestore and RTDB, exact 10MiB valid synthetic PNG, resume, duplicate/divergent CAS, wrong tenant/capability, full digest, missing/corruption, invalid envelope, tombstone cleanup, quota, verified client and revocation, photo private transport and visibility. Metrics log local process CPU/RSS, wire bytes and subrequests, not billed Worker CPU. CI [{"id":47992000069,"status":"in_progress","conclusion":null}]. Original photo metadata is synthetic preexisting fixture; no callable create/complete frontend migration yet. No production.

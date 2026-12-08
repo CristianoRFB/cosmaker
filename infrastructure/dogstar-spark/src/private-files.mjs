@@ -45,8 +45,13 @@ function route(request){
  if(!m||new URL(request.url).search||![m[2],m[3],m[4]].every(id)||!uuid(m[4])||(m[5]==='chunk')!==(m[6]!==undefined))fail('NOT_FOUND',404);
  const method=m[5]==='chunk'?'PUT':['status','download','client-download'].includes(m[5])?'GET':'POST';
  if(request.method!==method)fail('METHOD_NOT_ALLOWED',405);
- if(m[5]!=='chunk'&&request.body!==null)invalid();
+
  return {kind:m[1],tenant:m[2],parent:m[3],file:m[4],action:m[5],index:m[6]===undefined?null:Number(m[6])};
+}
+async function requireEmptyBody(request){
+ const length=request.headers.get('content-length');if(length!==null&&length!=='0')invalid();
+ if(!request.body)return;
+ const reader=request.body.getReader();try{for(let n=0;n<2;n++){const {done,value}=await reader.read();if(done)return;if(value?.byteLength){await reader.cancel();invalid();}}await reader.cancel();invalid();}finally{reader.releaseLock();}
 }
 const paths=s=>{
  const root='ateliers/'+s.tenant,parent=root+(s.kind==='reference'?'/quoteRequests/':'/orders/')+s.parent;
@@ -95,7 +100,8 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
  limits=validateLimits(limits);
  if(typeof firestore!=='function'||typeof chunkStore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')unavailable();
  return Object.freeze({async fetch(request){
-  const s=route(request),p=paths(s),now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
+  const s=route(request);if(s.action!=='chunk')await requireEmptyBody(request);
+  const p=paths(s),now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
   const secret=request.headers.get('x-submission-key');
   if(secret!==null&&!uuid(secret))deny();
   const attested=await appCheck.verifyRequest(request);if(typeof attested?.appId!=='string'||!attested.appId)deny();

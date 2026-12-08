@@ -701,7 +701,7 @@ for(const mode of ['node','workerd']){
   await put(f.root+'/quoteRequests/'+s.parent,{clientId:'synthetic-client'});
   const client=await fileRequest(mode,s,'client-download',fileClient);assert.equal(client.status,200);assert.equal(fileHash(Buffer.from(await client.arrayBuffer())),fileHash(bytes));
   assert.equal((await fileJson(mode,s,'client-download',{token:wrongClient.token,secret:null})).status,403);
-  assert.equal((await fileJson(mode,s,'download',{token:bearer('synthetic-revoked'),secret:null})).status,403);
+  assert.equal((await fileJson(mode,s,'download',{token:bearer('synthetic-revoked'),secret:null})).status,401);
   await put('users/synthetic-owner',{active:false});
   assert.equal((await fileJson(mode,s,'download',fileManager)).status,403);
   const raw=await fetch('http://127.0.0.1:19100/'+rtPath(s,0)+'.json?ns=demo-cosmaker-default-rtdb');assert.equal(raw.status,401);
