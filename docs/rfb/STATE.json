@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "BEFORE_WRITE_S008",
+  "phase": "S008_OAUTH_IMPLEMENTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "source_remote_sha": "3cf3cbe176e46c6919118abcd85bc986c1f080cd",
   "verified_source_tree": "c288fdb5ecf3c9d541cc65ac619f6f96de9714c7",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -44,7 +44,8 @@
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
-    "currentCi": "PASS_6_JOBS_SOURCE_74ed0e3"
+    "currentCi": "PASS_6_JOBS_SOURCE_74ed0e3",
+    "oauth": "CI_PENDING"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -54,7 +55,7 @@
     "Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan",
     "Official entry not provisioned; shared Worker remains reserved; release blocked"
   ],
-  "next_action": "Implement server-only OAuth with fixed Google endpoint, scoped token provider and fixed-project production candidate REST transport; workerd sandbox must exercise emulator and simulated Google endpoints. No public route. Then App Check.",
+  "next_action": "Add App Check verification (R006-C01-C05) and workerd integration harness with synthetic RSA credentials and real demo emulator; verify no production egress.",
   "updated_at": "2026-12-07",
   "ci_run": 47931604758,
   "ci_conclusion": "success",
@@ -83,7 +84,7 @@
     "runtime": "8 PASS / 3 FAIL",
     "hypothesis": "No-write transactions must close without expecting write-result metadata; write commits remain strict."
   },
-  "last_commit_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "last_commit_sha": "3cf3cbe176e46c6919118abcd85bc986c1f080cd",
   "verified_slice_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
   "acceptance": {
     "criteria": 419,

@@ -1,3 +1,7 @@
+## S008 SLICE_COMMITTED — 2026-12-07
+
+Source 3cf3cbe176e46c6919118abcd85bc986c1f080cd — OAuth server-only token provider, fixed-project production candidate REST factory, synthetic credential tests. No route/IAM/secret provisioned. CI pending. Next S009 App Check and workerd test harness. Production blocked. Sources Google OAuth, Firestore REST, Cloudflare limits (2026-12-07).
+
 ## S008 BEFORE_WRITE — 2026-12-07
 
 Baseline bc4aa9c5e2b4d29c983b37171be2aea33dd11f91; CI 47931604758 6/6 including structural matrix validation. R005/R006 criteria re-read from original TXT. Prior immutable same-scope preflight receipt manifest rechecked against canonical method tree, READ_RECEIPTS_COMPLETE; relevant security, integration and continuity norms retrieved again; no assertion of newly reading every document in full. Scope: server-only OAuth/datastore scope; fixed Google origin/project; workerd synthetic/emulator integration; no production IAM provisioning, no routes/deploy/billing. AV-03/04/05/06/07/14/17/19. Rollback by reverting candidate commits. S009 App Check follows.
