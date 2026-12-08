@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_CALLABLE_LAB_VERIFIED_IMAGE_HARDENING_PENDING",
+  "phase": "S016_MONTHLY_QUOTA_COMMITTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
+  "source_remote_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
   "verified_source_tree": "3be410bde80045dcec4af7277f2aeb26018ee130",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -95,10 +95,10 @@
     "Production stage approval lab uses synthetic ready-photo metadata; real private bytes, complete/discard, quota and orphan cleanup required",
     "Existing frontend remains original transport; new gateway routes default off, no independent QA or deployment"
   ],
-  "next_action": "Verify bounded PNG zlib+scanlines and JPEG/WebP fixture coverage; no full JPEG/WebP decoder, malware scan, live CPU or retention certification.",
+  "next_action": "Reconcile image validator CI and final monthly/daily quota CI; exact 10MiB proof, real JPEG/WebP and decoded PNG scanline, monthly rollover and rejection. Stop at actual provider/CPU/retention gates.",
   "updated_at": "2026-12-08T04:49:42.1306534Z",
-  "ci_run": 47992871046,
-  "ci_conclusion": "success",
+  "ci_run": 47993934538,
+  "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -130,7 +130,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
+  "last_commit_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
   "verified_slice_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
   "acceptance": {
     "criteria": 419,
