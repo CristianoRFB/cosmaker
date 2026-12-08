@@ -759,11 +759,14 @@ for(const mode of ['node','workerd']){
   now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,0);
   assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
   const start=await gatewaySend(mode,'updateProductionStage',{atelierId:tenant,orderId:quoteId,stageId:'stage-start',action:'start'},managerAuth);assert.equal(start.status,200);
-  const photoInput={atelierId:tenant,orderId:quoteId,stageId:'stage-start',caption:'Synthetic',originalName:'photo.png',contentType:'image/png',visibleToClient:false};
+  const photoInput={atelierId:tenant,orderId:quoteId,stageId:'stage-start',caption:'Synthetic',originalName:'photo.png',contentType:'image/png',visibleToClient:false,uploadId:key()};
   assert.equal((await gatewaySend(mode,'createProductionPhotoUpload',photoInput,writerAuth)).status,403);
   const created=await gatewaySend(mode,'createProductionPhotoUpload',photoInput,managerAuth);assert.equal(created.status,200,JSON.stringify(created));
   const bytes=syntheticPng(),file=created.body.result.photoId,parent=f.root+'/orders/'+quoteId,s={kind:'photo',tenant,parent:quoteId,file,secret:null,metadata:parent+'/photos/'+file,manifest:f.root+'/privateFileManifests/'+file};
   assert.equal(created.body.result.storagePath,parent+'/production/'+file);
+  assert.equal(file,photoInput.uploadId);
+  assert.deepEqual((await gatewaySend(mode,'createProductionPhotoUpload',photoInput,managerAuth)).body,created.body);
+  assert.equal((await gatewaySend(mode,'createProductionPhotoUpload',{...photoInput,caption:'Different'},managerAuth)).status,409);
   assert.equal((await read(s.metadata)).uploadStatus,'pending');
   assert.equal((await beginFile(mode,s,bytes,{token:writerAuth.token})).status,403);
   assert.equal((await beginFile(mode,s,bytes,fileManager)).status,200);

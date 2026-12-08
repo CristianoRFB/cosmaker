@@ -203,14 +203,20 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
  * metadata-only attempts as well, so unstarted uploads cannot grow without bound. */
 export async function createDogstarProductionPhoto({firestore,identity,data,limits,clock}){
  limits=validateLimits(limits);
- exact(data,['atelierId','orderId','stageId','originalName','contentType','caption','visibleToClient']);
+ exact(data,['atelierId','orderId','stageId','originalName','contentType','caption','visibleToClient','uploadId']);
+ if(data.uploadId!==undefined&&!uuid(data.uploadId))invalid();
  if(!id(data.atelierId)||!id(data.orderId)||!id(data.stageId)||typeof data.originalName!=='string'||!data.originalName.trim()||data.originalName.length>160||!imageType(data.contentType)||typeof data.visibleToClient!=='boolean')invalid();
  const caption=typeof data.caption==='string'?data.caption.trim():'';if(caption.length>500)invalid();
  return (await firestore().transaction({requestLimit:14,authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
-  const root=g.root+'/orders/'+data.orderId,photoId=crypto.randomUUID(),path=root+'/photos/'+photoId,storagePath=root+'/production/'+photoId;
+  const root=g.root+'/orders/'+data.orderId,photoId=data.uploadId?.toLowerCase()??crypto.randomUUID(),path=root+'/photos/'+photoId,storagePath=root+'/production/'+photoId;
   const [order,stage,prior]=await tx.readMany([root,root+'/productionStages/'+data.stageId,path]);
   if(!order||!stage)fail('NOT_FOUND',404);
-  if(prior||stage.atelierId!==g.target||stage.orderId!==data.orderId||!['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','paused'].includes(order.status)||!['in_progress','waiting_approval','completed','blocked'].includes(stage.status))conflict();
+  if(stage.atelierId!==g.target||stage.orderId!==data.orderId)conflict();
+  if(prior){
+   if(data.uploadId===undefined||prior.privateReservationCounted!==true||prior.atelierId!==g.target||prior.orderId!==data.orderId||prior.stageId!==data.stageId||prior.storagePath!==storagePath||prior.uploadedBy!==identity.uid||prior.originalName!==data.originalName.trim()||prior.contentType!==data.contentType||prior.caption!==caption||prior.visibleToClient!==data.visibleToClient||!['pending','ready'].includes(prior.uploadStatus))conflict();
+   return {photoId,storagePath};
+  }
+  if(!['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','paused'].includes(order.status)||!['in_progress','waiting_approval','completed','blocked'].includes(stage.status))conflict();
   const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
   const writeQuota=await prepareQuota(tx,{tenant:g.target},limits,now,{storage:1024,objects:1});writeQuota();
   tx.create(path,{atelierId:g.target,orderId:data.orderId,stageId:data.stageId,storagePath,caption,originalName:data.originalName.trim(),contentType:data.contentType,size:null,visibleToClient:data.visibleToClient,uploadStatus:'pending',uploadedBy:identity.uid,privateReservationCounted:true},['createdAt']);

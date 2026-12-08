@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef,useState } from 'react';
 import { Camera, Check, CirclePlay, LockKeyhole, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -10,6 +10,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
 import { useTenant } from '@/providers/tenant-provider';
 import { updateProductionStage, uploadProductionPhoto } from '@/repositories/orders.repository';
+import {dogstarPrivateProductionEnabled,sendPrivateProductionPhoto} from '@/services/firebase/dogstar-private-production';
+import {dogstarFileFingerprint} from '@/services/firebase/dogstar-private-intake';
+import {useAuth} from '@/providers/auth-provider';
 import type { OrderRecord } from '@/types/order';
 import type { ProductionStage } from '@/types/production';
 
@@ -18,6 +21,10 @@ const labels = { pending: 'A iniciar', in_progress: 'Em andamento', waiting_appr
 export function ProductionStageControls({ record, reload }: { record: OrderRecord; reload: () => Promise<void> }) {
   const { hasPermission } = useTenant();
   const toast = useToast();
+  const {firebaseUser}=useAuth();
+  const privatePhotos=dogstarPrivateProductionEnabled(record.order.atelierId);
+  const pendingPhotos=useRef(new Map<string,{fingerprint:string;uploadId:string}>());
+  const photoLock=useRef(false);
   const [progress, setProgress] = useState<Record<string, number>>({});
   const [notes, setNotes] = useState<Record<string, string>>({});
   const [files, setFiles] = useState<Record<string, File | null>>({});
@@ -50,19 +57,29 @@ export function ProductionStageControls({ record, reload }: { record: OrderRecor
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type) || file.size <= 0 || file.size > 10 * 1024 * 1024) {
       toast('A foto precisa ser JPEG, PNG ou WebP, com até 10 MB.', 'error'); return;
     }
+    if(photoLock.current)return;
+    photoLock.current=true;
     setBusy(`photo-${stage.id}`);
     try {
-      await uploadProductionPhoto({
+      const input={
         atelierId: record.order.atelierId, orderId: record.order.id, stageId: stage.id,
         file, caption: captions[stage.id] ?? '', visibleToClient: visible[stage.id] !== false,
-      });
+      };
+      if(privatePhotos){
+        if(!firebaseUser?.uid)throw Error('Sessão indisponível.');
+        const fingerprint=JSON.stringify({uid:firebaseUser.uid,atelierId:input.atelierId,orderId:input.orderId,stageId:stage.id,file:await dogstarFileFingerprint(file),caption:input.caption,visibleToClient:input.visibleToClient});
+        const prior=pendingPhotos.current.get(stage.id);
+        if(prior&&prior.fingerprint!==fingerprint)throw Error('Restaure a foto e os dados originais para confirmar o envio pendente.');
+        const attempt=prior??{fingerprint,uploadId:crypto.randomUUID()};pendingPhotos.current.set(stage.id,attempt);
+        await sendPrivateProductionPhoto({...input,uploadId:attempt.uploadId});pendingPhotos.current.delete(stage.id);
+      }else await uploadProductionPhoto(input);
       toast('Foto de progresso enviada.', 'success');
       setFiles((current) => ({ ...current, [stage.id]: null }));
       const input = document.getElementById(`production-photo-${stage.id}`) as HTMLInputElement | null;
       if (input) input.value = '';
       await reload();
     } catch (error) { toast(error instanceof Error ? error.message : 'Não foi possível enviar a foto.', 'error'); }
-    finally { setBusy(''); }
+    finally { photoLock.current=false;setBusy(''); }
   }
 
   if (!canManage) return <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">Sua conta pode acompanhar o pedido, mas não tem permissão para alterar a produção.</div>;

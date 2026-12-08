@@ -115,6 +115,7 @@ export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   const feature=httpsCallableFromURL<{featureKey:string},unknown>(functions,base+'getTenantFeatureAccess');
   type OrderScope={atelierId:string;orderId:string};
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
+  const createPhoto=httpsCallableFromURL<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean},unknown>(functions,base+'createProductionPhotoUpload');
   const tracking=httpsCallableFromURL<OrderScope,unknown>(functions,base+'getClientOrderTracking');
   const messaging=(role:'Client'|'Management')=>{
    const getChat=httpsCallableFromURL<OrderScope&{afterId?:string},unknown>(functions,base+'get'+role+'OrderConversation');
@@ -129,6 +130,12 @@ export function createDogstarGatewayClient(functions:Functions,enabled=false) {
    });
   };
   return Object.freeze({
+    async createProductionPhoto(input:OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}){
+      if(!uuid.test(input.uploadId))throw invalid();
+      const scope=orderScope(input.atelierId,input.orderId);
+      const r=parseCandidate(z.object({photoId:z.string().regex(uuid),storagePath:z.string()}),(await createPhoto({...input,...scope,stageId:trackingId.parse(input.stageId)})).data);
+      if(r.photoId!==input.uploadId.toLowerCase()||r.storagePath!=='ateliers/'+scope.atelierId+'/orders/'+scope.orderId+'/production/'+r.photoId)throw invalid();return r;
+    },
     clientMessaging:messaging('Client'),
     managementMessaging:messaging('Management'),
     async getClientOrderTracking(atelierId:string,orderId:string){return parseDogstarTracking((await tracking(orderScope(atelierId,orderId))).data,atelierId,orderId);},

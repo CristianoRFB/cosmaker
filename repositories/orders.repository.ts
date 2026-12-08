@@ -4,6 +4,7 @@ import { getDownloadURL, ref, uploadBytes } from 'firebase/storage';
 import { requireFirebase } from '@/services/firebase/firebase.client';
 import type { Order, OrderFile, OrderHistoryEntry, OrderLineItem, OrderRecord } from '@/types/order';
 import type { Measurement } from '@/types/measurement';
+import {dogstarPrivateProductionEnabled} from '@/services/firebase/dogstar-private-production';
 import type { ProductionStageAction } from '@/types/production';
 
 function orderFromSnapshot(snapshot: { id: string; ref: { path: string }; data: () => Record<string, unknown> }, atelierId?: string) {
@@ -51,6 +52,7 @@ export async function getOrder(atelierId: string, orderId: string, viewer: 'atel
   ]);
   const productionPhotos = await Promise.all(photoSnapshots.docs.map(async (snapshot) => {
     const photo = { id: snapshot.id, ...snapshot.data() } as import('@/types/production').ProductionPhoto;
+    if(dogstarPrivateProductionEnabled(atelierId))return {...photo,downloadUrl:null};
     try { return { ...photo, downloadUrl: await getDownloadURL(ref(storage, photo.storagePath)) }; }
     catch { return { ...photo, downloadUrl: null }; }
   }));
