@@ -1,13 +1,13 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source f8b401e2afd102996cf294f854be2fcdddbf8acb. CI S011 47981141862 success. Release BLOQUEADA. PASS limitado a ambiente/SHA; zero rodadas aceitas.
+Fonte: TXT técnico SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source 551d189060ad90554d47e912c07ebab4701aedf0. Global BLOQUEADO. PASS limitado a SHA e ambiente citados; critérios reabertos preservam previous_evidence; zero rodadas aceitas. S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {"dogstar-spark-feasibility":"success","dogstar-browser":"success","dogstar-spark-hosting":"success","verify":"success","integration":"success","usability":"success"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {"dogstar-spark-hosting":"in_progress","verify":"success","usability":"in_progress","integration":"success","dogstar-browser":"in_progress","dogstar-spark-feasibility":"in_progress"}, Spark pending unit, pending runtime.
 
-| Rodada | Estado | PASS / total |
+| Rodada | Estado | PASS / aplicáveis |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
-| R002 — CI E REGRESSÕES | VALIDATING | 10/10 |
+| R002 — CI E REGRESSÕES | VALIDATING | 3/10 |
 | R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 |
-| R004 — AUTORIZAÇÃO MULTI-TENANT | IMPLEMENTED_UNVERIFIED | 7/13 |
+| R004 — AUTORIZAÇÃO MULTI-TENANT | VALIDATING | 12/13 |
 | R005 — FIRESTORE REST TRANSACIONAL | VALIDATING | 12/15 |
 | R006 — APP CHECK E ANTIABUSO | VALIDATING | 12/13 |
 | R007 — INTAKE E BRIEFING | VALIDATING | 12/15 |
@@ -35,4 +35,4 @@ Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source f
 | R029 — MONITORAMENTO OPERACIONAL | NOT_STARTED | 0/12 |
 | R030 — EVOLUÇÃO CONTÍNUA (ACEITE POR CICLO) | NOT_STARTED | 0/12 |
 
-[Evidências](ACCEPTANCE-MATRIX.json).
+[Evidências e histórico](ACCEPTANCE-MATRIX.json). [Critérios congelados](ACCEPTANCE-CRITERIA.json).
