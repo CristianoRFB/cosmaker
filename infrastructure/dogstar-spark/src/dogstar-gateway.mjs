@@ -39,21 +39,27 @@ function error(code){
  return Response.json({error:{status:name,message}},{status,headers});
 }
 function keys(data,allowed){if(!plain(data)||Object.keys(data).some(k=>!allowed.includes(k)))invalid();}
-async function resolve(firestore,data){
+async function resolve(firestore,data,intakeEnabled){
  keys(data,['tenantSlug']);
  const slug=normalizeSlug(data.tenantSlug);
  if(!slug)return {status:'invalid_slug'};
  // This candidate is Dogstar-only, not a cross-tenant public directory.
  if(slug!==SLUG)return {status:'not_found'};
- return (await firestore().transaction({authorize:internal,execute:async tx=>publicTenantResult(await lookupTenant(slug,tx.read))})).result;
+ const value=(await firestore().transaction({authorize:internal,execute:async tx=>publicTenantResult(await lookupTenant(slug,tx.read))})).result;
+ if(value.tenant&&(intakeEnabled!==true||value.tenant.demoWorkspace||value.tenant.businessType!=='caps'))value.tenant.quoteRequestsEnabled=false;
+ return value;
 }
 const projected=['clientId','name','email','phone','character','franchise','category','description','capCustomization','eventDate','desiredDeliveryDate','budgetMin','budgetMax','urgency','observations','activeQuoteId','status','createdAt','updatedAt','assignedTo','notes'];
 function managementProjection(doc,requestId){
  if(!plain(doc)||doc.category!=='custom_cap'||!plain(doc.capCustomization))fail('NOT_FOUND',404);
  // Explicit top-level schema; do not return arbitrary new private document fields.
  const out={id:requestId};
- for(const k of projected)if(Object.hasOwn(doc,k))out[k]=doc[k];
- const cap={};for(const k of ['model','capColor','frontArtwork','backArtwork','quantity'])if(Object.hasOwn(doc.capCustomization,k))cap[k]=doc.capCustomization[k];
+ for(const k of projected)if(Object.hasOwn(doc,k)&&k!=='capCustomization'){
+  const v=doc[k];if(v===null||typeof v==='string'||(typeof v==='number'&&Number.isFinite(v))||v instanceof Date)out[k]=v;
+ }
+ const cap={};for(const k of ['model','capColor','frontArtwork','backArtwork','quantity'])if(Object.hasOwn(doc.capCustomization,k)){
+  const v=doc.capCustomization[k];if(typeof v==='string'||(typeof v==='number'&&Number.isFinite(v)))cap[k]=v;
+ }
  out.capCustomization=cap;
  return out;
 }
@@ -91,9 +97,9 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,origin,f
    keys(envelope,['data']);if(!Object.hasOwn(envelope,'data')||!plain(envelope.data))invalid();
    // Optional Firebase auth, when sent, must be verified; never ignore an invalid credential.
    const user=op==='getManagementBriefing'||request.headers.has('authorization')?await identity.authenticate(request):null;
-   if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data));
+   if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(op==='getManagementBriefing'){
-    await appCheck.verifyRequest(request);
+    const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
     return result(await management(firestore,user,envelope.data));
    }
    // The guard verifies App Check and parses the normalized envelope data. Preserve trusted

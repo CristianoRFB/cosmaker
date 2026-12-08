@@ -3,12 +3,22 @@ import assert from 'node:assert/strict';
 import {randomUUID,generateKeyPairSync,sign,createHmac,createHash} from 'node:crypto';
 import {fileURLToPath} from 'node:url';
 import {readFile} from 'node:fs/promises';
+import {execFileSync} from 'node:child_process';
+import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
 import {build} from 'esbuild';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {labDb,labGuard,labOptions,address,salt,epoch} from './intake-fixture.mjs';
 if(process.env.GCLOUD_PROJECT!=='demo-cosmaker'||process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:18085')throw Error('Synthetic emulator only');
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const jwk=publicKey.export({format:'jwk'});
+const certDir=mkdtempSync(join(tmpdir(),'dogstar-gateway-cert-'));let cert;
+try{
+ writeFileSync(join(certDir,'key.pem'),privateKey.export({type:'pkcs8',format:'pem'}),{mode:0o600});
+ execFileSync('openssl',['req','-new','-x509','-key',join(certDir,'key.pem'),'-subj','/CN=synthetic-gateway-test','-days','1','-out',join(certDir,'cert.pem')],{stdio:'ignore'});
+ cert=readFileSync(join(certDir,'cert.pem'),'utf8');
+}finally{rmSync(certDir,{recursive:true,force:true});}
 const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
 const claims={iss:'https://firebaseappcheck.googleapis.com/123456789012',aud:['projects/123456789012'],sub:'1:123456789012:web:1234567890abcdef',iat:epoch-10,exp:epoch+300};
 const jwt=(p=claims)=>{const data=enc({alg:'RS256',typ:'JWT',kid:'synthetic-intake'})+'.'+enc(p);return data+'.'+sign('RSA-SHA256',Buffer.from(data),privateKey).toString('base64url');};
@@ -21,8 +31,8 @@ let mf,now=epoch*1000;
 const node=labGuard(jwk,()=>now);
 before(async()=>{
  const {compatibility_date:compatibilityDate}=JSON.parse(await readFile(new URL('../hosting/wrangler.jsonc',import.meta.url),'utf8'));
- const built=await build({entryPoints:[fileURLToPath(new URL('./intake-worker.mjs',import.meta.url))],bundle:true,write:false,format:'esm',platform:'neutral'});
- mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'intake-proof',modules:true,script:built.outputFiles[0].text,compatibilityDate,compatibilityFlags:['nodejs_compat'],bindings:{PROOF_MODE:'synthetic-intake-only',EMULATOR_ORIGIN:'http://127.0.0.1:18085',SYNTHETIC_JWK:JSON.stringify(jwk)}}]}));await mf.ready;
+ const built=await build({entryPoints:[fileURLToPath(new URL('./intake-worker.mjs',import.meta.url))],bundle:true,write:false,format:'esm',platform:'neutral',external:['node:crypto','node:buffer']});
+ mf=new Miniflare(convertV4MiniflareOptions({workers:[{name:'intake-proof',modules:true,script:built.outputFiles[0].text,compatibilityDate,compatibilityFlags:['nodejs_compat'],bindings:{PROOF_MODE:'synthetic-intake-only',EMULATOR_ORIGIN:'http://127.0.0.1:18085',SYNTHETIC_JWK:JSON.stringify(jwk),SYNTHETIC_CERT:cert}}]}));await mf.ready;
 },{timeout:60000});
 after(async()=>{await mf?.dispose();});
 async function seed(){
@@ -169,4 +179,92 @@ test('ambiguous committed response returns no confirmation; replay recovers dura
  const stored=await read(submissionPath(f.root,p.submissionKey));assert.ok(stored);
  const retry=await domainSend('node',p);assert.equal(retry.status,200);assert.equal(retry.body.requestId,stored.requestId);
  assert.equal(await quoteCount(f.root),1);assert.equal((await read(f.rate)).count,1);
+});
+
+const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture.mjs',import.meta.url))],bundle:true,write:false,format:'esm',platform:'neutral',external:['node:crypto','node:buffer']});
+const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
+const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
+const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode}={}){
+ const url='http://localhost/api/callable/'+op;
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const r=mode==='node'?await gateway.fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
+}
+async function seedManagers(f){
+ const tenant=f.root.slice('ateliers/'.length),other='other-'+randomUUID();
+ const records=new Map([['ateliers/'+other,{active:true}]]);
+ for(const [uid,role,permissions,atelierId,accountType] of [
+  ['synthetic-owner','owner',[],tenant,'atelier_member'],
+  ['synthetic-reader','member',['quotes:read'],tenant,'atelier_member'],
+  ['synthetic-writer','member',['quotes:write'],tenant,'atelier_member'],
+  ['synthetic-no-scope','member',['orders:read'],tenant,'atelier_member'],
+  ['synthetic-outsider','owner',[],other,'atelier_member'],
+  ['synthetic-client','owner',[],tenant,'client'],
+  ['synthetic-revoked','owner',[],tenant,'atelier_member']
+ ]){
+  records.set('users/'+uid,{active:true,accountType,atelierId});
+  records.set('ateliers/'+atelierId+'/members/'+uid,{active:true,role,permissions});
+ }
+ await run(async tx=>{
+  const rows=new Map();for(const path of records.keys())rows.set(path,await tx.read(path));
+  for(const [path,value] of records)if(rows.get(path)===null)tx.create(path,value);else tx.update(path,value);
+ });
+ return {tenant,other};
+}
+for(const mode of ['node','workerd']){
+ test(mode+': callable resolver exposes only public fields and preserves unavailable states',async()=>{
+  now=epoch*1000;const f=await seed();
+  await run(async tx=>{await tx.read(f.pub);tx.update(f.pub,{name:' Synthetic Dogstar ',tagline:' Synthetic public line ',brandColor:'#56779A',privateNote:'not public'});});
+  const expected={slug:'dogstar-cap',name:'Synthetic Dogstar',tagline:'Synthetic public line',brandColor:'#56779A',published:true,quoteRequestsEnabled:true,businessType:'caps',demoWorkspace:false};
+  assert.deepEqual(await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:' dogstar-cap '},{app:null}),{status:200,body:{result:{status:'available',tenant:expected}},cache:'no-store'});
+  assert.deepEqual((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'another-brand'})).body,{result:{status:'not_found'}});
+  assert.deepEqual((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'../wrong'})).body,{result:{status:'invalid_slug'}});
+  await run(async tx=>{await tx.read(f.pub);tx.update(f.pub,{published:false});});
+  assert.deepEqual((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'})).body,{result:{status:'unpublished'}});
+  await run(async tx=>{await tx.read(f.root);tx.update(f.root,{active:false});});
+  assert.deepEqual((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'})).body,{result:{status:'suspended'}});
+ });
+ test(mode+': callable creates persisted briefing; authorized management rereads same record and refuses cross-tenant/revoked/client access',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),p=brief();
+  const out=await gatewaySend(mode,'createPublicQuoteRequest',p);
+  assert.equal(out.status,200,JSON.stringify(out));const {requestId,references}=out.body.result;
+  assert.equal(references.length,1);assert.equal(await quoteCount(f.root),1);
+  const stored=await read(f.root+'/quoteRequests/'+requestId);
+  assert.equal(stored.capCustomization.capColor,'Jeans');
+  await run(async tx=>{const path=f.root+'/quoteRequests/'+requestId;await tx.read(path);tx.update(path,{internalSecret:'not a projected field',capCustomization:{...stored.capCustomization,internalSecret:'not a projected field'}});});
+  for(const uid of ['synthetic-owner','synthetic-reader','synthetic-writer']){
+   const detail=await gatewaySend(mode,'getManagementBriefing',{requestId},{token:bearer(uid)});
+   assert.equal(detail.status,200,JSON.stringify(detail));assert.equal(detail.body.result.id,requestId);assert.equal(detail.body.result.capCustomization.capColor,'Jeans');assert.equal(detail.body.result.email,'test@example.invalid');assert.ok(!JSON.stringify(detail).includes('internalSecret'));assert.equal(detail.cache,'no-store');
+  }
+  for(const uid of ['synthetic-outsider','synthetic-client','synthetic-no-scope','synthetic-revoked']){
+   const deny=await gatewaySend(mode,'getManagementBriefing',{requestId},{token:bearer(uid)});
+   assert.ok([401,403].includes(deny.status),JSON.stringify(deny));assert.ok(!JSON.stringify(deny).includes('test@example.invalid'));
+  }
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId})).status,401);
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId},{token:'invalid'})).status,401);
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId},{token:bearer('synthetic-owner'),app:null})).status,401);
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId,atelierId:other},{token:bearer('synthetic-owner')})).status,400);
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId:'../other'},{token:bearer('synthetic-owner')})).status,400);
+  const wrong=key().replaceAll('-','');assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId:wrong},{token:bearer('synthetic-owner')})).status,404);
+  await run(async tx=>{const member=f.root+'/members/synthetic-owner';await tx.read(member);tx.update(member,{active:false});});
+  assert.equal((await gatewaySend(mode,'getManagementBriefing',{requestId},{token:bearer('synthetic-owner')})).status,403);
+  assert.deepEqual((await gatewaySend(mode,'createPublicQuoteRequest',p)).body,out.body);
+  assert.equal((await gatewaySend(mode,'createPublicQuoteRequest',{...p,input:{...p.input,capCustomization:{...p.input.capCustomization,quantity:3}}})).body.error.status,'ALREADY_EXISTS');
+  assert.equal(await quoteCount(f.root),1);
+ });
+ test(mode+': unknown routes, cross origin, invalid envelope and excess body fail closed',async()=>{
+  assert.equal((await gatewaySend(mode,'arbitraryFirestoreRead',{path:'users/synthetic-owner'})).status,404);
+  assert.equal((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'},{origin:'https://foreign.invalid'})).status,403);
+  assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {raw:'{"data":{},"extra":1}'})).status,400);
+  assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {raw:'x'.repeat(65537)})).status,413);
+  assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {method:'GET'})).status,405);
+  assert.equal((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'},{token:'invalid'})).status,401);
+ });
+}
+test('gateway and intake activation defaults fail closed without configuration or database access',async()=>{
+ const disabled=labGateway(jwk,cert,{enabled:false});
+ assert.equal((await gatewaySend('node','resolvePublicTenant',{tenantSlug:'dogstar-cap'},{gateway:disabled})).status,503);
+ const intakeClosed=labGateway(jwk,cert,{intakeEnabled:false});
+ assert.equal((await gatewaySend('node','createPublicQuoteRequest',brief(),{gateway:intakeClosed})).body.error.status,'FAILED_PRECONDITION');
 });
