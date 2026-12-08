@@ -1,10 +1,9 @@
 # Bloqueios reais
 
-- Real Firebase IAM/OAuth and App Check registration/homologation not verified; production ingress address provenance not configured
-- Corrected S010 real concurrency runtime not yet verified; startup failure fixed, new CI pending
-- Full product domain validator/staging, payload hash compatibility and frontend gateway port pending; no concurrent Functions/Worker writes
-- Private attachment transport, retention/orphan cleanup, global quota, product RBAC, triple verification, visual QA/onboarding pending
-- Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan
-- Official entry absent; shared Worker reserved; no release
+- Real Firebase IAM/OAuth and App Check provider, production ingress address provenance and actual quotas not verified
+- Latest retry and DB server timestamp candidate CI not yet fully verified; earlier full domain Spark job passed 42/42 and 29/29
+- Frontend still uses Functions/Storage; actual Worker callable transport, public tenant resolution and management/reload QA pending
+- Private attachment bytes, completion/discard, retention/orphan cleanup, global quota, product RBAC and independent triple verification/visual onboarding pending
+- Official entry absent; shared Worker reserved; no release, no paid plan
 
 Release BLOQUEADA. Sem billing ou produção.

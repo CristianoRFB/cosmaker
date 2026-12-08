@@ -2,10 +2,10 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S011_TIMESTAMP_PARITY_COMMITTED_UNVERIFIED",
+  "phase": "S011_LATEST_RETEST_PENDING_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
   "source_remote_sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
-  "verified_source_tree": "4d4daa4ca84333370aa318af1f67b0449d80802f",
+  "verified_source_tree": "e2524074233f88a661b661accb1660a6d598954f",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
   "slice": "S011-commercial-intake",
@@ -38,7 +38,10 @@
     "Corrected document root and manual fail-closed redirects; old test updated with explicit redirect-denial regression coverage",
     "S010 transaction guard with App Check, HMAC and 5/10min cap, bounded JSON, replay/tenant and same transaction stage",
     "S010 scope-limited quote/reference writes, real emulator/workerd adversarial cases, private demo and slug parity checks",
-    "S010 workerd startup corrected by splitting fixtures from default-only handler; current retest tracked"
+    "S010 workerd startup corrected by splitting fixtures from default-only handler; current retest tracked",
+    "S010 corrected 39/39 unit and 21/21 actual emulator/workerd runtime, six jobs green",
+    "S011 extracted shared Functions validation and canonical palette, Worker atomic briefing and pending references; earlier full domain CI Spark 42/42 + 29/29",
+    "S011 bounded randomized ABORTED retry and Firestore REQUEST_TIME parity implemented; current CI tracked"
   ],
   "tests": {
     "unit": 100,
@@ -50,24 +53,25 @@
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
-    "currentCi": "CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {\"dogstar-spark-hosting\":\"in_progress\",\"usability\":\"queued\",\"verify\":\"queued\",\"integration\":\"queued\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"queued\"}; unit pending, runtime pending.",
+    "currentCi": "S011 earlier source 4aa922f673e534484714553852104d2f8571b61e, CI 47980842896: Spark 42/42 unit, 29/29 runtime, jobs {\"integration\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"usability\":\"success\",\"verify\":\"success\"}. Latest source f8b401e2afd102996cf294f854be2fcdddbf8acb, CI 47981141862: {\"verify\":\"queued\",\"usability\":\"queued\",\"dogstar-spark-feasibility\":\"queued\",\"dogstar-browser\":\"queued\",\"integration\":\"queued\",\"dogstar-spark-hosting\":\"queued\"}, unit pending, runtime pending.",
     "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
     "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
     "intakeGuard": "PASS 39/39 unit 47978411280",
-    "intakeConcurrency": "PASS 21/21 runtime 47978411280; two 20-way same-key races and two 10-way distinct races",
-    "briefing": "CI_PENDING_47981141862"
+    "intakeConcurrency": "PASS historical S010 and 4aa922f; latest retry retest pending",
+    "briefing": "PASS earlier source 4aa922f: 42/42 unit and 29/29 runtime; latest retry/timestamp retest pending",
+    "briefingTimestamp": "IMPLEMENTED_UNVERIFIED"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
-    "Real Firebase IAM/OAuth and App Check registration/homologation not verified; production ingress address provenance not configured",
-    "Full product domain validator/staging, payload hash compatibility and frontend gateway port pending; no concurrent Functions/Worker writes",
-    "Private attachment transport, retention/orphan cleanup, global quota, product RBAC, triple verification, visual QA/onboarding pending",
-    "Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan",
-    "Official entry absent; shared Worker reserved; no release"
+    "Real Firebase IAM/OAuth and App Check provider, production ingress address provenance and actual quotas not verified",
+    "Latest retry and DB server timestamp candidate CI not yet fully verified; earlier full domain Spark job passed 42/42 and 29/29",
+    "Frontend still uses Functions/Storage; actual Worker callable transport, public tenant resolution and management/reload QA pending",
+    "Private attachment bytes, completion/discard, retention/orphan cleanup, global quota, product RBAC and independent triple verification/visual onboarding pending",
+    "Official entry absent; shared Worker reserved; no release, no paid plan"
   ],
-  "next_action": "Inspect CI 47981141862 with REQUEST_TIME transform and randomized retry; compare prior runtime 47980842896, preserve regression evidence; do not promote until all gates.",
-  "updated_at": "2026-12-08T03:28:31.8931994Z",
+  "next_action": "Inspect exact source CI 47981141862; if failure diagnose actual log within AntiLoop, not blind retries. Reconcile reopened criteria; then S012 public tenant resolution and restricted Worker callable gateway/management reread. No production activation.",
+  "updated_at": "2026-12-08T03:44:28.4372028Z",
   "ci_run": 47981141862,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
@@ -85,7 +89,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
+  "last_verified_sha": "4aa922f673e534484714553852104d2f8571b61e",
   "last_failure": {
     "run": 47980678297,
     "job": 147188960094,
@@ -95,25 +99,25 @@
     "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
   "last_commit_sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
-  "verified_slice_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
+  "verified_slice_sha": "4aa922f673e534484714553852104d2f8571b61e",
   "acceptance": {
     "criteria": 419,
     "counts": {
-      "PASS": 58,
-      "NOT_RUN": 361
+      "PASS": 48,
+      "NOT_RUN": 371
     },
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
   },
-  "matrix_validation": "Prior validator CI 47972795390 PASS; updated matrix retest pending",
+  "matrix_validation": "Current checkpoint structural validator CI pending; prior matrix validator success on S010",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
   "ci_jobs": {
-    "verify": "success",
-    "integration": "success",
-    "usability": "success",
-    "dogstar-browser": "success",
-    "dogstar-spark-hosting": "success",
-    "dogstar-spark-feasibility": "success"
+    "verify": "queued",
+    "usability": "queued",
+    "dogstar-spark-feasibility": "queued",
+    "dogstar-browser": "queued",
+    "integration": "queued",
+    "dogstar-spark-hosting": "queued"
   },
   "regression_history": [
     {
@@ -147,6 +151,32 @@
       },
       "unit": "33/33",
       "runtime": "15/15"
+    },
+    {
+      "run": 47980678297,
+      "job": 147188960094,
+      "unit": "42/42",
+      "runtime": "20/21",
+      "failure": "all twenty same-key Node attempts 409",
+      "laterRun": 47980842896,
+      "laterUnit": "42/42",
+      "laterRuntime": "29/29",
+      "patch": "41f7654",
+      "hypothesis": "stagger explicit ABORTED retries; not yet proved causal"
+    },
+    {
+      "run": 47981141862,
+      "status": {
+        "verify": "queued",
+        "usability": "queued",
+        "dogstar-spark-feasibility": "queued",
+        "dogstar-browser": "queued",
+        "integration": "queued",
+        "dogstar-spark-hosting": "queued"
+      },
+      "source": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+      "unit": "",
+      "runtime": ""
     }
   ]
 }
