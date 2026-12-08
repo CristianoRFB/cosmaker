@@ -187,10 +187,10 @@ const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture
 const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
 const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
-async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false,legacyPortalEnabled=false}={}){
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false,legacyPortalEnabled=false,intakeQuotaMode=''}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(legacyPortalEnabled?{'x-lab-legacy-portal':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
- const r=mode==='node'?await (loseCommit||privateApprovalRequired||legacyPortalEnabled?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,legacyPortalEnabled,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(legacyPortalEnabled?{'x-lab-legacy-portal':'1'}:{}),...(intakeQuotaMode?{'x-lab-intake-quota':intakeQuotaMode}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const r=mode==='node'?await (loseCommit||privateApprovalRequired||legacyPortalEnabled||intakeQuotaMode?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,legacyPortalEnabled,intakeQuotaMode,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
 async function seedManagers(f){
@@ -1254,5 +1254,26 @@ for(const mode of ['node','workerd']){
   assert.ok(rows.every(r=>[legacyA,legacyB].includes(r.atelierId)&&r.status==='sent'&&r.email===email));assert.ok(!JSON.stringify(rows).includes('MUST_NOT_PROJECT'));
   const orders=await gatewaySend(mode,'listLegacyClientOrders',{},auth);assert.equal(orders.status,200,JSON.stringify(orders));assert.equal(orders.body.result.rows.length,2);assert.ok(!JSON.stringify(orders).includes('MUST_NOT_PROJECT'));
   assert.equal((await gatewaySend(mode,'listLegacyClientOrders',{afterCursor:'../order'},auth)).status,400);
+ });
+}
+
+for(const mode of ['node','workerd']){
+ test(mode+': aggregate intake request and reference quotas are atomic, replay-safe and tenant-scoped',async()=>{
+  now=epoch*1000;const f=await seed(),p=brief(),global='dogstarPublicIntakeBudgets/global',tenant=f.root+'/publicIntakeBudgets/ledger';
+  const before=await read(global),opts={intakeQuotaMode:'tenant'};
+  const a=await gatewaySend(mode,'createPublicQuoteRequest',p,opts);assert.equal(a.status,200,JSON.stringify(a));
+  const after=await read(global),local=await read(tenant);
+  assert.equal(after.dailyRequests,before.dailyRequests+1);assert.equal(after.dailyReferences,before.dailyReferences+1);
+  assert.equal(local.dailyRequests,1);assert.equal(local.dailyReferences,1);
+  assert.deepEqual((await gatewaySend(mode,'createPublicQuoteRequest',p,opts)).body,a.body);
+  assert.equal((await gatewaySend(mode,'createPublicQuoteRequest',brief(),opts)).status,429);
+  assert.deepEqual(await read(global),after);assert.deepEqual(await read(tenant),local);assert.equal(await quoteCount(f.root),1);
+  const other=await seed(),otherPath=other.root+'/publicIntakeBudgets/ledger',two={...brief(),references:[...p.references,...p.references.map(x=>({...x,name:'second.png'}))]};
+  assert.equal((await gatewaySend(mode,'createPublicQuoteRequest',two,{intakeQuotaMode:'references'})).status,429);
+  assert.equal(await read(otherPath),null);assert.equal(await quoteCount(other.root),0);assert.deepEqual(await read(global),after);
+  assert.equal((await gatewaySend(mode,'createPublicQuoteRequest',brief(),{intakeQuotaMode:'global'})).status,429);
+  assert.equal(await quoteCount(other.root),0);assert.deepEqual(await read(global),after);
+  const b=await gatewaySend(mode,'createPublicQuoteRequest',brief(),opts);assert.equal(b.status,200,JSON.stringify(b));
+  assert.equal((await read(otherPath)).dailyRequests,1);assert.equal((await read(global)).dailyRequests,after.dailyRequests+1);
  });
 }

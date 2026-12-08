@@ -9,7 +9,7 @@ export function labOptions(jwk,clock=()=>epoch*1000){
   if(url!=='https://firebaseappcheck.googleapis.com/v1/jwks')throw Error('unexpected provider');
   return Response.json({keys:[{...jwk,kid:'synthetic-intake',alg:'RS256',use:'sig'}]},{headers:{'Cache-Control':'max-age=300'}});
  }});
- return {firestore:labDb,appCheck,rateSalt:salt,readTrustedAddress:()=>address,clock};
+ return {firestore:labDb,appCheck,rateSalt:salt,readTrustedAddress:()=>address,clock,budgets:{globalDailyRequests:1000,tenantDailyRequests:1000,globalMonthlyRequests:10000,tenantMonthlyRequests:10000,globalDailyReferences:5000,tenantDailyReferences:5000,globalMonthlyReferences:50000,tenantMonthlyReferences:50000}};
 }
 export function labGuard(jwk,clock=()=>epoch*1000){
  return createIntakeGuard({...labOptions(jwk,clock),

@@ -141,7 +141,7 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,legacyPortalEnabled=false,privateApprovalRequired=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,legacyPortalEnabled=false,privateApprovalRequired=false,chunkStore,fileLimits,fileClock,intakeBudgets,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
  if(privateApprovalRequired===true&&(!filesEnabled||!productionEnabled||!Number.isSafeInteger(fileLimits?.receiptMaxAgeMs)||fileLimits.receiptMaxAgeMs<1||fileLimits.receiptMaxAgeMs>604800000))throw Error('Invalid private approval configuration');
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
@@ -224,7 +224,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    // The guard verifies App Check and parses the normalized envelope data. Preserve trusted
    // address provenance from the original ingress request, not a reconstructed header.
    const inputRequest=new Request(request.url,{method:'POST',headers:{'Content-Type':'application/json',...(request.headers.has('X-Firebase-AppCheck')?{'X-Firebase-AppCheck':request.headers.get('X-Firebase-AppCheck')}:{})},body:JSON.stringify(envelope.data)});
-   const intake=createDogstarIntake({firestore,appCheck,rateSalt,readTrustedAddress:()=>readTrustedAddress(request),clock});
+   const intake=createDogstarIntake({firestore,appCheck,rateSalt,readTrustedAddress:()=>readTrustedAddress(request),budgets:intakeBudgets,clock});
    const response=await intake.handle(inputRequest),body=await response.json();
    return response.ok?result(body):error(body.code);
   }catch(e){return error(e?.code);}

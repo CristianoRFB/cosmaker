@@ -12,6 +12,24 @@ const fail=(code,status)=>{throw new IntakeFault(code,status);};
 const unavailable=()=>fail('INTAKE_UNAVAILABLE',503);
 const invalid=()=>fail('INVALID_INPUT',400);
 export const intakeLimits=Object.freeze({windowMs:WINDOW,maxNew:LIMIT,maxBodyBytes:MAX_BODY});
+// Server-owned aggregate caps on new durable intake and pending-reference metadata.
+// Replays never consume a second reservation. These are conservative candidate limits,
+// not a claim about remaining project-wide Firebase quota.
+export const defaultIntakeBudgets=Object.freeze({globalDailyRequests:100,tenantDailyRequests:60,globalMonthlyRequests:1000,tenantMonthlyRequests:600,globalDailyReferences:300,tenantDailyReferences:180,globalMonthlyReferences:3000,tenantMonthlyReferences:1800});
+const budgetKeys=Object.keys(defaultIntakeBudgets);
+function validBudgets(value){
+ if(!obj(value)||Object.keys(value).length!==budgetKeys.length||budgetKeys.some(k=>!Number.isSafeInteger(value[k])||value[k]<1||value[k]>100000))unavailable();
+ for(const dimension of ['Requests','References'])for(const period of ['Daily','Monthly'])if(value['tenant'+period+dimension]>value['global'+period+dimension])unavailable();
+ for(const dimension of ['Requests','References'])for(const scope of ['global','tenant'])if(value[scope+'Daily'+dimension]>value[scope+'Monthly'+dimension])unavailable();
+ return Object.freeze(Object.fromEntries(budgetKeys.map(k=>[k,value[k]])));
+}
+function intakeBudgetState(old,day,references,limits,prefix){
+ const month=day.slice(0,7),counts=['dailyRequests','monthlyRequests','dailyReferences','monthlyReferences'];
+ if(old!==null&&(!obj(old)||typeof old.day!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(old.day)||old.day>day||old.month!==old.day.slice(0,7)||counts.some(k=>!Number.isSafeInteger(old[k])||old[k]<0)||old.monthlyRequests<old.dailyRequests||old.monthlyReferences<old.dailyReferences))unavailable();
+ const next={day,month,dailyRequests:(old?.day===day?old.dailyRequests:0)+1,monthlyRequests:(old?.month===month?old.monthlyRequests:0)+1,dailyReferences:(old?.day===day?old.dailyReferences:0)+references,monthlyReferences:(old?.month===month?old.monthlyReferences:0)+references};
+ for(const k of counts){const bound=limits[prefix+k[0].toUpperCase()+k.slice(1)];if(!Number.isSafeInteger(next[k])||next[k]>bound)fail('RATE_LIMITED',429);}
+ return next;
+}
 function normalizedAddress(value){
  if(typeof value!=='string'||value.length>64||value!==value.trim()||!value)unavailable();
  const ipv4=value.split('.');
@@ -76,8 +94,9 @@ const response=(data,status)=>Response.json(data,{status,headers:{'Cache-Control
  * The ingress adapter must supply a verified direct-edge address (never X-Forwarded-For or JSON).
  * No production binding or route is supplied by this module.
  */
-export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddress,prepare,stage,clock=()=>Date.now()}={}){
+export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddress,prepare,stage,budgets=defaultIntakeBudgets,clock=()=>Date.now()}={}){
  if(typeof firestore!=='function'||typeof appCheck?.verifyRequest!=='function'||typeof readTrustedAddress!=='function'||typeof prepare!=='function'||typeof stage!=='function'||typeof clock!=='function'||typeof rateSalt!=='string'||rateSalt.length<32||rateSalt.length>512)unavailable();
+ budgets=validBudgets(budgets);
  async function handle(request){
   try{
    const bytes=await readBody(request);
@@ -116,6 +135,9 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
      const rate=await tx.read(ratePath),now=clock();
      if(!Number.isSafeInteger(now)||now<0)unavailable();
      const next=rateState(rate,now);
+     const day=new Date(now).toISOString().slice(0,10),budgetPaths=['dogstarPublicIntakeBudgets/global',root+'/publicIntakeBudgets/ledger'];
+     const priorBudgets=await tx.readMany(budgetPaths);
+     const nextBudgets=priorBudgets.map((old,i)=>intakeBudgetState(old,day,normalized.descriptors.length,budgets,i===0?'global':'tenant'));
      const requestId=newRequestId(),quotePath=root+'/quoteRequests/'+requestId;
      const created=new Set();
      const scopedPath=p=>{if(p!==quotePath&&!(typeof p==='string'&&p.startsWith(quotePath+'/references/')&&uuid(p.slice((quotePath+'/references/').length))))unavailable();return p;};
@@ -129,6 +151,7 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
      // All reads precede writes; all effects share one commit.
      if(rate===null)tx.create(ratePath,next);else tx.update(ratePath,next);
      tx.create(submissionPath,{...staged,payloadHash},['createdAt']);
+     budgetPaths.forEach((path,i)=>priorBudgets[i]===null?tx.create(path,nextBudgets[i]):tx.update(path,nextBudgets[i]));
      return staged;
     }
    });
