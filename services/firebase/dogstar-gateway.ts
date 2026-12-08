@@ -108,20 +108,27 @@ function parseCandidate<S extends z.ZodTypeAny>(schema:S,value:unknown):z.infer<
 export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   if(!enabled||typeof window==='undefined')throw new Error('Gateway Dogstar ainda não habilitado.');
   const base=window.location.origin+'/api/callable/';
-  const resolve=httpsCallableFromURL<{tenantSlug:string},unknown>(functions,base+'resolvePublicTenant');
-  const submit=httpsCallableFromURL<{tenantSlug:string;submissionKey:string;input:CapQuotePayload;references:DogstarReferenceDescriptor[]},unknown>(functions,base+'createPublicQuoteRequest');
-  const detail=httpsCallableFromURL<{requestId:string},unknown>(functions,base+'getManagementBriefing');
-  const commercial=httpsCallableFromURL<void,unknown>(functions,base+'getTenantCommercialContext');
-  const feature=httpsCallableFromURL<{featureKey:string},unknown>(functions,base+'getTenantFeatureAccess');
+  return createDogstarGatewayConsumer(<Input>(operation:string)=>httpsCallableFromURL<Input,unknown>(functions,base+operation));
+}
+
+// Shared named-operation consumer, injectable only as a client dependency. The live
+// adapter above always uses Firebase's official credential-bearing callable SDK.
+export type DogstarCallFactory=<Input>(operation:string)=>(data:Input)=>Promise<{data:unknown}>;
+export function createDogstarGatewayConsumer(call:DogstarCallFactory){
+  const resolve=call<{tenantSlug:string}>('resolvePublicTenant');
+  const submit=call<{tenantSlug:string;submissionKey:string;input:CapQuotePayload;references:DogstarReferenceDescriptor[]}>('createPublicQuoteRequest');
+  const detail=call<{requestId:string}>('getManagementBriefing');
+  const commercial=call<void>('getTenantCommercialContext');
+  const feature=call<{featureKey:string}>('getTenantFeatureAccess');
   type OrderScope={atelierId:string;orderId:string};
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
-  const createPhoto=httpsCallableFromURL<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean},unknown>(functions,base+'createProductionPhotoUpload');
-  const tracking=httpsCallableFromURL<OrderScope,unknown>(functions,base+'getClientOrderTracking');
+  const createPhoto=call<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}>('createProductionPhotoUpload');
+  const tracking=call<OrderScope>('getClientOrderTracking');
   const messaging=(role:'Client'|'Management')=>{
-   const getChat=httpsCallableFromURL<OrderScope&{afterId?:string},unknown>(functions,base+'get'+role+'OrderConversation');
-   const send=httpsCallableFromURL<OrderScope&{messageId:string;text:string},unknown>(functions,base+'send'+role+'OrderMessage');
-   const notes=httpsCallableFromURL<OrderScope&{afterId?:string},unknown>(functions,base+'get'+role+'OrderNotifications');
-   const mark=httpsCallableFromURL<OrderScope&{notificationId:string},unknown>(functions,base+'read'+role+'OrderNotification');
+   const getChat=call<OrderScope&{afterId?:string}>('get'+role+'OrderConversation');
+   const send=call<OrderScope&{messageId:string;text:string}>('send'+role+'OrderMessage');
+   const notes=call<OrderScope&{afterId?:string}>('get'+role+'OrderNotifications');
+   const mark=call<OrderScope&{notificationId:string}>('read'+role+'OrderNotification');
    return Object.freeze({
     async conversation(atelierId:string,orderId:string,afterId?:string){const r=parseCandidate(conversationSchema,(await getChat({...orderScope(atelierId,orderId),...(afterId?{afterId:trackingId.parse(afterId)}:{})})).data);if(r.orderId!==orderId||new Set(r.messages.map(x=>x.id)).size!==r.messages.length||r.hasMore!==Boolean(r.nextCursor)||(r.nextCursor!==null&&(r.messages.length!==50||r.messages[0]?.id!==r.nextCursor||r.nextCursor===afterId)))throw invalid();return r;},
     async send(atelierId:string,orderId:string,messageId:string,text:string){if(!uuid.test(messageId)||!text.trim()||text.trim().length>2000)throw invalid();const r=parseCandidate(messageSchema,(await send({...orderScope(atelierId,orderId),messageId,text})).data);if(r.id!==messageId.toLowerCase()||r.text!==text.trim()||r.senderRole!==role.toLowerCase())throw invalid();return r;},

@@ -104,6 +104,7 @@ jobs:
       - run: npm ci --prefix infrastructure/dogstar-spark
       - run: node --test infrastructure/dogstar-spark/test/*.test.mjs
       - run: node infrastructure/dogstar-spark/inventory.mjs > infrastructure/dogstar-spark/inventory-current.json
+      - run: npx playwright install --with-deps chromium
       - run: node infrastructure/dogstar-spark/run.mjs
       - uses: actions/upload-artifact@v4
         if: always()

@@ -883,3 +883,86 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'getClientOrderNotifications',{...scope,afterId:foreign},clientAuth)).status,403);
  });
 }
+
+test('real Chromium enabled order panel against workerd and Firebase emulators, ambiguous send/reload/cross-session isolation',{timeout:120000},async()=>{
+ now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f);
+ await put(f.root,{ownerId:'synthetic-owner'});
+ const {quoteId:orderId}=await sentQuote('workerd',f,tenant,0),scope={atelierId:tenant,orderId};
+ assert.equal((await gatewaySend('workerd','respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+ const root=f.root+'/orders/'+orderId;
+ const {createServer}=await import('node:http'),{chromium}=await import('@playwright/test');
+ const compiled=await build({entryPoints:[fileURLToPath(new URL('./order-panel-browser.tsx',import.meta.url))],bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}});
+ const script=compiled.outputFiles[0].text;
+ let loseNext=true,lostCount=0;
+ const server=createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,'http://127.0.0.1');
+   if(req.method==='GET'&&url.pathname==='/'){
+    const role=url.searchParams.get('role');if(!['client','manager','other'].includes(role)){res.writeHead(400).end();return;}
+    const token=role==='client'?clientAuth.token:role==='manager'?managerAuth.token:wrongClient.token;
+    const cfg={atelierId:tenant,orderId,role,token,appCheck:tok};
+    res.writeHead(200,{'content-type':'text/html; charset=utf-8','cache-control':'no-store'});
+    res.end('<!doctype html><html lang="pt-BR"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><div id="root"></div><script>window.__dogstarSynthetic='+JSON.stringify(cfg).replace(/</g,'\\u003c')+'</script><script src="/bundle.js"></script></body></html>');return;
+   }
+   if(req.method==='GET'&&url.pathname==='/bundle.js'){res.writeHead(200,{'content-type':'text/javascript','cache-control':'no-store'}).end(script);return;}
+   if(!/^\/api\/(callable|files)\//.test(url.pathname)||url.search||!['GET','POST','PUT'].includes(req.method)){res.writeHead(404).end();return;}
+   const chunks=[];let length=0;for await(const chunk of req){length+=chunk.length;if(length>1024*1024+1024){res.writeHead(413).end();return;}chunks.push(chunk);}
+   const headers=new Headers({origin:'http://localhost'});
+   for(const name of ['content-type','authorization','x-firebase-appcheck','x-submission-key','x-file-size','x-file-sha256'])if(typeof req.headers[name]==='string')headers.set(name,req.headers[name]);
+   const reply=await mf.dispatchFetch('http://localhost'+url.pathname,{method:req.method,headers,...(req.method==='GET'?{}:{body:Buffer.concat(chunks)})});
+   const bytes=Buffer.from(await reply.arrayBuffer());
+   if(loseNext&&url.pathname==='/api/callable/sendClientOrderMessage'&&reply.ok){loseNext=false;lostCount++;res.destroy();return;}
+   const outgoing={};for(const name of ['content-type','cache-control','content-length','x-content-sha256','x-content-type-options'])if(reply.headers.has(name))outgoing[name]=reply.headers.get(name);
+   res.writeHead(reply.status,outgoing).end(bytes);
+  }catch{if(!res.headersSent)res.writeHead(503);res.end();}
+ });
+ let browser;
+ try{
+  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
+  const origin='http://127.0.0.1:'+server.address().port;
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const mobile=await browser.newContext({viewport:{width:390,height:844}}),desktop=await browser.newContext({viewport:{width:1440,height:900}});
+  const customer=await mobile.newPage(),management=await desktop.newPage();
+  await customer.goto(origin+'/?role=client');await customer.getByText('Nenhuma mensagem registrada neste pedido.').waitFor();
+  await customer.getByLabel('Mensagem',{exact:true}).fill('Synthetic browser customer');
+  await customer.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
+  await customer.getByText('Envio não confirmado.',{exact:false}).waitFor();assert.equal(lostCount,1);
+  assert.equal((await read(f.root+'/conversations/'+orderId)).messageCount,1);
+  await customer.getByRole('button',{name:'Repetir envio'}).click();
+  await customer.getByText('Synthetic browser customer',{exact:true}).waitFor();
+  assert.equal((await read(f.root+'/conversations/'+orderId)).messageCount,1);
+  await management.goto(origin+'/?role=manager');await management.getByText('Synthetic browser customer',{exact:true}).waitFor();
+  await management.getByRole('button',{name:'Marcar como lida'}).click();await management.getByText('Nova mensagem no pedido · Lida',{exact:true}).waitFor();
+  await management.getByLabel('Mensagem',{exact:true}).fill('Synthetic browser reply');await management.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
+  await management.getByText('Synthetic browser reply',{exact:true}).waitFor();
+  assert.equal((await gatewaySend('workerd','updateProductionStage',{...scope,stageId:'stage-start',action:'start'},managerAuth)).status,200);
+  const updated=await gatewaySend('workerd','updateProductionStage',{...scope,stageId:'stage-start',action:'progress',progress:50},managerAuth);assert.equal(updated.status,200,JSON.stringify(updated));
+  await customer.getByRole('button',{name:'Atualizar',exact:true}).click();
+  await customer.getByText('Synthetic browser reply',{exact:true}).waitFor();
+  await customer.waitForFunction(expected=>Number(document.querySelector('progress')?.value)===expected,updated.body.result.progress);
+  await customer.evaluate(()=>{localStorage.clear();sessionStorage.clear();});await customer.reload();
+  await customer.getByText('Synthetic browser reply',{exact:true}).waitFor();
+  await customer.getByRole('button',{name:'Marcar como lida'}).click();await customer.getByText('Nova mensagem no pedido · Lida',{exact:true}).waitFor();
+  const clean=await browser.newContext({viewport:{width:1440,height:900}}),another=await clean.newPage();
+  await another.goto(origin+'/?role=client');await another.getByText('Synthetic browser reply',{exact:true}).waitFor();
+  await another.getByText('Nova mensagem no pedido · Lida',{exact:true}).waitFor();
+  const outsider=await desktop.newPage();await outsider.goto(origin+'/?role=other');await outsider.getByRole('alert').waitFor();
+  assert.equal(await outsider.getByText('Synthetic browser reply',{exact:true}).count(),0);
+  // Browser binary SDK, real workerd, actual private RTDB data, synthetic image and tokens.
+  const png=syntheticPng().toString('base64'),uploadId=key();
+  const bytes=await management.evaluate(async({scope,png,uploadId})=>{
+   const fixture=window.__dogstarSynthetic,raw=Uint8Array.from(atob(png),x=>x.charCodeAt(0)),file=new File([raw],'synthetic.png',{type:'image/png'});
+   const reservation=await window.labGateway.createProductionPhoto({...scope,stageId:'stage-start',uploadId,originalName:file.name,contentType:file.type,caption:'Synthetic browser file',visibleToClient:true});
+   const fileScope={kind:'photo',atelierId:scope.atelierId,parentId:scope.orderId,uploadId:reservation.photoId};
+   const ready=await window.labTransport.upload(fileScope,file);
+   if(ready.status!=='ready'||fixture.role!=='manager')throw Error('upload unconfirmed');
+   const downloaded=await window.labTransport.download(fileScope);
+   return Array.from(new Uint8Array(await downloaded.arrayBuffer()));
+  },{scope,png,uploadId});
+  assert.deepEqual(Buffer.from(bytes),Buffer.from(png,'base64'));
+  const clientBytes=await customer.evaluate(async({scope,uploadId})=>Array.from(new Uint8Array(await (await window.labTransport.download({kind:'photo',atelierId:scope.atelierId,parentId:scope.orderId,uploadId},{asClient:true})).arrayBuffer())),{scope,uploadId});
+  assert.deepEqual(Buffer.from(clientBytes),Buffer.from(png,'base64'));
+  assert.equal((await read(root+'/photos/'+uploadId)).uploadStatus,'ready');
+  await clean.close();await mobile.close();await desktop.close();
+ }finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
+});
