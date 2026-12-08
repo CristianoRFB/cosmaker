@@ -20,6 +20,6 @@ export function labGateway(jwk,cert,{enabled=true,intakeEnabled=true,adminEnable
  const MiB=1024*1024;
  const fileLimits={globalBytes:256*MiB,tenantBytes:48*MiB,globalObjects:1000,tenantObjects:50,globalDailyBytes:512*MiB,tenantDailyBytes:192*MiB,pendingTtlMs:shortTtl?1000:86400000,receiptMaxAgeMs:86400000};
  if(quotaMode==='tenant')fileLimits.tenantBytes=1;
- if(quotaMode==='global'){fileLimits.globalBytes=1024;fileLimits.tenantBytes=1024;}
+ if(quotaMode==='global'){fileLimits.globalBytes=MiB;fileLimits.tenantBytes=MiB;}
  return createDogstarGateway({...options,filesEnabled,fileLimits,fileClock:()=>Date.now()+fileOffset,chunkStore:()=>createPrivateChunkStore({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:19100'}),enabled,intakeEnabled,adminEnabled,quotesEnabled,approvalEnabled,recoveryEnabled,productionEnabled,origin:'http://localhost',identity});
 }

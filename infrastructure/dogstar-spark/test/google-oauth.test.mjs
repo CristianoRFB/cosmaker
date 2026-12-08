@@ -1,8 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {generateKeyPairSync,verify} from 'node:crypto';
-import {createGoogleDatastoreTokenProvider} from '../src/google-oauth.mjs';
+import {createGoogleDatastoreTokenProvider,createGoogleRealtimeDatabaseTokenProvider} from '../src/google-oauth.mjs';
 import {createProductionFirestoreFactory,createFirestoreRest} from '../src/firestore-rest.mjs';
+import {createProductionPrivateChunkStoreFactory,digest} from '../src/private-chunks.mjs';
 const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const account={type:'service_account',project_id:'cosmaker-7c53c',client_email:'synthetic-gateway@cosmaker-7c53c.iam.gserviceaccount.com',private_key_id:'0'.repeat(40),private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'};
 const secret=JSON.stringify(account);
@@ -70,4 +71,30 @@ test('OAuth failure cannot start Firestore and provider 401 is not replayed',asy
 test('OAuth redirect is refused and no redirect target is contacted',async()=>{
  let calls=0;const provider=createGoogleDatastoreTokenProvider({serviceAccountJson:secret,clock:()=>now,fetcher:async(url,init)=>{calls++;assert.equal(url,account.token_uri);assert.equal(init.redirect,'manual');return new Response(null,{status:307,headers:{Location:'https://evil.invalid/token'}});}});
  await assert.rejects(provider.getToken(),{code:'OAUTH_UNAVAILABLE'});assert.equal(calls,1);
+});
+
+test('RTDB provider signs only database and userinfo scopes; rejects broader returned scope',async()=>{
+ const expected=['https://www.googleapis.com/auth/firebase.database','https://www.googleapis.com/auth/userinfo.email'];
+ const provider=createGoogleRealtimeDatabaseTokenProvider({serviceAccountJson:secret,clock:()=>now,fetcher:async(url,init)=>{
+  assert.equal(url,account.token_uri);const [h,p,s]=parts(new URLSearchParams(init.body).get('assertion'));
+  assert.ok(verify('RSA-SHA256',Buffer.from(h+'.'+p),publicKey,Buffer.from(s,'base64url')));
+  assert.deepEqual(JSON.parse(Buffer.from(p,'base64url')).scope.split(' '),expected);
+  return Response.json({access_token:token,token_type:'Bearer',expires_in:3600,scope:[...expected].reverse().join(' ')});
+ }});
+ assert.equal(await provider.getToken(),token);
+ const bad=createGoogleRealtimeDatabaseTokenProvider({serviceAccountJson:secret,clock:()=>now,fetcher:async()=>Response.json({access_token:token,token_type:'Bearer',expires_in:3600,scope:'https://www.googleapis.com/auth/cloud-platform'})});
+ await assert.rejects(bad.getToken(),{code:'OAUTH_UNAVAILABLE'});
+});
+test('RTDB production candidate disabled by default, exact project instance and no credential in URL',async()=>{
+ const instanceOrigin='https://cosmaker-7c53c-default-rtdb.firebaseio.com';
+ assert.throws(()=>createProductionPrivateChunkStoreFactory({instanceOrigin,serviceAccountJson:secret}),{code:'FILE_STORE_DISABLED'});
+ for(const origin of ['http://cosmaker-7c53c-default-rtdb.firebaseio.com','https://other-default-rtdb.firebaseio.com',instanceOrigin+'/','https://cosmaker-7c53c-default-rtdb.firebaseio.com.evil.invalid'])assert.throws(()=>createProductionPrivateChunkStoreFactory({enabled:true,instanceOrigin:origin,serviceAccountJson:secret}),{code:'FILE_STORE_DISABLED'});
+ const scope={tenant:'synthetic',kind:'reference',parent:'request',file:'file'},bytes=new Uint8Array([1,2,3]);let calls=0;
+ const make=createProductionPrivateChunkStoreFactory({enabled:true,instanceOrigin,serviceAccountJson:secret,clock:()=>now,fetcher:async(url,init)=>{
+  if(url===account.token_uri){calls++;return response();}
+  assert.equal(url,instanceOrigin+'/private-files-v1/synthetic/reference/request/file/0.json');
+  assert.equal(init.headers.Authorization,'Bearer '+token);assert.equal(init.redirect,'manual');
+  assert.equal(init.headers['if-match'],'null_etag');return Response.json(JSON.parse(init.body));
+ }});
+ assert.equal((await make().put(scope,0,bytes)).sha256,digest(bytes));assert.equal(calls,1);
 });

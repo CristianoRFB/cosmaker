@@ -1,8 +1,9 @@
 /** Private RTDB transport candidate. The only configured provider is the isolated emulator.
- * Each request owns its store and bounded request/response budget. No generic paths.
+ * Production requires an explicit separately validated instance/credential. Each request owns its store and bounded request/response budget. No generic paths.
  */
 import {Buffer} from 'node:buffer';
 import {createHash} from 'node:crypto';
+import {createGoogleRealtimeDatabaseTokenProvider} from './google-oauth.mjs';
 import {fail,id} from './order-access.mjs';
 export const CHUNK_BYTES=1024*1024,MAX_FILE_BYTES=10*CHUNK_BYTES;
 export const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -16,7 +17,17 @@ async function json(response){
 }
 export function createPrivateChunkStore({mode,project,origin,fetcher=fetch}={}){
  if(mode!=='emulator'||project!=='demo-cosmaker'||origin!=='http://127.0.0.1:19100'||typeof fetcher!=='function')fail('FILE_STORE_DISABLED',503);
- let requests=0,jsonBytes=0;
+ return internalStore({origin,query:'?ns=demo-cosmaker-default-rtdb',getToken:async()=> 'owner',fetcher});
+}
+/** Candidate only: operator must independently verify the actual instance and IAM before enable. */
+export function createProductionPrivateChunkStoreFactory({enabled=false,instanceOrigin,serviceAccountJson,fetcher=fetch,clock}={}){
+ if(enabled!==true||typeof instanceOrigin!=='string'||! /^https:\/\/cosmaker-7c53c-default-rtdb(?:\.firebaseio\.com|\.[a-z0-9-]{1,40}\.firebasedatabase\.app)$/.test(instanceOrigin))fail('FILE_STORE_DISABLED',503);
+ // Validate configuration now; per-request provider avoids cross-request in-flight I/O.
+ createGoogleRealtimeDatabaseTokenProvider({serviceAccountJson,fetcher,clock});
+ return ()=>{const provider=createGoogleRealtimeDatabaseTokenProvider({serviceAccountJson,fetcher,clock});return internalStore({origin:instanceOrigin,query:'',getToken:()=>provider.getToken(),fetcher});};
+}
+function internalStore({origin,query,getToken,fetcher}){
+ let requests=0,jsonBytes=0,token;
  const key=(scope,index)=>{
   if(!id(scope?.tenant)||!id(scope?.parent)||!id(scope?.file)||!['reference','photo'].includes(scope?.kind)||!Number.isSafeInteger(index)||index<0||index>=10)fail('INVALID_INPUT',400);
   return 'private-files-v1/'+scope.tenant+'/'+scope.kind+'/'+scope.parent+'/'+scope.file+'/'+index;
@@ -25,7 +36,7 @@ export function createPrivateChunkStore({mode,project,origin,fetcher=fetch}={}){
   if(++requests>20)fail('SUBREQUEST_BUDGET',429);
   const payload=body===undefined?undefined:JSON.stringify(body);if(payload&&payload.length>maxJson)fail('PAYLOAD_TOO_LARGE',413);
   jsonBytes+=payload?.length??0;
-  let response;try{response=await fetcher(origin+'/'+key(scope,index)+'.json?ns=demo-cosmaker-default-rtdb',{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json',...(conditional?{'if-match':'null_etag'}:{})},...(payload===undefined?{}:{body:payload}),redirect:'manual',signal:AbortSignal.timeout(15000)});}catch{fail('FILE_STORE_UNAVAILABLE',503);}
+  let response;try{token??=await getToken();response=await fetcher(origin+'/'+key(scope,index)+'.json'+query,{method,headers:{Authorization:'Bearer '+token,'Content-Type':'application/json',...(conditional?{'if-match':'null_etag'}:{})},...(payload===undefined?{}:{body:payload}),redirect:'manual',signal:AbortSignal.timeout(15000)});}catch{fail('FILE_STORE_UNAVAILABLE',503);}
   if(response.status===412&&conditional){const result=await json(response);jsonBytes+=result.size;return {conflict:true,value:result.value};}
   if(!response.ok){try{await response.body?.cancel();}catch{}fail('FILE_STORE_UNAVAILABLE',503);}
   const result=await json(response);jsonBytes+=result.size;return {conflict:false,value:result.value};

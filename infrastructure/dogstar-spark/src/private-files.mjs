@@ -58,7 +58,7 @@ async function access({read,readMany},s,p,user,capability,now,limits){
   const mapping=await read('publicAtelierSlugs/dogstar-cap');
   if(mapping?.slug!=='dogstar-cap'||mapping.atelierId!==s.tenant)deny();
   const [atelier,pub,receipt]=await readMany([p.root,'publicAteliers/'+s.tenant,p.root+'/publicQuoteSubmissions/'+capability]);
-  if(atelier?.active!==true||atelier.demoWorkspace===true||pub?.slug!=='dogstar-cap'||pub.businessType!=='caps'||pub.demoWorkspace===true||receipt?.requestId!==s.parent||!Array.isArray(receipt.references)||!receipt.references.some(x=>x.uploadId===s.file&&x.storagePath===p.metadata)||!(receipt.createdAt instanceof Date)||now<receipt.createdAt.getTime()||now-receipt.createdAt.getTime()>limits.receiptMaxAgeMs)deny();
+  if(atelier?.active!==true||atelier.demoWorkspace===true||(['begin','chunk','complete'].includes(s.action)&&(pub?.published!==true||pub?.quoteRequestsEnabled!==true))||pub?.slug!=='dogstar-cap'||pub.businessType!=='caps'||pub.demoWorkspace===true||receipt?.requestId!==s.parent||!Array.isArray(receipt.references)||!receipt.references.some(x=>x.uploadId===s.file&&x.storagePath===p.metadata)||!(receipt.createdAt instanceof Date)||now<receipt.createdAt.getTime()||now-receipt.createdAt.getTime()>limits.receiptMaxAgeMs)deny();
   return {owner:'receipt:'+capability,mode:'capability'};
  }
  if(capability)deny();
@@ -76,6 +76,7 @@ async function load(tx,s,p,g,user){
  if(!parent||!metadata||metadata.storagePath!==p.storagePath||!imageType(metadata.contentType))fail('NOT_FOUND',404);
  if(s.kind==='reference'){
   if(parent.category!=='custom_cap'||!integer(metadata.size,1,MAX_FILE_BYTES))conflict();
+  if(['begin','chunk','complete'].includes(s.action)&&metadata.uploadStatus==='pending'&&parent.status!=='new')conflict();
  }else{
   if(metadata.atelierId!==s.tenant||metadata.orderId!==s.parent||!id(metadata.stageId)||!id(metadata.uploadedBy))conflict();
   if(!['download','client-download','cleanup'].includes(s.action)&&metadata.uploadedBy!==user?.uid)deny();
@@ -170,7 +171,7 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
     if(current.status!=='pending'||metadata.uploadStatus!=='pending'||clock()>=current.expiresMs)conflict();
     const audit='auditLogs/'+crypto.randomUUID();await tx.read(audit);
     tx.update(p.manifest,{status:'ready'},['updatedAt']);
-    tx.update(p.metadata,{uploadStatus:'ready',size:m.size,sha256:m.sha256,transport:'private-rtdb-v1',uploadedAt:new Date(clock())});
+    tx.update(p.metadata,{uploadStatus:'ready',size:m.size,sha256:m.sha256,transport:'private-rtdb-v1',...(s.kind==='reference'?{validatedAt:new Date(clock())}:{uploadedAt:new Date(clock())})});
     tx.create(audit,{actorId:g.mode==='capability'?'public_intake':g.owner,atelierId:s.tenant,action:s.kind==='photo'?'production.photo_uploaded':'private_file.reference_uploaded',entity:s.kind,entityId:s.file,before:{status:'pending'},after:{status:'ready',size:m.size,sha256:m.sha256}},['timestamp']);
     return {...current,status:'ready'};
    });

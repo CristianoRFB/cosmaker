@@ -2,6 +2,7 @@
 const PROJECT='cosmaker-7c53c';
 const TOKEN_URL='https://oauth2.googleapis.com/token';
 const SCOPE='https://www.googleapis.com/auth/datastore';
+const RTDB_SCOPE='https://www.googleapis.com/auth/firebase.database https://www.googleapis.com/auth/userinfo.email';
 const enc=new TextEncoder();
 const b64url=bytes=>btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/=/g,'').replace(/\+/g,'-').replace(/\//g,'_');
 const segment=value=>b64url(enc.encode(JSON.stringify(value)));
@@ -28,7 +29,10 @@ async function readJson(response){
   try{for(;;){const {done,value}=await reader.read();if(done)break;bytes+=value.byteLength;if(bytes>16384){await reader.cancel();fail();}text+=decoder.decode(value,{stream:true});}text+=decoder.decode();return JSON.parse(text);}
   catch{fail();}finally{reader.releaseLock();}
 }
-export function createGoogleDatastoreTokenProvider({serviceAccountJson,fetcher=fetch,clock=()=>Math.floor(Date.now()/1000)}={}){
+export const createGoogleDatastoreTokenProvider=options=>createProvider(options,SCOPE);
+// Deliberately separate, fixed-scope server credentials; no caller-selectable OAuth scopes.
+export const createGoogleRealtimeDatabaseTokenProvider=options=>createProvider(options,RTDB_SCOPE);
+function createProvider({serviceAccountJson,fetcher=fetch,clock=()=>Math.floor(Date.now()/1000)}={},scope){
   if(typeof fetcher!=='function'||typeof clock!=='function')fail('OAUTH_CONFIG_INVALID');
   const a=credentials(serviceAccountJson);
   let key, cached, inFlight;
@@ -41,14 +45,14 @@ export function createGoogleDatastoreTokenProvider({serviceAccountJson,fetcher=f
       }
       const now=clock();
       if(!Number.isSafeInteger(now)||now<=0)fail('OAUTH_CONFIG_INVALID');
-      const signed=segment({alg:'RS256',typ:'JWT',kid:a.private_key_id})+'.'+segment({iss:a.client_email,scope:SCOPE,aud:TOKEN_URL,iat:now,exp:now+300});
+      const signed=segment({alg:'RS256',typ:'JWT',kid:a.private_key_id})+'.'+segment({iss:a.client_email,scope,aud:TOKEN_URL,iat:now,exp:now+300});
       const signature=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(signed));
       const body=new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:signed+'.'+b64url(signature)});
       const response=await fetcher(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),redirect:'manual',signal:AbortSignal.timeout(8000)});
       if(response.status>=300&&response.status<400){try{await response.body?.cancel();}catch{/* ignore */}fail();}
       const j=await readJson(response);
       if(!tokenValid(j?.access_token)||j.token_type!=='Bearer'||!Number.isSafeInteger(j.expires_in)||j.expires_in<180||j.expires_in>3600)fail();
-      if(j.scope!==undefined&&j.scope!==SCOPE)fail();
+      if(j.scope!==undefined&&(typeof j.scope!=='string'||j.scope.split(/\s+/).sort().join(' ')!==scope.split(' ').sort().join(' ')))fail();
       const validUntil=now+j.expires_in-120;
       if(clock()>=validUntil)fail();
       cached={value:j.access_token,validUntil};
