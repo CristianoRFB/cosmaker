@@ -181,6 +181,18 @@
           },
           "evidence": {
             "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          },
+          "previous_evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
             "environment": "Current CI jobs API snapshot",
             "utc": "2026-12-08T04:07:23.7299137Z",
             "procedure": "Current CI jobs API snapshot",
@@ -190,18 +202,6 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Lab proof of scoped operation. Actual Google providers, ingress, deployment, full product frontend and independent audit not certified.",
             "next_action": "Revalidate in actual provider homologation and any affected later source."
-          },
-          "previous_evidence": {
-            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
-            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
-            "utc": "2026-12-08T03:49:06.3979987Z",
-            "procedure": "Actual job logs, S011 full domain and transaction tests",
-            "expected": "Jobs relevantes do CI atual inspecionados.",
-            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
-            "next_action": "Retest affected behavior in S012."
           }
         },
         {
@@ -210,6 +210,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Logs de falhas analisados e causas identificadas.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          },
+          "previous_evidence": {
             "sha": "52f056ac47534960a2f7b8a8bc3f64dd39eb445a",
             "environment": "Actual GitHub Actions logs and CI",
             "utc": "2026-12-08T04:07:23.7299137Z",
@@ -220,25 +232,13 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Lab proof of scoped operation. Actual Google providers, ingress, deployment, full product frontend and independent audit not certified.",
             "next_action": "Revalidate in actual provider homologation and any affected later source."
-          },
-          "previous_evidence": {
-            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
-            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
-            "utc": "2026-12-08T03:49:06.3979987Z",
-            "procedure": "Actual job logs, S011 full domain and transaction tests",
-            "expected": "Logs de falhas analisados e causas identificadas.",
-            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
-            "next_action": "Retest affected behavior in S012."
           }
         },
         {
           "id": "R002-C03",
           "description": "Lint sem erros.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -263,13 +263,24 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Lint sem erros.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C04",
           "description": "TypeScript sem erros.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -294,13 +305,24 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "TypeScript sem erros.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C05",
           "description": "Build de produção concluído.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -325,13 +347,24 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Build de produção concluído.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C06",
           "description": "Testes unitários aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -356,13 +389,24 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Testes unitários aprovados.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C07",
           "description": "Testes de integração aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -387,13 +431,24 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Testes de integração aprovados.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C08",
           "description": "Testes de navegador aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -418,7 +473,18 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         },
         {
           "id": "R002-C09",
@@ -426,6 +492,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          },
+          "previous_evidence": {
             "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
             "environment": "Source changes",
             "utc": "2026-12-08T04:07:23.7299137Z",
@@ -436,25 +514,13 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Lab proof of scoped operation. Actual Google providers, ingress, deployment, full product frontend and independent audit not certified.",
             "next_action": "Revalidate in actual provider homologation and any affected later source."
-          },
-          "previous_evidence": {
-            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
-            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
-            "utc": "2026-12-08T03:49:06.3979987Z",
-            "procedure": "Actual job logs, S011 full domain and transaction tests",
-            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
-            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
-            "responsible": "DEV/QA — same session and GitHub Actions",
-            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
-            "next_action": "Retest affected behavior in S012."
           }
         },
         {
           "id": "R002-C10",
           "description": "Regressões corrigidas e retestadas.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
             "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
@@ -467,7 +533,18 @@
             "limitations": "Lab evidence only; real providers, frontend and release not certified.",
             "next_action": "Retest affected behavior in S012."
           },
-          "reason": "Latest SDK candidate full regression pending; earlier complete gateway CI 47983847311 all six jobs success. Prior evidence retained."
+          "evidence": {
+            "sha": "551d189060ad90554d47e912c07ebab4701aedf0",
+            "environment": "CI 47984201953, isolated Node/workerd/Firestore Emulator; synthetic providers",
+            "utc": "2026-12-08T04:10:58.8867105Z",
+            "procedure": "Actual six job results and Spark logs",
+            "expected": "Regressões corrigidas e retestadas.",
+            "observed": "All six jobs passed, Spark 43/43 unit and 36/36 runtime; SDK tests and build passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47984201953",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab only, production not certified.",
+            "next_action": "Retest affected S013 behavior."
+          }
         }
       ]
     },
@@ -4360,7 +4437,8 @@
     "S010 corrected CI 47978411280: six jobs success, 39/39 unit and 21/21 runtime. R006-C13 actual provider remains pending. R007 full product not yet ported.",
     "S011 earlier source 4aa922f673e534484714553852104d2f8571b61e, CI 47980842896: Spark 42/42 unit, 29/29 runtime, jobs {\"integration\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"usability\":\"success\",\"verify\":\"success\"}. Latest source f8b401e2afd102996cf294f854be2fcdddbf8acb, CI 47981141862: {\"verify\":\"queued\",\"usability\":\"queued\",\"dogstar-spark-feasibility\":\"queued\",\"dogstar-browser\":\"queued\",\"integration\":\"queued\",\"dogstar-spark-hosting\":\"queued\"}, unit pending, runtime pending. 12 R007 lab criteria evidenced on earlier source, affected rows reopened for retry/timestamp retest. No production or full round acceptance.",
     "S011 final CI 47981141862 6/6, 43/43 and 29/29; restored criteria reopened due to retry/timestamp changes; no release acceptance.",
-    "S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {\"dogstar-spark-feasibility\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {\"dogstar-spark-hosting\":\"in_progress\",\"verify\":\"success\",\"usability\":\"in_progress\",\"integration\":\"success\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"in_progress\"}, Spark pending unit, pending runtime. Management API read verified but visual management criterion R007-C12 pending; frontend not cut over. No accepted rounds."
+    "S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {\"dogstar-spark-feasibility\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {\"dogstar-spark-hosting\":\"in_progress\",\"verify\":\"success\",\"usability\":\"in_progress\",\"integration\":\"success\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"in_progress\"}, Spark pending unit, pending runtime. Management API read verified but visual management criterion R007-C12 pending; frontend not cut over. No accepted rounds.",
+    "S012 final CI 47984201953 all six passed. R008 read-only port planned, no billing."
   ],
-  "updated_at": "2026-12-08T04:07:23.7299137Z"
+  "updated_at": "2026-12-08T04:10:58.8867105Z"
 }

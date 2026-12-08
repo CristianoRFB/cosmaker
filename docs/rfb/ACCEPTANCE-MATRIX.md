@@ -1,11 +1,11 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte: TXT técnico SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source 551d189060ad90554d47e912c07ebab4701aedf0. Global BLOQUEADO. PASS limitado a SHA e ambiente citados; critérios reabertos preservam previous_evidence; zero rodadas aceitas. S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {"dogstar-spark-feasibility":"success","dogstar-browser":"success","dogstar-spark-hosting":"success","verify":"success","integration":"success","usability":"success"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {"dogstar-spark-hosting":"in_progress","verify":"success","usability":"in_progress","integration":"success","dogstar-browser":"in_progress","dogstar-spark-feasibility":"in_progress"}, Spark pending unit, pending runtime.
+Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source 551d189060ad90554d47e912c07ebab4701aedf0; CI 47984201953 6/6. Release BLOQUEADA; zero rodadas aceitas.
 
-| Rodada | Estado | PASS / aplicáveis |
+| Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
-| R002 — CI E REGRESSÕES | VALIDATING | 3/10 |
+| R002 — CI E REGRESSÕES | VALIDATING | 10/10 |
 | R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 |
 | R004 — AUTORIZAÇÃO MULTI-TENANT | VALIDATING | 12/13 |
 | R005 — FIRESTORE REST TRANSACIONAL | VALIDATING | 12/15 |
@@ -35,4 +35,4 @@ Fonte: TXT técnico SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f2
 | R029 — MONITORAMENTO OPERACIONAL | NOT_STARTED | 0/12 |
 | R030 — EVOLUÇÃO CONTÍNUA (ACEITE POR CICLO) | NOT_STARTED | 0/12 |
 
-[Evidências e histórico](ACCEPTANCE-MATRIX.json). [Critérios congelados](ACCEPTANCE-CRITERIA.json).
+[Evidências](ACCEPTANCE-MATRIX.json).

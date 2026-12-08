@@ -1,3 +1,7 @@
+## S013 BEFORE_WRITE
+
+S012 551d189060ad90554d47e912c07ebab4701aedf0; CI 47984201953 all six jobs pass, 43/43 and 36/36. {"PASS":76,"NOT_RUN":343}. Select reuse of pure commercial policy over copied catalog or new plan definitions; exact context response and owner/admin/settings feature access, active member context even without quotes permission. Read-only Worker operations; no plan assignment or billing. Preserve existing basic intake semantics (no invented entitlement). TEST_ONLY execution absent, never enable allowTestOnly in Worker. AV-03/04/05/06/14/17/19. Structural historical receipts revalidated; fresh full reading not claimed.
+
 # S012 — 2026-12-08
 
 S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {"dogstar-spark-feasibility":"success","dogstar-browser":"success","dogstar-spark-hosting":"success","verify":"success","integration":"success","usability":"success"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {"dogstar-spark-hosting":"in_progress","verify":"success","usability":"in_progress","integration":"success","dogstar-browser":"in_progress","dogstar-spark-feasibility":"in_progress"}, Spark pending unit, pending runtime.
