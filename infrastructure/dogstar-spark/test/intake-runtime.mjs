@@ -8,6 +8,8 @@ import {mkdtempSync,writeFileSync,readFileSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {build} from 'esbuild';
+import {deflateSync,inflateSync} from 'node:zlib';
+import {createPrivateChunkStore} from '../src/private-chunks.mjs';
 import {Miniflare,convertV4MiniflareOptions} from 'miniflare';
 import {labDb,labGuard,labOptions,address,salt,epoch} from './intake-fixture.mjs';
 if(process.env.GCLOUD_PROJECT!=='demo-cosmaker'||process.env.FIRESTORE_EMULATOR_HOST!=='127.0.0.1:18085')throw Error('Synthetic emulator only');
@@ -628,3 +630,134 @@ for(const mode of ['node','workerd']){
   assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='payment.deposit_confirmed_manually').length,1);
  });
 }
+
+// S016 — actual Firestore + RTDB + pinned workerd. All bytes and identities synthetic.
+const MB=1024*1024;
+const crcTable=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let n=0;n<8;n++)c=c&1?0xedb88320^(c>>>1):c>>>1;crcTable[i]=c>>>0;}
+function pngChunk(type,data){const b=Buffer.alloc(data.length+12);b.writeUInt32BE(data.length);b.write(type,4,4,'ascii');Buffer.from(data).copy(b,8);let c=0xffffffff;for(let i=4;i<b.length-4;i++)c=crcTable[(c^b[i])&255]^(c>>>8);b.writeUInt32BE((c^0xffffffff)>>>0,b.length-4);return b;}
+function syntheticPng(exactSize){
+ const width=exactSize?1024:1,height=exactSize?3410:1,raw=Buffer.alloc((width*3+1)*height);
+ // Each scanline has filter=0, deterministic non-sensitive RGB fixture.
+ for(let y=0;y<height;y++)raw.fill((y*31+17)%256,y*(width*3+1)+1,(y+1)*(width*3+1));
+ const h=Buffer.alloc(13);h.writeUInt32BE(width);h.writeUInt32BE(height,4);h[8]=8;h[9]=2;
+ const z=deflateSync(raw,{level:0});assert.deepEqual(inflateSync(z),raw);
+ const first=[Buffer.from('89504e470d0a1a0a','hex'),pngChunk('IHDR',h),pngChunk('IDAT',z)],last=pngChunk('IEND',Buffer.alloc(0));
+ if(exactSize){const extra=exactSize-first.reduce((n,x)=>n+x.length,0)-last.length-12;assert.ok(extra>=6&&extra<65536,extra);const text=Buffer.alloc(extra,32);text.write('Note');text[4]=0;first.push(pngChunk('tEXt',text));}
+ const result=Buffer.concat([...first,last]);if(exactSize)assert.equal(result.length,exactSize);return result;
+}
+const fileHash=b=>createHash('sha256').update(b).digest('hex');
+async function newReference(mode,f,tenant,bytes,contentType='image/png'){
+ const input=brief();input.references=[{name:'synthetic.png',contentType,size:bytes.length}];
+ const out=await gatewaySend(mode,'createPublicQuoteRequest',input);assert.equal(out.status,200,JSON.stringify(out));
+ const saved=out.body.result,ref=saved.references[0],parent=saved.requestId;
+ return {kind:'reference',tenant,parent,file:ref.uploadId,secret:input.submissionKey,metadata:ref.storagePath,manifest:f.root+'/privateFileManifests/'+ref.uploadId};
+}
+async function fileRequest(mode,s,action,{token=null,secret=s.secret,app=tok,bytes,hash,size,index,quotaMode='',expire=false,shortTtl=false,filesEnabled=true}={}){
+ const url='http://localhost/api/files/'+s.kind+'/'+s.tenant+'/'+s.parent+'/'+s.file+'/'+action+(index===undefined?'':'/'+index);
+ const method=action==='chunk'?'PUT':['status','download','client-download'].includes(action)?'GET':'POST';
+ const headers={...(token?{authorization:'Bearer '+token}:{}),...(secret?{'x-submission-key':secret}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(hash?{'x-file-sha256':hash}:{}),...(size!==undefined?{'x-file-size':String(size)}:{}),...(bytes?{'content-type':'application/octet-stream'}:{}),...(quotaMode?{'x-lab-quota':quotaMode}:{}),...(expire?{'x-lab-expire':'1'}:{}),...(shortTtl?{'x-lab-short-ttl':'1'}:{})};
+ const init={method,headers,...(bytes?{body:bytes}:{})};
+ return mode==='node'?labGateway(jwk,cert,{clock:()=>now,quotaMode,fileOffset:expire?2000:0,shortTtl,filesEnabled}).fetch(new Request(url,init)):mf.dispatchFetch(url,init);
+}
+async function fileJson(mode,s,action,opts){const r=await fileRequest(mode,s,action,opts);return {status:r.status,body:await r.json()};}
+const beginFile=(mode,s,b,extra={})=>fileJson(mode,s,'begin',{hash:fileHash(b),size:b.length,...extra});
+const uploadChunk=(mode,s,b,index,extra={})=>fileJson(mode,s,'chunk',{index,bytes:b.subarray(index*MB,Math.min((index+1)*MB,b.length)),...extra});
+const fileManager={token:managerAuth.token,secret:null},fileClient={token:clientAuth.token,secret:null};
+const rtPath=(s,index)=>'private-files-v1/'+s.tenant+'/'+s.kind+'/'+s.parent+'/'+s.file+'/'+index;
+async function fileRaw(s,index,method='GET',value){
+ const r=await fetch('http://127.0.0.1:19100/'+rtPath(s,index)+'.json?ns=demo-cosmaker-default-rtdb',{method,headers:{Authorization:'Bearer owner','Content-Type':'application/json'},...(value===undefined?{}:{body:JSON.stringify(value)})});assert.equal(r.ok,true);return r.json();
+}
+for(const mode of ['node','workerd']){
+ test(mode+': 10 MiB private reference, immutable resume, verified download and revocation',{timeout:120000},async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),bytes=syntheticPng(10*MB),s=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,s,bytes,{app:null})).status,401);
+  assert.equal((await beginFile(mode,s,bytes,{secret:key()})).status,403);
+  assert.equal((await beginFile(mode,{...s,tenant:other},bytes)).status,403);
+  assert.equal((await beginFile(mode,s,bytes,{size:10*MB+1})).status,413);
+  const start=performance.now(),cpu=process.cpuUsage(),mem=process.memoryUsage().rss;
+  const begun=await beginFile(mode,s,bytes);assert.equal(begun.status,200,JSON.stringify(begun));assert.equal(begun.body.count,10);assert.equal(begun.body.status,'pending');
+  assert.equal((await beginFile(mode,s,bytes,{hash:'0'.repeat(64)})).status,409);
+  assert.equal((await beginFile(mode,s,bytes)).body.sha256,fileHash(bytes));
+  assert.equal((await fileJson(mode,s,'complete')).status,409);
+  assert.equal((await fileJson(mode,s,'download',fileManager)).status,409);
+  const duplicate=await Promise.all([uploadChunk(mode,s,bytes,0),uploadChunk(mode,s,bytes,0)]);
+  assert.ok(duplicate.some(x=>x.status===200),JSON.stringify(duplicate));assert.equal((await uploadChunk(mode,s,bytes,0)).body.replayed,true);
+  const wrong=Buffer.from(bytes.subarray(0,MB));wrong[100]^=1;
+  assert.equal((await fileJson(mode,s,'chunk',{index:0,bytes:wrong})).status,409);
+  for(let i=1;i<10;i++){const out=await uploadChunk(mode,s,bytes,i);assert.equal(out.status,200,JSON.stringify({i,out}));assert.equal(out.body.sha256,fileHash(bytes.subarray(i*MB,(i+1)*MB)));}
+  assert.equal((await read(s.metadata)).uploadStatus,'pending');
+  const complete=await fileJson(mode,s,'complete');assert.equal(complete.status,200,JSON.stringify(complete));assert.equal(complete.body.status,'ready');assert.equal(complete.body.sha256,fileHash(bytes));assert.equal(complete.body.subrequests,10);
+  assert.equal((await fileJson(mode,s,'complete')).body.status,'ready');assert.equal((await read(s.metadata)).sha256,fileHash(bytes));
+  assert.equal((await fileJson(mode,s,'discard')).status,409);
+  assert.equal((await fileJson(mode,s,'download')).status,403);
+  assert.equal((await fileJson(mode,s,'download',{token:bearer('synthetic-outsider'),secret:null})).status,403);
+  const response=await fileRequest(mode,s,'download',fileManager);assert.equal(response.status,200);assert.equal(response.headers.get('cache-control'),'private, no-store');assert.equal(response.headers.get('content-disposition'),'attachment');assert.equal(response.headers.get('content-type'),'image/png');
+  const out=Buffer.from(await response.arrayBuffer());assert.deepEqual(out,bytes);assert.equal(fileHash(out),response.headers.get('x-content-sha256'));
+  assert.ok(Number(response.headers.get('x-transport-subrequests'))<=42);
+  const measurement=process.cpuUsage(cpu);console.log('S016_PRIVATE_METRIC '+JSON.stringify({mode,bytes:bytes.length,downloadJsonBytes:Number(response.headers.get('x-transport-json-bytes')),transportSubrequests:Number(response.headers.get('x-transport-subrequests')),completeJsonBytes:complete.body.jsonBytes,wallMs:Math.round(performance.now()-start),nodeProcessCpuMicros:measurement.user+measurement.system,nodeRssDelta:process.memoryUsage().rss-mem,billingCpu:'NOT_MEASURED'}));
+  // Verified account must be linked, not just possess the original submission key.
+  assert.equal((await fileJson(mode,s,'client-download',fileClient)).status,403);
+  await put(f.root+'/clients/synthetic-client',{userId:'synthetic-client',email:'test@example.invalid'});
+  await put(f.root+'/quoteRequests/'+s.parent,{clientId:'synthetic-client'});
+  const client=await fileRequest(mode,s,'client-download',fileClient);assert.equal(client.status,200);assert.equal(fileHash(Buffer.from(await client.arrayBuffer())),fileHash(bytes));
+  assert.equal((await fileJson(mode,s,'client-download',{token:wrongClient.token,secret:null})).status,403);
+  assert.equal((await fileJson(mode,s,'download',{token:bearer('synthetic-revoked'),secret:null})).status,403);
+  await put('users/synthetic-owner',{active:false});
+  assert.equal((await fileJson(mode,s,'download',fileManager)).status,403);
+  const raw=await fetch('http://127.0.0.1:19100/'+rtPath(s,0)+'.json?ns=demo-cosmaker-default-rtdb');assert.equal(raw.status,401);
+ });
+ test(mode+': incomplete, corrupt and malformed files fail closed; discard fences late writes and expiry cleanup',{timeout:120000},async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),bytes=syntheticPng(),s=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,s,bytes)).status,200);
+  assert.equal((await fileJson(mode,s,'chunk',{index:0,bytes:Buffer.concat([bytes,Buffer.from([0])])})).status,413);
+  assert.equal((await fileJson(mode,s,'complete')).status,409);assert.equal((await read(s.metadata)).uploadStatus,'pending');
+  assert.equal((await uploadChunk(mode,s,bytes,0)).status,200);
+  const saved=await fileRaw(s,0);saved.bytes=Buffer.alloc(bytes.length).toString('base64');await fileRaw(s,0,'PUT',saved);
+  assert.equal((await fileJson(mode,s,'complete')).status,409);assert.equal((await read(s.metadata)).uploadStatus,'pending');
+  const discarded=await fileJson(mode,s,'discard');assert.equal(discarded.status,200,JSON.stringify(discarded));assert.equal(discarded.body.status,'discarded');
+  assert.deepEqual(await fileRaw(s,0),{deleted:true});assert.equal((await read(s.metadata)).uploadStatus,'rejected');
+  assert.equal((await fileJson(mode,s,'discard')).body.status,'discarded');
+  const rawStore=createPrivateChunkStore({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:19100'});
+  await assert.rejects(rawStore.put(s,0,bytes),{code:'FILE_STATE_CONFLICT'});
+  assert.equal((await beginFile(mode,s,bytes)).status,409);
+  const invalidBytes=Buffer.from('<html>synthetic malformed image</html>'),bad=await newReference(mode,f,tenant,invalidBytes);
+  assert.equal((await beginFile(mode,bad,invalidBytes)).status,200);assert.equal((await uploadChunk(mode,bad,invalidBytes,0)).status,200);
+  assert.equal((await fileJson(mode,bad,'complete')).status,400);assert.equal((await read(bad.metadata)).uploadStatus,'pending');
+  assert.equal((await fileJson(mode,bad,'discard')).status,200);
+  const expired=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,expired,bytes,{shortTtl:true})).status,200);
+  assert.equal((await fileJson(mode,expired,'cleanup',fileManager)).status,409);
+  const cleaned=await fileJson(mode,expired,'cleanup',{...fileManager,expire:true});assert.equal(cleaned.status,200,JSON.stringify(cleaned));assert.equal(cleaned.body.status,'discarded');assert.deepEqual(await fileRaw(expired,0),{deleted:true});
+  assert.equal((await read(f.root+'/privateFileQuotas/ledger')).reservedBytes,3*1024);
+ });
+ test(mode+': quota denial before RTDB storage and conflicting manifest reservation',{timeout:120000},async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),bytes=syntheticPng(),s=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,s,bytes,{quotaMode:'tenant'})).status,429);
+  assert.equal(await read(s.manifest),null);assert.equal(await fileRaw(s,0),null);assert.equal(await read(f.root+'/privateFileQuotas/ledger'),null);
+  assert.equal((await beginFile(mode,s,bytes,{quotaMode:'global'})).status,429);assert.equal(await read(s.manifest),null);
+  const contenders=await Promise.all([beginFile(mode,s,bytes),beginFile(mode,s,bytes,{hash:'f'.repeat(64)})]);
+  assert.equal(contenders.filter(x=>x.status===200).length,1,JSON.stringify(contenders));assert.ok(contenders.every(x=>[200,409,429,503].includes(x.status)));
+  const m=await read(s.manifest);assert.ok([fileHash(bytes),'f'.repeat(64)].includes(m.sha256));assert.equal((await read(f.root+'/privateFileQuotas/ledger')).objects,1);
+  assert.equal((await fileJson(mode,s,'discard')).status,200);
+ });
+ test(mode+': existing production photo contract uses private bytes and client visibility',{timeout:120000},async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,0);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  const start=await gatewaySend(mode,'updateProductionStage',{atelierId:tenant,orderId:quoteId,stageId:'stage-start',action:'start'},managerAuth);assert.equal(start.status,200);
+  const bytes=syntheticPng(),file=key(),parent=f.root+'/orders/'+quoteId,s={kind:'photo',tenant,parent:quoteId,file,secret:null,metadata:parent+'/photos/'+file,manifest:f.root+'/privateFileManifests/'+file};
+  await put(s.metadata,{atelierId:tenant,orderId:quoteId,stageId:'stage-start',storagePath:parent+'/production/'+file,caption:'Synthetic',originalName:'photo.png',contentType:'image/png',size:null,visibleToClient:false,uploadStatus:'pending',uploadedBy:'synthetic-owner'});
+  assert.equal((await beginFile(mode,s,bytes,{token:writerAuth.token})).status,403);
+  assert.equal((await beginFile(mode,s,bytes,fileManager)).status,200);
+  assert.equal((await uploadChunk(mode,s,bytes,0,fileManager)).status,200);
+  assert.equal((await fileJson(mode,s,'complete',fileManager)).status,200);
+  assert.equal((await fileJson(mode,s,'client-download',fileClient)).status,403);
+  await put(s.metadata,{visibleToClient:true});
+  const download=await fileRequest(mode,s,'client-download',fileClient);assert.equal(download.status,200);assert.equal(fileHash(Buffer.from(await download.arrayBuffer())),fileHash(bytes));
+  await fileRaw(s,0,'DELETE');assert.equal((await fileJson(mode,s,'download',fileManager)).status,409);
+ });
+}
+test('private transport is default-off and emulator store denies real provider',async()=>{
+ const s={kind:'reference',tenant:'synthetic',parent:'synthetic',file:key(),secret:key()};
+ assert.equal((await fileJson('node',s,'status',{filesEnabled:false})).status,404);
+ assert.throws(()=>createPrivateChunkStore({mode:'production',project:'cosmaker-7c53c',origin:'https://example.invalid'}),{code:'FILE_STORE_DISABLED'});
+});
