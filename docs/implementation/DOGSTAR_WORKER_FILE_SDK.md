@@ -1,0 +1,9 @@
+# S017-A — private file SDK candidate
+
+Baseline deeca1a86d159c0c9bb2d2ef128559750ff4b247, PR #38 draft, CI 47994574682 6/6. BEFORE_WRITE: https://github.com/CristianoRFB/cosmaker/pull/38#issuecomment-7507799541. Existing S016 server paths and semantics preserved. No production routes, UI wiring, storage fallback, dependency, billing or data changes.
+
+New services/firebase/dogstar-private-files.ts: explicit opt-in; same-origin fixed paths; official Firebase Auth and App Check; public receipt only for reference upload/status/discard, never for download; bound 1 MiB chunks, 10 MiB file, SHA-256 per chunk and whole file, bounded response consumption, exact ready confirmation, verified binary download; abort and session-change denial. No automatic retries or receipt persistence. Retrying upload replays all same bytes using server CAS (quota cost); no missing-index query exists. Browser App Check and provider remain unhomologated. The UI must retain the original receipt in memory for the active submission; after lost receipt, do not invent capability recovery. No browser cutover.
+
+Tests: tests/unit/dogstar-private-files.test.ts (synthetic HTTP contract; not a live browser or emulator). Existing CI executes npm test and real S016 runtime checks; new run pending. R011/R012/R014 matrix unchanged until test and end-to-end evidence. Next: connect typed tracking and persistent conversation/notification contracts with original repos, then browser cutover only after gates. Rollback: revert this candidate slice, no database migration.
+
+Method main d7ee917af1b601604fc64a45ab2f5a4df8138a54; historical receipt entries 78/78 matched canonical tree, no claim of full fresh reading or CLI. Original TXT not directly accessible, literal versioned acceptance criteria preserved (source hash 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b). Local clone DNS unavailable; CI is existing isolated executor. No R012 promotion.
