@@ -1,3 +1,7 @@
+## S013 commercial context COMMITTED
+
+Source 6b7a74c554d68faf3ec9fcd15f5aa7f918649699; existing shared entitlement policy and exact callable projections; explicit read-only operations, transaction-scoped membership and settings authorization, no TEST_ONLY route or billing. Nested literal map-key decoding supports existing catalog keys; write mask unchanged. CI [{"id":47985352862,"status":"in_progress","conclusion":null}]. Next runtime tests.
+
 ## S013 BEFORE_WRITE
 
 S012 551d189060ad90554d47e912c07ebab4701aedf0; CI 47984201953 all six jobs pass, 43/43 and 36/36. {"PASS":76,"NOT_RUN":343}. Select reuse of pure commercial policy over copied catalog or new plan definitions; exact context response and owner/admin/settings feature access, active member context even without quotes permission. Read-only Worker operations; no plan assignment or billing. Preserve existing basic intake semantics (no invented entitlement). TEST_ONLY execution absent, never enable allowTestOnly in Worker. AV-03/04/05/06/14/17/19. Structural historical receipts revalidated; fresh full reading not claimed.
