@@ -48,7 +48,7 @@ test('production candidate routes only fixed project and bearer from server; aut
    if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});
    if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);
    if(url.endsWith(':rollback'))return Response.json({});
-   if(url.endsWith(':commit')){assert.equal(body.writes[0].currentDocument.exists,false);return Response.json({commitTime:time,writeResults:[{updateTime:time}]});}
+   if(url.endsWith(':commit')){assert.equal(body.writes[0].update.name,'projects/cosmaker-7c53c/databases/(default)/documents/orders/item');assert.equal(body.writes[0].currentDocument.exists,false);return Response.json({commitTime:time,writeResults:[{updateTime:time}]});}
    assert.fail('unexpected endpoint');
  }});
  await assert.rejects(factory().transaction({authorize:async()=>null,execute:async()=>assert.fail('denied')}),{code:'PERMISSION_DENIED'});

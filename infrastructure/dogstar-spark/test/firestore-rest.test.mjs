@@ -50,6 +50,8 @@ test('read, create, field-mask update and version precondition in single commit'
   });
   assert.equal(out.result,'protocol-synthetic');assert.equal(out.subrequests,4);
   const {writes}=calls.find(c=>c.op===':commit').body;
+  assert.equal(writes[0].update.name,root+'orders/one');
+  assert.equal(writes[1].update.name,root+'orders/two');
   assert.deepEqual(writes[0].currentDocument,{updateTime:time});
   assert.deepEqual(writes[0].updateMask,{fieldPaths:['qty']});
   assert.deepEqual(writes[1].currentDocument,{exists:false});

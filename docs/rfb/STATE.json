@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S009_COMMITTED_UNVERIFIED",
+  "phase": "S009_REGRESSION_PATCHED_RETEST_REQUIRED",
   "source_local_sha": "7190595",
   "source_remote_sha": "9ac0d42064c5171e1fcd02ab776623800e9d56bd",
   "verified_source_tree": "c288fdb5ecf3c9d541cc65ac619f6f96de9714c7",
@@ -45,7 +45,7 @@
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
     "currentCi": "PASS_6_JOBS_SOURCE_74ed0e3",
-    "oauth": "UNIT_PASS_CI_47971151246",
+    "oauth": "PASS_25_UNIT_CI_47971151246",
     "appCheck": "CI_PENDING",
     "workerdFirestore": "CI_PENDING"
   },
@@ -57,7 +57,7 @@
     "Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan",
     "Official entry not provisioned; shared Worker remains reserved; release blocked"
   ],
-  "next_action": "Inspect CI of 9ac0d42064c5171e1fcd02ab776623800e9d56bd; correct actual failures within AntiLoop. Then transactional rate limiting and first domain operation port, only after tests pass.",
+  "next_action": "Verify new security and Firestore CI; no promotion before retest.",
   "updated_at": "2026-12-07",
   "ci_run": 47971473042,
   "ci_conclusion": "pending",
@@ -78,13 +78,13 @@
   },
   "last_verified_sha": "bc4aa9c5e2b4d29c983b37171be2aea33dd11f91",
   "last_failure": {
-    "run": 47930124343,
-    "sha": "a5d7d7687bd4aa961884cd0ddfb7f89dd337859c",
-    "job": 147016010754,
-    "code": "COMMIT_UNKNOWN on empty commit",
-    "unitStep": "PASS",
+    "run": 47971151246,
+    "job": 147157285755,
+    "source": "3cf3cbe176e46c6919118abcd85bc986c1f080cd",
     "runtime": "8 PASS / 3 FAIL",
-    "hypothesis": "No-write transactions must close without expecting write-result metadata; write commits remain strict."
+    "code": "FIRESTORE_REJECTED",
+    "rootCause": "write() omitted root argument after documentName refactor; undefined document prefix",
+    "patch": "pass root and assert both emulator and fixed Google write document names"
   },
   "last_commit_sha": "9ac0d42064c5171e1fcd02ab776623800e9d56bd",
   "verified_slice_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",

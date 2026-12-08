@@ -127,7 +127,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
       }
       function write(path,value,create){
         if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=MAX_WRITES)fail('INVALID_WRITE_SEQUENCE',400);
-        const name=documentName(path), prior=seen.get(path);
+        const name=documentName(path,root), prior=seen.get(path);
         if(create?prior!==null:prior===null)fail('CONFLICT',409);
         const encoded=fields(value,0),keys=Object.keys(encoded);
         if(!keys.length)fail('EMPTY_WRITE',400);
