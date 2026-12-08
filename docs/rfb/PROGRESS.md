@@ -291,3 +291,6 @@ S017-H: extract same React order panel content and named typed consumer, leaving
 
 
 G CI 48005460623: actual Spark runtime passed, verify and hosting failed due to duplicate block-scoped input declaration in production-stage-controls.tsx (TS2451, TS2339, webpack parser). Fixed by renaming DOM input reference to fileInput. H 8726c583 CI 48005962770 started before fix. Follow-up retest required. No weakened assertion or production activation.
+
+
+H CI 48005962770 runtime 78/79: Chromium reached panel, failed at wait for ambiguity message after raw socket drop; no claim of completed E2E. Browser-specific cause not proven. Replace transport fault with deterministic HTTP 503 after actual upstream successful commit, keep assertion of durable count 1, retry same UUID, and add sanitized synthetic response/status diagnostics. This is a distinct ambiguity mechanism, not an acceptance relaxation. G fix CI 48006103627 pending; TypeScript step passed at last observation. No production changes.

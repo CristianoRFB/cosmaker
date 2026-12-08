@@ -893,7 +893,7 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
  const {createServer}=await import('node:http'),{chromium}=await import('@playwright/test');
  const compiled=await build({entryPoints:[fileURLToPath(new URL('./order-panel-browser.tsx',import.meta.url))],bundle:true,write:false,format:'iife',platform:'browser',jsx:'automatic',define:{'process.env.NODE_ENV':'"production"'}});
  const script=compiled.outputFiles[0].text;
- let loseNext=true,lostCount=0;
+ let loseNext=true,lostCount=0;const outcomes=[],pageErrors=[];
  const server=createServer(async(req,res)=>{
   try{
    const url=new URL(req.url,'http://127.0.0.1');
@@ -911,7 +911,8 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
    for(const name of ['content-type','authorization','x-firebase-appcheck','x-submission-key','x-file-size','x-file-sha256'])if(typeof req.headers[name]==='string')headers.set(name,req.headers[name]);
    const reply=await mf.dispatchFetch('http://localhost'+url.pathname,{method:req.method,headers,...(req.method==='GET'?{}:{body:Buffer.concat(chunks)})});
    const bytes=Buffer.from(await reply.arrayBuffer());
-   if(loseNext&&url.pathname==='/api/callable/sendClientOrderMessage'&&reply.ok){loseNext=false;lostCount++;res.destroy();return;}
+   outcomes.push({path:url.pathname,status:reply.status});
+   if(loseNext&&url.pathname==='/api/callable/sendClientOrderMessage'&&reply.ok){loseNext=false;lostCount++;res.writeHead(503,{'content-type':'application/json','cache-control':'no-store'}).end(JSON.stringify({error:{status:'UNAVAILABLE',message:'Synthetic lost confirmation'}}));return;}
    const outgoing={};for(const name of ['content-type','cache-control','content-length','x-content-sha256','x-content-type-options'])if(reply.headers.has(name))outgoing[name]=reply.headers.get(name);
    res.writeHead(reply.status,outgoing).end(bytes);
   }catch{if(!res.headersSent)res.writeHead(503);res.end();}
@@ -923,10 +924,12 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const mobile=await browser.newContext({viewport:{width:390,height:844}}),desktop=await browser.newContext({viewport:{width:1440,height:900}});
   const customer=await mobile.newPage(),management=await desktop.newPage();
+  customer.on('pageerror',error=>pageErrors.push(error.message));management.on('pageerror',error=>pageErrors.push(error.message));
   await customer.goto(origin+'/?role=client');await customer.getByText('Nenhuma mensagem registrada neste pedido.').waitFor();
   await customer.getByLabel('Mensagem',{exact:true}).fill('Synthetic browser customer');
   await customer.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
-  await customer.getByText('Envio não confirmado.',{exact:false}).waitFor();assert.equal(lostCount,1);
+  try{await customer.getByRole('alert').filter({hasText:'Envio não confirmado.'}).waitFor({timeout:15000});}catch(error){throw Error('Ambiguous commit UI failed; synthetic outcomes='+JSON.stringify(outcomes)+'; pageErrors='+JSON.stringify(pageErrors),{cause:error});}
+  assert.equal(lostCount,1);
   assert.equal((await read(f.root+'/conversations/'+orderId)).messageCount,1);
   await customer.getByRole('button',{name:'Repetir envio'}).click();
   await customer.getByText('Synthetic browser customer',{exact:true}).waitFor();
@@ -963,6 +966,7 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   const clientBytes=await customer.evaluate(async({scope,uploadId})=>Array.from(new Uint8Array(await (await window.labTransport.download({kind:'photo',atelierId:scope.atelierId,parentId:scope.orderId,uploadId},{asClient:true})).arrayBuffer())),{scope,uploadId});
   assert.deepEqual(Buffer.from(clientBytes),Buffer.from(png,'base64'));
   assert.equal((await read(root+'/photos/'+uploadId)).uploadStatus,'ready');
+  assert.deepEqual(pageErrors,[]);
   await clean.close();await mobile.close();await desktop.close();
  }finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
 });
