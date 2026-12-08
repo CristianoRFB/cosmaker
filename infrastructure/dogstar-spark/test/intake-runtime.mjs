@@ -424,3 +424,34 @@ test('admin activation is separately disabled',async()=>{
  const gateway=labGateway(jwk,cert,{adminEnabled:false});
  assert.equal((await gatewaySend('node',adminOp,{}, {...adminAuth,gateway})).status,404);
 });
+
+const draftPayload=(tenant,requestId,n=1)=>({atelierId:tenant,requestId,items:Array.from({length:n},()=>({description:'Synthetic cap',category:'material',quantity:3,unitPrice:0.335})),urgencyFee:1.25,shipping:2.5,discount:0.5,depositPercentage:20,validUntil:'2028-01-01'});
+const writerAuth={token:bearer('synthetic-writer')};
+async function countItems(root,quoteId){
+ const res=await fetch('http://127.0.0.1:18085/v1/projects/demo-cosmaker/databases/(default)/documents/'+root+'/quotes/'+quoteId+'/items?pageSize=110',{headers:{Authorization:'Bearer owner'}});
+ assert.equal(res.status,200);const data=await res.json();assert.ok(!data.nextPageToken);return data.documents??[];
+}
+for(const mode of ['node','workerd']){
+ test(mode+': authorized quote draft preserves 100 items, cents, audit and revision history',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant,other}=await seedManagers(f);
+  const intake=await gatewaySend(mode,'createPublicQuoteRequest',brief());assert.equal(intake.status,200);
+  const requestId=intake.body.result.requestId,data=draftPayload(tenant,requestId,100);
+  for(const uid of ['synthetic-reader','synthetic-outsider','synthetic-client','synthetic-no-scope'])assert.equal((await gatewaySend(mode,'createQuoteDraft',data,{token:bearer(uid)})).status,403);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',{...data,atelierId:other},writerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',draftPayload(tenant,requestId,101),writerAuth)).status,400);
+  const out=await gatewaySend(mode,'createQuoteDraft',data,writerAuth);assert.equal(out.status,200,JSON.stringify(out));
+  const {quoteId,total,depositAmount}=out.body.result;
+  assert.equal(total,104.25);assert.equal(depositAmount,20.85);
+  const items=await countItems(f.root,quoteId);assert.equal(items.length,100);
+  const request=await read(f.root+'/quoteRequests/'+requestId);assert.equal(request.activeQuoteId,quoteId);assert.equal(request.status,'under_review');
+  const quote=await read(f.root+'/quotes/'+quoteId);assert.equal(quote.requestId,requestId);assert.equal(quote.total,total);
+  const sent=await gatewaySend(mode,'publishQuote',{atelierId:tenant,quoteId},writerAuth);assert.equal(sent.status,200,JSON.stringify(sent));
+  assert.equal((await read(f.root+'/quoteRequests/'+requestId)).status,'quoted');
+  const revision=await gatewaySend(mode,'createQuoteDraft',draftPayload(tenant,requestId),writerAuth);assert.equal(revision.status,200,JSON.stringify(revision));
+  assert.equal((await read(f.root+'/quotes/'+quoteId)).status,'superseded');
+  assert.equal((await countItems(f.root,quoteId)).length,100);
+  assert.equal((await gatewaySend(mode,'publishQuote',{atelierId:tenant,quoteId},writerAuth)).status,400);
+  assert.equal((await audits(tenant)).filter(x=>x.entity?.stringValue==='quote').length,3);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},writerAuth)).status,404);
+ });
+}

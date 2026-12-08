@@ -144,3 +144,19 @@ test('full document replacement requires prior read/version, omits update mask, 
  const w=calls.find(c=>c.op===':commit').body.writes[0];
  assert.equal(w.updateMask,undefined);assert.deepEqual(w.currentDocument,{updateTime:time});assert.deepEqual(w.update.fields,{planId:{stringValue:'premium'}});
 });
+
+test('bounded batch read validates all names and opt-in write ceiling',async()=>{
+ const config={mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085'};
+ const seen=[];
+ const db=createFirestoreRest({...config,fetcher:async(url,init)=>{
+  const body=JSON.parse(init.body);seen.push({url,body});
+  if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});
+  if(url.endsWith(':batchGet'))return Response.json([...body.documents].reverse().map(missing=>({missing})));
+  if(url.endsWith(':commit'))return Response.json({commitTime:time,writeResults:body.writes.map(()=>({updateTime:time}))});
+  if(url.endsWith(':rollback'))return Response.json({});
+  throw Error('unexpected');
+ }});
+ const paths=Array.from({length:100},(_,i)=>'quotes/item-'+i);
+ await db.transaction({writeLimit:104,authorize:allowed,execute:async tx=>{assert.deepEqual(await tx.readMany(paths),Array(100).fill(null));for(const p of paths)tx.create(p,{count:1});}});
+ assert.equal(seen.filter(x=>x.url.endsWith(':batchGet')).length,1);assert.equal(seen.find(x=>x.url.endsWith(':commit')).body.writes.length,100);
+});

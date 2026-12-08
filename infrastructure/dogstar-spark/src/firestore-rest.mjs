@@ -4,7 +4,7 @@ const PROJECT='demo-cosmaker';
 const ORIGIN='http://127.0.0.1:18085';
 const REAL_PROJECT='cosmaker-7c53c';
 const REAL_ORIGIN='https://firestore.googleapis.com';
-const MAX_BYTES=512*1024, MAX_WRITES=16, MAX_DEPTH=16;
+const MAX_BYTES=512*1024, MAX_WRITES=110, MAX_DEPTH=16;
 export class FirestoreFault extends Error {
   constructor(code,status=503){super(code);this.code=code;this.status=status;}
 }
@@ -104,37 +104,48 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
     }
     return j;
   }
-  async function transaction({authorize,execute}={}){
+  async function transaction({authorize,execute,writeLimit=16}={}){
     if(used)fail('OPERATION_ALREADY_USED',400);
     used=true;
+    if(!Number.isSafeInteger(writeLimit)||writeLimit<1||writeLimit>MAX_WRITES)fail('INVALID_CONFIG',400);
     if(typeof authorize!=='function'||typeof execute!=='function')fail('AUTHORIZATION_REQUIRED',403);
     accessToken=await getToken();
     for(let attempt=1;attempt<=maxAttempts;attempt++){
       let token,closed=false,writePhase=false,pending=0;
       const seen=new Map(),writes=new Map();
-      async function read(path){
+      async function readMany(paths){
         if(closed||writePhase)fail('READ_AFTER_WRITE',400);
-        const name=documentName(path,root);
-        if(seen.has(path))return structuredClone(seen.get(path)?.data??null);
-        pending++;
-        try{
-          const rows=await rpc(':batchGet',{documents:[name],transaction:token});
-          if(!Array.isArray(rows)||rows.length!==1)fail('INVALID_RESPONSE');
-          const row=rows[0];
-          if(row?.missing===name&&!row.found){seen.set(path,null);return null;}
-          if(row?.found?.name!==name||row.missing||typeof row.found.updateTime!=='string'||!Number.isFinite(Date.parse(row.found.updateTime)))fail('INVALID_RESPONSE');
-          const record={version:row.found.updateTime,data:decodeFields(row.found.fields??{})};
-          seen.set(path,record);return structuredClone(record.data);
-        }finally{pending--;}
+        if(!Array.isArray(paths)||!paths.length||paths.length>110||new Set(paths).size!==paths.length)fail('INVALID_PATH',400);
+        const missing=paths.filter(p=>!seen.has(p));
+        for(const path of paths)documentName(path,root);
+        if(missing.length){
+          const byName=new Map(missing.map(path=>[documentName(path,root),path]));
+          pending++;
+          try{
+            const rows=await rpc(':batchGet',{documents:[...byName.keys()],transaction:token});
+            if(!Array.isArray(rows)||rows.length!==missing.length)fail('INVALID_RESPONSE');
+            const received=new Set();
+            for(const row of rows){
+              const name=row?.found?.name??row?.missing,path=byName.get(name);
+              if(!path||received.has(name)||Boolean(row.found)===Boolean(row.missing))fail('INVALID_RESPONSE');
+              received.add(name);
+              if(row.missing){seen.set(path,null);continue;}
+              if(typeof row.found.updateTime!=='string'||!Number.isFinite(Date.parse(row.found.updateTime)))fail('INVALID_RESPONSE');
+              seen.set(path,{version:row.found.updateTime,data:decodeFields(row.found.fields??{})});
+            }
+          }finally{pending--;}
+        }
+        return paths.map(path=>structuredClone(seen.get(path)?.data??null));
       }
+      async function read(path){return (await readMany([path]))[0];}
       function write(path,value,create,serverTimestamps=[],replace=false){
-        if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=MAX_WRITES)fail('INVALID_WRITE_SEQUENCE',400);
+        if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=writeLimit)fail('INVALID_WRITE_SEQUENCE',400);
         const name=documentName(path,root), prior=seen.get(path);
         if(create?prior!==null:prior===null)fail('CONFLICT',409);
         const encoded=fields(value,0),keys=Object.keys(encoded);
         if(!keys.length)fail('EMPTY_WRITE',400);
         // Only these server-owned top-level timestamps are supported. No arbitrary transforms.
-        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.length))fail('INVALID_TRANSFORM',400);
+        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp','supersededAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.some(k=>!['updatedAt','supersededAt'].includes(k))))fail('INVALID_TRANSFORM',400);
         const transforms=serverTimestamps.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}));
         writePhase=true;
         writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create||replace?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
@@ -146,7 +157,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // Authorization is reevaluated inside every transaction attempt, before exposing writes.
         const grant=await authorize(Object.freeze({read}));
         if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
-        const result=await execute(Object.freeze({read,create:(p,v,t)=>write(p,v,true,t),update:(p,v)=>write(p,v,false),replace:(p,v)=>write(p,v,false,[],true)}),grant);
+        const result=await execute(Object.freeze({read,readMany,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
         closed=true;
         if(pending)fail('UNAWAITED_READ',400);
         // A transaction that made only reads has no durable write to confirm. Close it

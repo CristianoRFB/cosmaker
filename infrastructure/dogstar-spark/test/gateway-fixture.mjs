@@ -3,7 +3,7 @@ import {createFirebaseIdentity} from '../src/firebase-identity.mjs';
 import {createDogstarGateway} from '../src/dogstar-gateway.mjs';
 import {labOptions,epoch} from './intake-fixture.mjs';
 const accounts=new Set(['synthetic-owner','synthetic-writer','synthetic-outsider','synthetic-reader','synthetic-client','synthetic-revoked','synthetic-no-scope','synthetic-platform-admin','synthetic-admin-stale','synthetic-admin-unclaimed']);
-export function labGateway(jwk,cert,{enabled=true,intakeEnabled=true,adminEnabled=true,clock=()=>epoch*1000}={}){
+export function labGateway(jwk,cert,{enabled=true,intakeEnabled=true,adminEnabled=true,quotesEnabled=true,clock=()=>epoch*1000}={}){
  const identity=createFirebaseIdentity({apiKey:'synthetic-api-key-for-test',clock:()=>epoch,fetcher:async(url,init)=>{
   if(url==='https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com')return Response.json({'synthetic-intake':cert},{headers:{'cache-control':'max-age=300'}});
   if(url.startsWith('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=')){
@@ -13,5 +13,5 @@ export function labGateway(jwk,cert,{enabled=true,intakeEnabled=true,adminEnable
   }
   throw Error('unexpected egress');
  }});
- return createDogstarGateway({...labOptions(jwk,clock),enabled,intakeEnabled,adminEnabled,origin:'http://localhost',identity});
+ return createDogstarGateway({...labOptions(jwk,clock),enabled,intakeEnabled,adminEnabled,quotesEnabled,origin:'http://localhost',identity});
 }
