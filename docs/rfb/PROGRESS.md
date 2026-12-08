@@ -1,3 +1,7 @@
+## S012 BEFORE_WRITE
+
+S011 f8b401e2afd102996cf294f854be2fcdddbf8acb CI 47981141862 6/6, 43/43 unit and 29/29 runtime. {"PASS":71,"NOT_RUN":348}. S012 choose explicit named callable dispatcher over generic REST proxy or direct client admin access; preserve envelope/status, exact public field whitelist, management identity+scope in transaction, server-derived tenant. No production binding or UI cutover. Prior read receipts revalidated structurally, no claim of fresh complete reading. AV-03/04/05/06/14/17/19.
+
 # S011 — 2026-12-08
 
 S011 earlier source 4aa922f673e534484714553852104d2f8571b61e, CI 47980842896: Spark 42/42 unit, 29/29 runtime, jobs {"integration":"success","dogstar-browser":"success","dogstar-spark-hosting":"success","dogstar-spark-feasibility":"success","usability":"success","verify":"success"}. Latest source f8b401e2afd102996cf294f854be2fcdddbf8acb, CI 47981141862: {"verify":"queued","usability":"queued","dogstar-spark-feasibility":"queued","dogstar-browser":"queued","integration":"queued","dogstar-spark-hosting":"queued"}, unit pending, runtime pending.

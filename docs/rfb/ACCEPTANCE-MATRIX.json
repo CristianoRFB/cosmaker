@@ -181,6 +181,18 @@
           },
           "evidence": {
             "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
             "environment": "GitHub Actions jobs API snapshot",
             "utc": "2026-12-08T03:44:28.4372028Z",
             "procedure": "GitHub Actions jobs API snapshot",
@@ -190,18 +202,6 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
-          },
-          "previous_evidence": {
-            "sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
-            "environment": "CI 47978411280 / six jobs and Spark logs",
-            "utc": "2026-12-08T03:28:31.8931994Z",
-            "procedure": "CI 47978411280 / six jobs and Spark logs",
-            "expected": "Jobs relevantes do CI atual inspecionados.",
-            "observed": "All six jobs success; 39 unit and 21 runtime; startup regression corrected and retested.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280/job/147181470137",
-            "responsible": "DEV/QA — mesma sessão e GitHub Actions",
-            "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
-            "next_action": "Revalidate affected behavior on S011 and production homologation."
           }
         },
         {
@@ -210,6 +210,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Logs de falhas analisados e causas identificadas.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
             "environment": "Actual failed and later passing CI logs",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -220,25 +232,13 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
-          },
-          "previous_evidence": {
-            "sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
-            "environment": "CI 47978411280 / six jobs and Spark logs",
-            "utc": "2026-12-08T03:28:31.8931994Z",
-            "procedure": "CI 47978411280 / six jobs and Spark logs",
-            "expected": "Logs de falhas analisados e causas identificadas.",
-            "observed": "All six jobs success; 39 unit and 21 runtime; startup regression corrected and retested.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280/job/147181470137",
-            "responsible": "DEV/QA — mesma sessão e GitHub Actions",
-            "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
-            "next_action": "Revalidate affected behavior on S011 and production homologation."
           }
         },
         {
           "id": "R002-C03",
           "description": "Lint sem erros.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -263,13 +263,24 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Lint sem erros.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C04",
           "description": "TypeScript sem erros.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -294,13 +305,24 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "TypeScript sem erros.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C05",
           "description": "Build de produção concluído.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -325,13 +347,24 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Build de produção concluído.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C06",
           "description": "Testes unitários aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -356,13 +389,24 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Testes unitários aprovados.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C07",
           "description": "Testes de integração aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -387,13 +431,24 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Testes de integração aprovados.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C08",
           "description": "Testes de navegador aprovados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "historical_evidence": {
             "sha": "23b383137165b554b37a632ccbef7a8d91e6f6e1",
             "environment": "GitHub/Cloudflare read-only; CI laboratory",
@@ -418,7 +473,18 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R002-C09",
@@ -426,6 +492,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
             "environment": "Source diff",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -436,25 +514,13 @@
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
-          },
-          "previous_evidence": {
-            "sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
-            "environment": "CI 47978411280 / six jobs and Spark logs",
-            "utc": "2026-12-08T03:28:31.8931994Z",
-            "procedure": "CI 47978411280 / six jobs and Spark logs",
-            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
-            "observed": "All six jobs success; 39 unit and 21 runtime; startup regression corrected and retested.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280/job/147181470137",
-            "responsible": "DEV/QA — mesma sessão e GitHub Actions",
-            "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
-            "next_action": "Revalidate affected behavior on S011 and production homologation."
           }
         },
         {
           "id": "R002-C10",
           "description": "Regressões corrigidas e retestadas.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
             "environment": "CI 47978411280 / six jobs and Spark logs",
@@ -467,7 +533,18 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Latest candidate CI pending; prior evidence retained."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Regressões corrigidas e retestadas.",
+            "observed": "Six CI jobs successful; 43 unit, 29 runtime, full regression.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         }
       ]
     },
@@ -1070,7 +1147,7 @@
     {
       "id": "R005",
       "title": "FIRESTORE REST TRANSACIONAL",
-      "status": "REOPENED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R005-C01",
@@ -1106,7 +1183,7 @@
           "id": "R005-C02",
           "description": "Criação funcional.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1119,7 +1196,18 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Criação funcional.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C03",
@@ -1161,7 +1249,7 @@
           "id": "R005-C05",
           "description": "Atomicidade comprovada.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1174,13 +1262,24 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Atomicidade comprovada.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C06",
           "description": "Rollback comprovado.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1193,13 +1292,24 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Rollback comprovado.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C07",
           "description": "Conflito concorrente tratado.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1212,13 +1322,24 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Conflito concorrente tratado.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C08",
           "description": "Retries limitados e fundamentados.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1231,13 +1352,24 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Retries limitados e fundamentados.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C09",
           "description": "Idempotência preserva integridade.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1250,13 +1382,24 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Idempotência preserva integridade.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C10",
           "description": "Falha intermediária não confirma registros parciais.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1269,7 +1412,18 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Falha intermediária não confirma registros parciais.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C11",
@@ -1317,7 +1471,7 @@
           "id": "R005-C14",
           "description": "Integração com emulador real comprovada.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
             "environment": "GitHub Actions; synthetic keys and isolated emulator only",
@@ -1330,7 +1484,18 @@
             "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Integração com emulador real comprovada.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R005-C15",
@@ -1367,7 +1532,7 @@
     {
       "id": "R006",
       "title": "APP CHECK E ANTIABUSO",
-      "status": "REOPENED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R006-C01",
@@ -1523,7 +1688,7 @@
           "id": "R006-C08",
           "description": "Replay idempotente não consome cota duplicada indevidamente.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1536,13 +1701,24 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Replay idempotente não consome cota duplicada indevidamente.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R006-C09",
           "description": "Concorrência não ultrapassa limite.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1555,13 +1731,24 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Concorrência não ultrapassa limite.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R006-C10",
           "description": "Falha da proteção fecha operações sensíveis.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
             "environment": "Current S010 CI / actual Firestore Emulator and workerd, synthetic App Check and business fixture",
@@ -1574,7 +1761,18 @@
             "limitations": "Lab only; full production provider, ingress, business operation and independent QA not certified.",
             "next_action": "Revalidate affected behavior on S011 and production homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Falha da proteção fecha operações sensíveis.",
+            "observed": "S011 final CI passed actual transaction, concurrency, bounded retry, failure and replay suite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R006-C11",
@@ -1648,13 +1846,13 @@
     {
       "id": "R007",
       "title": "INTAKE E BRIEFING",
-      "status": "IMPLEMENTED_UNVERIFIED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R007-C01",
           "description": "Formulário válido cria exatamente uma solicitação.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1667,13 +1865,24 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Formulário válido cria exatamente uma solicitação.",
+            "observed": "One persisted complete quote",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R007-C02",
           "description": "Protocolo corresponde a registro persistido.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1686,7 +1895,18 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Protocolo corresponde a registro persistido.",
+            "observed": "Protocol matches document and ledger",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R007-C03",
@@ -1694,6 +1914,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Tenant resolvido pelo servidor.",
+            "observed": "Server-derived slug mapping",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1712,6 +1944,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Campos obrigatórios ausentes recusados.",
+            "observed": "Invalid required inputs refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1730,6 +1974,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Modelos/cores inválidos recusados.",
+            "observed": "Invalid model/color refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1746,7 +2002,7 @@
           "id": "R007-C06",
           "description": "Jeans aceito e persistido corretamente.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1759,7 +2015,18 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Jeans aceito e persistido corretamente.",
+            "observed": "Jeans persisted and reread",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R007-C07",
@@ -1767,6 +2034,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "atelierId manipulado recusado.",
+            "observed": "Manipulated atelier refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1785,6 +2064,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Tenant suspenso/não publicado não recebe solicitações.",
+            "observed": "Inactive/unpublished tenant refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1803,6 +2094,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Intake desabilitado impede novas solicitações.",
+            "observed": "Disabled intake refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1819,7 +2122,7 @@
           "id": "R007-C10",
           "description": "Vinte replays concorrentes da mesma chave geram no máximo uma solicitação confirmada.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1832,7 +2135,18 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Vinte replays concorrentes da mesma chave geram no máximo uma solicitação confirmada.",
+            "observed": "20 concurrent full briefings: one quote and reference, one quota charge",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R007-C11",
@@ -1840,6 +2154,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Chave reaproveitada com conteúdo divergente recusada.",
+            "observed": "Divergent replay refused",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          },
+          "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
             "utc": "2026-12-08T03:44:28.4372028Z",
@@ -1863,7 +2189,7 @@
           "id": "R007-C13",
           "description": "Erro de rede não gera confirmação falsa.",
           "mandatory": true,
-          "status": "NOT_RUN",
+          "status": "PASS",
           "previous_evidence": {
             "sha": "4aa922f673e534484714553852104d2f8571b61e",
             "environment": "intake-runtime.mjs, actual demo Firestore Emulator and pinned workerd; synthetic App Check",
@@ -1876,7 +2202,18 @@
             "limitations": "Scoped lab evidence only. No real IAM/App Check, production ingress, frontend migration, attachment bytes or independent audit approval.",
             "next_action": "Revalidate affected behavior on current candidate and in actual provider homologation."
           },
-          "reason": "Current S011 source changes transaction retry and server timestamp commit semantics; historical successful evidence retained; retest CI 47981141862 pending or failed."
+          "evidence": {
+            "sha": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+            "environment": "CI 47981141862, isolated Node/workerd/Firestore Emulator; synthetic provider",
+            "utc": "2026-12-08T03:49:06.3979987Z",
+            "procedure": "Actual job logs, S011 full domain and transaction tests",
+            "expected": "Erro de rede não gera confirmação falsa.",
+            "observed": "Lost commit response returns 503; retry recovers same protocol",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47981141862/job/147190476348",
+            "responsible": "DEV/QA — same session and GitHub Actions",
+            "limitations": "Lab evidence only; real providers, frontend and release not certified.",
+            "next_action": "Retest affected behavior in S012."
+          }
         },
         {
           "id": "R007-C14",
@@ -4038,7 +4375,8 @@
     "S008/S009 CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}; Spark unit 33/33, runtime 15/15. Historical PASS evidence remains scoped to exact cited SHA; current R002 retests reopened when not proved. R006 App Check cases synthetic only. No rounds accepted.",
     "S010: CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {\"dogstar-spark-hosting\":\"in_progress\",\"usability\":\"queued\",\"verify\":\"queued\",\"integration\":\"queued\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"queued\"}; unit pending, runtime pending. Prior unit source 774208 38/38; new concurrent suite startup failed before executing; fixed named export. Historical evidence is scoped to cited SHA; current candidate full retest pending unless CI success above. No rounds accepted.",
     "S010 corrected CI 47978411280: six jobs success, 39/39 unit and 21/21 runtime. R006-C13 actual provider remains pending. R007 full product not yet ported.",
-    "S011 earlier source 4aa922f673e534484714553852104d2f8571b61e, CI 47980842896: Spark 42/42 unit, 29/29 runtime, jobs {\"integration\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"usability\":\"success\",\"verify\":\"success\"}. Latest source f8b401e2afd102996cf294f854be2fcdddbf8acb, CI 47981141862: {\"verify\":\"queued\",\"usability\":\"queued\",\"dogstar-spark-feasibility\":\"queued\",\"dogstar-browser\":\"queued\",\"integration\":\"queued\",\"dogstar-spark-hosting\":\"queued\"}, unit pending, runtime pending. 12 R007 lab criteria evidenced on earlier source, affected rows reopened for retry/timestamp retest. No production or full round acceptance."
+    "S011 earlier source 4aa922f673e534484714553852104d2f8571b61e, CI 47980842896: Spark 42/42 unit, 29/29 runtime, jobs {\"integration\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"usability\":\"success\",\"verify\":\"success\"}. Latest source f8b401e2afd102996cf294f854be2fcdddbf8acb, CI 47981141862: {\"verify\":\"queued\",\"usability\":\"queued\",\"dogstar-spark-feasibility\":\"queued\",\"dogstar-browser\":\"queued\",\"integration\":\"queued\",\"dogstar-spark-hosting\":\"queued\"}, unit pending, runtime pending. 12 R007 lab criteria evidenced on earlier source, affected rows reopened for retry/timestamp retest. No production or full round acceptance.",
+    "S011 final CI 47981141862 6/6, 43/43 and 29/29; restored criteria reopened due to retry/timestamp changes; no release acceptance."
   ],
-  "updated_at": "2026-12-08T03:44:28.4372028Z"
+  "updated_at": "2026-12-08T03:49:06.3979987Z"
 }
