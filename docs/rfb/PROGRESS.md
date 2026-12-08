@@ -1,3 +1,7 @@
+## S011 full domain runtime COMMITTED
+
+Source 4aa922f673e534484714553852104d2f8571b61e; real Node/workerd tests for full domain, pending reference metadata, exact fingerprint, legacy record replay, 20 simultaneous full submissions and ambiguous response recovery. CI [{"id":47980842896,"status":"queued","conclusion":null}] pending. Prior candidate jobs [{"name":"integration","status":"in_progress","conclusion":null},{"name":"verify","status":"completed","conclusion":"success"},{"name":"dogstar-spark-hosting","status":"in_progress","conclusion":null},{"name":"dogstar-spark-feasibility","status":"completed","conclusion":"failure"},{"name":"usability","status":"in_progress","conclusion":null},{"name":"dogstar-browser","status":"in_progress","conclusion":null}]. No production writes.
+
 ## S011 DOMAIN_COMMITTED
 
 Source 8fe79d6816e1ccb62a4a1a39ac0d705a07f9ab17; shared intake-policy.ts extracted from original Functions validator preserving JSON fingerprint order, canonical catalog and callable errors. Worker candidate stages quote/reference metadata, 20-char opaque IDs and scoped replay. No production binding. Unit and existing Functions regression CI pending: [{"id":47980678297,"status":"in_progress","conclusion":null}]. Next real domain integration.
