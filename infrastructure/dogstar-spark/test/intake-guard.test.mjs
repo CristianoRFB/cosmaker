@@ -14,7 +14,7 @@ function harness(overrides={}){
    transactions++;const writes=new Map(),read=async p=>structuredClone(db.get(p)??null);
    const grant=await authorize({read});const result=await execute({read,create:(p,v)=>{assert.ok(!db.has(p));writes.set(p,v);},update:(p,v)=>{assert.ok(db.has(p));writes.set(p,{...db.get(p),...v});}},grant);
    for(const [p,v] of writes)db.set(p,v);return {result};
-  }}),prepare:async({input,references})=>({input,descriptors:references}),stage:async({tx,root,normalized,now})=>{stageCount++;const requestId=randomUUID(),p=root+'/quoteRequests/'+requestId;await tx.read(p);tx.create(p,{...normalized.input,createdAt:new Date(now)});return {requestId,references:[]};},...overrides});
+  }}),prepare:async({input,references})=>({input,descriptors:references}),stage:async({tx,root,requestId,normalized,now})=>{stageCount++;const p=root+'/quoteRequests/'+requestId;await tx.read(p);tx.create(p,{...normalized.input,createdAt:new Date(now)});return {requestId,references:[]};},...overrides});
  return {guard,db,advance:n=>now+=n,stats:()=>({checks,transactions,stageCount}),handle:async body=>{const r=await guard.handle(req(body));return {status:r.status,body:await r.json()};}};
 }
 test('5 per 10 min; replay at cap does not charge; changed payload refused; boundary resets',async()=>{
@@ -50,4 +50,15 @@ test('IPv6 canonical representation and mapped IPv4 use same bucket; forged forw
  addr='2001:0db8:0:0:0:0:0:1';assert.equal((await h.handle(valid())).status,200);
  addr='2001:db8::1';assert.equal((await h.handle(valid())).status,200);
  assert.equal(h.db.get(root+'/publicIntakeLimits/'+createHmac('sha256',salt).update(addr).digest('hex')).count,2);
+});
+
+test('domain stage cannot report a fake quote, create across tenants or leave partial writes',async()=>{
+ for(const stage of [
+  async({requestId})=>({requestId,references:[]}),
+  async({tx,requestId})=>{await tx.read('ateliers/other/quoteRequests/'+requestId);return {requestId,references:[]};},
+  async({tx,root,requestId})=>{const p=root+'/quoteRequests/'+requestId;await tx.read(p);tx.create(p,{fake:true});throw Error('private domain detail');}
+ ]){
+  const h=harness({stage});assert.deepEqual(await h.handle(valid()),{status:503,body:{code:'INTAKE_UNAVAILABLE'}});
+  assert.equal(h.db.size,3);
+ }
 });

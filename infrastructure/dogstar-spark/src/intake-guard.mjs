@@ -71,7 +71,7 @@ function rateState(prior,now){
 const response=(data,status)=>Response.json(data,{status,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 /** prepare: existing domain validation/normalization -> {input,descriptors}, excludes server timestamps.
  * stage: stage new quote and references using transaction only, no external side effects;
- * returns {requestId,references}. Both callbacks are trusted server code, never request-controlled.
+ * returns {requestId,references}; requestId is server generated and tx limited to creates for that quote/references. Both callbacks are trusted server code, never request-controlled.
  * The ingress adapter must supply a verified direct-edge address (never X-Forwarded-For or JSON).
  * No production binding or route is supplied by this module.
  */
@@ -114,8 +114,15 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
      const rate=await tx.read(ratePath),now=clock();
      if(!Number.isSafeInteger(now)||now<0)unavailable();
      const next=rateState(rate,now);
-     const staged=resultShape(await stage({tx,root,normalized,now}),root);
-     if(staged.references.length!==normalized.descriptors.length)unavailable();
+     const requestId=crypto.randomUUID(),quotePath=root+'/quoteRequests/'+requestId;
+     const created=new Set();
+     const scopedPath=p=>{if(p!==quotePath&&!(typeof p==='string'&&p.startsWith(quotePath+'/references/')&&uuid(p.slice((quotePath+'/references/').length))))unavailable();return p;};
+     const scoped=Object.freeze({
+      read:p=>tx.read(scopedPath(p)),
+      create:(p,value)=>{const path=scopedPath(p);tx.create(path,value);created.add(path);}
+     });
+     const staged=resultShape(await stage({tx:scoped,root,requestId,normalized,now}),root);
+     if(staged.requestId!==requestId||staged.references.length!==normalized.descriptors.length||created.size!==staged.references.length+1||!created.has(quotePath)||staged.references.some(r=>!created.has(r.storagePath)))unavailable();
      // Business callback must stage the quote and references before these guard writes.
      // All reads precede writes; all effects share one commit.
      if(rate===null)tx.create(ratePath,next);else tx.update(ratePath,next);
