@@ -105,6 +105,10 @@ test('staged private portal cutover closes wildcard and nested Dogstar reads whi
    for(const [role,db] of [['client',client],['owner',owner]]){try{await assertSucceeds(getDoc(doc(db,otherRoot+'/'+suffix)));}catch(error){throw Error('Unrelated tenant access regression: '+role+' '+suffix,{cause:error});}}
   }
   await assertSucceeds(getDocs(query(collection(client,otherRoot+'/orders'),where('email','==',email))));
+  await assertFails(getDocs(query(collection(client,root+'/orders'),where('email','==',email))));
+  await assertFails(getDocs(collection(client,otherRoot+'/orders')));
+  await assertFails(getDocs(query(collection(client,otherRoot+'/orders'),where('email','==','foreign@example.invalid'))));
+  await assertSucceeds(getDocs(collection(owner,otherRoot+'/orders')));
   await assertSucceeds(updateDoc(doc(owner,otherRoot+'/quoteRequests/request'),{status:'under_review'}));
   // Even if canonical mapping and public metadata disappear, the pinned tenant stays closed.
   await env.withSecurityRulesDisabled(async c=>{await deleteDoc(doc(c.firestore(),mapping));await deleteDoc(doc(c.firestore(),'publicAteliers/'+id));});
