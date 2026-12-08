@@ -969,6 +969,8 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   const clientBytes=await customer.evaluate(async({scope,uploadId})=>Array.from(new Uint8Array(await (await window.labTransport.download({kind:'photo',atelierId:scope.atelierId,parentId:scope.orderId,uploadId},{asClient:true})).arrayBuffer())),{scope,uploadId});
   assert.deepEqual(Buffer.from(clientBytes),Buffer.from(png,'base64'));
   assert.equal((await read(root+'/photos/'+uploadId)).uploadStatus,'ready');
+  const durable=await customer.evaluate(async scope=>{const r=await window.labGateway.getClientOrderRecord(scope.atelierId,scope.orderId);return {id:r.order.id,progress:r.order.progress,photos:r.productionPhotos.map(p=>({id:p.id,transport:p.transport,sha256:p.sha256})),history:r.history.length};},scope);
+  assert.equal(durable.id,orderId);assert.equal(durable.progress,updated.progress);assert.equal(durable.photos.find(p=>p.id===uploadId)?.sha256,fileHash(Buffer.from(png,'base64')));assert.ok(durable.history>0);
   assert.deepEqual(pageErrors,[]);
   await clean.close();await mobile.close();await desktop.close();
  }finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
@@ -1037,5 +1039,29 @@ for(const mode of ['node','workerd']){
   const wrongSameEmail={token:quoteClientToken('synthetic-outsider','test@example.invalid')};
   assert.equal((await gatewaySend(mode,'getClientQuoteRecord',scope,wrongSameEmail)).status,403);
   assert.equal((await gatewaySend(mode,'getClientQuote',scope,wrongSameEmail)).status,403);
+ });
+}
+
+for(const mode of ['node','workerd']){
+ test(mode+': client order full record scopes identity and strips internal notes, payment and photo metadata',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,20),scope={atelierId:tenant,orderId};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const root=f.root+'/orders/'+orderId;
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{...scope,method:'cash',reference:'private internal reference'},managerAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'updateProductionStage',{...scope,stageId:'stage-start',action:'start'},managerAuth)).status,200);
+  await put(root+'/productionStages/stage-start',{notes:'internal team note',assignedTo:'synthetic-owner'});
+  await put(root+'/payments/deposit',{gatewayPaymentId:'private-provider-id'});
+  const id=key(),hidden=key(),photo={atelierId:tenant,orderId,stageId:'stage-start',caption:'Synthetic',originalName:'photo.png',contentType:'image/png',size:100,uploadStatus:'ready',createdAt:new Date(now),uploadedBy:'synthetic-owner',sha256:'a'.repeat(64),transport:'private-rtdb-v1'};
+  await put(root+'/photos/'+id,{...photo,storagePath:root+'/production/'+id,visibleToClient:true});
+  await put(root+'/photos/'+hidden,{...photo,storagePath:root+'/production/'+hidden,visibleToClient:false});
+  const op='getClientOrderRecord',out=await gatewaySend(mode,op,scope,clientAuth);
+  assert.equal(out.status,200,JSON.stringify(out));const value=out.body.result;
+  assert.equal(value.order.id,orderId);assert.equal(value.order.status,'in_production');assert.equal(value.productionPhotos.length,1);assert.equal(value.productionPhotos[0].id,id);
+  assert.ok(!JSON.stringify(value).includes('internal team note'));assert.ok(!JSON.stringify(value).includes('private internal reference'));assert.ok(!JSON.stringify(value).includes('private-provider-id'));assert.ok(!JSON.stringify(value).includes('synthetic-owner'));assert.ok(!JSON.stringify(value).includes(hidden));
+  assert.equal((await gatewaySend(mode,op,scope,wrongClient)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...scope,atelierId:other},clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...scope,orderId:key()},clientAuth)).status,404);
+  await put(root+'/photos/'+id,{transport:'legacy-storage'});
+  const legacy=await gatewaySend(mode,op,scope,clientAuth);assert.equal(legacy.body.result.productionPhotos[0].transport,'unavailable');assert.ok(!('sha256' in legacy.body.result.productionPhotos[0]));
  });
 }

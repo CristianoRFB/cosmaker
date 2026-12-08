@@ -29,7 +29,7 @@ export async function sendPrivateProductionPhoto(input:PhotoInput){
 export async function downloadPrivateProductionPhoto(photo:ProductionPhoto,asClient:boolean,signal?:AbortSignal){
  if(!dogstarPrivateProductionEnabled(photo.atelierId)||!auth?.currentUser||!appCheck||photo.uploadStatus!=='ready'||photo.storagePath!=='ateliers/'+photo.atelierId+'/orders/'+photo.orderId+'/production/'+photo.id)throw Error('Foto indisponível.');
  const uid=auth.currentUser.uid;
- const blob=await createDogstarPrivateFileClient(auth,appCheck,true).download({kind:'photo',atelierId:photo.atelierId,parentId:photo.orderId,uploadId:photo.id},{asClient,signal});
+ const blob=await createDogstarPrivateFileClient(auth,appCheck,true).download({kind:'photo',atelierId:photo.atelierId,parentId:photo.orderId,uploadId:photo.id},{asClient,signal,...(photo.sha256?{expectedSha256:photo.sha256}:{})});
  if(auth?.currentUser?.uid!==uid)throw Error('Sessão alterada.');
  return blob;
 }

@@ -2,6 +2,7 @@
 
 import { httpsCallableFromURL, type Functions } from 'firebase/functions';
 import { z } from 'zod';
+import type {OrderRecord} from '@/types/order';
 import type {Quote,QuoteItem,QuoteResponse} from '@/types/quote';
 import type {QuoteDraftInput} from '@/schemas/quote.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
@@ -127,6 +128,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
   const createPhoto=call<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}>('createProductionPhotoUpload');
   const tracking=call<OrderScope>('getClientOrderTracking');
+  const clientOrderRecord=call<OrderScope>('getClientOrderRecord');
   const managementQuote=call<{atelierId:string;quoteId:string}>('getManagementQuoteRecord');
   const clientQuote=call<{atelierId:string;quoteId:string}>('getClientQuoteRecord');
   const createDraft=call<QuoteDraftInput&{atelierId:string;attemptId:string;expectedPreviousQuoteId:string|null}>('createQuoteDraft');
@@ -196,6 +198,30 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     },
     clientMessaging:messaging('Client'),
     managementMessaging:messaging('Management'),
+    async getClientOrderRecord(atelierId:string,orderId:string):Promise<OrderRecord>{
+      const scope=orderScope(atelierId,orderId),money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined),stamp=trackingDate.nullish().transform(v=>v??undefined);
+      const scoped={atelierId:trackingId,orderId:trackingId};
+      const schema=z.object({
+        order:z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId,clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority:z.enum(['low','normal','high','urgent']),progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate}),
+        items:z.array(z.object({id:trackingId,description:z.string(),category:z.enum(['material','labor','other']),quantity:z.number().finite().positive(),unitPrice:money,total:money})).max(100),
+        files:z.array(z.object({id:trackingId,storagePath:z.string(),originalName:z.string(),contentType:z.string(),size:z.number().int().nonnegative(),source:z.literal('quote_request'),createdAt:trackingDate})).max(100),
+        history:z.array(z.object({id:trackingId,status:orderStatus,source:z.string(),createdAt:trackingDate})).max(100),
+        measurements:z.array(z.object({id:trackingId,type:z.string(),label:z.string(),value:z.number().finite(),unit:z.string(),capturedAt:stamp})).max(100),
+        productionStages:z.array(z.object({...scoped,id:trackingId,name:z.string(),order:z.number().int().nonnegative(),status:z.enum(['pending','in_progress','waiting_approval','approved','completed','blocked']),progress:percent,progressWeight:percent,requiresClientApproval:z.boolean(),pendingApprovalId:trackingId.nullish(),updatedAt:stamp})).max(100),
+        productionPhotos:z.array(z.object({...scoped,id:trackingId,stageId:trackingId,storagePath:z.string(),caption:z.string(),originalName:z.string(),contentType:z.enum(['image/png','image/jpeg','image/webp']),size:z.number().int().min(1).max(10*1024*1024),visibleToClient:z.literal(true),uploadStatus:z.literal('ready'),createdAt:trackingDate,transport:z.enum(['private-rtdb-v1','unavailable']),sha256:z.string().regex(/^[a-f0-9]{64}$/).optional()})).max(100),
+        approvals:z.array(z.object({...scoped,id:trackingId,stageId:trackingId,stageName:z.string(),clientId:trackingId,status:z.enum(['pending','approved','changes_requested']),requestedAt:trackingDate,respondedAt:stamp,responseComment:z.string().nullish().transform(v=>v??undefined)})).max(100),
+        payments:z.array(z.object({id:trackingId,type:z.enum(['deposit','installment','final','refund']),amount:money,status:z.enum(['pending','generated','paid','overdue','cancelled','refunded']),dueDate:plainDate,paidAt:stamp,createdAt:trackingDate})).max(100)
+      });
+      const r=parseCandidate(schema,(await clientOrderRecord(scope)).data);
+      if(r.order.id!==orderId||r.order.quoteId!==orderId||r.order.atelierId!==atelierId||r.order.approvedQuoteSnapshot.depositAmount>r.order.approvedQuoteSnapshot.total)throw invalid();
+      for(const rows of [r.items,r.files,r.history,r.measurements,r.productionStages,r.productionPhotos,r.approvals,r.payments])if(new Set(rows.map(x=>x.id)).size!==rows.length)throw invalid();
+      for(const row of [...r.productionStages,...r.productionPhotos,...r.approvals])if(row.atelierId!==atelierId||row.orderId!==orderId)throw invalid();
+      const stageIds=new Set(r.productionStages.map(x=>x.id));
+      for(const photo of r.productionPhotos)if(!stageIds.has(photo.stageId)||photo.storagePath!=='ateliers/'+atelierId+'/orders/'+orderId+'/production/'+photo.id||(photo.transport==='private-rtdb-v1'?(!uuid.test(photo.id)||!photo.sha256):photo.sha256!==undefined))throw invalid();
+      for(const approval of r.approvals)if(!stageIds.has(approval.stageId)||approval.clientId!==r.order.clientId)throw invalid();
+      for(const file of r.files)if(file.storagePath!=='ateliers/'+atelierId+'/quoteRequests/'+r.order.requestId+'/references/'+file.id)throw invalid();
+      return {...r,productionPhotos:r.productionPhotos.map(photo=>({...photo,downloadUrl:null}))};
+    },
     async getClientOrderTracking(atelierId:string,orderId:string){return parseDogstarTracking((await tracking(orderScope(atelierId,orderId))).data,atelierId,orderId);},
     async getTenantCommercialContext():Promise<TenantCommercialContext>{return parseDogstarCommercialContext((await commercial()).data);},
     async getTenantFeatureAccess(featureKey:string):Promise<TenantFeatureAccess>{return parseDogstarFeatureAccess((await feature({featureKey})).data,featureKey);},

@@ -23,7 +23,7 @@ function badgeTone(status: ProductionStageStatus) {
   return 'neutral' as const;
 }
 
-function PrivatePhoto({photo,clientView}:{photo:ProductionPhoto;clientView:boolean}){
+export function PrivatePhoto({photo,clientView,onVerified}:{photo:ProductionPhoto;clientView:boolean;onVerified?:()=>void}){
  const {firebaseUser}=useAuth();
  const uid=firebaseUser?.uid;
  const [error,setError]=useState(false),[loading,setLoading]=useState(false);
@@ -34,10 +34,10 @@ function PrivatePhoto({photo,clientView}:{photo:ProductionPhoto;clientView:boole
   const controller=new AbortController();attempt.current=controller;setLoading(true);setError(false);
   try{const blob=await downloadPrivateProductionPhoto(photo,clientView,controller.signal);
     if(controller.signal.aborted||auth?.currentUser?.uid!==uid)return;
-    const url=URL.createObjectURL(blob);try{const link=document.createElement('a');link.href=url;link.download=photo.originalName;link.rel='noopener';link.click();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
+    const url=URL.createObjectURL(blob);try{const link=document.createElement('a');link.href=url;link.download=photo.originalName;link.rel='noopener';link.click();onVerified?.();}finally{setTimeout(()=>URL.revokeObjectURL(url),1000);}
   }catch{if(!controller.signal.aborted)setError(true);}finally{if(attempt.current===controller){attempt.current=null;setLoading(false);}}
  }
- return <div className="grid aspect-[4/3] place-items-center gap-1 p-2 text-center text-xs text-slate-600">{photo.uploadStatus==='ready'?<button type="button" disabled={loading||!uid} className="rounded-lg border border-violet-200 bg-white p-2 font-semibold text-violet-800" onClick={()=>void download()}>{loading?'Verificando…':'Baixar foto privada'}</button>:<span>Foto ainda não confirmada</span>}{error?<span role="alert">Não foi possível confirmar o acesso.</span>:null}</div>;
+ return <div className="grid aspect-[4/3] place-items-center gap-1 p-2 text-center text-xs text-slate-600">{photo.uploadStatus==='ready'&&photo.transport!=='unavailable'?<button type="button" disabled={loading||!uid} className="rounded-lg border border-violet-200 bg-white p-2 font-semibold text-violet-800" onClick={()=>void download()}>{loading?'Verificando…':'Baixar foto privada'}</button>:<span>{photo.transport==='unavailable'?'Foto legada indisponível no transporte privado':'Foto ainda não confirmada'}</span>}{error?<span role="alert">Não foi possível confirmar o acesso.</span>:null}</div>;
 }
 
 export function ProductionTimeline({ record, clientView = false }: { record: OrderRecord; clientView?: boolean }) {

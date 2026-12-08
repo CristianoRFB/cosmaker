@@ -54,7 +54,7 @@ export interface OrderFile {
 export interface OrderHistoryEntry {
   id: string;
   status: OrderStatus;
-  actorId: string;
+  actorId?: string;
   source: string;
   createdAt: unknown;
 }

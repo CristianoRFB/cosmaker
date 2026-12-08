@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { getOrder, getProductionBoard, listAtelierOrders, listClientOrders } from '@/repositories/orders.repository';
 import { useAuth } from '@/providers/auth-provider';
 import { useTenant } from '@/providers/tenant-provider';
@@ -41,16 +41,20 @@ export function useClientOrders() {
 
 export function useOrderDetail(atelierId: string, orderId: string, viewer: 'atelier' | 'client' = 'atelier') {
   const [record, setRecord] = useState<OrderRecord | null>(null);
+  const {firebaseUser}=useAuth();
+  const revision=useRef(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const reload = useCallback(async () => {
-    if (!atelierId || !orderId) { setRecord(null); setLoading(false); return; }
+    const current=++revision.current;
+    setRecord(null);
+    if (!atelierId || !orderId) { setLoading(false); return; }
     setLoading(true); setError('');
-    try { setRecord(await getOrder(atelierId, orderId, viewer)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível abrir o pedido.'); }
-    finally { setLoading(false); }
-  }, [atelierId, orderId, viewer]);
-  useEffect(() => { void reload(); }, [reload]);
+    try { const value=await getOrder(atelierId, orderId, viewer);if(current===revision.current)setRecord(value); }
+    catch (reason) { if(current===revision.current)setError(reason instanceof Error ? reason.message : 'Não foi possível abrir o pedido.'); }
+    finally { if(current===revision.current)setLoading(false); }
+  }, [atelierId, orderId, viewer,firebaseUser?.uid]);
+  useEffect(() => { void reload();return()=>{revision.current++;}; }, [reload]);
   return { record, loading, error, reload };
 }
 

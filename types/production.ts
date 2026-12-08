@@ -29,7 +29,9 @@ export interface ProductionPhoto {
   size: number;
   visibleToClient: boolean;
   uploadStatus: 'pending' | 'ready' | 'rejected';
-  uploadedBy: string;
+  uploadedBy?: string;
+  transport?: 'private-rtdb-v1' | 'unavailable';
+  sha256?: string;
   createdAt: unknown;
   downloadUrl?: string | null;
 }
