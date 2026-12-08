@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_PRIVATE_GATEWAY_COMMITTED_UNVERIFIED",
+  "phase": "S016_TEST_CANDIDATE_COMMITTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "38a4fba7c5a7a2d853cc187ab89963af53787368",
+  "source_remote_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
   "verified_source_tree": "3be410bde80045dcec4af7277f2aeb26018ee130",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -95,9 +95,9 @@
     "Production stage approval lab uses synthetic ready-photo metadata; real private bytes, complete/discard, quota and orphan cleanup required",
     "Existing frontend remains original transport; new gateway routes default off, no independent QA or deployment"
   ],
-  "next_action": "Add isolated Node/workerd tests using original intake receipt, RTDB real bytes, 10MiB PNG, conflict, discard/tombstone, quotas and revocation. Test existing production photo metadata path. No real provider or full decoder.",
+  "next_action": "Inspect actual CI and repair real failures. Add existing production photo create/complete callable adapter if feasible. Real providers/full decoder/CPU/retention and frontend cutover remain blocked.",
   "updated_at": "2026-12-08T04:49:42.1306534Z",
-  "ci_run": 47991607428,
+  "ci_run": 47992000069,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -125,7 +125,7 @@
     "fix": "Restore default-only entrypoint, relocate all tests without weakening assertions, add actual 101-item overflow and explicit test-only lost-commit header.",
     "next_action": "Run focused real emulator and workerd CI and inspect logs."
   },
-  "last_commit_sha": "38a4fba7c5a7a2d853cc187ab89963af53787368",
+  "last_commit_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
   "verified_slice_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
   "acceptance": {
     "criteria": 419,

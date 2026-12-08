@@ -1,3 +1,7 @@
+## S016 real-runtime tests COMMITTED
+
+Source a67e66083c7a1b35910b2f778ccd160a8fa9e889; real Node/workerd Firestore and RTDB, exact 10MiB valid synthetic PNG, resume, duplicate/divergent CAS, wrong tenant/capability, full digest, missing/corruption, invalid envelope, tombstone cleanup, quota, verified client and revocation, photo private transport and visibility. Metrics log local process CPU/RSS, wire bytes and subrequests, not billed Worker CPU. CI [{"id":47992000069,"status":"in_progress","conclusion":null}]. Original photo metadata is synthetic preexisting fixture; no callable create/complete frontend migration yet. No production.
+
 ## S016 private gateway candidate COMMITTED
 
 Source 38a4fba7c5a7a2d853cc187ab89963af53787368; default-off routes, receipt-bound reference upload, verified manager/client access, photo metadata path, explicit server quota/expiry config, immutable manifest, staged complete/discard, no ready deletion, full hash before return, final access recheck and bounded subrequests. RTDB provider emulator-only; image validation is container-level. CI [{"id":47991607428,"status":"in_progress","conclusion":null}]. Tests next; no production.
