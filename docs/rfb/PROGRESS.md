@@ -1,3 +1,7 @@
+## S014/R009 quote draft and publish COMMITTED
+
+Source 40a6c5243d00ab3991d6b80ba83ab2791dfef854; shared monetary/validation policy, scope-checked default-off draft and publish routes, batchGet up to 110 documents and explicit per-operation 104 write ceiling (default 16), versioned preconditions and audit. Real Node/workerd 100-item test and revision history. CI [{"id":47986654360,"status":"queued","conclusion":null}]. Admin candidate CI [{"name":"integration","status":"queued","conclusion":null},{"name":"usability","status":"queued","conclusion":null},{"name":"dogstar-browser","status":"queued","conclusion":null},{"name":"dogstar-spark-feasibility","status":"queued","conclusion":null},{"name":"dogstar-spark-hosting","status":"queued","conclusion":null},{"name":"verify","status":"queued","conclusion":null}]. Approval/order not exposed, need scoped query and recovery.
+
 ## S014 admin runtime COMMITTED
 
 Source 9defb976b614a969d026168cce05ebe9e5adecb7; corrected dispatcher private operation classification, real emulator and workerd tests for global claim+profile, cross tenant, audit, inactive operational tenant, concurrent trial, no billing and default-off route. CI [{"id":47986424662,"status":"queued","conclusion":null}]. R009 next: preserve max100 items and avoid premature approval route.

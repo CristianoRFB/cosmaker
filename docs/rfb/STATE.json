@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S014_ADMIN_RUNTIME_COMMITTED_UNVERIFIED",
+  "phase": "S014_R009_DRAFT_COMMITTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "9defb976b614a969d026168cce05ebe9e5adecb7",
+  "source_remote_sha": "40a6c5243d00ab3991d6b80ba83ab2791dfef854",
   "verified_source_tree": "6789e157ac8637cc40af181aa45af42253c82762",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -85,9 +85,9 @@
     "Private attachment byte transport, completion/discard, retention/orphan cleanup, global quota, quote/order/production domain operations pending",
     "Independent QA, visual review and authorized production onboarding pending; official entry absent; no release"
   ],
-  "next_action": "Inspect CI admin tests and correct actual failures; R009 shared quote money/draft policy and explicit bounded batch reads; approval needs bounded transactional query and order contract.",
+  "next_action": "Inspect admin and draft CI; R009 approval needs scoped query for email client, items/reference/measurement snapshots, immutable approval, order creation recovery with deterministic quote ID. No partial approval route before complete transaction proof.",
   "updated_at": "2026-12-08T04:20:42.5146922Z",
-  "ci_run": 47986424662,
+  "ci_run": 47986654360,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -113,7 +113,7 @@
     "case": "node 20 concurrent identical keys all 409",
     "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
-  "last_commit_sha": "9defb976b614a969d026168cce05ebe9e5adecb7",
+  "last_commit_sha": "40a6c5243d00ab3991d6b80ba83ab2791dfef854",
   "verified_slice_sha": "11954d287902144afa57e7cad079065565f91751",
   "acceptance": {
     "criteria": 419,
