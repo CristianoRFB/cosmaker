@@ -767,3 +767,30 @@ test('private transport is default-off and emulator store denies real provider',
  assert.equal((await fileJson('node',s,'status',{filesEnabled:false})).status,404);
  assert.throws(()=>createPrivateChunkStore({mode:'production',project:'cosmaker-7c53c',origin:'https://example.invalid'}),{code:'FILE_STORE_DISABLED'});
 });
+
+const jpegFixture=Buffer.from('/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAUDBAQEAwUEBAQFBQUGBwwIBwcHBw8LCwkMEQ8SEhEPERETFhwXExQaFRERGCEYGh0dHx8fExciJCIeJBweHx7/2wBDAQUFBQcGBw4ICA4eFBEUHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh4eHh7/wAARCAADAAQDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwB3gDwzoWpeFLKe409EdU2AWztbrjrysZUE89cZ6egooor63LsTWjhaajNpWXVnr16NOFWUYxSV30P/2Q==','base64');
+const webpFixture=Buffer.from('UklGRmYAAABXRUJQVlA4IFoAAACwAQCdASoEAAMAAQAcJagCdAEO9qOAAP7qX4+c+ig3HEafyD1xi/MAWKs8/XuUfq+78qa/0Y2HFB+RX8vz/+TfMf38ZP/z77HzPNKy3ffyckn+Mth+USIAAAA=','base64');
+function invalidScanlinePng(){
+ const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(1);ihdr.writeUInt32BE(1,4);ihdr[8]=8;ihdr[9]=2;
+ // Valid PNG CRC and valid zlib, but illegal filter 5 (and wrong decoded scanline).
+ return Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),pngChunk('IHDR',ihdr),pngChunk('IDAT',deflateSync(Buffer.from([5,1,2,3]))),pngChunk('IEND',Buffer.alloc(0))]);
+}
+for(const mode of ['node','workerd']){
+ test(mode+': real JPEG and WebP accepted, valid CRC but invalid PNG decoded scanline rejected',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f);
+  for(const [bytes,type] of [[jpegFixture,'image/jpeg'],[webpFixture,'image/webp']]){
+   const s=await newReference(mode,f,tenant,bytes,type);
+   assert.equal((await beginFile(mode,s,bytes)).status,200);assert.equal((await uploadChunk(mode,s,bytes,0)).status,200);
+   const complete=await fileJson(mode,s,'complete');assert.equal(complete.status,200,JSON.stringify({type,complete}));
+   const downloaded=await fileRequest(mode,s,'download',fileManager);assert.equal(downloaded.status,200);assert.equal(downloaded.headers.get('content-type'),type);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),bytes);
+  }
+  const bad=invalidScanlinePng(),s=await newReference(mode,f,tenant,bad);
+  assert.equal((await beginFile(mode,s,bad)).status,200);assert.equal((await uploadChunk(mode,s,bad,0)).status,200);
+  assert.equal((await fileJson(mode,s,'complete')).status,400);assert.equal((await read(s.metadata)).uploadStatus,'pending');
+  assert.equal((await fileJson(mode,s,'discard')).status,200);
+  const mismatch=await newReference(mode,f,tenant,jpegFixture,'image/png');
+  assert.equal((await beginFile(mode,mismatch,jpegFixture)).status,200);assert.equal((await uploadChunk(mode,mismatch,jpegFixture,0)).status,200);
+  assert.equal((await fileJson(mode,mismatch,'complete')).status,400);
+  assert.equal((await fileJson(mode,mismatch,'discard')).status,200);
+ });
+}

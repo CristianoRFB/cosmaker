@@ -177,7 +177,7 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
   }
   const bytes=await assemble(store,s,m);
   if(action==='complete'){
-   validateImageEnvelope(bytes,m.contentType);
+   await validateImageEnvelope(bytes,m.contentType);
    const result=await transact(async(tx,g)=>{
     const {metadata,m:current}=await load(tx,s,p,g,user);
     if(!same(m,current))conflict();

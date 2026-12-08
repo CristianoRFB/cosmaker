@@ -1,3 +1,7 @@
+## S016 callable candidate 6/6 CI APPROVED; image hardening candidate
+
+CI 47992871046 source 58f756f6a7da1e2938fb8c346cba9c35c14f2b42 all six jobs, 48/48 unit and 72/72 runtime, real 10MiB Node/workerd private references, actual photo callable create/complete, reference complete/discard, quotas, revocation and tombstones. New candidate: PNG bounded streaming zlib decode, scanline filters and Adam7, 64MiB decoded cap, reject animation; JPEG marker boundaries/no trailing bytes; real synthetic JPEG/WebP MIME roundtrip and invalid CRC-valid scanline fixture. No full JPEG/WebP decoding/malware guarantee. Source refs https://www.w3.org/TR/png/ and https://developers.cloudflare.com/workers/runtime-apis/web-standards/ . New proof required. No production.
+
 ## S016 attachment callable compatibility COMMITTED
 
 Source 58f756f6a7da1e2938fb8c346cba9c35c14f2b42; original photo create and complete callable names/shapes, actual metadata created under orders:manage, metadata count quota, original reference complete/discard result shapes with required submission key header. Unstarted pending metadata can be discarded/expired, no late reservation. Per-phase Firestore request cap 14. Existing original Functions untouched; new frontend SDK transport still pending. CI [{"id":47992871046,"status":"in_progress","conclusion":null}]. No deployment.

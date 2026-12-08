@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_CALLABLE_ADAPTER_COMMITTED_UNVERIFIED",
+  "phase": "S016_CALLABLE_LAB_VERIFIED_IMAGE_HARDENING_PENDING",
   "source_local_sha": "7190595",
   "source_remote_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
   "verified_source_tree": "3be410bde80045dcec4af7277f2aeb26018ee130",
@@ -95,10 +95,10 @@
     "Production stage approval lab uses synthetic ready-photo metadata; real private bytes, complete/discard, quota and orphan cleanup required",
     "Existing frontend remains original transport; new gateway routes default off, no independent QA or deployment"
   ],
-  "next_action": "Verify all real runtime tests and original photo/reference callable response shapes; new reference complete/discard requires submission key header, no legacy unauthenticated completion. Full decoder and production quota/retention remain blocked.",
+  "next_action": "Verify bounded PNG zlib+scanlines and JPEG/WebP fixture coverage; no full JPEG/WebP decoder, malware scan, live CPU or retention certification.",
   "updated_at": "2026-12-08T04:49:42.1306534Z",
   "ci_run": 47992871046,
-  "ci_conclusion": "pending",
+  "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -114,7 +114,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
+  "last_verified_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
   "last_failure": {
     "run": 47992000069,
     "job": 147226225669,
@@ -144,12 +144,12 @@
   "matrix_validation": "Current source verify job success; new checkpoint validation pending",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
   "ci_jobs": {
-    "dogstar-browser": "success",
-    "usability": "success",
-    "verify": "success",
     "dogstar-spark-feasibility": "success",
     "integration": "success",
-    "dogstar-spark-hosting": "success"
+    "usability": "success",
+    "verify": "success",
+    "dogstar-spark-hosting": "success",
+    "dogstar-browser": "success"
   },
   "regression_history": [
     {
@@ -330,6 +330,13 @@
         "wallMs": 3306,
         "billingCpu": "NOT_MEASURED"
       }
+    },
+    {
+      "run": 47992871046,
+      "source": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
+      "status": "6/6 success",
+      "unit": "48/48",
+      "runtime": "72/72"
     }
   ]
 }
