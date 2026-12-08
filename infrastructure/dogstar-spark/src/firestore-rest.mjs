@@ -127,17 +127,17 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
           seen.set(path,record);return structuredClone(record.data);
         }finally{pending--;}
       }
-      function write(path,value,create,serverTimestamps=[]){
+      function write(path,value,create,serverTimestamps=[],replace=false){
         if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=MAX_WRITES)fail('INVALID_WRITE_SEQUENCE',400);
         const name=documentName(path,root), prior=seen.get(path);
         if(create?prior!==null:prior===null)fail('CONFLICT',409);
         const encoded=fields(value,0),keys=Object.keys(encoded);
         if(!keys.length)fail('EMPTY_WRITE',400);
         // Only these server-owned top-level timestamps are supported. No arbitrary transforms.
-        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.length))fail('INVALID_TRANSFORM',400);
+        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.length))fail('INVALID_TRANSFORM',400);
         const transforms=serverTimestamps.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}));
         writePhase=true;
-        writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
+        writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create||replace?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
       }
       try{
         const started=await rpc(':beginTransaction',{options:{readWrite:{}}});
@@ -146,7 +146,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // Authorization is reevaluated inside every transaction attempt, before exposing writes.
         const grant=await authorize(Object.freeze({read}));
         if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
-        const result=await execute(Object.freeze({read,create:(p,v,t)=>write(p,v,true,t),update:(p,v)=>write(p,v,false)}),grant);
+        const result=await execute(Object.freeze({read,create:(p,v,t)=>write(p,v,true,t),update:(p,v)=>write(p,v,false),replace:(p,v)=>write(p,v,false,[],true)}),grant);
         closed=true;
         if(pending)fail('UNAWAITED_READ',400);
         // A transaction that made only reads has no durable write to confirm. Close it

@@ -6,9 +6,10 @@ import {createDogstarIntake} from './dogstar-intake.mjs';
 import {readBody,IntakeFault} from './intake-guard.mjs';
 import {requireWorkspaceAccess,requireWorkspaceMembership} from './workspace-access.mjs';
 import {CommercialContextFault,projectTenantCommercialContext,projectTenantFeatureAccess} from '../../../functions/src/commercial/context-policy.ts';
+import {updateDogstarCommercialState} from './commercial-admin.mjs';
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState']);
 const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess']);
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
@@ -113,7 +114,7 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
  return Object.freeze({async fetch(request){
@@ -122,6 +123,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,origin,f
    if(url.origin!==origin||(callerOrigin!==null&&callerOrigin!==origin))deny();
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
+   if(op==='updatePlatformTenantCommercialState'&&adminEnabled!==true)fail('NOT_FOUND',404);
    if(op==='createPublicQuoteRequest'&&intakeEnabled!==true)fail('INTAKE_CLOSED',400);
    const bytes=await readBody(request);
    let envelope;try{envelope=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));}catch{invalid();}
@@ -130,10 +132,11 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,origin,f
    const data=op==='getTenantCommercialContext'&&envelope.data===null?{}:envelope.data;
    if(!plain(data))invalid();
    // Optional Firebase auth, when sent, must be verified; never ignore an invalid credential.
-   const user=privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
+   const user=op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
    if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(privateOperations.has(op)){
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
+    if(op==='updatePlatformTenantCommercialState')return result(await updateDogstarCommercialState({firestore,identity:user,data,clock}));
     return result(op==='getManagementBriefing'?await management(firestore,user,data):await commercial(firestore,user,op,data,clock));
    }
    // The guard verifies App Check and parses the normalized envelope data. Preserve trusted
