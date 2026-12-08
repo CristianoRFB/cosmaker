@@ -1,3 +1,7 @@
+## S016 transport primitives COMMITTED
+
+Source 22348cd4f13a36812a30abac2b5f76d877c16c96; emulator-only bounded RTDB CAS, per-chunk and full SHA-256, tombstone fencing, exact chunk lengths and image container guards; optional operation-specific Firestore request budget. No production adapter. CI [{"id":47991229588,"status":"in_progress","conclusion":null}]. Next: domain auth, quota, ready/discard and tests.
+
 ## S016 BEFORE_WRITE
 
 S015 source and checkpoint CI success. Preserve 10 MiB reference and existing signed identity/App Check, no public download URL. Separate default-off route; upload capability from original submission receipt only, manager read. Firestore quota/reservation state, RTDB immutable chunk CAS, tombstones prevent late write after discard, bounded SHA256 and image envelope; full decoder/malware proof separate. Explicit technical expiry config only; ready retention policy requires owner/legal decision. Actual provider/CPU limits not inferred from emulator. R011 criteria frozen. Historical receipts revalidated structurally, fresh full reading not asserted. Official docs: https://firebase.google.com/docs/database/rest/save-data ; https://firebase.google.com/docs/database/rest/auth ; https://developers.cloudflare.com/workers/platform/limits/ .
