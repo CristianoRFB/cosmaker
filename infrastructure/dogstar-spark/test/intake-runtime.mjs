@@ -1083,3 +1083,27 @@ for(const mode of ['node','workerd']){
   const client=await gatewaySend(mode,'getClientOrderRecord',scope,clientAuth);assert.equal(client.status,200);assert.deepEqual(client.body.result.productionPhotos,[]);assert.ok(!JSON.stringify(client).includes('Internal operational note'));assert.ok(!JSON.stringify(client).includes('internal finance ref'));
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': private lists verify tenant, role, client UID and cursor before projection',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const root=f.root+'/orders/'+orderId;await put(root,{internalSecret:'not projected'});
+  const clientOrders=await gatewaySend(mode,'listClientOrders',scope,clientAuth);assert.equal(clientOrders.status,200,JSON.stringify(clientOrders));assert.deepEqual(clientOrders.body.result.rows.map(r=>r.id),[orderId]);assert.ok(!JSON.stringify(clientOrders).includes('internalSecret'));
+  const sameEmail={token:quoteClientToken('synthetic-outsider','test@example.invalid')};
+  assert.deepEqual((await gatewaySend(mode,'listClientOrders',scope,sameEmail)).body.result.rows,[]);
+  assert.equal((await gatewaySend(mode,'listClientOrders',{...scope,afterId:orderId},sameEmail)).status,403);
+  assert.equal((await gatewaySend(mode,'listClientQuotes',scope,sameEmail)).status,403);
+  assert.equal((await gatewaySend(mode,'listClientOrders',{atelierId:other},clientAuth)).status,403);
+  const customer=await gatewaySend(mode,'listClientQuotes',scope,clientAuth);assert.equal(customer.status,200,JSON.stringify(customer));assert.deepEqual(customer.body.result.rows.map(q=>q.id),[orderId]);
+  const management=await gatewaySend(mode,'listManagementOrders',scope,managerAuth);assert.equal(management.status,200);assert.deepEqual(management.body.result.rows.map(r=>r.id),[orderId]);
+  assert.equal((await gatewaySend(mode,'listManagementOrders',scope,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'listManagementQuotes',scope,{token:bearer('synthetic-no-scope')})).status,403);
+  assert.equal((await gatewaySend(mode,'listManagementBriefings',scope,managerAuth)).status,200);
+  const saved=await read(root),ids=Array.from({length:27},()=>key()).sort().reverse(),stamp=new Date(now+1000);
+  await labDb().transaction({authorize:internal,writeLimit:30,execute:async tx=>{const paths=ids.map(id=>f.root+'/orders/'+id);await tx.readMany(paths);paths.forEach((p,i)=>tx.create(p,{...saved,quoteId:ids[i],createdAt:stamp,updatedAt:stamp}));}});
+  const first=await gatewaySend(mode,'listManagementOrders',scope,managerAuth);assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.rows.length,25);
+  const next=await gatewaySend(mode,'listManagementOrders',{...scope,afterId:first.body.result.nextCursor},managerAuth);assert.equal(next.status,200,JSON.stringify(next));assert.deepEqual([...first.body.result.rows,...next.body.result.rows].map(x=>x.id),[...ids,orderId]);assert.equal(next.body.result.nextCursor,null);
+  assert.equal((await gatewaySend(mode,'listManagementOrders',{...scope,afterId:key()},managerAuth)).status,403);
+ });
+}

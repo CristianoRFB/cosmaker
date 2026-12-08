@@ -2,7 +2,7 @@
 
 import { httpsCallableFromURL, type Functions } from 'firebase/functions';
 import { z } from 'zod';
-import type {OrderRecord} from '@/types/order';
+import type {Order,OrderRecord} from '@/types/order';
 import type {Quote,QuoteItem,QuoteResponse} from '@/types/quote';
 import type {QuoteDraftInput} from '@/schemas/quote.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
@@ -130,6 +130,15 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const tracking=call<OrderScope>('getClientOrderTracking');
   const clientOrderRecord=call<OrderScope>('getClientOrderRecord');
   const managementOrderRecord=call<OrderScope>('getManagementOrderRecord');
+  type ListScope={atelierId:string;afterId?:string};
+  const managementBriefings=call<ListScope>('listManagementBriefings'),managementQuotes=call<ListScope>('listManagementQuotes'),managementOrders=call<ListScope>('listManagementOrders'),clientQuotes=call<ListScope>('listClientQuotes'),clientOrders=call<ListScope>('listClientOrders');
+  async function listPage<T>(atelierId:string,afterId:string|undefined,fetchPage:(data:ListScope)=>Promise<{data:unknown}>,parse:(value:unknown)=>T&{id:string}){
+   const scope={atelierId:trackingId.parse(atelierId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
+   const r=parseCandidate(z.object({atelierId:trackingId,rows:z.array(z.unknown()).max(25),nextCursor:trackingId.nullable()}),(await fetchPage(scope)).data);
+   const rows=r.rows.map(parse);
+   if(r.atelierId!==atelierId||new Set(rows.map(x=>x.id)).size!==rows.length||rows.some(x=>x.id===afterId)||(r.nextCursor!==null&&(rows.length!==25||r.nextCursor!==rows.at(-1)?.id)))throw invalid();
+   return {rows,nextCursor:r.nextCursor};
+  }
   const managementQuote=call<{atelierId:string;quoteId:string}>('getManagementQuoteRecord');
   const clientQuote=call<{atelierId:string;quoteId:string}>('getClientQuoteRecord');
   const createDraft=call<QuoteDraftInput&{atelierId:string;attemptId:string;expectedPreviousQuoteId:string|null}>('createQuoteDraft');
@@ -226,6 +235,25 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       for(const approval of r.approvals)if(!stageIds.has(approval.stageId)||approval.clientId!==r.order.clientId)throw invalid();
       for(const file of r.files)if(file.storagePath!=='ateliers/'+atelierId+'/quoteRequests/'+r.order.requestId+'/references/'+file.id)throw invalid();
       return {...r,productionPhotos:r.productionPhotos.map(photo=>({...photo,downloadUrl:null}))};
+    },
+    async listManagementBriefings(atelierId:string,afterId?:string){
+      return listPage<QuoteRequest>(atelierId,afterId,managementBriefings,value=>{
+       const r=parseCandidate(briefingSchema,value);return parseDogstarManagementBriefing(r,r.id);
+      });
+    },
+    async listQuotes(atelierId:string,viewer:'atelier'|'client',afterId?:string){
+      const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
+      const schema=z.object({id:trackingId,atelierId:trackingId,requestId:trackingId,clientId:trackingId.nullable(),email:z.string().email(),status:z.enum(['draft','sent','approved','rejected','expired','superseded']),materialsCost:money,laborCost:money,otherCost:money.optional().default(0),urgencyFee:money,shipping:money,discount:money,subtotal:money,total:money,depositPercentage:percent,depositAmount:money,validUntil:z.string(),expectedStartDate:plainDate,expectedCompletionDate:plainDate,createdAt:trackingDate,updatedAt:trackingDate});
+      return listPage<Quote>(atelierId,afterId,viewer==='client'?clientQuotes:managementQuotes,value=>{
+       const r=parseCandidate(schema,value);if(r.atelierId!==atelierId||r.total>r.subtotal||r.depositAmount>r.total||(viewer==='client'&&!['sent','approved','rejected','expired'].includes(r.status)))throw invalid();return r;
+      });
+    },
+    async listOrders(atelierId:string,viewer:'atelier'|'client',afterId?:string){
+      const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
+      const schema=z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId,clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority:z.enum(['low','normal','high','urgent']),progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate});
+      return listPage<Order>(atelierId,afterId,viewer==='client'?clientOrders:managementOrders,value=>{
+       const r=parseCandidate(schema,value);if(r.atelierId!==atelierId||r.quoteId!==r.id||r.approvedQuoteSnapshot.depositAmount>r.approvedQuoteSnapshot.total)throw invalid();return r;
+      });
     },
     async getClientOrderTracking(atelierId:string,orderId:string){return parseDogstarTracking((await tracking(orderScope(atelierId,orderId))).data,atelierId,orderId);},
     async getTenantCommercialContext():Promise<TenantCommercialContext>{return parseDogstarCommercialContext((await commercial()).data);},

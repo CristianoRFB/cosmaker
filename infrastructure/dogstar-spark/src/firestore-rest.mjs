@@ -147,9 +147,13 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         const collection=parts.pop(),parent=parts.join('/');
         if(!parent||!field(collection)||!Number.isSafeInteger(limit)||limit<1||limit>100||!Array.isArray(filters)||filters.length>3)fail('INVALID_QUERY',400);
         documentName(parent,root);
-        const clauses=filters.map(({fieldPath,value})=>{
-          if(!['email','clientId','active','stageId','visibleToClient','uploadStatus','userId','orderId'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
-          return {fieldFilter:{field:{fieldPath},op:'EQUAL',value:encodeValue(value)}};
+        const visibleQuoteStatuses=['sent','approved','rejected','expired'];
+        const matches=(data,f)=>f.op==='IN'?f.value.includes(data[f.fieldPath]):data[f.fieldPath]===f.value;
+        const clauses=filters.map(({fieldPath,value,op='EQUAL'})=>{
+          if(op==='IN'){
+            if(collection!=='quotes'||fieldPath!=='status'||!Array.isArray(value)||value.length!==4||new Set(value).size!==4||value.some(v=>!visibleQuoteStatuses.includes(v)))fail('INVALID_QUERY',400);
+          }else if(op!=='EQUAL'||!['email','clientId','clientUserId','active','stageId','visibleToClient','uploadStatus','userId','orderId'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
+          return {fieldFilter:{field:{fieldPath},op,value:encodeValue(value)}};
         });
         if(orderBy!==undefined&&!['updatedAt','createdAt'].includes(orderBy))fail('INVALID_QUERY',400);
         if(afterId!==undefined&&(!orderBy||typeof afterId!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(afterId)||/^__.*__$/.test(afterId)))fail('INVALID_QUERY',400);
@@ -157,7 +161,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         if(afterId!==undefined){
           const key=path+'/'+afterId,anchor=seen.get(key);
           const stamp=anchor?.rawFields?.[orderBy]?.timestampValue;
-          if(!anchor||typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp))||filters.some(f=>anchor.data[f.fieldPath]!==f.value))fail('INVALID_QUERY',400);
+          if(!anchor||typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp))||filters.some(f=>!matches(anchor.data,f)))fail('INVALID_QUERY',400);
           cursor={values:[{timestampValue:stamp},{referenceValue:documentName(key,root)}],before:false};
         }
         const structuredQuery={from:[{collectionId:collection}],limit:limit+(truncate?0:1),...(clauses.length?{where:clauses.length===1?clauses[0]:{compositeFilter:{op:'AND',filters:clauses}}}:{}),...(orderBy?{orderBy:[{field:{fieldPath:orderBy},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}]}:{}),...(cursor?{startAt:cursor}:{})};
