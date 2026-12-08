@@ -1,3 +1,7 @@
+## S015 production candidate COMMITTED
+
+Source ab1354aae2f11d490d776f4346b7f4ba53989eab; default-off production routes, authorized manual deposit record (not charge), stage order/status, monotonic concurrent progress, ready photo gate, client response and scoped tracking, audit. CI [{"id":47988879361,"status":"in_progress","conclusion":null}]; recovery CI [{"id":47988640808,"status":"in_progress","conclusion":null}]. Original finalization/update-progress TODO and no cancellation callable: no invented state mutation, shipping completion maps shipped. Final balance confirmation and upload bytes still pending. Tests use synthetic ready-photo metadata and explicitly reconciled balance fixture. No production.
+
 ## S015 recovery candidate COMMITTED
 
 Source 19b80ebc27a8e4b7645ab15c542333215d2666e2; private default-off recovery and expiry, exact scope/bindings, immutable approved snapshot and approvedItems, orphan destination check, safe projections, current reference/measurement snapshot (not historical reconstruction), ambiguous response test hook in lab only. Corrected test option wiring and 101-item overflow proof; approved detail uses approvedItems. CI 47988559892 pending; new candidate retest. No production.
