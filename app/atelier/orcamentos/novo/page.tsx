@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ArrowLeft, ArrowRight, Plus, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -14,6 +14,8 @@ import { categoryLabel, formatDate, formatMoney, itemCategoryLabel } from '@/fea
 import { calculateQuoteTotal } from '@/lib/calculations/quote-total';
 import { createQuoteDraft } from '@/repositories/quotes.repository';
 import { quoteDraftSchema, type QuoteItemInput } from '@/schemas/quote.schema';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
+import {useAuth} from '@/providers/auth-provider';
 import { useTenant } from '@/providers/tenant-provider';
 
 type EditableItem = QuoteItemInput;
@@ -36,6 +38,9 @@ export default function NewQuotePage() {
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const {firebaseUser}=useAuth();
+  const attempt=useRef<{fingerprint:string;attemptId:string;expectedPreviousQuoteId:string|null}|null>(null);
+  const saveLock=useRef(false);
 
   useEffect(() => { setRequestId(new URLSearchParams(window.location.search).get('solicitacaoId') ?? ''); }, []);
   const { record, loading: requestLoading, error: requestError } = useAtelierQuoteRequest(requestId);
@@ -60,6 +65,7 @@ export default function NewQuotePage() {
 
   async function saveDraft(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if(saveLock.current)return;
     setError(''); setFieldErrors({});
     if (!atelierId || !membershipValid) { setError('O contexto do ateliê não está disponível. Atualize a sessão e tente novamente.'); return; }
     const result = quoteDraftSchema.safeParse({ requestId, items, urgencyFee, shipping, discount, validUntil, expectedStartDate: expectedStartDate || undefined, expectedCompletionDate: expectedCompletionDate || undefined, depositPercentage });
@@ -69,13 +75,22 @@ export default function NewQuotePage() {
       setFieldErrors(next);
       return;
     }
+    saveLock.current=true;
     setSaving(true);
     try {
-      const quote = await createQuoteDraft(atelierId, result.data);
+      let candidate:typeof attempt.current=null;
+      if(dogstarWorkflowEnabled(atelierId)){
+        if(!firebaseUser?.uid||!record||record.request.id!==requestId)throw Error('Solicitação ou sessão não confirmada.');
+        const fingerprint=JSON.stringify([firebaseUser.uid,atelierId,result.data]);
+        if(attempt.current&&attempt.current.fingerprint!==fingerprint)throw Error('Restaure os dados do rascunho pendente antes de repetir o envio.');
+        candidate=attempt.current??{fingerprint,attemptId:crypto.randomUUID(),expectedPreviousQuoteId:record.request.activeQuoteId??null};
+        attempt.current=candidate;
+      }
+      const quote = await createQuoteDraft(atelierId, result.data, candidate??undefined);
       router.push(`/atelier/orcamentos/${encodeURIComponent(quote.quoteId)}`);
     } catch (saveError) {
       setError(saveError instanceof Error ? saveError.message : 'Não foi possível salvar o orçamento. Tente novamente.');
-    } finally { setSaving(false); }
+    } finally { saveLock.current=false;setSaving(false); }
   }
 
   if (!requestId) return <Card className="p-6"><h2 className="text-lg font-semibold">Selecione uma solicitação</h2><p className="mt-2 text-sm leading-6 text-slate-600">O orçamento precisa estar ligado a uma solicitação recebida pelo ateliê.</p><Link className="mt-4 inline-flex font-semibold text-violet-700" href="/atelier/solicitacoes">Ver solicitações</Link></Card>;

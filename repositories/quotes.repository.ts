@@ -66,8 +66,12 @@ export async function getQuote(atelierId: string, quoteId: string) {
   };
 }
 
-export async function createQuoteDraft(atelierId: string, input: QuoteDraftInput) {
+export async function createQuoteDraft(atelierId: string, input: QuoteDraftInput, attempt?:{attemptId:string;expectedPreviousQuoteId:string|null}) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(atelierId)){
+    if(!attempt)throw Error('Tentativa de orçamento não identificada. Reabra a solicitação.');
+    return withDogstarWorkflow(atelierId,g=>g.createQuoteDraft(atelierId,input,attempt.attemptId,attempt.expectedPreviousQuoteId));
+  }
   const create = httpsCallable<QuoteDraftInput & { atelierId: string }, { quoteId: string; subtotal: number; total: number; depositAmount: number }>(functions, 'createQuoteDraft');
   return (await create({ ...input, atelierId })).data;
 }

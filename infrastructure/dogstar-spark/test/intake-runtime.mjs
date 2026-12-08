@@ -973,3 +973,26 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   await clean.close();await mobile.close();await desktop.close();
  }finally{await browser?.close();server.closeAllConnections?.();await new Promise(resolve=>server.close(resolve));}
 });
+
+for(const mode of ['node','workerd']){
+ test(mode+': keyed draft replay, ambiguous commit and stale previous version protect persisted quote',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f);
+  const intake=await gatewaySend(mode,'createPublicQuoteRequest',brief());assert.equal(intake.status,200);
+  const requestId=intake.body.result.requestId,base=draftPayload(tenant,requestId,100),data={...base,attemptId:key(),expectedPreviousQuoteId:null};
+  const first=await gatewaySend(mode,'createQuoteDraft',data,{...writerAuth,loseCommit:true});assert.ok([200,503].includes(first.status),JSON.stringify(first));
+  const replay=await gatewaySend(mode,'createQuoteDraft',data,writerAuth);assert.equal(replay.status,200,JSON.stringify(replay));
+  const saved=replay.body.result,requestPath=f.root+'/quoteRequests/'+requestId;
+  assert.equal((await read(requestPath)).activeQuoteId,saved.quoteId);
+  assert.equal((await countItems(f.root,saved.quoteId)).length,100);
+  assert.deepEqual((await gatewaySend(mode,'createQuoteDraft',data,writerAuth)).body,replay.body);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',{...data,shipping:8},writerAuth)).status,409);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',{...data,attemptId:key()},writerAuth)).status,409);
+  assert.equal((await gatewaySend(mode,'createQuoteDraft',data,{token:bearer('synthetic-owner')})).status,409);
+  const revision={...draftPayload(tenant,requestId,1),attemptId:key(),expectedPreviousQuoteId:saved.quoteId};
+  const next=await gatewaySend(mode,'createQuoteDraft',revision,writerAuth);assert.equal(next.status,200,JSON.stringify(next));
+  assert.notEqual(next.body.result.quoteId,saved.quoteId);
+  assert.equal((await read(f.root+'/quotes/'+saved.quoteId)).status,'superseded');
+  assert.deepEqual((await gatewaySend(mode,'createQuoteDraft',data,writerAuth)).body,replay.body);
+  assert.equal((await read(requestPath)).activeQuoteId,next.body.result.quoteId);
+ });
+}

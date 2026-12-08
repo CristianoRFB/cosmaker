@@ -2,6 +2,7 @@
 
 import { httpsCallableFromURL, type Functions } from 'firebase/functions';
 import { z } from 'zod';
+import type {QuoteDraftInput} from '@/schemas/quote.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 import type { PublicTenantResolution } from '@/services/firebase/public-tenant';
 import type { QuoteRequest } from '@/types/quote-request';
@@ -124,6 +125,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
   const createPhoto=call<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}>('createProductionPhotoUpload');
   const tracking=call<OrderScope>('getClientOrderTracking');
+  const createDraft=call<QuoteDraftInput&{atelierId:string;attemptId:string;expectedPreviousQuoteId:string|null}>('createQuoteDraft');
   const publish=call<{atelierId:string;quoteId:string}>('publishQuote');
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
@@ -147,6 +149,12 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const scope=orderScope(input.atelierId,input.orderId);
       const r=parseCandidate(z.object({photoId:z.string().regex(uuid),storagePath:z.string()}),(await createPhoto({...input,...scope,stageId:trackingId.parse(input.stageId)})).data);
       if(r.photoId!==input.uploadId.toLowerCase()||r.storagePath!=='ateliers/'+scope.atelierId+'/orders/'+scope.orderId+'/production/'+r.photoId)throw invalid();return r;
+    },
+    async createQuoteDraft(atelierId:string,input:QuoteDraftInput,attemptId:string,expectedPreviousQuoteId:string|null){
+      if(!uuid.test(attemptId))throw invalid();
+      const data={...input,atelierId:trackingId.parse(atelierId),requestId:trackingId.parse(input.requestId),attemptId,expectedPreviousQuoteId:expectedPreviousQuoteId===null?null:trackingId.parse(expectedPreviousQuoteId)};
+      const r=parseCandidate(z.object({quoteId:trackingId,subtotal:z.number().finite().nonnegative(),total:z.number().finite().nonnegative(),depositAmount:z.number().finite().nonnegative()}),(await createDraft(data)).data);
+      if(r.total>r.subtotal||r.depositAmount>r.total)throw invalid();return r;
     },
     async publishQuote(atelierId:string,quoteId:string){
       const scope={atelierId:trackingId.parse(atelierId),quoteId:trackingId.parse(quoteId)};
