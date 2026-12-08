@@ -39,7 +39,7 @@ test('signed Firebase session and fresh account lookup, cache keys not account d
   for(let i=0;i<2;i++)assert.deepEqual(await identity.authenticate(req(token())),{uid:'user-a',authTime:now-20});
   assert.equal(calls.length,3);
   assert.match(calls[1].url,/^https:\/\/identitytoolkit\.googleapis\.com\/v1\/accounts:lookup\?/);
-  assert.ok(calls.every(x=>x.init.redirect==='error'));
+  assert.ok(calls.every(x=>x.init.redirect==='manual'));
   assert.equal(JSON.parse(calls[1].init.body).idToken.split('.').length,3);
 });
 test('rejects foreign project, algorithm confusion, expired, future, forged, tenant and unknown key before lookup',async()=>{
@@ -60,4 +60,9 @@ test('lookup outage fails closed; no fallback or emulator credentials',async()=>
   await assert.rejects(harness({}, {status:503}).identity.authenticate(req(token())),{code:'IDENTITY_UNAVAILABLE'});
   await assert.rejects(harness({}, {status:400}).identity.authenticate(req(token())),{code:'UNAUTHENTICATED'});
   assert.throws(()=>createFirebaseIdentity({}),{code:'IDENTITY_UNAVAILABLE'});
+});
+
+test('identity certificate redirect fails closed without contacting redirect target',async()=>{
+ let calls=0;const identity=createFirebaseIdentity({apiKey:'synthetic-api-key-for-test',clock:()=>now,fetcher:async(url,init)=>{calls++;assert.ok(url.startsWith('https://www.googleapis.com/robot/v1/metadata/x509/'));assert.equal(init.redirect,'manual');return new Response(null,{status:307,headers:{Location:'https://evil.invalid'}});}});
+ await assert.rejects(identity.authenticate(req(token())),{code:'IDENTITY_UNAVAILABLE'});assert.equal(calls,1);
 });

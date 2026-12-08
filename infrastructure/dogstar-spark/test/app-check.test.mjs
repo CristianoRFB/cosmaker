@@ -16,7 +16,7 @@ function token({key=old,header={},claims={},now=epoch}={}){
 const request=t=>new Request('https://synthetic.invalid/private',{headers:t===undefined?{}:{'X-Firebase-AppCheck':t}});
 function harness({status,initial=old,cache='public, max-age=300'}={}){
  let now=epoch,key=initial,calls=0;
- const verifier=createAppCheckVerifier({...config,clock:()=>now,fetcher:async(url,init)=>{calls++;assert.equal(url,'https://firebaseappcheck.googleapis.com/v1/jwks');assert.equal(init.redirect,'error');return Response.json({keys:[key.jwk]},{status:status??200,headers:{'Cache-Control':cache}});}});
+ const verifier=createAppCheckVerifier({...config,clock:()=>now,fetcher:async(url,init)=>{calls++;assert.equal(url,'https://firebaseappcheck.googleapis.com/v1/jwks');assert.equal(init.redirect,'manual');return Response.json({keys:[key.jwk]},{status:status??200,headers:{'Cache-Control':cache}});}});
  return {verifier,advance:t=>now+=t,rotate:k=>key=k,calls:()=>calls};
 }
 test('RS256 App Check accepted only for configured web app, cached key and minimal claim output',async()=>{
@@ -43,4 +43,9 @@ test('configuration and provider outage fail closed; no debug bypass',async()=>{
  for(const patch of [{projectId:'demo-cosmaker'},{projectNumber:'not-number'},{allowedAppIds:[]},{allowedAppIds:['1:999999:web:12345678']}])assert.throws(()=>createAppCheckVerifier({...config,...patch}),{code:'APP_CHECK_CONFIG_INVALID'});
  const h=harness({status:503});await assert.rejects(h.verifier.verifyRequest(request(token())),{code:'APP_CHECK_UNAVAILABLE',status:503});
  const a=harness({cache:'max-age=1'});await a.verifier.verifyRequest(request(token()));a.advance(2);a.rotate(rotated);await a.verifier.verifyRequest(request(token({key:rotated})));assert.equal(a.calls(),2);
+});
+
+test('JWKS redirect cannot select an attacker key or contact another destination',async()=>{
+ let calls=0;const v=createAppCheckVerifier({...config,clock:()=>epoch,fetcher:async(url,init)=>{calls++;assert.equal(url,'https://firebaseappcheck.googleapis.com/v1/jwks');assert.equal(init.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://evil.invalid/keys'}});}});
+ await assert.rejects(v.verifyRequest(request(token())),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,1);
 });

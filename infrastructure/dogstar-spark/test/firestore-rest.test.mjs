@@ -100,3 +100,10 @@ test('read-only transaction closes with rollback; never expects write metadata o
   await assert.rejects(call(b.db,tx=>tx.read('orders/one')),{code:'FIRESTORE_UNAVAILABLE'});
   assert.deepEqual(b.calls.map(c=>c.op),[':beginTransaction',':batchGet',':rollback']);
 });
+
+test('manual redirect refusal prevents token forwarding; commit redirect is ambiguous and not retried',async()=>{
+ let calls=0;const db=createFirestoreRest({...config,fetcher:async(url,init)=>{calls++;assert.equal(init.redirect,'manual');assert.ok(url.startsWith(config.origin));return new Response(null,{status:307,headers:{Location:'https://evil.invalid'}});}});
+ await assert.rejects(call(db,async()=>assert.fail('executed')),{code:'FIRESTORE_REJECTED'});assert.equal(calls,1);
+ const seen=[];const d=createFirestoreRest({...config,fetcher:async(url,init)=>{seen.push(url);assert.ok(url.startsWith(config.origin));assert.equal(init.redirect,'manual');const body=JSON.parse(init.body);if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);if(url.endsWith(':commit'))return new Response(null,{status:307,headers:{Location:'https://evil.invalid'}});if(url.endsWith(':rollback'))return Response.json({});assert.fail('unexpected');}});
+ await assert.rejects(call(d,async tx=>{await tx.read('orders/one');tx.create('orders/one',{qty:1});}),{code:'COMMIT_UNKNOWN'});assert.equal(seen.filter(x=>x.endsWith(':commit')).length,1);
+});

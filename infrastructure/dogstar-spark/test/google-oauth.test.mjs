@@ -18,7 +18,7 @@ function inspectAssertion(init){
  assert.deepEqual(JSON.parse(Buffer.from(h,'base64url')),{alg:'RS256',typ:'JWT',kid:account.private_key_id});
  const c=JSON.parse(Buffer.from(p,'base64url'));
  assert.deepEqual(c,{iss:account.client_email,scope:'https://www.googleapis.com/auth/datastore',aud:account.token_uri,iat:now,exp:now+300});
- assert.equal(init.redirect,'error');
+ assert.equal(init.redirect,'manual');
 }
 test('OAuth JWT signed by generated RSA key, datastore scope only, cache single flight and refresh',async()=>{
  now=1800000000;let calls=0;
@@ -65,4 +65,9 @@ test('OAuth failure cannot start Firestore and provider 401 is not replayed',asy
  const denied=createProductionFirestoreFactory({enabled:true,serviceAccountJson:secret,fetcher:async url=>{if(url===account.token_uri)return response();requests++;return Response.json({error:{status:'UNAUTHENTICATED'}},{status:401});}});
  await assert.rejects(denied().transaction({authorize:async()=>({}),execute:async()=>assert.fail('executed')}),{code:'FIRESTORE_REJECTED'});
  assert.equal(requests,1);
+});
+
+test('OAuth redirect is refused and no redirect target is contacted',async()=>{
+ let calls=0;const provider=createGoogleDatastoreTokenProvider({serviceAccountJson:secret,clock:()=>now,fetcher:async(url,init)=>{calls++;assert.equal(url,account.token_uri);assert.equal(init.redirect,'manual');return new Response(null,{status:307,headers:{Location:'https://evil.invalid/token'}});}});
+ await assert.rejects(provider.getToken(),{code:'OAUTH_UNAVAILABLE'});assert.equal(calls,1);
 });

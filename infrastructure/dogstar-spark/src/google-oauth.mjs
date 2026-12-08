@@ -44,7 +44,8 @@ export function createGoogleDatastoreTokenProvider({serviceAccountJson,fetcher=f
       const signed=segment({alg:'RS256',typ:'JWT',kid:a.private_key_id})+'.'+segment({iss:a.client_email,scope:SCOPE,aud:TOKEN_URL,iat:now,exp:now+300});
       const signature=await crypto.subtle.sign('RSASSA-PKCS1-v1_5',key,enc.encode(signed));
       const body=new URLSearchParams({grant_type:'urn:ietf:params:oauth:grant-type:jwt-bearer',assertion:signed+'.'+b64url(signature)});
-      const response=await fetcher(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),redirect:'error',signal:AbortSignal.timeout(8000)});
+      const response=await fetcher(TOKEN_URL,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:body.toString(),redirect:'manual',signal:AbortSignal.timeout(8000)});
+      if(response.status>=300&&response.status<400){try{await response.body?.cancel();}catch{/* ignore */}fail();}
       const j=await readJson(response);
       if(!tokenValid(j?.access_token)||j.token_type!=='Bearer'||!Number.isSafeInteger(j.expires_in)||j.expires_in<180||j.expires_in>3600)fail();
       if(j.scope!==undefined&&j.scope!==SCOPE)fail();

@@ -38,7 +38,7 @@ export default {async fetch(request,env){
          if(claims.scope!=='https://www.googleapis.com/auth/datastore'||claims.aud!==url||claims.exp!==now+300||!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,decode(s),new TextEncoder().encode(h+'.'+p)))throw Error('invalid proof');
          return Response.json({access_token:token,token_type:'Bearer',expires_in:3600});
        }
-       if(!url.startsWith('https://firestore.googleapis.com/v1/projects/cosmaker-7c53c/databases/(default)/documents:')||init.headers.Authorization!=='Bearer '+token||init.redirect!=='error')throw Error('unexpected destination');
+       if(!url.startsWith('https://firestore.googleapis.com/v1/projects/cosmaker-7c53c/databases/(default)/documents:')||init.headers.Authorization!=='Bearer '+token||init.redirect!=='manual')throw Error('unexpected destination');
        rpc++;const body=JSON.parse(init.body);
        if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});
        if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);

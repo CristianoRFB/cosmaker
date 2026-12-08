@@ -42,7 +42,8 @@ export function createAppCheckVerifier({projectId,projectNumber,allowedAppIds,fe
     if(!inFlight)inFlight=(async()=>{
       lastRefresh=clock();
       try{
-        const response=await fetcher(JWKS,{redirect:'error',signal:AbortSignal.timeout(8000)});
+        const response=await fetcher(JWKS,{redirect:'manual',signal:AbortSignal.timeout(8000)});
+        if(response.status>=300&&response.status<400){try{await response.body?.cancel();}catch{/* ignore */}unavailable();}
         const j=await boundedJson(response);
         if(!Array.isArray(j?.keys)||!j.keys.length||j.keys.length>32)unavailable();
         const next=new Map();

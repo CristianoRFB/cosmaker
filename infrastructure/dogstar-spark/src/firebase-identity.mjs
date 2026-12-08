@@ -58,7 +58,7 @@ export function createFirebaseIdentity({apiKey, fetcher=fetch, clock=seconds} = 
   if (typeof apiKey !== 'string' || !/^[A-Za-z0-9_-]{20,150}$/.test(apiKey)) unavailable();
   let certs = new Map(), expires = 0, inFlight;
   const request = async (url, init={}) => {
-    try { return await fetcher(url, {...init, redirect:'error', signal:AbortSignal.timeout(10000)}); }
+    try { const response=await fetcher(url, {...init, redirect:'manual', signal:AbortSignal.timeout(10000)}); if(response.status>=300&&response.status<400){try{await response.body?.cancel();}catch{/* ignore */}unavailable();} return response; }
     catch { unavailable(); }
   };
   async function keys(now) {

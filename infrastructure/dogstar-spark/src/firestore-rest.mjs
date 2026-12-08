@@ -89,8 +89,10 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
     if(new TextEncoder().encode(body).byteLength>MAX_BYTES)fail('REQUEST_LIMIT',413);
     requests++;
     let r;
-    try{r=await fetcher(origin+'/v1/'+root+suffix,{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(8000)});}
+    try{r=await fetcher(origin+'/v1/'+root+suffix,{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body,redirect:'manual',signal:AbortSignal.timeout(8000)});}
     catch{fail(suffix===':commit'?'COMMIT_UNKNOWN':'FIRESTORE_UNAVAILABLE');}
+    // Pinned workerd predates redirect:error. Never follow or parse redirects.
+    if(r.status>=300&&r.status<400){try{await r.body?.cancel();}catch{/* ignore cancellation failure */}fail(suffix===':commit'?'COMMIT_UNKNOWN':'FIRESTORE_REJECTED');}
     let j;
     try{j=await boundedJson(r);}
     catch(e){if(suffix===':commit')fail('COMMIT_UNKNOWN');throw e;}
