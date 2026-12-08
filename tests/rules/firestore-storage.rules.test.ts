@@ -81,6 +81,7 @@ beforeEach(async () => {
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/payments/deposit'), { type: 'deposit', amount: 600, status: 'paid' }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/productionStages/stage-fitting'), { name: 'Prova e ajustes', order: 3, status: 'waiting_approval', progress: 100, progressWeight: 20, requiresClientApproval: true }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/approvals/approval-a'), { stageId: 'stage-fitting', status: 'pending', stageName: 'Prova e ajustes' }),
+      setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/approvals/approval-a/reviewReceipts/photo-visible'), { clientUid: 'client-a', sha256: 'a'.repeat(64) }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/photos/photo-visible'), {
         atelierId: 'atelier-a', orderId: 'order-a', stageId: 'stage-fitting', storagePath: 'ateliers/atelier-a/orders/order-a/production/photo-visible',
         visibleToClient: true, uploadStatus: 'ready', uploadedBy: 'member-a', size: 9, contentType: 'image/png',
@@ -208,6 +209,17 @@ describe('Firestore and Storage tenant rules', () => {
     await assertSucceeds(getDoc(doc(client, 'ateliers/atelier-a/orders/order-a/photos/photo-visible')));
     await assertFails(getDoc(doc(client, 'ateliers/atelier-a/orders/order-a/photos/photo-internal')));
     await assertSucceeds(getDoc(doc(client, 'ateliers/atelier-a/orders/order-a/productionStages/stage-fitting')));
+  });
+
+  it('denies direct reads and forged writes of server-owned approval review receipts', async () => {
+    const member = environment.authenticatedContext('member-a').firestore();
+    const client = environment.authenticatedContext('client-a', { email: 'client@example.com', email_verified: true }).firestore();
+    const receiptPath = 'ateliers/atelier-a/orders/order-a/approvals/approval-a/reviewReceipts/photo-visible';
+    for (const db of [member, client]) {
+      await assertFails(getDoc(doc(db, receiptPath)));
+      await assertFails(setDoc(doc(db, receiptPath), { clientUid: 'client-a', sha256: 'b'.repeat(64) }));
+      await assertFails(setDoc(doc(db, receiptPath.replace('photo-visible', 'forged-photo')), { clientUid: 'client-a' }));
+    }
   });
 
   it('limits public reference uploads to image types and enabled public intake', async () => {

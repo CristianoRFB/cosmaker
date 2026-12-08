@@ -6,7 +6,7 @@ export type PrivatePage<T>={rows:T[];nextCursor:string|null};
 export function useScopedPagedList<T extends {id:string}>(scopeKey:string,enabled:boolean,fetchPage:(cursor?:string)=>Promise<PrivatePage<T>>){
  const generation=useRef(0),busy=useRef(false);
  const [state,setState]=useState<{scopeKey:string;rows:T[];nextCursor:string|null;loading:boolean;error:string}>({scopeKey:'',rows:[],nextCursor:null,loading:true,error:''});
- const current=state.scopeKey===scopeKey?state:{scopeKey,rows:[] as T[],nextCursor:null,loading:enabled,error:''};
+ const current=enabled&&state.scopeKey===scopeKey?state:{scopeKey,rows:[] as T[],nextCursor:null,loading:enabled,error:''};
  const reload=useCallback(async()=>{
   const ticket=++generation.current;busy.current=true;
   setState({scopeKey,rows:[],nextCursor:null,loading:enabled,error:''});
