@@ -3,10 +3,12 @@ import { createRequire } from 'node:module';
 import { describe, it, beforeAll, afterAll, expect } from 'vitest';
 import { initializeApp as initializeClient, deleteApp } from 'firebase/app';
 import { getFunctions, connectFunctionsEmulator, httpsCallable } from 'firebase/functions';
+import { connectAuthEmulator, getAuth, signInWithEmailAndPassword, signOut } from 'firebase/auth';
 
 const requireFromFunctions = createRequire(new URL('../../functions/package.json', import.meta.url));
 const { initializeApp: initializeAdminApp } = requireFromFunctions('firebase-admin/app');
 const { getFirestore } = requireFromFunctions('firebase-admin/firestore');
+const { getAuth: getAdminAuth } = requireFromFunctions('firebase-admin/auth');
 const projectId = 'demo-cosmaker';
 const seed = randomUUID().slice(0, 8);
 const capId = 'it-cap-' + seed;
@@ -139,3 +141,48 @@ describe('Cap intake multi-tenant via callable real', () => {
     }
   });
 });
+
+it('legacy Functions reject staged official Dogstar mutations and preserve other tenant intake', async () => {
+  const tenant='it-closed-'+seed, root='ateliers/'+tenant, slug='dogstar-cap';
+  const cfg=db.doc('dogstarPrivatePortalCutover/active'),mapping=db.doc('publicAtelierSlugs/'+slug);
+  const uid='it-owner-'+seed,email=uid+'@example.invalid',password='Synthetic!'+randomUUID();
+  const auth=getAuth(app);connectAuthEmulator(auth,'http://127.0.0.1:'+process.env.COSMAKER_AUTH_EMULATOR_PORT,{disableWarnings:true});
+  const adminAuth=getAdminAuth(adminApp),requestId='synthetic-request',quoteId='synthetic-quote',orderId='synthetic-order',uploadId=randomUUID();
+  expect((await cfg.get()).exists).toBe(false);expect((await mapping.get()).exists).toBe(false);
+  await adminAuth.createUser({uid,email,password,emailVerified:true});
+  try {
+    await Promise.all([
+      db.doc(root).set({active:true}),db.doc('publicAteliers/'+tenant).set({slug,published:true,quoteRequestsEnabled:true,businessType:'caps'}),
+      mapping.set({slug,atelierId:tenant}),db.doc(root+'/members/'+uid).set({role:'owner',active:true,permissions:[]}),
+      db.doc(root+'/quoteRequests/'+requestId).set({status:'new',email,category:'custom_cap'}),
+      db.doc(root+'/quotes/'+quoteId).set({status:'sent',email,requestId,validUntil:'2030-01-01'}),
+      db.doc(root+'/orders/'+orderId).set({status:'confirmed',email,clientId:uid}),
+      db.doc(root+'/orders/'+orderId+'/productionStages/art').set({status:'in_progress',progress:10}),
+      db.doc(root+'/orders/'+orderId+'/photos/'+uploadId).set({uploadStatus:'pending',uploadedBy:uid}),
+      db.doc(root+'/quoteRequests/'+requestId+'/references/'+uploadId).set({uploadStatus:'pending'}),
+    ]);
+    await cfg.set({enabled:true,atelierId:tenant});
+    await signInWithEmailAndPassword(auth,email,password);
+    const deny=async(name:string,data:Record<string,unknown>)=>expect(invoke(name,data)).rejects.toMatchObject({code:'functions/failed-precondition'});
+    await deny('createPublicQuoteRequest',{tenantSlug:slug,input:normalCap,references:[],submissionKey:randomUUID()});
+    await deny('completePublicQuoteReferenceUpload',{tenantSlug:slug,requestId,uploadId});
+    await deny('discardPublicQuoteReferenceUpload',{tenantSlug:slug,requestId,uploadId});
+    await deny('respondToQuote',{atelierId:tenant,quoteId,decision:'approved'});
+    await deny('publishQuote',{atelierId:tenant,quoteId});
+    await deny('respondToProductionApproval',{atelierId:tenant,orderId,approvalId:'approval',decision:'approved'});
+    await deny('confirmOrderDeposit',{atelierId:tenant,orderId,method:'pix'});
+    await deny('updateProductionStage',{atelierId:tenant,orderId,stageId:'art',action:'progress',progress:50});
+    await deny('createProductionPhotoUpload',{atelierId:tenant,orderId,stageId:'art',originalName:'photo.png',contentType:'image/png',visibleToClient:true});
+    await deny('completeProductionPhotoUpload',{atelierId:tenant,orderId,photoId:uploadId});
+    await deny('listProductionBoard',{atelierId:tenant});
+    expect((await db.doc(root+'/quotes/'+quoteId).get()).data()?.status).toBe('sent');
+    expect((await db.doc(root+'/orders/'+orderId+'/productionStages/art').get()).data()?.progress).toBe(10);
+    expect((await db.doc(root+'/quoteRequests/'+requestId+'/references/'+uploadId).get()).exists).toBe(true);
+    const allowed=await invoke<{requestId:string}>('createPublicQuoteRequest',{tenantSlug:capSlug,input:normalCap,references:[],submissionKey:randomUUID()});
+    expect((await db.doc('ateliers/'+capId+'/quoteRequests/'+allowed.requestId).get()).exists).toBe(true);
+    await mapping.delete();await db.doc('publicAteliers/'+tenant).delete();
+    await deny('respondToQuote',{atelierId:tenant,quoteId,decision:'approved'});
+  } finally {
+    await signOut(auth);await cfg.delete();await mapping.delete();await db.doc('publicAteliers/'+tenant).delete();await db.recursiveDelete(db.doc(root));await adminAuth.deleteUser(uid);
+  }
+},60000);

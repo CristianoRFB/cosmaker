@@ -1,5 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
+import { legacyDogstarClosed } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 import { defaultProductionStages } from './production-template';
 
@@ -21,6 +22,7 @@ export const createOrderFromApprovedQuote = onDocumentUpdated('ateliers/{atelier
   const stageRefs = defaultProductionStages.map((stage) => orderRef.collection('productionStages').doc(stage.id));
 
   await adminDb.runTransaction(async (transaction) => {
+    if (await legacyDogstarClosed(atelierId, transaction)) return;
     const existingOrder = await transaction.get(orderRef);
     if (existingOrder.exists) return;
     const [requestSnapshot, itemSnapshots, referenceSnapshots, profileSnapshots] = await Promise.all([

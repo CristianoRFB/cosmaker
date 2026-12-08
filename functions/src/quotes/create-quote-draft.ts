@@ -1,5 +1,6 @@
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 
 import { calculateQuoteDraft, QuoteDraftFault, type QuoteDraftInput } from './draft-policy';
@@ -32,6 +33,7 @@ export const createQuoteDraft = onCall(async (call) => {
   const createdItemRefs = lineItems.map(() => quoteRef.collection('items').doc());
   const auditRef = adminDb.collection('auditLogs').doc();
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(data.atelierId as string, transaction);
     const requestSnapshot = await transaction.get(requestRef);
     if (!requestSnapshot.exists) throw new HttpsError('not-found', 'A solicitação não foi encontrada neste ateliê.');
     const request = requestSnapshot.data()!;

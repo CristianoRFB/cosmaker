@@ -1,4 +1,5 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 import { requireOrderManager, requireVerifiedIdentity } from './access';
 
@@ -7,6 +8,7 @@ export const listProductionBoard = onCall(async (call) => {
   const { atelierId } = call.data as { atelierId?: unknown };
   if (typeof atelierId !== 'string' || !atelierId) throw new HttpsError('invalid-argument', 'Ateliê obrigatório.');
   await requireOrderManager(atelierId, call.auth!.uid, 'orders:read');
+  await requireLegacyDogstarOpen(atelierId);
   const stageQuery = await adminDb.collectionGroup('productionStages')
     .where('atelierId', '==', atelierId)
     .orderBy('order', 'asc')
