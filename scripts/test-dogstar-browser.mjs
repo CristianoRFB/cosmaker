@@ -11,6 +11,7 @@ if(!process.argv.includes('--browser')){
   if(await run(['scripts/prepare-dogstar-qa.mjs'])!==0)throw Error('Approved QA fixture unavailable');
   process.exitCode=await run(['node_modules/firebase-tools/lib/bin/firebase.js','emulators:exec','--config','firebase.commercial-test.json','--project','demo-cosmaker','--only','auth,firestore,functions,pubsub','node scripts/test-dogstar-browser.mjs --browser']);
 }else{
+  if(await run(['--test','scripts/tests/dogstar-private-access.test.mjs'])!==0)throw Error('Dogstar direct Rules regression failed');
   if(await run(['scripts/seed-dogstar-preview.mjs'])!==0)throw Error('Synthetic seed failed');
   const server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port','3100'],{env,stdio:'inherit'});
   let stopped=false;server.on('exit',()=>{stopped=true;});

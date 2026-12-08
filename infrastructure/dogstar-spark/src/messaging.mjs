@@ -12,7 +12,7 @@ export async function dogstarMessaging({firestore,identity,data,op,clock}){
  const client=op.startsWith('getClient')||op.startsWith('sendClient')||op.startsWith('readClient');
  const send=op.startsWith('send'),mark=op.startsWith('read'),notes=op.endsWith('Notifications')||mark;
  exact(data,['atelierId','orderId',...(send?['messageId','text']:mark?['notificationId']:[])]);
- if(!id(data.orderId)||(send&&(!uuid(data.messageId)||!text(data.text?.trim())||typeof data.text!=='string'))||(mark&&!id(data.notificationId)))invalid();
+ if(!id(data.orderId)||(send&&(!uuid(data.messageId)||typeof data.text!=='string'||!text(data.text.trim())))||(mark&&!id(data.notificationId)))invalid();
  const role=client?'client':'management';
  return (await firestore().transaction({authorize:tx=>client?authorizeDogstarClient(tx,identity,data.atelierId):authorizeDogstarManager(tx,identity,data.atelierId,send?'orders:manage':'orders:read'),execute:async(tx,g)=>{
   const order=await tx.read(g.root+'/orders/'+data.orderId);

@@ -822,6 +822,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'sendManagementOrderMessage',send,{token:bearer('synthetic-no-scope')})).status,403);
   assert.equal((await gatewaySend(mode,'getClientOrderConversation',{...scope,atelierId:other},clientAuth)).status,403);
   assert.equal((await gatewaySend(mode,'sendClientOrderMessage',{...send,recipient:'synthetic-outsider'},clientAuth)).status,400);
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',{...send,text:123},clientAuth)).status,400);
   const first=await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth);
   assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.text,send.text);assert.equal(first.body.result.senderRole,'client');
   assert.deepEqual((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).body,first.body);
