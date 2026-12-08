@@ -1,0 +1,11 @@
+# Dogstar staged legacy Storage and Functions cutover
+
+S022 candidate, not deployed. Legacy Functions Admin SDK bypasses Firestore Rules. When admin-only dogstarPrivatePortalCutover/active is enabled with a pinned official atelier ID, guarded legacy quote/order operations are rejected, background order creation/expiry skips the tenant, and public reference and production photo endpoints recheck the guard before metadata writes. External object deletion is not atomic with the gate; drain/disable legacy traffic and wait for in-flight calls before cutover. Do not rely on the guard alone to protect already-issued URLs, alternate deployments or credentials.
+
+Storage rules use an explicit source pin instead of extra Firestore reads. Firebase documents a maximum of two Firestore documents per Storage rule evaluation (https://firebase.google.com/docs/storage/security/rules-conditions?hl=en); existing shared Rules may already exceed this in production. Emulator results do not certify that provider constraint. Default source pin is an impossible reserved ID. With verified canonical official ID, render a new output file locally (never deploy automatically):
+
+    node scripts/render-dogstar-storage-rules.mjs VERIFIED_ID .local/dogstar-storage-candidate.rules
+
+Compare exact pinned ID with authoritative mapping and cutover config, inspect full diff, test both tenants, and only use a separately authorized release procedure. Generated rules deny private reference, production, order files, measurements, contracts/invoices paths including generic overlapping matches; public branding/portfolio policies remain unchanged. Do not generate against preview or commit actual data.
+
+Before activating: inventory legacy bucket objects and tokens privately; explicitly revoke old long-lived download URLs (https://firebase.google.com/docs/storage/manage-stored-files), verify no public IAM/ACL/signed URL bypass, reconcile required attachments to verified private manifests or explicit unavailable state, validate rollback that never reopens Dogstar, obtain real provider quota/IAM evidence, and complete QA. Existing legacy Functions deployment/alternate origins and real Storage URLs are NOT verified or changed. No Blaze, paid plan, resource creation or production data migration in this slice.

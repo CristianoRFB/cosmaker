@@ -61,6 +61,8 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm run test:commercial
+      - run: npm run test:rules
+      - run: node node_modules/firebase-tools/lib/bin/firebase.js emulators:exec --config firebase.rules-test.json --project demo-cosmaker --only firestore,storage "node --test scripts/tests/dogstar-storage-cutover.test.mjs"
 
   dogstar-browser:
     runs-on: ubuntu-latest
