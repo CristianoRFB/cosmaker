@@ -1,3 +1,7 @@
+## S012 runtime COMMITTED
+
+Source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a; gateway workerd and Node actual emulator tests: signed identity/App Check, public projection and statuses, quote persistence, manager and read/write scope, wrong tenant/client/revoked/missing authentication, invalid route/envelope/origin and activation gates. CI [{"id":47983847311,"status":"queued","conclusion":null}]. No production changes. Prior [{"name":"integration","status":"completed","conclusion":"success"},{"name":"dogstar-spark-feasibility","status":"completed","conclusion":"success"},{"name":"usability","status":"in_progress","conclusion":null},{"name":"dogstar-browser","status":"in_progress","conclusion":null},{"name":"dogstar-spark-hosting","status":"in_progress","conclusion":null},{"name":"verify","status":"in_progress","conclusion":null}].
+
 ## S012 gateway COMMITTED
 
 Source 657ea897bd4d72218b7f4d2a4b9d9ac9126b046a; shared resolver, callable envelope and explicit three-operation gateway; same-origin restriction, server-only enabled/intake flags, scoped management detail requiring Firebase identity/App Check and fresh transactional membership. CI [{"id":47983615958,"status":"in_progress","conclusion":null}]. Existing frontend not switched. Next runtime proof. Official callable contract: https://firebase.google.com/docs/functions/callable-reference ; IAM/Rules: https://firebase.google.com/docs/firestore/security/rules-conditions .
