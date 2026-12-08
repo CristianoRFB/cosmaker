@@ -1,3 +1,7 @@
+## S010 AntiLoop patch 1
+
+CI 47978088941 job 147180398857: 38/38 unit PASS; workerd startup error Incorrect type for map entry 'address'; six new cases blocked by setup, cleanup also failed; prior 15 runtime PASS. Split test-only helper exports into intake-fixture.mjs, default-only Worker entrypoint. No guard/acceptance weakening. Retest required.
+
 ## S010 security parity SLICE_COMMITTED
 
 Source a4a495cb49a59b906c19fc454787b4a5f88a779b; comparison against functions/src/public/tenant.ts found missing slug document identity and private atelier demo flag checks. Both enforced; additional tests for demo/inconsistent mapping and direct count of durable quotes in the isolated Firestore Emulator. Latest CI https://github.com/CristianoRFB/cosmaker/actions/runs/47978263656 pending. First S010 guard CI 47977904050 Spark job passed 37/37 unit and 15/15 prior runtime; new runtime proof not yet established. Production remains disabled.

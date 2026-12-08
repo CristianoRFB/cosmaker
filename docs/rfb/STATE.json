@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S010_RUNTIME_RETEST_PENDING",
+  "phase": "S010_HARNESS_PATCHED_RETEST_REQUIRED",
   "source_local_sha": "7190595",
   "source_remote_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
   "verified_source_tree": "501a5b21f3e43c0868836d753a467c0cccd99c57",
@@ -62,7 +62,7 @@
     "Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan",
     "Official entry absent; shared Worker reserved; release blocked"
   ],
-  "next_action": "Inspect CI 47978263656 for actual guard unit/emulator/workerd results, correct failures within budget, update R006 acceptance and then port domain validation R007.",
+  "next_action": "Verify CI for split fixture/default-only Worker entrypoint; test real concurrency and reconcile criteria; do not promote.",
   "updated_at": "2026-12-08",
   "ci_run": 47978263656,
   "ci_conclusion": "pending",
@@ -83,13 +83,12 @@
   },
   "last_verified_sha": "46d54d45ed9704523b1e7912b650de9d1a1b12ed",
   "last_failure": {
-    "run": 47971151246,
-    "job": 147157285755,
-    "source": "3cf3cbe176e46c6919118abcd85bc986c1f080cd",
-    "runtime": "8 PASS / 3 FAIL",
-    "code": "FIRESTORE_REJECTED",
-    "rootCause": "write() omitted root argument after documentName refactor; undefined document prefix",
-    "patch": "pass root and assert both emulator and fixed Google write document names"
+    "run": 47978088941,
+    "job": 147180398857,
+    "code": "ERR_RUNTIME_FAILURE",
+    "cause": "workerd module namespace exports address constant as entrypoint; split fixtures from default handler",
+    "unit": "38/38 PASS",
+    "runtime": "15 prior PASS; 6 new tests blocked in setup and cleanup failure"
   },
   "last_commit_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
   "verified_slice_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
