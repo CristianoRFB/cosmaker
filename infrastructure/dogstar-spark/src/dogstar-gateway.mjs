@@ -14,12 +14,14 @@ import {confirmDogstarDeposit,updateDogstarProductionStage,prepareDogstarPrivate
 import {createDogstarFileHandler,createDogstarProductionPhoto,listDogstarPendingFiles} from './private-files.mjs';
 import {dogstarMessaging} from './messaging.mjs';
 import {dogstarList,listOperations,dogstarProductionBoard} from './private-lists.mjs';
+import {listLegacyClientPortal} from './legacy-client-portal.mjs';
+const legacyPortalOperations=new Set(['listLegacyClientQuotes','listLegacyClientOrders']);
 const messagingOperations=new Set(['getClientOrderConversation','sendClientOrderMessage','getManagementOrderConversation','sendManagementOrderMessage','getClientOrderNotifications','getManagementOrderNotifications','readClientOrderNotification','readManagementOrderNotification']);
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
 const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
-for(const op of [...messagingOperations,...listOperations]){operations.add(op);privateOperations.add(op);}
+for(const op of [...messagingOperations,...listOperations,...legacyPortalOperations]){operations.add(op);privateOperations.add(op);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
@@ -139,7 +141,7 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,privateApprovalRequired=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,messagingEnabled=false,legacyPortalEnabled=false,privateApprovalRequired=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
  if(privateApprovalRequired===true&&(!filesEnabled||!productionEnabled||!Number.isSafeInteger(fileLimits?.receiptMaxAgeMs)||fileLimits.receiptMaxAgeMs<1||fileLimits.receiptMaxAgeMs>604800000))throw Error('Invalid private approval configuration');
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
@@ -153,6 +155,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    }
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
+   if(legacyPortalOperations.has(op)&&legacyPortalEnabled!==true)fail('NOT_FOUND',404);
    if(messagingOperations.has(op)&&messagingEnabled!==true)fail('NOT_FOUND',404);
    if(op==='preparePrivateProductionApproval'&&privateApprovalRequired!==true)fail('NOT_FOUND',404);
    if(listOperations.has(op)&&((op==='listClientQuotes'&&approvalEnabled!==true)||(op==='listManagementQuotes'&&quotesEnabled!==true)||(/Orders$/.test(op)&&productionEnabled!==true)))fail('NOT_FOUND',404);
@@ -194,10 +197,11 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     return result(photo?{photoId:file,status:'ready'}:{uploadId:file,ready:true});
    }
    // Optional Firebase auth, when sent, must be verified; never ignore an invalid credential.
-   const user=(listOperations.has(op)&&op.startsWith('listClient'))||(messagingOperations.has(op)&&/^(get|send|read)Client/.test(op))||['getClientQuote','getClientQuoteRecord','respondToQuote','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord'].includes(op)?await identity.authenticateQuoteClient(request):op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
+   const user=legacyPortalOperations.has(op)||(listOperations.has(op)&&op.startsWith('listClient'))||(messagingOperations.has(op)&&/^(get|send|read)Client/.test(op))||['getClientQuote','getClientQuoteRecord','respondToQuote','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord'].includes(op)?await identity.authenticateQuoteClient(request):op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
    if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(privateOperations.has(op)){
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
+    if(legacyPortalOperations.has(op))return result(await listLegacyClientPortal({firestore,identity:user,data,kind:op==='listLegacyClientQuotes'?'quotes':'orders'}));
     if(op==='listProductionBoard')return result(await dogstarProductionBoard({firestore,identity:user,data}));
     if(listOperations.has(op))return result(await dogstarList({firestore,identity:user,data,op,briefingProjection:managementProjection}));
     if(messagingOperations.has(op))return result(await dogstarMessaging({firestore,identity:user,data,op,clock}));

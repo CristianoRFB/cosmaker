@@ -183,6 +183,99 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
           return out;
         }finally{pending--;}
       }
+      // Dedicated shared legacy portal scan. Only the two historical email queries,
+      // fixed selected fields and fixed upper bound; no arbitrary collection group.
+      async function queryLegacyClientRows(kind,email,afterPath){
+        if(closed||writePhase)fail('READ_AFTER_WRITE',400);
+        if(!['quotes','orders'].includes(kind)||typeof email!=='string'||email.length>254||!email.includes('@'))fail('INVALID_QUERY',400);
+        const visible=['sent','approved','rejected','expired'],pathPattern=new RegExp('^ateliers/([A-Za-z0-9_-]{1,128})/'+kind+'/([A-Za-z0-9_-]{1,128})
+        if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=writeLimit)fail('INVALID_WRITE_SEQUENCE',400);
+        const name=documentName(path,root), prior=seen.get(path);
+        if(create?prior!==null:prior===null)fail('CONFLICT',409);
+        const encoded=fields(value,0),keys=Object.keys(encoded);
+        if(!keys.length)fail('EMPTY_WRITE',400);
+        // Only these server-owned top-level timestamps are supported. No arbitrary transforms.
+        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp','supersededAt','capturedAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.some(k=>!['updatedAt','supersededAt'].includes(k))))fail('INVALID_TRANSFORM',400);
+        const transforms=serverTimestamps.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}));
+        writePhase=true;
+        writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create||replace?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
+      }
+      try{
+        const started=await rpc(':beginTransaction',{options:{readWrite:{}}});
+        token=started?.transaction;
+        if(typeof token!=='string'||! /^[A-Za-z0-9+/=_-]{1,4096}$/.test(token))fail('INVALID_TRANSACTION');
+        // Authorization is reevaluated inside every transaction attempt, before exposing writes.
+        const grant=await authorize(Object.freeze({read,readMany}));
+        if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
+        const result=await execute(Object.freeze({read,readMany,queryCollection,queryLegacyClientRows,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
+        closed=true;
+        if(pending)fail('UNAWAITED_READ',400);
+        // A transaction that made only reads has no durable write to confirm. Close it
+        // with rollback instead of requiring write metadata on an empty commit.
+        if(!writes.size){
+          const readToken=token;token=undefined;
+          await rpc(':rollback',{transaction:readToken},true);
+          return {result,attempts:attempt,subrequests:requests};
+        }
+        const commit=await rpc(':commit',{transaction:token,writes:[...writes.values()]});
+        if(!plain(commit)||!Array.isArray(commit.writeResults)||commit.writeResults.length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
+        for(const [i,w] of [...writes.values()].entries()){
+          if(w.updateTransforms?.length){
+            const values=commit.writeResults[i]?.transformResults;
+            if(!Array.isArray(values)||values.length!==w.updateTransforms.length||values.some(v=>typeof v?.timestampValue!=='string'||!Number.isFinite(Date.parse(v.timestampValue))))fail('COMMIT_UNKNOWN');
+          }
+        }
+        return {result,attempts:attempt,subrequests:requests};
+      }catch(e){
+        closed=true;
+        // An ambiguous commit must not be replayed automatically. Caller must reconcile
+        // the domain idempotency record before reporting success or retrying the request.
+        if(token){try{await rpc(':rollback',{transaction:token},true);}catch{/* server transaction expires */}}
+        if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=budget-3)throw e;
+        // Explicit ABORTED only: bounded randomized backoff avoids synchronized retry storms.
+        // No retry for ambiguous commits, permission denial or failed preconditions.
+        const jitter=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+        const backoff=(100+Math.floor(jitter*400))*2**(attempt-1);
+        await new Promise(resolve=>setTimeout(resolve,backoff));
+      }
+    }
+    fail('ABORTED',409);
+  }
+  return Object.freeze({transaction});
+}
+);
+        const common=['email','status','createdAt','updatedAt','requestId','clientId'];
+        const selected=kind==='quotes'?[...common,'materialsCost','laborCost','otherCost','urgencyFee','shipping','discount','subtotal','total','depositPercentage','depositAmount','validUntil','expectedStartDate','expectedCompletionDate']:[...common,'quoteId','clientName','character','franchise','category','description','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','approvedQuoteSnapshot.total','approvedQuoteSnapshot.depositAmount','approvedQuoteSnapshot.depositPercentage','approvedQuoteSnapshot.expectedStartDate','approvedQuoteSnapshot.expectedCompletionDate'];
+        const clauses=[{fieldFilter:{field:{fieldPath:'email'},op:'EQUAL',value:encodeValue(email)}}];
+        if(kind==='quotes')clauses.push({fieldFilter:{field:{fieldPath:'status'},op:'IN',value:encodeValue(visible)}});
+        let cursor;
+        if(afterPath!==undefined){
+          const a=seen.get(afterPath),stamp=a?.rawFields?.createdAt?.timestampValue;
+          if(!pathPattern.test(afterPath)||!a||a.data.email!==email||(kind==='quotes'&&!visible.includes(a.data.status))||typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp)))fail('INVALID_QUERY',400);
+          cursor={values:[{timestampValue:stamp},{referenceValue:documentName(afterPath,root)}],before:false};
+        }
+        const structuredQuery={from:[{collectionId:kind,allDescendants:true}],select:{fields:selected.map(fieldPath=>({fieldPath}))},where:clauses.length===1?clauses[0]:{compositeFilter:{op:'AND',filters:clauses}},orderBy:[{field:{fieldPath:'createdAt'},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}],limit:60,...(cursor?{startAt:cursor}:{})};
+        pending++;
+        try{
+          const rows=await rpc(':runQuery',{structuredQuery,transaction:token});
+          if(!Array.isArray(rows)||rows.length>62)fail('INVALID_RESPONSE');
+          const prefix=root+'/',out=[],ids=new Set();let scanned=0;
+          for(const row of rows){
+            if(!row?.document){if(typeof row?.readTime!=='string'||row.skippedResults)fail('INVALID_RESPONSE');continue;}
+            scanned++;const d=row.document;
+            if(typeof d.name!=='string'||!d.name.startsWith(prefix)||ids.has(d.name)||typeof d.updateTime!=='string'||!Number.isFinite(Date.parse(d.updateTime)))fail('INVALID_RESPONSE');
+            ids.add(d.name);const path=d.name.slice(prefix.length),match=path.match(pathPattern);
+            // Never project noncanonical collection-group locations.
+            if(!match)continue;
+            if(documentName(path,root)!==d.name)fail('INVALID_RESPONSE');
+            const data=decodeFields(d.fields??{});
+            if(data.email!==email||!(data.createdAt instanceof Date)||(kind==='quotes'&&!visible.includes(data.status)))fail('INVALID_RESPONSE');
+            out.push({id:match[2],atelierId:match[1],data});
+          }
+          if(scanned>60)fail('INVALID_RESPONSE');
+          return {rows:out,scanned};
+        }finally{pending--;}
+      }
       function write(path,value,create,serverTimestamps=[],replace=false){
         if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=writeLimit)fail('INVALID_WRITE_SEQUENCE',400);
         const name=documentName(path,root), prior=seen.get(path);

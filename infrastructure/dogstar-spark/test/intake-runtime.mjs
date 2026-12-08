@@ -187,10 +187,10 @@ const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture
 const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
 const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
-async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false}={}){
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false,legacyPortalEnabled=false}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
- const r=mode==='node'?await (loseCommit||privateApprovalRequired?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(legacyPortalEnabled?{'x-lab-legacy-portal':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const r=mode==='node'?await (loseCommit||privateApprovalRequired||legacyPortalEnabled?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,legacyPortalEnabled,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
 async function seedManagers(f){
@@ -1220,5 +1220,39 @@ for(const mode of ['node','workerd']){
   assert.equal((await beginFile(mode,ready,bytes)).status,200);assert.equal((await uploadChunk(mode,ready,bytes,0)).status,200);assert.equal((await fileJson(mode,ready,'complete')).status,200);
   const readyList=await gatewaySend(mode,op,{...input,parentId:ready.parent},managerAuth);assert.equal(readyList.status,200);assert.deepEqual(readyList.body.result.files,[]);
   assert.equal((await fileJson(mode,ready,'cleanup',fileManager)).status,409);
+ });
+}
+
+for(const mode of ['node','workerd']){
+ test(mode+': shared legacy portal uses verified email, canonical path, bounded cursor and excludes all Dogstar records',async()=>{
+  now=epoch*1000;const f=await seed(),tenant=f.root.slice(9),legacyA='legacy-a-'+key(),legacyB='legacy-b-'+key(),slugOnly='legacy-stale-'+key();
+  const uid='synthetic-legacy-'+mode,email=uid+'@example.invalid',token=quoteClientToken(uid,email),auth={token,legacyPortalEnabled:true},stamp=new Date(2030,0,1);
+  const common={email,createdAt:stamp,updatedAt:stamp,clientId:null,requestId:'request',status:'sent',total:100,depositAmount:10,internalSecret:'MUST_NOT_PROJECT'};
+  await labDb().transaction({authorize:internal,writeLimit:50,execute:async tx=>{
+   const rows=new Map([['publicAteliers/'+slugOnly,{slug:'dogstar-cap'}],['publicAteliers/'+legacyA,{slug:'legacy-a'}],['publicAteliers/'+legacyB,{slug:'legacy-b'}]]);
+   for(let n=0;n<27;n++){const id='quote-'+String(n).padStart(2,'0'),t=n%2?legacyA:legacyB;rows.set('ateliers/'+t+'/quotes/'+id,{...common,atelierId:'forged-tenant'});}
+   rows.set('ateliers/'+legacyA+'/quotes/quote-00',common); // Same document ID in two distinct tenants.
+   rows.set(f.root+'/quotes/hidden',common);rows.set('ateliers/'+slugOnly+'/quotes/hidden',common);
+   rows.set('ateliers/'+legacyA+'/quotes/draft',{...common,status:'draft'});
+   rows.set('ateliers/'+legacyA+'/quotes/foreign',{...common,email:'other@example.invalid'});
+   rows.set('otherRoots/legacy/quotes/unrelated',common);
+   const order={...common,status:'confirmed',approvedQuoteSnapshot:{total:100,depositAmount:10,depositPercentage:10,internalSecret:'MUST_NOT_PROJECT'}};
+   rows.set('ateliers/'+legacyA+'/orders/order',order);rows.set('ateliers/'+legacyB+'/orders/order',order);rows.set(f.root+'/orders/hidden',order);rows.set('ateliers/'+slugOnly+'/orders/hidden',order);
+   await tx.readMany([...rows.keys()]);for(const [path,value] of rows)tx.create(path,value);
+  }});
+  const op='listLegacyClientQuotes';
+  assert.equal((await gatewaySend(mode,op,{}, {token})).status,404);
+  assert.equal((await gatewaySend(mode,op,{}, {legacyPortalEnabled:true})).status,401);
+  assert.equal((await gatewaySend(mode,op,{}, {...auth,app:null})).status,401);
+  assert.equal((await gatewaySend(mode,op,{email:'other@example.invalid'},auth)).status,400);
+  assert.equal((await gatewaySend(mode,op,{afterCursor:tenant+'/hidden'},auth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{afterCursor:slugOnly+'/hidden'},auth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{afterCursor:legacyA+'/foreign'},auth)).status,403);
+  const a=await gatewaySend(mode,op,{},auth);assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.body.result.rows.length,25);
+  const b=await gatewaySend(mode,op,{afterCursor:a.body.result.nextCursor},auth);assert.equal(b.status,200,JSON.stringify(b));assert.equal(b.body.result.nextCursor,null);
+  const rows=[...a.body.result.rows,...b.body.result.rows];assert.equal(rows.length,28);assert.equal(new Set(rows.map(r=>r.atelierId+'/'+r.id)).size,28);
+  assert.ok(rows.every(r=>[legacyA,legacyB].includes(r.atelierId)&&r.status==='sent'&&r.email===email));assert.ok(!JSON.stringify(rows).includes('MUST_NOT_PROJECT'));
+  const orders=await gatewaySend(mode,'listLegacyClientOrders',{},auth);assert.equal(orders.status,200,JSON.stringify(orders));assert.equal(orders.body.result.rows.length,2);assert.ok(!JSON.stringify(orders).includes('MUST_NOT_PROJECT'));
+  assert.equal((await gatewaySend(mode,'listLegacyClientOrders',{afterCursor:'../order'},auth)).status,400);
  });
 }
