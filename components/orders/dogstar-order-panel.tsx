@@ -23,12 +23,13 @@ export function dogstarOrderPanelEnabled(atelierId:string,enabled:string|undefin
 
 export function DogstarOrderPanel({atelierId,orderId,clientView}:{atelierId:string;orderId:string;clientView:boolean}){
  const {user,firebaseUser,loading}=useAuth();
+ const role=user?.role==='client'||user?.role==='platform_admin'?undefined:user?.role;
  if(!dogstarOrderPanelEnabled(atelierId,process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL,process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID))return null;
  if(loading)return <p role="status" className="text-sm text-slate-600">Verificando acesso à conversa…</p>;
  if(!functions||!firebaseUser?.emailVerified||!user?.active||user.id!==firebaseUser.uid||
-   (clientView?user.accountType!=='client':user.accountType!=='atelier_member'||user.atelierId!==atelierId||!hasAtelierPermission(user.role,user.permissions,'orders:read')))return null;
+   (clientView?user.accountType!=='client':user.accountType!=='atelier_member'||user.atelierId!==atelierId||!hasAtelierPermission(role,user.permissions,'orders:read')))return null;
  const uid=firebaseUser.uid;
- return <PrivatePanel key={JSON.stringify([uid,atelierId,orderId,clientView])} atelierId={atelierId} orderId={orderId} uid={uid} clientView={clientView} canSend={clientView||hasAtelierPermission(user.role,user.permissions,'orders:manage')}/>;
+ return <PrivatePanel key={JSON.stringify([uid,atelierId,orderId,clientView])} atelierId={atelierId} orderId={orderId} uid={uid} clientView={clientView} canSend={clientView||hasAtelierPermission(role,user.permissions,'orders:manage')}/>;
 }
 
 function PrivatePanel({atelierId,orderId,uid,clientView,canSend}:{atelierId:string;orderId:string;uid:string;clientView:boolean;canSend:boolean}){

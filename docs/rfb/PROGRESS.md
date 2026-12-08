@@ -273,3 +273,6 @@ S017-A final: CI 47999876073 all six jobs success, log 147252138818 reports eigh
 
 
 S017-B final CI 48000793379: 6/6 success; Spark 48/48 unit and 76/76 emulator runtime, order messaging/notifications in both Node and workerd. S017-C a758a0300c990ab6b694d2a83587b98fd8e2fe02 CI 48001140616 five jobs green, browser completing at last observation. S017-D adds an opt-in order detail panel for client and management, existing visual unchanged when off, explicit matching tenant ID, no automatic polling or browser persistence, manual refresh, accessible loading/empty/error, same UUID for retries in current mounted session, no optimistic confirmation. No real UI gateway E2E yet, old order detail provider remains until cutover. Pending state does not persist across reload; confirmed records do. No production deployment or billing.
+
+
+S017-C final 6/6 success CI 48001140616; 116/116 root unit, 3/3 tracking parser, 2/2 direct emulator Rules and 2/2 Dogstar browser tests. D panel commit 6a38ebccf4b3d3284f4c2c31ca1b2685cc8e3e03 CI 48001722515 in progress. Static review narrows role union and prevents mounting opt-in panel at all when disabled; no default render or auth side-effect. Latest follow-up CI pending.
