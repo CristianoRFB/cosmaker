@@ -7,7 +7,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Skeleton } from '@/components/ui/skeleton';
-import { useAtelierOrders, useProductionBoard } from '@/features/orders/use-orders';
+import {PrivateListPagination} from '@/components/common/private-list-pagination';
+import { useProductionBoard } from '@/features/orders/use-orders';
 import { formatOrderDate } from '@/features/orders/order-format';
 
 const laneConfig = [
@@ -18,8 +19,7 @@ const laneConfig = [
 ];
 
 export function ProductionKanban() {
-  const { stages, loading, error, reload } = useProductionBoard();
-  const { orders, loading: ordersLoading } = useAtelierOrders();
+  const { stages,orders,loading,error,reload,nextCursor,loadMore } = useProductionBoard();
   const currentByOrder = new Map<string, (typeof stages)[number]>();
   [...stages].sort((a, b) => a.order - b.order).forEach((stage) => {
     if (stage.orderStatus === 'waiting_final_payment' && stage.name === 'Envio') return;
@@ -36,7 +36,7 @@ export function ProductionKanban() {
       {waitingFinalPayment.map((order) => <Card className="border-amber-200 bg-amber-50/50" key={order.id}><CardContent className="flex flex-wrap items-center justify-between gap-3 p-4"><div><p className="text-xs font-semibold uppercase tracking-wide text-amber-800">Aguardando saldo final</p><p className="mt-1 font-semibold text-slate-950">{order.character}</p><p className="text-sm text-slate-600">{order.clientName}</p></div><Link className="text-sm font-semibold text-violet-800 underline" href={`/atelier/pedidos/${encodeURIComponent(order.id)}`}>Conferir pedido</Link></CardContent></Card>)}
     </section> : null}
     {error ? <div className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800" role="alert">{error}</div> : null}
-    {loading || ordersLoading ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton className="h-72 rounded-2xl" key={item} />)}</div> : current.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+    {loading ? <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">{[0, 1, 2, 3].map((item) => <Skeleton className="h-72 rounded-2xl" key={item} />)}</div> : current.length ? <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {laneConfig.map((lane) => {
         const laneStages = current.filter((stage) => stage.status === lane.id);
         return <section aria-label={lane.label} className="min-w-0 rounded-2xl bg-slate-100/75 p-3" key={lane.id}>
@@ -55,6 +55,7 @@ export function ProductionKanban() {
         </section>;
       })}
     </div> : !waitingDeposit.length && !waitingFinalPayment.length ? <EmptyState description="Quando um pedido tiver entrada confirmada, suas etapas aparecerão aqui. Nenhuma ocupação é inventada para preencher o quadro." title="Sem pedidos em produção" /> : <EmptyState description="Os pedidos deste ateliê ainda aguardam confirmação financeira antes de iniciar a produção." title="Produção ainda não iniciada" />}
+    <PrivateListPagination nextCursor={nextCursor} loading={loading} loadMore={loadMore}/>
     <p className="text-xs leading-5 text-slate-500">O cálculo de risco de atraso será exibido junto à agenda de capacidade depois que horas disponíveis, bloqueios e carga de cada pedido estiverem configurados.</p>
   </div>;
 }

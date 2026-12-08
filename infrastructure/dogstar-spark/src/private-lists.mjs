@@ -53,3 +53,27 @@ export async function dogstarList({firestore,identity,data,op,briefingProjection
   return {atelierId:g.target,rows:result,nextCursor:rows.length>PAGE?page.at(-1).id:null};
  }})).result;
 }
+
+/** Board pages contain at most ten orders and twenty stages per order, one snapshot. */
+export async function dogstarProductionBoard({firestore,identity,data}){
+ if(!id(data.atelierId)||Object.keys(data).some(k=>!['atelierId','afterId'].includes(k))||(data.afterId!==undefined&&!id(data.afterId)))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:read'),execute:async(tx,g)=>{
+  const root=g.root+'/orders';
+  if(data.afterId!==undefined){const anchor=await tx.read(root+'/'+data.afterId);if(!anchor||!(anchor.updatedAt instanceof Date))deny();}
+  const rows=await tx.queryCollection(root,{orderBy:'updatedAt',limit:11,truncate:true,...(data.afterId?{afterId:data.afterId}:{})});
+  const page=rows.slice(0,10);
+  const result=await Promise.all(page.map(async row=>{
+   const order=projectOrderRow(row,g.target);
+   const terminal=['cancelled','refunded','completed','delivered'].includes(order.status);
+   const stages=terminal?[]:await tx.queryCollection(root+'/'+row.id+'/productionStages',{limit:20});
+   const ordinals=new Set();
+   const projected=stages.map(({id:stageId,data:s})=>{
+    if(!id(stageId)||s.atelierId!==g.target||s.orderId!==row.id||!Number.isSafeInteger(s.order)||s.order<0||ordinals.has(s.order)||!['pending','in_progress','waiting_approval','approved','completed','blocked'].includes(s.status))closed();
+    ordinals.add(s.order);
+    return {id:stageId,atelierId:g.target,orderId:row.id,...pick(s,['name','order','status','progress','progressWeight','requiresClientApproval']),pendingApprovalId:s.pendingApprovalId??null,notes:s.notes??null,character:order.character,clientName:order.clientName,expectedDeliveryDate:order.expectedDeliveryDate,priority:order.priority,orderStatus:order.status,orderProgress:order.progress};
+   }).sort((a,b)=>a.order-b.order);
+   return {id:row.id,order,stages:projected};
+  }));
+  return {atelierId:g.target,rows:result,nextCursor:rows.length>10?page.at(-1).id:null};
+ }})).result;
+}

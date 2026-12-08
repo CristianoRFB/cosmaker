@@ -970,6 +970,8 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   assert.deepEqual(Buffer.from(clientBytes),Buffer.from(png,'base64'));
   assert.equal((await read(root+'/photos/'+uploadId)).uploadStatus,'ready');
   const durable=await customer.evaluate(async scope=>{const r=await window.labGateway.getClientOrderRecord(scope.atelierId,scope.orderId);return {id:r.order.id,progress:r.order.progress,photos:r.productionPhotos.map(p=>({id:p.id,transport:p.transport,sha256:p.sha256})),history:r.history.length};},scope);
+  const board=await management.evaluate(async scope=>{const page=await window.labGateway.listProductionBoard(scope.atelierId);return page.rows.find(r=>r.id===scope.orderId);},scope);
+  assert.equal(board?.order.progress,updated.progress);assert.equal(board?.stages[0].status,'in_progress');
   assert.equal(durable.id,orderId);assert.equal(durable.progress,updated.progress);assert.equal(durable.photos.find(p=>p.id===uploadId)?.sha256,fileHash(Buffer.from(png,'base64')));assert.ok(durable.history>0);
   assert.deepEqual(pageErrors,[]);
   await clean.close();await mobile.close();await desktop.close();
@@ -1100,10 +1102,29 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'listManagementOrders',scope,clientAuth)).status,403);
   assert.equal((await gatewaySend(mode,'listManagementQuotes',scope,{token:bearer('synthetic-no-scope')})).status,403);
   assert.equal((await gatewaySend(mode,'listManagementBriefings',scope,managerAuth)).status,200);
-  const saved=await read(root),ids=Array.from({length:27},()=>key()).sort().reverse(),stamp=new Date(now+1000);
+  const saved=await read(root),ids=Array.from({length:27},()=>key()).sort().reverse(),stamp=new Date(2030,0,1);
   await labDb().transaction({authorize:internal,writeLimit:30,execute:async tx=>{const paths=ids.map(id=>f.root+'/orders/'+id);await tx.readMany(paths);paths.forEach((p,i)=>tx.create(p,{...saved,quoteId:ids[i],createdAt:stamp,updatedAt:stamp}));}});
   const first=await gatewaySend(mode,'listManagementOrders',scope,managerAuth);assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.rows.length,25);
   const next=await gatewaySend(mode,'listManagementOrders',{...scope,afterId:first.body.result.nextCursor},managerAuth);assert.equal(next.status,200,JSON.stringify(next));assert.deepEqual([...first.body.result.rows,...next.body.result.rows].map(x=>x.id),[...ids,orderId]);assert.equal(next.body.result.nextCursor,null);
   assert.equal((await gatewaySend(mode,'listManagementOrders',{...scope,afterId:key()},managerAuth)).status,403);
+ });
+}
+
+for(const mode of ['node','workerd']){
+ test(mode+': production board page uses scoped orders/stages snapshot and bounded cursor',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'updateProductionStage',{...scope,orderId,stageId:'stage-start',action:'start'},managerAuth)).status,200);
+  const op='listProductionBoard',board=await gatewaySend(mode,op,scope,managerAuth);assert.equal(board.status,200,JSON.stringify(board));
+  const row=board.body.result.rows[0];assert.equal(row.id,orderId);assert.equal(row.order.status,'confirmed');assert.equal(row.stages[0].status,'in_progress');assert.equal(row.stages[0].orderProgress,row.order.progress);
+  assert.equal((await gatewaySend(mode,op,scope,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{atelierId:other},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,scope,{token:bearer('synthetic-writer')})).status,403);
+  const saved=await read(f.root+'/orders/'+orderId),ids=Array.from({length:11},()=>key()).sort().reverse(),stamp=new Date(2030,0,1);
+  await labDb().transaction({authorize:internal,writeLimit:12,execute:async tx=>{const paths=ids.map(id=>f.root+'/orders/'+id);await tx.readMany(paths);paths.forEach((p,i)=>tx.create(p,{...saved,quoteId:ids[i],status:'waiting_deposit',createdAt:stamp,updatedAt:stamp}));}});
+  const first=await gatewaySend(mode,op,scope,managerAuth);assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.rows.length,10);
+  const second=await gatewaySend(mode,op,{...scope,afterId:first.body.result.nextCursor},managerAuth);assert.equal(second.status,200,JSON.stringify(second));
+  assert.deepEqual([...first.body.result.rows,...second.body.result.rows].map(x=>x.id),[...ids,orderId]);assert.equal(second.body.result.nextCursor,null);
+  assert.equal((await gatewaySend(mode,op,{...scope,afterId:key()},managerAuth)).status,403);
  });
 }

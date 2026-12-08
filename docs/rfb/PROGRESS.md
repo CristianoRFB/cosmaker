@@ -323,3 +323,6 @@ S019-B: fixed 25-row private list endpoints for management briefing/quotes/order
 
 
 S019-C: paginated private list consumers in management briefing/quote/order/production pages and explicit Dogstar customer lists, 25-row pages, clear loaded-only counts, load more, stale session response rejection, duplicate cursor conflict and refresh. Shared Cosmaker customer route deliberately unchanged; explicit Dogstar selection avoids globally hijacking other tenants. Remaining direct collection-group access must be migrated and rules tested before release. SDK/route opt-in remains false. B CI 48120961084 in progress, C pending. No production writes or matrix changes.
+
+
+S019-A follow-up 48120454864 passed 6/6, 89/89 runtime. Initial A 84/89 due two misplaced projection anchors corrected before logs; regression tests preserved. S019-D: new private Kanban pages contain 10 orders and <=20 stages/order in the same authorized transaction, bounded reads and cursor; use typed SDK and existing Kanban UI; shared orders and stages snapshot, legacy fallback only outside explicit flag, no fake totals. Node/workerd pagination/role cases and actual Chromium typed board after mutation. Stabilize synthetic page test date (2030, after real emulator request time). CI B/C/D pending; no promotion/deploy.

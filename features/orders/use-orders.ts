@@ -2,7 +2,8 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import {useScopedPagedList,useDogstarClientListScope} from '@/features/shared/use-scoped-paged-list';
-import { getOrder, getProductionBoard, listManagementOrderPage,listClientOrderPage } from '@/repositories/orders.repository';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
+import { getOrder, getProductionBoard,getProductionBoardPage,listAtelierOrders, listManagementOrderPage,listClientOrderPage } from '@/repositories/orders.repository';
 import { useAuth } from '@/providers/auth-provider';
 import { useTenant } from '@/providers/tenant-provider';
 import type { Order, OrderRecord } from '@/types/order';
@@ -40,18 +41,18 @@ export function useOrderDetail(atelierId: string, orderId: string, viewer: 'atel
   return { record, loading, error, reload };
 }
 
-export function useProductionBoard() {
-  const { atelierId, membershipValid } = useTenant();
-  const [stages, setStages] = useState<Awaited<ReturnType<typeof getProductionBoard>>>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const reload = useCallback(async () => {
-    if (!atelierId || !membershipValid) { setStages([]); setLoading(false); return; }
-    setLoading(true); setError('');
-    try { setStages(await getProductionBoard(atelierId)); }
-    catch (reason) { setError(reason instanceof Error ? reason.message : 'Não foi possível carregar a produção.'); }
-    finally { setLoading(false); }
-  }, [atelierId, membershipValid]);
-  useEffect(() => { void reload(); }, [reload]);
-  return { atelierId, stages, loading, error, reload };
+export function useProductionBoard(){
+ const {atelierId,membershipValid}=useTenant(),{firebaseUser}=useAuth();
+ const privateMode=dogstarWorkflowEnabled(atelierId??'');
+ const load=useCallback(async(cursor?:string)=>{
+  if(privateMode){
+   const page=await getProductionBoardPage(atelierId??'',cursor);
+   return {rows:page.rows.map(row=>({id:row.id,orders:[row.order],stages:row.stages})),nextCursor:page.nextCursor};
+  }
+  if(cursor)throw Error('Paginação indisponível.');
+  const [orders,stages]=await Promise.all([listAtelierOrders(atelierId??''),getProductionBoard(atelierId??'')]);
+  return {rows:[{id:'legacy',orders,stages}],nextCursor:null};
+ },[atelierId,privateMode]);
+ const page=useScopedPagedList(JSON.stringify([firebaseUser?.uid,atelierId,privateMode]),Boolean(atelierId&&membershipValid),load);
+ return {...page,atelierId,orders:page.rows.flatMap(row=>row.orders),stages:page.rows.flatMap(row=>row.stages)};
 }

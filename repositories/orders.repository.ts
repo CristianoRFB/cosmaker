@@ -6,7 +6,7 @@ import type { Order, OrderFile, OrderHistoryEntry, OrderLineItem, OrderRecord } 
 import type { Measurement } from '@/types/measurement';
 import {dogstarPrivateProductionEnabled} from '@/services/firebase/dogstar-private-production';
 import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
-import type { ProductionStageAction } from '@/types/production';
+import type { ProductionStageAction,ProductionBoardStage } from '@/types/production';
 
 function orderFromSnapshot(snapshot: { id: string; ref: { path: string }; data: () => Record<string, unknown> }, atelierId?: string) {
   const pathParts = snapshot.ref.path.split('/');
@@ -117,7 +117,8 @@ export async function uploadProductionPhoto(input: {
   return (await complete({ atelierId: input.atelierId, orderId: input.orderId, photoId: request.data.photoId })).data;
 }
 
-export async function getProductionBoard(atelierId: string) {
+export async function getProductionBoard(atelierId: string):Promise<ProductionBoardStage[]> {
+  if(dogstarWorkflowEnabled(atelierId)){const page=await withDogstarWorkflow(atelierId,g=>g.listProductionBoard(atelierId));if(page.nextCursor)throw Error('Abra o quadro paginado para consultar todos os pedidos.');return page.rows.flatMap(x=>x.stages);}
   const { functions } = requireFirebase();
   const call = httpsCallable<{ atelierId: string }, { stages: Array<{
     id: string; atelierId: string; orderId: string; name: string; order: number; status: string;
@@ -137,4 +138,9 @@ export async function listClientOrderPage(email:string,atelierId:string,afterId?
  if(atelierId&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listOrders(atelierId,'client',afterId));
  if(atelierId||afterId)throw Error('Consulta privada indisponível.');
  return {rows:await listClientOrders(email),nextCursor:null};
+}
+
+export async function getProductionBoardPage(atelierId:string,afterId?:string){
+ if(!dogstarWorkflowEnabled(atelierId))throw Error('Quadro privado indisponível.');
+ return withDogstarWorkflow(atelierId,g=>g.listProductionBoard(atelierId,afterId));
 }
