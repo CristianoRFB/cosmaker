@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S010_RUNTIME_RETEST_PENDING_RELEASE_BLOCKED",
+  "phase": "S011_BEFORE_WRITE",
   "source_local_sha": "7190595",
   "source_remote_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
-  "verified_source_tree": "501a5b21f3e43c0868836d753a467c0cccd99c57",
+  "verified_source_tree": "4d4daa4ca84333370aa318af1f67b0449d80802f",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S010-transactional-intake-guard",
+  "slice": "S011-commercial-intake",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -54,22 +54,21 @@
     "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
     "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
-    "intakeGuard": "PASS prior source 774208: 38/38; corrected candidate retest pending",
-    "intakeConcurrency": "NOT_RUN current; initial harness ERR_RUNTIME_FAILURE before cases"
+    "intakeGuard": "PASS 39/39 unit 47978411280",
+    "intakeConcurrency": "PASS 21/21 runtime 47978411280; two 20-way same-key races and two 10-way distinct races"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
     "Real Firebase IAM/OAuth and App Check registration/homologation not verified; production ingress address provenance not configured",
-    "Corrected S010 real concurrency runtime not yet verified; startup failure fixed, new CI pending",
     "Full product domain validator/staging, payload hash compatibility and frontend gateway port pending; no concurrent Functions/Worker writes",
     "Private attachment transport, retention/orphan cleanup, global quota, product RBAC, triple verification, visual QA/onboarding pending",
     "Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan",
     "Official entry absent; shared Worker reserved; no release"
   ],
-  "next_action": "Inspect corrected CI 47978411280 (source d0b38a03e5393f32ef24669e61457c9cd8209a10). If failure, diagnose exact log within AntiLoop; if pass, reconcile R006 and proceed S011/R007 business validator/staging. No production activation.",
-  "updated_at": "2026-12-08T03:22:20Z",
+  "next_action": "Extract shared transport-neutral validator from Functions; preserve exact normalized JSON field order and error semantics. Worker stage persists quote and reference metadata atomically with guard; test exact payload hash and legacy replay, Jeans, tenant closure and commit uncertainty. Keep route disabled.",
+  "updated_at": "2026-12-08T03:28:31.8931994Z",
   "ci_run": 47978411280,
-  "ci_conclusion": "pending",
+  "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -85,7 +84,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "46d54d45ed9704523b1e7912b650de9d1a1b12ed",
+  "last_verified_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "last_failure": {
     "run": 47978088941,
     "job": 147180398857,
@@ -95,12 +94,12 @@
     "runtime": "15 prior PASS; 6 new tests blocked in setup and cleanup failure"
   },
   "last_commit_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
-  "verified_slice_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+  "verified_slice_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "acceptance": {
     "criteria": 419,
     "counts": {
-      "PASS": 50,
-      "NOT_RUN": 369
+      "PASS": 58,
+      "NOT_RUN": 361
     },
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
@@ -108,12 +107,12 @@
   "matrix_validation": "Prior validator CI 47972795390 PASS; updated matrix retest pending",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
   "ci_jobs": {
-    "dogstar-spark-hosting": "in_progress",
-    "usability": "queued",
-    "verify": "queued",
-    "integration": "queued",
-    "dogstar-browser": "in_progress",
-    "dogstar-spark-feasibility": "queued"
+    "verify": "success",
+    "integration": "success",
+    "usability": "success",
+    "dogstar-browser": "success",
+    "dogstar-spark-hosting": "success",
+    "dogstar-spark-feasibility": "success"
   },
   "regression_history": [
     {

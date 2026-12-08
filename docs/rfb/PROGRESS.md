@@ -1,3 +1,7 @@
+## S011 BEFORE_WRITE — S010 verified
+
+S010 d0b38a03e5393f32ef24669e61457c9cd8209a10; CI 47978411280 all six jobs success, 39/39 unit, 21/21 runtime. Same-key and distinct concurrent cases passed Node and pinned workerd with real isolated Firestore. R006-C13 real provider pending. Matrix {"PASS":58,"NOT_RUN":361}. S011 scope: extract existing validator to shared transport-neutral TS, preserve normalized JSON ordering, Functions errors and non-Dogstar behavior; Worker stage quote/reference metadata only, real attachment transport remains pending. Compare copy vs extraction vs separate new schema: shared extraction chosen to avoid drift. Existing timestamps use DB serverTimestamp; Worker trusted clock candidate until server transforms proven. AV-03/04/05/06/14/17/19. No production route, credentials, billing or changes to visual. Prior exact-SHA structural receipts reused; fresh full read not claimed. READ_RECEIPTS_COMPLETE.
+
 # S010 — 2026-12-08
 
 Source d0b38a03e5393f32ef24669e61457c9cd8209a10, PR #38. CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {"dogstar-spark-hosting":"in_progress","usability":"queued","verify":"queued","integration":"queued","dogstar-browser":"in_progress","dogstar-spark-feasibility":"queued"}; unit pending, runtime pending.
