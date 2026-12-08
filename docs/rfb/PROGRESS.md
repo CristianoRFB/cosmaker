@@ -1,3 +1,7 @@
+## S015 CI failure — isolated test entrypoint corrected
+
+CI 47988559892 Spark 46/46 unit, runtime startup ReferenceError bearer is not defined, 15/54 runtime due 39 hook failures; exact failure in job 147214908810. Recovery cases accidentally appended to workerd module. Restored default-only workerd module, moved all six cases to Node runner, ensured test-only commit loss option and actual 101-item overflow proof. No assertions removed. Retest latest combined candidate; no blind rerun.
+
 ## S015 production candidate COMMITTED
 
 Source ab1354aae2f11d490d776f4346b7f4ba53989eab; default-off production routes, authorized manual deposit record (not charge), stage order/status, monotonic concurrent progress, ready photo gate, client response and scoped tracking, audit. CI [{"id":47988879361,"status":"in_progress","conclusion":null}]; recovery CI [{"id":47988640808,"status":"in_progress","conclusion":null}]. Original finalization/update-progress TODO and no cancellation callable: no invented state mutation, shipping completion maps shipped. Final balance confirmation and upload bytes still pending. Tests use synthetic ready-photo metadata and explicitly reconciled balance fixture. No production.

@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S015_PRODUCTION_COMMITTED_UNVERIFIED",
+  "phase": "S015_TEST_ENTRYPOINT_CORRECTED_UNVERIFIED",
   "source_local_sha": "7190595",
   "source_remote_sha": "ab1354aae2f11d490d776f4346b7f4ba53989eab",
   "verified_source_tree": "d964a73a7cddb91cf252472f030e0ba5878c7c49",
@@ -91,7 +91,7 @@
     "Frontend remains original Functions/Storage/direct Rules; new admin/quote/approval operations default off; typed client and browser cutover not completed",
     "Private attachment bytes, completion/discard, retention, global quota and production lifecycle pending; independent QA, onboarding and release gates not met"
   ],
-  "next_action": "Inspect recovery and production actual CI; repair real failures; validate deposit bookkeeping, stage progression and tracking, race guards, client approval and lost commit. No deploy. Cancellation/final delivery absent in original Functions; preserve no arbitrary transitions.",
+  "next_action": "Check new CI after entrypoint correction; actual recovery/production assertions now in Node harness.",
   "updated_at": "2026-12-08T04:34:57.6549666Z",
   "ci_run": 47988879361,
   "ci_conclusion": "pending",
@@ -112,12 +112,14 @@
   },
   "last_verified_sha": "788132c93856274779160e6c9b0306143692dcff",
   "last_failure": {
-    "run": 47980678297,
-    "job": 147188960094,
-    "unit": "42/42 PASS",
-    "runtime": "20/21 PASS",
-    "case": "node 20 concurrent identical keys all 409",
-    "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
+    "run": 47988559892,
+    "job": 147214908810,
+    "case": "workerd hook startup ReferenceError: bearer is not defined",
+    "unit": "46/46",
+    "runtime": "15/54; 39 hooks failed",
+    "cause": "New recovery test cases accidentally appended to workerd default entrypoint instead of Node test harness",
+    "fix": "Restore default-only entrypoint, relocate all tests without weakening assertions, add actual 101-item overflow and explicit test-only lost-commit header.",
+    "next_action": "Run focused real emulator and workerd CI and inspect logs."
   },
   "last_commit_sha": "ab1354aae2f11d490d776f4346b7f4ba53989eab",
   "verified_slice_sha": "788132c93856274779160e6c9b0306143692dcff",
@@ -280,6 +282,16 @@
       },
       "unit": "46/46",
       "runtime": "53/53"
+    },
+    {
+      "run": 47988559892,
+      "job": 147214908810,
+      "case": "workerd hook startup ReferenceError: bearer is not defined",
+      "unit": "46/46",
+      "runtime": "15/54; 39 hooks failed",
+      "cause": "New recovery test cases accidentally appended to workerd default entrypoint instead of Node test harness",
+      "fix": "Restore default-only entrypoint, relocate all tests without weakening assertions, add actual 101-item overflow and explicit test-only lost-commit header.",
+      "next_action": "Run focused real emulator and workerd CI and inspect logs."
     }
   ]
 }
