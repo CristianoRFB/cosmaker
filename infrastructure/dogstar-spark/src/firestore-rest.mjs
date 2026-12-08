@@ -133,7 +133,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
               received.add(name);
               if(row.missing){seen.set(path,null);continue;}
               if(typeof row.found.updateTime!=='string'||!Number.isFinite(Date.parse(row.found.updateTime)))fail('INVALID_RESPONSE');
-              seen.set(path,{version:row.found.updateTime,data:decodeFields(row.found.fields??{})});
+              seen.set(path,{version:row.found.updateTime,data:decodeFields(row.found.fields??{}),rawFields:row.found.fields??{}});
             }
           }finally{pending--;}
         }
@@ -141,7 +141,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
       }
       async function read(path){return (await readMany([path]))[0];}
       // Server-owned domain queries only. No generic HTTP query route.
-      async function queryCollection(path,{filters=[],orderBy,limit=100,truncate=false}={}){
+      async function queryCollection(path,{filters=[],orderBy,limit=100,truncate=false,afterId}={}){
         if(closed||writePhase)fail('READ_AFTER_WRITE',400);
         const parts=typeof path==='string'?path.split('/'):[];
         const collection=parts.pop(),parent=parts.join('/');
@@ -151,8 +151,16 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
           if(!['email','clientId','active','stageId','visibleToClient','uploadStatus','userId','orderId'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
           return {fieldFilter:{field:{fieldPath},op:'EQUAL',value:encodeValue(value)}};
         });
-        if(orderBy!==undefined&&orderBy!=='updatedAt')fail('INVALID_QUERY',400);
-        const structuredQuery={from:[{collectionId:collection}],limit:limit+(truncate?0:1),...(clauses.length?{where:clauses.length===1?clauses[0]:{compositeFilter:{op:'AND',filters:clauses}}}:{}),...(orderBy?{orderBy:[{field:{fieldPath:orderBy},direction:'DESCENDING'}]}:{})};
+        if(orderBy!==undefined&&!['updatedAt','createdAt'].includes(orderBy))fail('INVALID_QUERY',400);
+        if(afterId!==undefined&&(!orderBy||typeof afterId!=='string'||!field(afterId)))fail('INVALID_QUERY',400);
+        let cursor;
+        if(afterId!==undefined){
+          const key=path+'/'+afterId,anchor=seen.get(key);
+          const stamp=anchor?.rawFields?.[orderBy]?.timestampValue;
+          if(!anchor||typeof stamp!=='string'||!Number.isFinite(Date.parse(stamp))||filters.some(f=>anchor.data[f.fieldPath]!==f.value))fail('INVALID_QUERY',400);
+          cursor={values:[{timestampValue:stamp},{referenceValue:documentName(key,root)}],before:false};
+        }
+        const structuredQuery={from:[{collectionId:collection}],limit:limit+(truncate?0:1),...(clauses.length?{where:clauses.length===1?clauses[0]:{compositeFilter:{op:'AND',filters:clauses}}}:{}),...(orderBy?{orderBy:[{field:{fieldPath:orderBy},direction:'DESCENDING'},{field:{fieldPath:'__name__'},direction:'DESCENDING'}]}:{}),...(cursor?{startAt:cursor}:{})};
         pending++;
         try{
           const rows=await rpc('/'+parent+':runQuery',{structuredQuery,transaction:token});
@@ -165,7 +173,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
             const id=d.name.slice(prefix.length),key=path+'/'+id;
             if(documentName(key,root)!==d.name||id.includes('/')||ids.has(id))fail('INVALID_RESPONSE');
             ids.add(id);const data=decodeFields(d.fields??{});
-            seen.set(key,{version:d.updateTime,data});out.push({id,data:structuredClone(data)});
+            seen.set(key,{version:d.updateTime,data,rawFields:d.fields??{}});out.push({id,data:structuredClone(data)});
           }
           if(out.length>limit)fail('QUERY_LIMIT',503);
           return out;

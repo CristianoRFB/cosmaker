@@ -11,8 +11,9 @@ const noteProjection=(row,id)=>{if(typeof row.type!=='string'||typeof row.title!
 export async function dogstarMessaging({firestore,identity,data,op,clock}){
  const client=op.startsWith('getClient')||op.startsWith('sendClient')||op.startsWith('readClient');
  const send=op.startsWith('send'),mark=op.startsWith('read'),notes=op.endsWith('Notifications')||mark;
- exact(data,['atelierId','orderId',...(send?['messageId','text']:mark?['notificationId']:[])]);
+ exact(data,['atelierId','orderId',...(send?['messageId','text']:mark?['notificationId']:['afterId'])]);
  if(!id(data.orderId)||(send&&(!uuid(data.messageId)||typeof data.text!=='string'||!text(data.text.trim())))||(mark&&!id(data.notificationId)))invalid();
+ if(data.afterId!==undefined&&!id(data.afterId))invalid();
  const role=client?'client':'management';
  return (await firestore().transaction({authorize:tx=>client?authorizeDogstarClient(tx,identity,data.atelierId):authorizeDogstarManager(tx,identity,data.atelierId,send?'orders:manage':'orders:read'),execute:async(tx,g)=>{
   const order=await tx.read(g.root+'/orders/'+data.orderId);
@@ -29,15 +30,25 @@ export async function dogstarMessaging({firestore,identity,data,op,clock}){
     if(n.read!==true)tx.update(path+'/'+data.notificationId,{read:true});
     return {id:data.notificationId,read:true};
    }
-   const rows=await tx.queryCollection(path,{filters:[{fieldPath:'userId',value:identity.uid},{fieldPath:'orderId',value:data.orderId}],limit:100});
-   return {notifications:rows.map(r=>noteProjection(r.data,r.id)).sort((a,b)=>Number(b.createdAt)-Number(a.createdAt)||a.id.localeCompare(b.id))};
+   if(data.afterId!==undefined){
+    const anchor=await tx.read(path+'/'+data.afterId);
+    if(!anchor||anchor.userId!==identity.uid||anchor.orderId!==data.orderId||!date(anchor.createdAt))deny();
+   }
+   const rows=await tx.queryCollection(path,{filters:[{fieldPath:'userId',value:identity.uid},{fieldPath:'orderId',value:data.orderId}],orderBy:'createdAt',limit:51,truncate:true,afterId:data.afterId});
+   const page=rows.slice(0,50);
+   return {notifications:page.map(r=>noteProjection(r.data,r.id)),nextCursor:rows.length>50?page.at(-1).id:null};
   }
   const path=g.root+'/conversations/'+data.orderId,conversation=await tx.read(path);
   if(conversation&&(conversation.schema!==1||conversation.orderId!==data.orderId||conversation.clientUserId!==order.clientUserId||conversation.atelierId!==g.target))closed();
   if(!send){
-   if(!conversation)return {orderId:data.orderId,messages:[],hasMore:false};
-   const rows=await tx.queryCollection(path+'/messages',{orderBy:'updatedAt',limit:51,truncate:true});
-   return {orderId:data.orderId,messages:rows.slice(0,50).map(r=>projection(r.data,r.id)).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id)),hasMore:rows.length>50};
+   if(!conversation){if(data.afterId!==undefined)deny();return {orderId:data.orderId,messages:[],hasMore:false,nextCursor:null};}
+   if(data.afterId!==undefined){
+    const anchor=await tx.read(path+'/messages/'+data.afterId);
+    if(!anchor||!date(anchor.updatedAt))deny();
+   }
+   const rows=await tx.queryCollection(path+'/messages',{orderBy:'updatedAt',limit:51,truncate:true,afterId:data.afterId});
+   const page=rows.slice(0,50);
+   return {orderId:data.orderId,messages:page.map(r=>projection(r.data,r.id)).reverse(),hasMore:rows.length>50,nextCursor:rows.length>50?page.at(-1).id:null};
   }
   const messageId=data.messageId.toLowerCase(),body=data.text.trim(),mp=path+'/messages/'+messageId;
   const prior=await tx.read(mp);
@@ -56,7 +67,19 @@ export async function dogstarMessaging({firestore,identity,data,op,clock}){
   const now=new Date(clock());if(!date(now))closed();
   const day=now.toISOString().slice(0,10);
   const rate=g.root+'/conversationLimits/'+digest(identity.uid),np=g.root+'/notifications/'+digest(data.orderId,messageId);
-  const [counter,notification]=await tx.readMany([rate,np]);if(notification)closed();
+  const globalPath='dogstarMessagingBudgets/global',tenantPath=g.root+'/conversationLimits/tenant';
+  const [counter,notification,globalBudget,tenantBudget]=await tx.readMany([rate,np,globalPath,tenantPath]);if(notification)closed();
+  // Conservative lab ceilings; not proof of available shared Spark quota. Each new message
+  // reserves one message + one notification atomically. Replays return before reservation.
+  const month=day.slice(0,7);
+  const reserve=(row,dailyLimit,monthlyLimit)=>{
+   if(row&&(!/^\d{4}-\d{2}-\d{2}$/.test(row.day)||row.month!==row.day.slice(0,7)||row.day>day||
+     !Number.isSafeInteger(row.daily)||row.daily<0||!Number.isSafeInteger(row.monthly)||row.monthly<row.daily))closed();
+   const daily=row?.day===day?row.daily:0,monthly=row?.month===month?row.monthly:0;
+   if(daily>=dailyLimit||monthly>=monthlyLimit)fail('RATE_LIMITED',429);
+   return {day,month,daily:daily+1,monthly:monthly+1};
+  };
+  const nextGlobal=reserve(globalBudget,100,1000),nextTenant=reserve(tenantBudget,60,600);
   if(counter&&(!Number.isInteger(counter.count)||counter.count<0||typeof counter.day!=='string'||counter.day>day))closed();
   const count=counter?.day===day?counter.count:0;if(count>=30)fail('RATE_LIMITED',429);
   const total=conversation?.messageCount??0;
@@ -66,6 +89,8 @@ export async function dogstarMessaging({firestore,identity,data,op,clock}){
   else tx.create(path,{schema:1,atelierId:g.target,orderId:data.orderId,clientUserId:order.clientUserId,messageCount:1,createdAt:now,updatedAt:now});
   tx.create(mp,row);
   if(counter)tx.update(rate,{day,count:count+1});else tx.create(rate,{day,count:1});
+  if(globalBudget)tx.update(globalPath,nextGlobal);else tx.create(globalPath,nextGlobal);
+  if(tenantBudget)tx.update(tenantPath,nextTenant);else tx.create(tenantPath,nextTenant);
   tx.create(np,{userId:recipient,orderId:data.orderId,type:'order_message',title:'Nova mensagem no pedido',message:'Há uma nova mensagem na conversa do pedido.',read:false,createdAt:now});
   return projection(row,messageId);
  }})).result;

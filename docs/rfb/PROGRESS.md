@@ -276,3 +276,6 @@ S017-B final CI 48000793379: 6/6 success; Spark 48/48 unit and 76/76 emulator ru
 
 
 S017-C final 6/6 success CI 48001140616; 116/116 root unit, 3/3 tracking parser, 2/2 direct emulator Rules and 2/2 Dogstar browser tests. D panel commit 6a38ebccf4b3d3284f4c2c31ca1b2685cc8e3e03 CI 48001722515 in progress. Static review narrows role union and prevents mounting opt-in panel at all when disabled; no default render or auth side-effect. Latest follow-up CI pending.
+
+
+S017-E: baseline 63cfb4417c917e46e8f7fb42c8e768650d5f8b28 CI 48001866805 6/6. Keyset paging uses previously read scoped document, exact raw timestamp and __name__ tiebreaker. Notification composite index candidate, not deployed. Daily/monthly global and tenant message reservations atomic with message+notification; replay before reservation; conservative lab limits only, not proof of real shared quota. Existing retention and legacy audit unresolved. Added actual Node/workerd pagination, forged cursor and cap/replay tests. UI manual older page buttons, no localStorage. Original acceptance criteria untouched; no production changes. Method preflight partial, historical receipts unchanged.

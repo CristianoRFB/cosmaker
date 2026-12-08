@@ -99,8 +99,8 @@ export function parseDogstarTracking(value:unknown,atelierId:string,orderId:stri
  return d;
 }
 const messageSchema=z.object({id:trackingId,senderRole:z.enum(['client','management']),text:z.string().min(1).max(2000),createdAt:trackingDate});
-const conversationSchema=z.object({orderId:trackingId,messages:z.array(messageSchema).max(50),hasMore:z.boolean()});
-const notificationsSchema=z.object({notifications:z.array(z.object({id:trackingId,type:z.string(),title:z.string(),message:z.string(),read:z.boolean(),createdAt:trackingDate})).max(100)});
+const conversationSchema=z.object({orderId:trackingId,messages:z.array(messageSchema).max(50),hasMore:z.boolean(),nextCursor:trackingId.nullable()});
+const notificationsSchema=z.object({notifications:z.array(z.object({id:trackingId,type:z.string(),title:z.string(),message:z.string(),read:z.boolean(),createdAt:trackingDate})).max(50),nextCursor:trackingId.nullable()});
 const readSchema=z.object({id:trackingId,read:z.literal(true)});
 function parseCandidate<S extends z.ZodTypeAny>(schema:S,value:unknown):z.infer<S>{const r=schema.safeParse(value);if(!r.success)throw invalid();return r.data;}
 
@@ -117,14 +117,14 @@ export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
   const tracking=httpsCallableFromURL<OrderScope,unknown>(functions,base+'getClientOrderTracking');
   const messaging=(role:'Client'|'Management')=>{
-   const getChat=httpsCallableFromURL<OrderScope,unknown>(functions,base+'get'+role+'OrderConversation');
+   const getChat=httpsCallableFromURL<OrderScope&{afterId?:string},unknown>(functions,base+'get'+role+'OrderConversation');
    const send=httpsCallableFromURL<OrderScope&{messageId:string;text:string},unknown>(functions,base+'send'+role+'OrderMessage');
-   const notes=httpsCallableFromURL<OrderScope,unknown>(functions,base+'get'+role+'OrderNotifications');
+   const notes=httpsCallableFromURL<OrderScope&{afterId?:string},unknown>(functions,base+'get'+role+'OrderNotifications');
    const mark=httpsCallableFromURL<OrderScope&{notificationId:string},unknown>(functions,base+'read'+role+'OrderNotification');
    return Object.freeze({
-    async conversation(atelierId:string,orderId:string){const r=parseCandidate(conversationSchema,(await getChat(orderScope(atelierId,orderId))).data);if(r.orderId!==orderId||new Set(r.messages.map(x=>x.id)).size!==r.messages.length)throw invalid();return r;},
+    async conversation(atelierId:string,orderId:string,afterId?:string){const r=parseCandidate(conversationSchema,(await getChat({...orderScope(atelierId,orderId),...(afterId?{afterId:trackingId.parse(afterId)}:{})})).data);if(r.orderId!==orderId||new Set(r.messages.map(x=>x.id)).size!==r.messages.length||r.hasMore!==Boolean(r.nextCursor)||(r.nextCursor!==null&&(r.messages.length!==50||r.messages[0]?.id!==r.nextCursor||r.nextCursor===afterId)))throw invalid();return r;},
     async send(atelierId:string,orderId:string,messageId:string,text:string){if(!uuid.test(messageId)||!text.trim()||text.trim().length>2000)throw invalid();const r=parseCandidate(messageSchema,(await send({...orderScope(atelierId,orderId),messageId,text})).data);if(r.id!==messageId.toLowerCase()||r.text!==text.trim()||r.senderRole!==role.toLowerCase())throw invalid();return r;},
-    async notifications(atelierId:string,orderId:string){return parseCandidate(notificationsSchema,(await notes(orderScope(atelierId,orderId))).data);},
+    async notifications(atelierId:string,orderId:string,afterId?:string){const r=parseCandidate(notificationsSchema,(await notes({...orderScope(atelierId,orderId),...(afterId?{afterId:trackingId.parse(afterId)}:{})})).data);if(new Set(r.notifications.map(x=>x.id)).size!==r.notifications.length||(r.nextCursor!==null&&(r.notifications.length!==50||r.notifications.at(-1)?.id!==r.nextCursor||r.nextCursor===afterId)))throw invalid();return r;},
     async markRead(atelierId:string,orderId:string,notificationId:string){const r=parseCandidate(readSchema,(await mark({...orderScope(atelierId,orderId),notificationId:trackingId.parse(notificationId)})).data);if(r.id!==notificationId)throw invalid();return r;},
    });
   };

@@ -842,3 +842,41 @@ for(const mode of ['node','workerd']){
   assert.notEqual((await gatewaySend(mode,'getClientOrderConversation',scope,clientAuth)).status,200);
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': scoped keyset pages across identical timestamps; global and tenant quota deny before message writes',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),orderId=key(),scope={atelierId:tenant,orderId};
+  await put(f.root,{ownerId:'synthetic-owner'});
+  await put(f.root+'/clients/synthetic-client',{userId:'synthetic-client',email:'test@example.invalid'});
+  await put(f.root+'/orders/'+orderId,{quoteId:orderId,clientId:'synthetic-client',clientUserId:'synthetic-client',email:'test@example.invalid',status:'confirmed'});
+  const cp=f.root+'/conversations/'+orderId,stamp=new Date(now);
+  await put(cp,{schema:1,atelierId:tenant,orderId,clientUserId:'synthetic-client',messageCount:52,createdAt:stamp,updatedAt:stamp});
+  const ids=Array.from({length:52},()=>key()).sort();
+  await labDb().transaction({authorize:internal,writeLimit:100,execute:async tx=>{const paths=ids.map(id=>cp+'/messages/'+id);await tx.readMany(paths);paths.forEach((p,i)=>tx.create(p,{senderId:'synthetic-client',senderRole:'client',text:'Synthetic '+i,createdAt:stamp,updatedAt:stamp}));}});
+  const a=await gatewaySend(mode,'getClientOrderConversation',scope,clientAuth);assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.body.result.messages.length,50);
+  const b=await gatewaySend(mode,'getClientOrderConversation',{...scope,afterId:a.body.result.nextCursor},clientAuth);assert.equal(b.status,200,JSON.stringify(b));assert.equal(b.body.result.messages.length,2);assert.equal(b.body.result.nextCursor,null);
+  assert.deepEqual([...b.body.result.messages,...a.body.result.messages].map(x=>x.id),ids);
+  assert.equal((await gatewaySend(mode,'getClientOrderConversation',{...scope,afterId:key()},clientAuth)).status,403);
+  const day=stamp.toISOString().slice(0,10),month=day.slice(0,7),budget={day,month,daily:100,monthly:100};
+  await put('dogstarMessagingBudgets/global',budget);
+  const send={...scope,messageId:key(),text:'Quota denial'};
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).status,429);
+  assert.equal(await read(cp+'/messages/'+send.messageId),null);
+  await put('dogstarMessagingBudgets/global',{day,month,daily:0,monthly:0});
+  await put(f.root+'/conversationLimits/tenant',{day,month,daily:60,monthly:60});
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).status,429);
+  assert.equal(await read(cp+'/messages/'+send.messageId),null);
+  await put(f.root+'/conversationLimits/tenant',{day,month,daily:0,monthly:0});
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).status,200);
+  assert.equal((await read('dogstarMessagingBudgets/global')).daily,1);
+  assert.equal((await read(f.root+'/conversationLimits/tenant')).daily,1);
+  const notifications=Array.from({length:52},()=>key()).sort().reverse();
+  const np=f.root+'/notifications/';
+  await labDb().transaction({authorize:internal,writeLimit:100,execute:async tx=>{const paths=notifications.map(id=>np+id);await tx.readMany(paths);paths.forEach(p=>tx.create(p,{userId:'synthetic-client',orderId,type:'order_message',title:'Synthetic',message:'Synthetic',read:false,createdAt:stamp}));}});
+  const n=await gatewaySend(mode,'getClientOrderNotifications',scope,clientAuth);assert.equal(n.status,200,JSON.stringify(n));assert.equal(n.body.result.notifications.length,50);
+  const more=await gatewaySend(mode,'getClientOrderNotifications',{...scope,afterId:n.body.result.nextCursor},clientAuth);assert.equal(more.status,200,JSON.stringify(more));assert.deepEqual([...n.body.result.notifications,...more.body.result.notifications].map(x=>x.id),notifications);
+  const foreign=key();await put(np+foreign,{userId:'synthetic-outsider',orderId,type:'order_message',title:'Synthetic',message:'Synthetic',read:false,createdAt:stamp});
+  assert.equal((await gatewaySend(mode,'getClientOrderNotifications',{...scope,afterId:foreign},clientAuth)).status,403);
+ });
+}

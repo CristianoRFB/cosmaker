@@ -69,6 +69,23 @@ function PrivatePanel({atelierId,orderId,uid,clientView,canSend}:{atelierId:stri
   }catch{if(current()){setSnapshot(null);setError('Envio não confirmado. Tente novamente com a mesma mensagem.');}}
   finally{locked.current=false;if(current())setBusy(false);}
  }
+ async function older(kind:'chat'|'notifications'){
+  if(locked.current||!current()||!snapshot)return;
+  const cursor=kind==='chat'?snapshot.chat.nextCursor:snapshot.notifications.nextCursor;
+  if(!cursor)return;
+  const n=revision.current;
+  locked.current=true;setBusy(true);setError('');
+  try{
+   if(kind==='chat'){
+    const page=await api.conversation(atelierId,orderId,cursor);
+    if(current()&&n===revision.current)setSnapshot(prev=>prev?{...prev,chat:{...page,messages:[...page.messages.filter(m=>!prev.chat.messages.some(old=>old.id===m.id)),...prev.chat.messages]}}:null);
+   }else{
+    const page=await api.notifications(atelierId,orderId,cursor);
+    if(current()&&n===revision.current)setSnapshot(prev=>prev?{...prev,notifications:{...page,notifications:[...prev.notifications.notifications,...page.notifications.filter(note=>!prev.notifications.notifications.some(old=>old.id===note.id))]}}:null);
+   }
+  }catch{if(current()){setSnapshot(null);setError(errorText);}}
+  finally{locked.current=false;if(current())setBusy(false);}
+ }
  async function markRead(notificationId:string){
   if(locked.current||!current())return;
   locked.current=true;setBusy(true);setError('');
@@ -82,11 +99,12 @@ function PrivatePanel({atelierId,orderId,uid,clientView,canSend}:{atelierId:stri
   {error?<p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>:null}
   {snapshot?.tracking?<section aria-label="Andamento do pedido" className="rounded-xl bg-violet-50 p-3"><p className="text-sm font-semibold text-slate-900">{orderStatusLabel[snapshot.tracking.order.status]} · {snapshot.tracking.order.progress}%</p><progress className="mt-2 w-full" max={100} value={snapshot.tracking.order.progress} aria-label="Progresso confirmado"/>{snapshot.tracking.stages.length?<ul className="mt-2 grid gap-1 text-sm text-slate-700">{snapshot.tracking.stages.map(stage=><li key={stage.id}>{stage.name} · {stage.progress}%</li>)}</ul>:null}</section>:null}
   {snapshot?<><section aria-label="Mensagens" className="grid gap-2">
-    {snapshot.chat.hasMore?<p className="text-xs text-slate-600">Exibindo as 50 mensagens mais recentes. O histórico anterior ainda não está disponível nesta interface.</p>:null}
+    {snapshot.chat.nextCursor?<button type="button" className={btn+' justify-self-start'} disabled={busy||loading} onClick={()=>void older('chat')}>Carregar mensagens anteriores</button>:null}
     {snapshot.chat.messages.length?<ul className="grid gap-2">{snapshot.chat.messages.map(message=><li key={message.id} className="rounded-xl border border-slate-200 p-3"><p className="text-xs font-medium text-slate-600">{message.senderRole==='client'?'Cliente':'Equipe'} · {when(message.createdAt)}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm text-slate-900">{message.text}</p></li>)}</ul>:<p className="text-sm text-slate-600">Nenhuma mensagem registrada neste pedido.</p>}
    </section>
    <section aria-label="Notificações" className="grid gap-2"><h3 className="font-semibold text-slate-900">Notificações do pedido</h3>
     {snapshot.notifications.notifications.length?<ul className="grid gap-2">{snapshot.notifications.notifications.map(note=><li key={note.id} className="grid gap-2 rounded-xl border border-slate-200 p-3"><div><p className="text-sm font-semibold text-slate-900">{note.title}{note.read?' · Lida':''}</p><p className="break-words text-sm text-slate-600">{note.message}</p></div>{!note.read?<button type="button" className={btn+' justify-self-start'} disabled={busy||loading} onClick={()=>void markRead(note.id)}>Marcar como lida</button>:null}</li>)}</ul>:<p className="text-sm text-slate-600">Nenhuma notificação registrada.</p>}
+    {snapshot.notifications.nextCursor?<button type="button" className={btn+' justify-self-start'} disabled={busy||loading} onClick={()=>void older('notifications')}>Carregar mais notificações</button>:null}
    </section></>:null}
   {canSend&&(snapshot||pending)?<form onSubmit={send} className="grid gap-2"><label htmlFor="dogstar-order-message" className="text-sm font-semibold text-slate-900">Mensagem</label><textarea id="dogstar-order-message" value={draft} maxLength={2000} rows={3} readOnly={Boolean(pending)} onChange={event=>setDraft(event.target.value)} className="w-full rounded-xl border border-slate-300 p-3 text-sm" disabled={busy}/>{pending?<p className="text-xs text-slate-600">Confirmação pendente. A nova tentativa usa a mesma identificação e não cria outra mensagem.</p>:null}<button type="submit" className={btn+' justify-self-start'} disabled={busy||loading||(!pending&&!draft.trim())}>{pending?'Repetir envio':'Enviar mensagem'}</button></form>:null}
  </CardContent></Card>;
