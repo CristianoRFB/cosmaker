@@ -1,3 +1,7 @@
+## S012 gateway COMMITTED
+
+Source 657ea897bd4d72218b7f4d2a4b9d9ac9126b046a; shared resolver, callable envelope and explicit three-operation gateway; same-origin restriction, server-only enabled/intake flags, scoped management detail requiring Firebase identity/App Check and fresh transactional membership. CI [{"id":47983615958,"status":"in_progress","conclusion":null}]. Existing frontend not switched. Next runtime proof. Official callable contract: https://firebase.google.com/docs/functions/callable-reference ; IAM/Rules: https://firebase.google.com/docs/firestore/security/rules-conditions .
+
 ## S012 BEFORE_WRITE
 
 S011 f8b401e2afd102996cf294f854be2fcdddbf8acb CI 47981141862 6/6, 43/43 unit and 29/29 runtime. {"PASS":71,"NOT_RUN":348}. S012 choose explicit named callable dispatcher over generic REST proxy or direct client admin access; preserve envelope/status, exact public field whitelist, management identity+scope in transaction, server-derived tenant. No production binding or UI cutover. Prior read receipts revalidated structurally, no claim of fresh complete reading. AV-03/04/05/06/14/17/19.
