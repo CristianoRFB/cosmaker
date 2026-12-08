@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "R005_EMULATOR_VERIFIED_RELEASE_BLOCKED",
+  "phase": "BEFORE_WRITE_S008",
   "source_local_sha": "7190595",
   "source_remote_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
   "verified_source_tree": "c288fdb5ecf3c9d541cc65ac619f6f96de9714c7",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S007-firestore-rest-transaction",
+  "slice": "S008-oauth-iam-worker-firestore",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -54,9 +54,9 @@
     "Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan",
     "Official entry not provisioned; shared Worker remains reserved; release blocked"
   ],
-  "next_action": "Verify remaining CI jobs. Implement server-only OAuth token provider and fixed-project production candidate adapter behind no public route; validate workerd and IAM before App Check/operation port. Production remains closed.",
+  "next_action": "Implement server-only OAuth with fixed Google endpoint, scoped token provider and fixed-project production candidate REST transport; workerd sandbox must exercise emulator and simulated Google endpoints. No public route. Then App Check.",
   "updated_at": "2026-12-07",
-  "ci_run": 47930588517,
+  "ci_run": 47931604758,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -73,7 +73,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "last_verified_sha": "bc4aa9c5e2b4d29c983b37171be2aea33dd11f91",
   "last_failure": {
     "run": 47930124343,
     "sha": "a5d7d7687bd4aa961884cd0ddfb7f89dd337859c",
@@ -94,6 +94,6 @@
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
   },
-  "matrix_validation": "CI_PENDING_AFTER_SYNTAX_CORRECTION",
+  "matrix_validation": "PASS_CI_47931604758",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07"
 }

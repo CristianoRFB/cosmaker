@@ -1,3 +1,7 @@
+## S008 BEFORE_WRITE — 2026-12-07
+
+Baseline bc4aa9c5e2b4d29c983b37171be2aea33dd11f91; CI 47931604758 6/6 including structural matrix validation. R005/R006 criteria re-read from original TXT. Prior immutable same-scope preflight receipt manifest rechecked against canonical method tree, READ_RECEIPTS_COMPLETE; relevant security, integration and continuity norms retrieved again; no assertion of newly reading every document in full. Scope: server-only OAuth/datastore scope; fixed Google origin/project; workerd synthetic/emulator integration; no production IAM provisioning, no routes/deploy/billing. AV-03/04/05/06/07/14/17/19. Rollback by reverting candidate commits. S009 App Check follows.
+
 ## Acceptance validator correction — 2026-12-07
 
 Remote inspection detected invalid generated Python syntax in 125ba71. Replaced the validator with explicit source (no templated string replacement); original evidence, source wording, 419 criteria, seven structural tests and CI step unchanged. Actual new validator CI pending. Source application 74ed0e3 remains six-job PASS; no deployment.
