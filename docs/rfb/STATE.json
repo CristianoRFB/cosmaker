@@ -527,6 +527,9 @@
     "legacyFunctions": "candidate shared staged admin-only closure for quote and order callable mutations and background order/expiry writes, transactional gate; public upload paths and production photos precheck/final recheck. External storage race requires quiesced cutover. Legacy read board gate. Actual Functions emulator test; pending CI. Other tenant behavior default unchanged. Commercial/admin and legacy measurement surfaces still separate review.",
     "functionsCommit": "ad478f9306d191ffe0e7a93e8ffbd7273ce17cc9",
     "functionsRun": 48187445509,
-    "storage": "candidate default disabled source pin, local renderer only with verified explicit tenant ID; no new cross-service document lookups; blocks private reference, order production + generic overlapping, measurement and commercial file paths, preserves branding/portfolio. Real Storage Emulator suite added to integration alongside existing Rules suite. Existing public download tokens need revocation and real provider two-doc limit separately validated; no production deployment."
+    "storage": "candidate default disabled source pin, local renderer only with verified explicit tenant ID; no new cross-service document lookups; blocks private reference, order production + generic overlapping, measurement and commercial file paths, preserves branding/portfolio. Real Storage Emulator suite added to integration alongside existing Rules suite. Existing public download tokens need revocation and real provider two-doc limit separately validated; no production deployment.",
+    "storageCommit": "089ccd09d6c97246884bf1b9692db75538162f1e",
+    "storageRun": 48187740891,
+    "functionsInitialFailure": "CI 48187445509 Functions compilation TS18046 originalName narrowed outside async transaction. Capture validated trimmed name before callback; no changed security or tests."
   }
 }

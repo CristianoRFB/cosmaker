@@ -43,13 +43,14 @@ export const createProductionPhotoUpload = onCall(async (call) => {
     throw new HttpsError('failed-precondition', 'Inicie a etapa antes de anexar fotos de progresso.');
   }
 
+  const originalName = data.originalName.trim();
   const photoRef = orderRef.collection('photos').doc();
   const storagePath = `ateliers/${data.atelierId}/orders/${data.orderId}/production/${photoRef.id}`;
   await adminDb.runTransaction(async transaction => {
     await requireLegacyDogstarOpen(data.atelierId as string, transaction);
     transaction.create(photoRef, {
     atelierId: data.atelierId, orderId: data.orderId, stageId: data.stageId,
-    storagePath, caption, originalName: data.originalName.trim(), contentType: data.contentType,
+    storagePath, caption, originalName, contentType: data.contentType,
     size: null, visibleToClient: data.visibleToClient, uploadStatus: 'pending',
     uploadedBy: call.auth!.uid, createdAt: FieldValue.serverTimestamp(),
   });
