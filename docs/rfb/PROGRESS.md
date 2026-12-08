@@ -259,3 +259,11 @@ Inventário autenticado: projeto ACTIVE, billingEnabled false, Auth config 404, 
 Bloqueios: Cloud Functions exige Blaze e o pedido proíbe plano pago; configuração produtiva/owner/operação/privacidade, build final e QA visual pendentes. Status NOT_DEPLOYED / INCOMPLETE. Não anunciar manutenção 503 ou demo como sistema operacional pronto. Instruções: docs/operations/DOGSTAR_RELEASE.md.
 
 RFB parcial: leituras truncadas e gates executáveis do método não comprovados. Autorrevisão da mesma sessão, sem auditor independente. Próximo passo: resolver infraestrutura autorizada e validar build/runtime/browser antes de provisionar o tenant e publicar.
+
+
+## S017 — SDK privado e comunicação candidata
+
+# S017-B — private order communication and tracking candidate
+Default-off gateway. Eight named messaging operations; linked verified client and order scope, manager orders:read/manage, no caller-chosen sender/recipient, ownerId checked against live membership for customer-to-owner notifications. Transactional idempotent message UUID, notification, quota and thread count. Existing canonical conversations/notifications, no migration or activation. Official Dogstar direct Rules deny conversations/notifications; demo and other tenants unchanged. Tracking typed SDK validates IDs, timestamps, statuses and strips unrelated fields. Browser UI not switched.
+Limits: 30 messages/user/UTC day, 2000/thread, latest 50 with hasMore; older-message pagination not implemented. Notifications scoped to recipient and order, maximum 100 fail closed; pagination and global budgets/retention remain blockers. Legacy ambiguous threads rejected. Owner must be configured and active. No delivery outside app. No R012/R014 acceptance until real CI, rules, browser, provider and quota gates.
+S017-A source d7ed694670e42ccc560807f6f742a8facf0f0569; CI 47999876073 verified lint/typecheck/unit/build/integration/Spark feasibility. B tests run both Node and workerd against isolated Firestore; proposed rule verification needs emulator gate. No production writes/billing.

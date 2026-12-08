@@ -35,6 +35,14 @@ service cloud.firestore {
         && get(memberPath(atelierId, request.auth.uid)).data.active == true;
     }
 
+    // Official Dogstar conversations and notifications are server-mediated only.
+    function dogstarServerOnly(atelierId) {
+      let publicPath = /databases/$(database)/documents/publicAteliers/$(atelierId);
+      let mapping = /databases/$(database)/documents/publicAtelierSlugs/dogstar-cap;
+      return (exists(mapping) && get(mapping).data.atelierId == atelierId)
+        || (exists(publicPath) && get(publicPath).data.get('slug', '') == 'dogstar-cap');
+    }
+
     function verifiedDogstarMember(atelierId) {
       let publicPath = /databases/$(database)/documents/publicAteliers/$(atelierId);
       return request.auth.token.email_verified == true
@@ -324,21 +332,21 @@ service cloud.firestore {
         allow write: if hasAtelierPermission(atelierId, 'events:write');
       }
       match /notifications/{notificationId} {
-        allow read: if signedIn() && resource.data.userId == request.auth.uid;
-        allow update: if signedIn() && resource.data.userId == request.auth.uid
-          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']);
+        allow read: if !dogstarServerOnly(atelierId) && (signedIn() && resource.data.userId == request.auth.uid);
+        allow update: if !dogstarServerOnly(atelierId) && (signedIn() && resource.data.userId == request.auth.uid
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['read']));
         allow create, delete: if false;
       }
       match /conversations/{conversationId} {
-        allow read: if isAtelierMember(atelierId) || (signedIn() && resource.data.clientUserId == request.auth.uid);
-        allow create, update: if isAtelierMember(atelierId) || (signedIn() && request.resource.data.clientUserId == request.auth.uid);
+        allow read: if !dogstarServerOnly(atelierId) && (isAtelierMember(atelierId) || (signedIn() && resource.data.clientUserId == request.auth.uid));
+        allow create, update: if !dogstarServerOnly(atelierId) && (isAtelierMember(atelierId) || (signedIn() && request.resource.data.clientUserId == request.auth.uid));
         allow delete: if false;
         match /messages/{messageId} {
-          allow read: if isAtelierMember(atelierId)
-            || (signedIn() && get(/databases/$(database)/documents/ateliers/$(atelierId)/conversations/$(conversationId)).data.clientUserId == request.auth.uid);
-          allow create: if isAtelierMember(atelierId)
+          allow read: if !dogstarServerOnly(atelierId) && (isAtelierMember(atelierId)
+            || (signedIn() && get(/databases/$(database)/documents/ateliers/$(atelierId)/conversations/$(conversationId)).data.clientUserId == request.auth.uid));
+          allow create: if !dogstarServerOnly(atelierId) && (isAtelierMember(atelierId)
             || (signedIn() && get(/databases/$(database)/documents/ateliers/$(atelierId)/conversations/$(conversationId)).data.clientUserId == request.auth.uid
-              && request.resource.data.senderId == request.auth.uid);
+              && request.resource.data.senderId == request.auth.uid));
           allow update, delete: if false;
         }
       }

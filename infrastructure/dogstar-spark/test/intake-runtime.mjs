@@ -807,3 +807,37 @@ for(const mode of ['node','workerd']){
   assert.equal((await fileJson(mode,mismatch,'discard')).status,200);
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': order conversation and notifications persist, replay is atomic and wrong principals cannot read',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),orderId=key(),scope={atelierId:tenant,orderId};
+  await put(f.root,{ownerId:'synthetic-owner'});
+  await put(f.root+'/clients/synthetic-client',{userId:'synthetic-client',email:'test@example.invalid'});
+  await put(f.root+'/orders/'+orderId,{quoteId:orderId,clientId:'synthetic-client',clientUserId:'synthetic-client',email:'test@example.invalid',status:'confirmed'});
+  const send={...scope,messageId:key(),text:'Synthetic customer message'};
+  const disabled=labGateway(jwk,cert,{messagingEnabled:false,clock:()=>now});
+  assert.equal((await gatewaySend('node','sendClientOrderMessage',send,{...clientAuth,gateway:disabled})).status,404);
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',send,{...clientAuth,app:null})).status,401);
+  assert.equal((await gatewaySend(mode,'sendManagementOrderMessage',send,{token:bearer('synthetic-outsider')})).status,403);
+  assert.equal((await gatewaySend(mode,'sendManagementOrderMessage',send,{token:bearer('synthetic-no-scope')})).status,403);
+  assert.equal((await gatewaySend(mode,'getClientOrderConversation',{...scope,atelierId:other},clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',{...send,recipient:'synthetic-outsider'},clientAuth)).status,400);
+  const first=await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth);
+  assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.text,send.text);assert.equal(first.body.result.senderRole,'client');
+  assert.deepEqual((await gatewaySend(mode,'sendClientOrderMessage',send,clientAuth)).body,first.body);
+  assert.equal((await gatewaySend(mode,'sendClientOrderMessage',{...send,text:'different'},clientAuth)).status,409);
+  const reply=await gatewaySend(mode,'sendManagementOrderMessage',{...scope,messageId:key(),text:'Synthetic response'},managerAuth);
+  assert.equal(reply.status,200,JSON.stringify(reply));
+  const chat=(await gatewaySend(mode,'getClientOrderConversation',scope,clientAuth)).body.result;
+  assert.equal(chat.messages.length,2);assert.equal(chat.hasMore,false);assert.ok(chat.messages.every(m=>!('senderId' in m)));
+  assert.equal((await read(f.root+'/conversations/'+orderId)).messageCount,2);
+  const ownerNotes=(await gatewaySend(mode,'getManagementOrderNotifications',scope,managerAuth)).body.result.notifications;
+  const clientNotes=(await gatewaySend(mode,'getClientOrderNotifications',scope,clientAuth)).body.result.notifications;
+  assert.equal(ownerNotes.length,1);assert.equal(clientNotes.length,1);
+  assert.equal((await gatewaySend(mode,'readClientOrderNotification',{...scope,notificationId:ownerNotes[0].id},clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'readClientOrderNotification',{...scope,notificationId:clientNotes[0].id},clientAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'getClientOrderNotifications',scope,clientAuth)).body.result.notifications[0].read,true);
+  await put(f.root+'/clients/synthetic-client',{userId:'synthetic-outsider'});
+  assert.notEqual((await gatewaySend(mode,'getClientOrderConversation',scope,clientAuth)).status,200);
+ });
+}

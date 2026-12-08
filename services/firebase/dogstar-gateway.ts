@@ -82,6 +82,28 @@ export function parseDogstarFeatureAccess(value:unknown,featureKey:string):Tenan
  if(d.available!==(d.allowed&&d.implemented&&d.configured)||(featureKey.startsWith('test_only.')&&(d.allowed||d.available)))throw invalid();
  return d;
 }
+const trackingId=z.string().regex(/^[A-Za-z0-9_-]{1,128}$/).refine(x=>!/^__.*__$/.test(x));
+const trackingDate=z.string().refine(x=>/^\d{4}-\d{2}-\d{2}T/.test(x)&&Number.isFinite(Date.parse(x))).transform(x=>new Date(x));
+const orderStatus=z.enum(['requested','quoted','waiting_deposit','confirmed','waiting_materials','scheduled','modeling','in_production','fitting','adjustments','finishing','waiting_final_payment','ready_to_ship','shipped','delivered','completed','paused','cancelled','refunded']);
+const percent=z.number().finite().min(0).max(100);
+const trackingSchema=z.object({
+ order:z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,character:z.string(),status:orderStatus,progress:percent,expectedDeliveryDate:z.string().nullish(),createdAt:trackingDate,updatedAt:trackingDate.optional()}),
+ stages:z.array(z.object({id:trackingId,name:z.string(),order:z.number().int().nonnegative(),status:z.enum(['pending','in_progress','waiting_approval','approved','completed','blocked']),progress:percent,progressWeight:percent,requiresClientApproval:z.boolean(),pendingApprovalId:trackingId.nullish(),updatedAt:trackingDate.optional()})).max(100),
+ history:z.array(z.object({id:trackingId,status:orderStatus,source:z.string(),createdAt:trackingDate})).max(100),
+ approvals:z.array(z.object({id:trackingId,stageId:trackingId,stageName:z.string(),status:z.enum(['pending','approved','changes_requested']),requestedAt:trackingDate,respondedAt:trackingDate.nullish(),responseComment:z.string().nullish()})).max(100),
+});
+export function parseDogstarTracking(value:unknown,atelierId:string,orderId:string){
+ const result=trackingSchema.safeParse(value);
+ if(!result.success||result.data.order.atelierId!==atelierId||result.data.order.id!==orderId||result.data.order.quoteId!==orderId)throw invalid();
+ const d=result.data;for(const rows of [d.stages,d.history,d.approvals])if(new Set(rows.map(x=>x.id)).size!==rows.length)throw invalid();
+ return d;
+}
+const messageSchema=z.object({id:trackingId,senderRole:z.enum(['client','management']),text:z.string().min(1).max(2000),createdAt:trackingDate});
+const conversationSchema=z.object({orderId:trackingId,messages:z.array(messageSchema).max(50),hasMore:z.boolean()});
+const notificationsSchema=z.object({notifications:z.array(z.object({id:trackingId,type:z.string(),title:z.string(),message:z.string(),read:z.boolean(),createdAt:trackingDate})).max(100)});
+const readSchema=z.object({id:trackingId,read:z.literal(true)});
+function parseCandidate<S extends z.ZodTypeAny>(schema:S,value:unknown):z.infer<S>{const r=schema.safeParse(value);if(!r.success)throw invalid();return r.data;}
+
 /** Firebase SDK supplies Auth and App Check tokens. No generic operation selector or fallback. */
 export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   if(!enabled||typeof window==='undefined')throw new Error('Gateway Dogstar ainda não habilitado.');
@@ -91,7 +113,25 @@ export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   const detail=httpsCallableFromURL<{requestId:string},unknown>(functions,base+'getManagementBriefing');
   const commercial=httpsCallableFromURL<void,unknown>(functions,base+'getTenantCommercialContext');
   const feature=httpsCallableFromURL<{featureKey:string},unknown>(functions,base+'getTenantFeatureAccess');
+  type OrderScope={atelierId:string;orderId:string};
+  const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
+  const tracking=httpsCallableFromURL<OrderScope,unknown>(functions,base+'getClientOrderTracking');
+  const messaging=(role:'Client'|'Management')=>{
+   const getChat=httpsCallableFromURL<OrderScope,unknown>(functions,base+'get'+role+'OrderConversation');
+   const send=httpsCallableFromURL<OrderScope&{messageId:string;text:string},unknown>(functions,base+'send'+role+'OrderMessage');
+   const notes=httpsCallableFromURL<OrderScope,unknown>(functions,base+'get'+role+'OrderNotifications');
+   const mark=httpsCallableFromURL<OrderScope&{notificationId:string},unknown>(functions,base+'read'+role+'OrderNotification');
+   return Object.freeze({
+    async conversation(atelierId:string,orderId:string){const r=parseCandidate(conversationSchema,(await getChat(orderScope(atelierId,orderId))).data);if(r.orderId!==orderId||new Set(r.messages.map(x=>x.id)).size!==r.messages.length)throw invalid();return r;},
+    async send(atelierId:string,orderId:string,messageId:string,text:string){if(!uuid.test(messageId)||!text.trim()||text.trim().length>2000)throw invalid();const r=parseCandidate(messageSchema,(await send({...orderScope(atelierId,orderId),messageId,text})).data);if(r.id!==messageId.toLowerCase()||r.text!==text.trim()||r.senderRole!==role.toLowerCase())throw invalid();return r;},
+    async notifications(atelierId:string,orderId:string){return parseCandidate(notificationsSchema,(await notes(orderScope(atelierId,orderId))).data);},
+    async markRead(atelierId:string,orderId:string,notificationId:string){const r=parseCandidate(readSchema,(await mark({...orderScope(atelierId,orderId),notificationId:trackingId.parse(notificationId)})).data);if(r.id!==notificationId)throw invalid();return r;},
+   });
+  };
   return Object.freeze({
+    clientMessaging:messaging('Client'),
+    managementMessaging:messaging('Management'),
+    async getClientOrderTracking(atelierId:string,orderId:string){return parseDogstarTracking((await tracking(orderScope(atelierId,orderId))).data,atelierId,orderId);},
     async getTenantCommercialContext():Promise<TenantCommercialContext>{return parseDogstarCommercialContext((await commercial()).data);},
     async getTenantFeatureAccess(featureKey:string):Promise<TenantFeatureAccess>{return parseDogstarFeatureAccess((await feature({featureKey})).data,featureKey);},
     async resolve():Promise<PublicTenantResolution>{return parseDogstarTenant((await resolve({tenantSlug:'dogstar-cap'})).data);},

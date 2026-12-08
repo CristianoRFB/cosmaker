@@ -148,7 +148,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         if(!parent||!field(collection)||!Number.isSafeInteger(limit)||limit<1||limit>100||!Array.isArray(filters)||filters.length>3)fail('INVALID_QUERY',400);
         documentName(parent,root);
         const clauses=filters.map(({fieldPath,value})=>{
-          if(!['email','clientId','active','stageId','visibleToClient','uploadStatus'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
+          if(!['email','clientId','active','stageId','visibleToClient','uploadStatus','userId','orderId'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
           return {fieldFilter:{field:{fieldPath},op:'EQUAL',value:encodeValue(value)}};
         });
         if(orderBy!==undefined&&orderBy!=='updatedAt')fail('INVALID_QUERY',400);

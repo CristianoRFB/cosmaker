@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_LAB_VERIFIED_RELEASE_BLOCKED",
+  "phase": "S017_A_VERIFIED_PARTIAL_B_CANDIDATE_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
-  "verified_source_tree": "3834adc91a378b5f8816c679dd21a39d01dbeb43",
+  "source_remote_sha": "d7ed694670e42ccc560807f6f742a8facf0f0569",
+  "verified_source_tree": "0f8e4c8d1edd159f9d473e35e8aa13e9372428cb",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S016-private-file-transport",
+  "slice": "S017-file-sdk-messaging-tracking",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -53,7 +53,8 @@
     "R009 draft/publish shared money policy with max100 items and bounded batch reads, runtime 46/46+49/49",
     "R009 candidate approval/rejection and deterministic atomic order, bounded query and write budget; final CI tracked",
     "S015 recovery/expiry/safe projection and post-commit response loss proof; stage workflow and tracking 46/46+63/63",
-    "S016 private upload/download manifest, CAS, quota, image envelope, complete/discard, verified roles, 10MiB and actual emulator/workerd 48/48 + 74/74"
+    "S016 private upload/download manifest, CAS, quota, image envelope, complete/discard, verified roles, 10MiB and actual emulator/workerd 48/48 + 74/74",
+    "S017-A private binary SDK candidate, no UI switch; commit d7ed694670e42ccc560807f6f742a8facf0f0569"
   ],
   "tests": {
     "unit": "48/48",
@@ -112,7 +113,8 @@
         "nodeRssDelta": 524288,
         "billingCpu": "NOT_MEASURED"
       }
-    ]
+    ],
+    "privateSdk": "S017-A CI 47999876073 verify, integration, Spark feasibility passed; remaining jobs checked separately"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -120,12 +122,13 @@
     "R011-C07 full JPEG/WebP decode, metadata/malware security, stricter image bounds compatibility; R011-C16 no authorized ready-retention policy or bounded automatic discovery/scheduler; R011-C17 real Worker isolate CPU/memory and account-wide quota measurement unverified",
     "Explicit synthetic config: 256MiB global /48MiB tenant storage, 1000/50 object records, 512/192MiB daily and 1024/384MiB monthly conservative traffic, pending/receipt 24h in lab only; actual shared usage and budget allocation not verified, no default production config",
     "R010 cancellation/final delivery/final balance and true UI restart still incomplete; legacy dataset audit",
-    "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified"
+    "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
+    "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "S017/R012: port client/management conversations, notifications and persistent tracking (exact TXT criteria); integrate typed Worker SDK file transport, private list/cleanup discovery and complete R010 cancellation/final delivery policy/restart proof as dependencies. Before activation: independently verify actual RTDB instance/IAM and App Check, full safe decoding/metadata, live Free CPU/memory and shared project quotas; approved retention and scheduler. No production until gates.",
-  "updated_at": "2026-12-08T05:25:59.8754465Z",
-  "ci_run": 47993934538,
-  "ci_conclusion": "success",
+  "next_action": "Verify S017-B exact CI; review rules and legacy data, add pagination/global budget, browser cutover and provider verification, finish remaining R010/R012/R014 criteria. Keep production disabled.",
+  "updated_at": "2026-12-08T06:15:00Z",
+  "ci_run": 47999876073,
+  "ci_conclusion": "partial_success_observed",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -157,7 +160,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+  "last_commit_sha": "d7ed694670e42ccc560807f6f742a8facf0f0569",
   "verified_slice_sha": "5609f791b39c51e6d3a79364298dba282f66a6f7",
   "acceptance": {
     "criteria": 419,
@@ -386,5 +389,13 @@
       "unit": "48/48",
       "runtime": "74/74"
     }
-  ]
+  ],
+  "s017": {
+    "baseline": "deeca1a86d159c0c9bb2d2ef128559750ff4b247",
+    "sdkCommit": "d7ed694670e42ccc560807f6f742a8facf0f0569",
+    "sdkRun": 47999876073,
+    "methodHistoricalReceipts": "78/78 hash matched, 75 paths; no fresh independent full reading or CLI",
+    "candidateB": "this commit; CI pending",
+    "acceptance": "unchanged 126/419"
+  }
 }
