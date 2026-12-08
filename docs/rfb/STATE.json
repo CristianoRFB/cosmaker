@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S016_PRIVATE_RUNTIME_CORRECTED_UNVERIFIED",
+  "phase": "S016_CALLABLE_ADAPTER_COMMITTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
+  "source_remote_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
   "verified_source_tree": "3be410bde80045dcec4af7277f2aeb26018ee130",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -95,9 +95,9 @@
     "Production stage approval lab uses synthetic ready-photo metadata; real private bytes, complete/discard, quota and orphan cleanup required",
     "Existing frontend remains original transport; new gateway routes default off, no independent QA or deployment"
   ],
-  "next_action": "Verify corrected runtime plus separate RTDB OAuth candidate; all current tests retained.",
+  "next_action": "Verify all real runtime tests and original photo/reference callable response shapes; new reference complete/discard requires submission key header, no legacy unauthenticated completion. Full decoder and production quota/retention remain blocked.",
   "updated_at": "2026-12-08T04:49:42.1306534Z",
-  "ci_run": 47992000069,
+  "ci_run": 47992871046,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -130,7 +130,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "a67e66083c7a1b35910b2f778ccd160a8fa9e889",
+  "last_commit_sha": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
   "verified_slice_sha": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
   "acceptance": {
     "criteria": 419,

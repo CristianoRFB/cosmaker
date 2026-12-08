@@ -1,3 +1,7 @@
+## S016 attachment callable compatibility COMMITTED
+
+Source 58f756f6a7da1e2938fb8c346cba9c35c14f2b42; original photo create and complete callable names/shapes, actual metadata created under orders:manage, metadata count quota, original reference complete/discard result shapes with required submission key header. Unstarted pending metadata can be discarded/expired, no late reservation. Per-phase Firestore request cap 14. Existing original Functions untouched; new frontend SDK transport still pending. CI [{"id":47992871046,"status":"in_progress","conclusion":null}]. No deployment.
+
 ## S016 first integrated CI — actual failures diagnosed
 
 CI 47992000069 5/6 jobs pass, Spark 46/46 unit, 67/72 runtime. Node exact 10MiB upload/download and hash passed before revoked credential test expected 403 but actual existing auth returns 401. Node incomplete/corrupt/malformed/discard/expiry/quota/photo passed. All four workerd cases initially failed 400 due empty stream POST body not null; corrected by bounded empty-body read, rejecting any actual bytes. Revocation assertion corrected to existing 401 semantics. Separate production RTDB fixed-scope OAuth candidate committed d7e1c4e99785fa31a94f9ce636e82b3b51824b8d; no actual IAM/provider enable. Metrics local 10485760 bytes, 13982070 JSON, 27 transport subrequests, 3306ms whole scenario before later client download; billed CPU NOT_MEASURED. Retest.
