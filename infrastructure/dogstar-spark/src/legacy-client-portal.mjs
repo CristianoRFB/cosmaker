@@ -17,8 +17,8 @@ export async function listLegacyClientPortal({firestore,identity,data,kind}){
   anchor={atelierId:pieces[0],id:pieces[1]};
  }
  return (await firestore().transaction({requestLimit:14,authorize:async tx=>{
-  const [mapping,profile]=await tx.readMany(['publicAtelierSlugs/dogstar-cap','users/'+identity.uid]);
-  if(mapping?.slug!=='dogstar-cap'||!id(mapping.atelierId)||profile?.active===false)deny();
+  const [mapping,profile,cutover]=await tx.readMany(['publicAtelierSlugs/dogstar-cap','users/'+identity.uid,'dogstarPrivatePortalCutover/active']);
+  if(mapping?.slug!=='dogstar-cap'||!id(mapping.atelierId)||profile?.active===false||(cutover?.enabled===true&&cutover.atelierId!==mapping.atelierId))deny();
   return {dogstar:mapping.atelierId};
  },execute:async(tx,g)=>{
   let afterPath;

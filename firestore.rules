@@ -43,6 +43,18 @@ service cloud.firestore {
         || (exists(publicPath) && get(publicPath).data.get('slug', '') == 'dogstar-cap');
     }
 
+    // Admin SDK only. Never activate before the new shared portal and all Dogstar routes are verified.
+    function dogstarPrivatePortalCutover() {
+      let config = /databases/$(database)/documents/dogstarPrivatePortalCutover/active;
+      return exists(config) && get(config).data.get('enabled', false) == true;
+    }
+
+    function legacyTenantDirectAccess(atelierId) {
+      let config = /databases/$(database)/documents/dogstarPrivatePortalCutover/active;
+      return !dogstarPrivatePortalCutover()
+        || (!dogstarServerOnly(atelierId) && get(config).data.get('atelierId', '') != atelierId);
+    }
+
     function verifiedDogstarMember(atelierId) {
       let publicPath = /databases/$(database)/documents/publicAteliers/$(atelierId);
       return request.auth.token.email_verified == true
@@ -118,13 +130,13 @@ service cloud.firestore {
 
     // Collection-group query used by a verified client to see quotes across ateliers.
     match /{path=**}/quotes/{quoteId} {
-      allow get, list: if verifiedEmailMatches(resource.data.email)
+      allow get, list: if !dogstarPrivatePortalCutover() && verifiedEmailMatches(resource.data.email)
         && resource.data.status in ['sent', 'approved', 'rejected', 'expired'];
     }
 
     // A client portal may list only orders indexed to its own verified email across tenants.
     match /{path=**}/orders/{orderId} {
-      allow get, list: if verifiedEmailMatches(resource.data.email);
+      allow get, list: if !dogstarPrivatePortalCutover() && verifiedEmailMatches(resource.data.email);
     }
 
     match /users/{userId} {
@@ -194,50 +206,50 @@ service cloud.firestore {
       }
 
       match /quoteRequests/{requestId} {
-        allow get, list: if hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuoteRequest(atelierId, requestId);
+        allow get, list: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuoteRequest(atelierId, requestId));
         // Public intake is written by a trusted callable that resolves the slug server-side.
         allow create: if false;
-        allow update: if hasAtelierPermission(atelierId, 'quotes:write')
+        allow update: if legacyTenantDirectAccess(atelierId) && hasAtelierPermission(atelierId, 'quotes:write')
           && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updatedAt', 'activeQuoteId', 'assignedTo', 'notes']);
         allow delete: if false;
 
         match /references/{referenceId} {
-          allow get, list: if hasAtelierPermission(atelierId, 'quotes:read')
+          allow get, list: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read')
             || (isOwnQuoteRequest(atelierId, requestId)
-              && (!('uploadStatus' in resource.data) || resource.data.uploadStatus == 'ready'));
+              && (!('uploadStatus' in resource.data) || resource.data.uploadStatus == 'ready')));
           // Reference metadata is created only after the backend validates the uploaded bytes.
           allow create, update, delete: if false;
         }
       }
 
       match /quotes/{quoteId} {
-        allow get, list: if hasAtelierPermission(atelierId, 'quotes:read')
-          || (verifiedEmailMatches(resource.data.email) && resource.data.status in ['sent', 'approved', 'rejected', 'expired']);
+        allow get, list: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read')
+          || (verifiedEmailMatches(resource.data.email) && resource.data.status in ['sent', 'approved', 'rejected', 'expired']));
         allow create: if false;
         allow update: if false;
         allow delete: if false;
         match /items/{itemId} {
-          allow read: if hasAtelierPermission(atelierId, 'quotes:read')
-            || isOwnQuote(atelierId, quoteId);
+          allow read: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read')
+            || isOwnQuote(atelierId, quoteId));
           allow write: if false;
         }
         match /approvedItems/{itemId} {
-          allow read: if hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuote(atelierId, quoteId);
+          allow read: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuote(atelierId, quoteId));
           allow write: if false;
         }
         match /responses/{responseId} {
-          allow read: if hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuote(atelierId, quoteId);
+          allow read: if legacyTenantDirectAccess(atelierId) && (hasAtelierPermission(atelierId, 'quotes:read') || isOwnQuote(atelierId, quoteId));
           allow write: if false;
         }
       }
 
       match /orders/{orderId} {
-        allow get, list: if canReadOrder(atelierId, orderId);
+        allow get, list: if legacyTenantDirectAccess(atelierId) && canReadOrder(atelierId, orderId);
         // Order state, payment state, approvals and history are changed only by trusted functions.
         allow create, update: if false;
         allow delete: if false;
         match /{subcollection}/{documentId} {
-          allow read: if canReadOrder(atelierId, orderId)
+          allow read: if legacyTenantDirectAccess(atelierId) && canReadOrder(atelierId, orderId)
             && subcollection in ['items', 'productionStages', 'photos', 'approvals', 'payments', 'messages', 'files', 'statusHistory', 'measurementSnapshot']
             && (subcollection != 'photos'
               || hasAtelierPermission(atelierId, 'orders:read')
@@ -247,7 +259,7 @@ service cloud.firestore {
               || isOrderClient(atelierId, orderId));
           allow create, update, delete: if false;
           match /{nestedCollection}/{nestedId} {
-            allow read: if canReadOrder(atelierId, orderId)
+            allow read: if legacyTenantDirectAccess(atelierId) && canReadOrder(atelierId, orderId)
               && nestedCollection != 'reviewReceipts'
               && (nestedCollection != 'updates' || hasAtelierPermission(atelierId, 'orders:read'));
             allow create, update, delete: if false;
@@ -360,6 +372,9 @@ service cloud.firestore {
     match /subscriptions/{subscriptionId} {
       allow read: if signedIn() && resource.data.ownerId == request.auth.uid;
       allow write: if false;
+    }
+    match /dogstarPrivatePortalCutover/{configId} {
+      allow read, write: if false;
     }
     match /system/{configId} {
       allow read, write: if isPlatformAdmin();

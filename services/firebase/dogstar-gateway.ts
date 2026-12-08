@@ -141,6 +141,15 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
    if(r.atelierId!==atelierId||new Set(rows.map(x=>x.id)).size!==rows.length||rows.some(x=>x.id===afterId)||(r.nextCursor!==null&&(rows.length!==25||r.nextCursor!==rows.at(-1)?.id)))throw invalid();
    return {rows,nextCursor:r.nextCursor};
   }
+  const legacyQuotes=call<{afterCursor?:string}>('listLegacyClientQuotes'),legacyOrders=call<{afterCursor?:string}>('listLegacyClientOrders');
+  const legacyCursor=z.string().refine(v=>{const p=v.split('/');return p.length===2&&p.every(x=>trackingId.safeParse(x).success);});
+  async function legacyPage<T extends {id:string;atelierId:string;email:string}>(email:string,afterCursor:string|undefined,fetchPage:(data:{afterCursor?:string})=>Promise<{data:unknown}>,parse:(value:unknown)=>T){
+   const input=afterCursor===undefined?{}:{afterCursor:legacyCursor.parse(afterCursor)};
+   const r=parseCandidate(z.object({rows:z.array(z.unknown()).max(25),nextCursor:legacyCursor.nullable()}),(await fetchPage(input)).data);
+   const rows=r.rows.map(parse),keys=rows.map(x=>x.atelierId+'/'+x.id),configured=process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID;
+   if(new Set(keys).size!==keys.length||keys.includes(afterCursor??'')||rows.some(x=>x.email!==email.trim().toLowerCase()||x.atelierId===configured)||(r.nextCursor!==null&&(rows.length!==25||r.nextCursor!==keys.at(-1))))throw invalid();
+   return {rows,nextCursor:r.nextCursor};
+  }
   const managementQuote=call<{atelierId:string;quoteId:string}>('getManagementQuoteRecord');
   const clientQuote=call<{atelierId:string;quoteId:string}>('getClientQuoteRecord');
   const createDraft=call<QuoteDraftInput&{atelierId:string;attemptId:string;expectedPreviousQuoteId:string|null}>('createQuoteDraft');
@@ -249,6 +258,16 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       for(const approval of r.approvals)if(!stageIds.has(approval.stageId)||approval.clientId!==r.order.clientId)throw invalid();
       for(const file of r.files)if(file.storagePath!=='ateliers/'+atelierId+'/quoteRequests/'+r.order.requestId+'/references/'+file.id)throw invalid();
       return {...r,productionPhotos:r.productionPhotos.map(photo=>({...photo,downloadUrl:null}))};
+    },
+    async listLegacyClientQuotes(email:string,afterCursor?:string){
+      const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
+      const schema=z.object({id:trackingId,atelierId:trackingId,requestId:trackingId,clientId:trackingId.nullish().transform(v=>v??null),email:z.string().email(),status:z.enum(['sent','approved','rejected','expired']),materialsCost:money,laborCost:money,otherCost:money.optional().default(0),urgencyFee:money,shipping:money,discount:money,subtotal:money,total:money,depositPercentage:percent,depositAmount:money,validUntil:z.string(),expectedStartDate:plainDate,expectedCompletionDate:plainDate,createdAt:trackingDate,updatedAt:trackingDate});
+      return legacyPage<Quote>(email,afterCursor,legacyQuotes,value=>{const r=parseCandidate(schema,value);if(r.depositAmount>r.total)throw invalid();return r;});
+    },
+    async listLegacyClientOrders(email:string,afterCursor?:string){
+      const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
+      const schema=z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId.nullish().transform(v=>v??null),clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority:z.enum(['low','normal','high','urgent']),progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate});
+      return legacyPage<Order>(email,afterCursor,legacyOrders,value=>{const r=parseCandidate(schema,value);if(r.approvedQuoteSnapshot.depositAmount>r.approvedQuoteSnapshot.total)throw invalid();return r;});
     },
     async listManagementBriefings(atelierId:string,afterId?:string){
       return listPage<QuoteRequest>(atelierId,afterId,managementBriefings,value=>{

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 import {readFile} from 'node:fs/promises';
 import {initializeTestEnvironment, assertFails, assertSucceeds} from '@firebase/rules-unit-testing';
-import {doc,setDoc,getDoc,deleteDoc,updateDoc} from 'firebase/firestore';
+import {doc,setDoc,getDoc,deleteDoc,updateDoc,getDocs,collection,collectionGroup,query,where} from 'firebase/firestore';
 if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:18080') throw Error('Local Firestore Emulator required.');
 test('private Dogstar requests deny anonymous, other tenant, unverified email, missing permission, and revoked member', async () => {
   const id = 'dogstar-rules-'+randomUUID().slice(0,8);
@@ -69,4 +69,48 @@ test('official Dogstar conversations and notifications are Worker-only; unrelate
     await environment.withSecurityRulesDisabled(c=>Promise.all([...rows.keys()].map(path=>deleteDoc(doc(c.firestore(),path)))));
     await environment.cleanup();
   }
+});
+
+test('staged private portal cutover closes wildcard and nested Dogstar reads while preserving unrelated direct access',async()=>{
+ const env=await initializeTestEnvironment({projectId:'demo-cosmaker',firestore:{host:'127.0.0.1',port:18080,rules:await readFile(new URL('../../firestore.rules',import.meta.url),'utf8')}});
+ const id='dogstar-cutover-'+randomUUID(),other='legacy-cutover-'+randomUUID(),root='ateliers/'+id,otherRoot='ateliers/'+other,flag='dogstarPrivatePortalCutover/active',mapping='publicAtelierSlugs/dogstar-cap',email='cutover@example.invalid';
+ const rows=new Map([[root,{active:true}],[otherRoot,{active:true}],['publicAteliers/'+id,{slug:'dogstar-cap'}],['publicAteliers/'+other,{slug:other}],[mapping,{slug:'dogstar-cap',atelierId:id}],[root+'/members/owner',{active:true,role:'owner',permissions:[]}],[otherRoot+'/members/owner',{active:true,role:'owner',permissions:[]}]]);
+ for(const parent of [root,otherRoot]){
+  rows.set(parent+'/quoteRequests/request',{email,status:'new',category:'custom_cap'});
+  rows.set(parent+'/quoteRequests/request/references/ref',{uploadStatus:'ready'});
+  rows.set(parent+'/quotes/quote',{email,status:'sent'});
+  rows.set(parent+'/quotes/quote/items/item',{description:'synthetic'});
+  rows.set(parent+'/quotes/quote/approvedItems/item',{description:'synthetic'});
+  rows.set(parent+'/quotes/quote/responses/response',{decision:'approved'});
+  rows.set(parent+'/orders/order',{email,status:'confirmed',clientId:null});
+  rows.set(parent+'/orders/order/productionStages/stage',{status:'pending'});
+  rows.set(parent+'/orders/order/photos/photo',{visibleToClient:true,uploadStatus:'ready'});
+  rows.set(parent+'/orders/order/approvals/approval/events/event',{action:'requested'});
+ }
+ const seed=async(path,value)=>env.withSecurityRulesDisabled(c=>setDoc(doc(c.firestore(),path),value));
+ try{
+  await env.withSecurityRulesDisabled(async c=>{const db=c.firestore();if((await getDoc(doc(db,flag))).exists()||(await getDoc(doc(db,mapping))).exists())throw Error('Expected isolated unseeded cutover');for(const [p,v] of rows)await setDoc(doc(db,p),v);});
+  const client=env.authenticatedContext('cutover-client',{email,email_verified:true}).firestore(),owner=env.authenticatedContext('owner',{email:'owner@example.invalid',email_verified:true}).firestore();
+  const global=db=>getDocs(query(collectionGroup(db,'orders'),where('email','==',email)));
+  await assertSucceeds(global(client));
+  await assertSucceeds(getDoc(doc(client,root+'/orders/order')));
+  await assertFails(setDoc(doc(owner,flag),{enabled:true,atelierId:id}));
+  await seed(flag,{enabled:true,atelierId:id});rows.set(flag,{});
+  await assertFails(global(client));
+  for(const path of [...rows.keys()].filter(p=>p.startsWith(root+'/quoteRequests/')||p.startsWith(root+'/quotes/')||p.startsWith(root+'/orders/'))){
+   await assertFails(getDoc(doc(client,path)));await assertFails(getDoc(doc(owner,path)));
+  }
+  await assertFails(updateDoc(doc(owner,root+'/quoteRequests/request'),{status:'under_review'}));
+  for(const suffix of ['quoteRequests/request','quoteRequests/request/references/ref','quotes/quote','quotes/quote/items/item','quotes/quote/approvedItems/item','quotes/quote/responses/response','orders/order','orders/order/productionStages/stage','orders/order/photos/photo','orders/order/approvals/approval/events/event']){
+   await assertSucceeds(getDoc(doc(client,otherRoot+'/'+suffix)));await assertSucceeds(getDoc(doc(owner,otherRoot+'/'+suffix)));
+  }
+  await assertSucceeds(getDocs(query(collection(client,otherRoot+'/orders'),where('email','==',email))));
+  await assertSucceeds(updateDoc(doc(owner,otherRoot+'/quoteRequests/request'),{status:'under_review'}));
+  // Even if canonical mapping and public metadata disappear, the pinned tenant stays closed.
+  await env.withSecurityRulesDisabled(async c=>{await deleteDoc(doc(c.firestore(),mapping));await deleteDoc(doc(c.firestore(),'publicAteliers/'+id));});
+  await assertFails(getDoc(doc(client,root+'/orders/order')));
+  await assertFails(getDoc(doc(owner,root+'/quotes/quote')));
+  await seed(flag,{enabled:false,atelierId:id});
+  await assertSucceeds(global(client));
+ }finally{await env.withSecurityRulesDisabled(c=>Promise.all([...rows.keys()].map(p=>deleteDoc(doc(c.firestore(),p)))));await env.cleanup();}
 });

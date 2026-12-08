@@ -5,7 +5,7 @@ import { requireFirebase } from '@/services/firebase/firebase.client';
 import type { Order, OrderFile, OrderHistoryEntry, OrderLineItem, OrderRecord } from '@/types/order';
 import type { Measurement } from '@/types/measurement';
 import {dogstarPrivateProductionEnabled} from '@/services/firebase/dogstar-private-production';
-import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
+import {dogstarWorkflowEnabled,withDogstarWorkflow,legacyPortalRequested,withLegacyPortal} from '@/services/firebase/dogstar-workflow';
 import type { ProductionStageAction,ProductionBoardStage } from '@/types/production';
 
 function orderFromSnapshot(snapshot: { id: string; ref: { path: string }; data: () => Record<string, unknown> }, atelierId?: string) {
@@ -23,6 +23,7 @@ export async function listAtelierOrders(atelierId: string):Promise<Order[]> {
 export async function listClientOrders(email: string) {
   const normalizedEmail = email.trim().toLowerCase();
   if (!normalizedEmail) return [];
+  if(legacyPortalRequested()){const p=await withLegacyPortal((g,e)=>g.listLegacyClientOrders(e));if(p.nextCursor)throw Error('Abra a lista paginada para consultar todos os registros.');return p.rows;}
   const { db } = requireFirebase();
   const result = await getDocs(query(
     collectionGroup(db, 'orders'),
@@ -136,7 +137,9 @@ export async function listManagementOrderPage(atelierId:string,afterId?:string){
 }
 export async function listClientOrderPage(email:string,atelierId:string,afterId?:string){
  if(atelierId&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listOrders(atelierId,'client',afterId));
- if(atelierId||afterId)throw Error('Consulta privada indisponível.');
+ if(atelierId)throw Error('Consulta privada indisponível.');
+ if(legacyPortalRequested())return withLegacyPortal((g,e)=>g.listLegacyClientOrders(e,afterId));
+ if(afterId)throw Error('Paginação indisponível.');
  return {rows:await listClientOrders(email),nextCursor:null};
 }
 

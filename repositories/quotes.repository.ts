@@ -6,7 +6,7 @@ import { getDownloadURL, ref } from 'firebase/storage';
 import { requireFirebase } from '@/services/firebase/firebase.client';
 import type { Quote, QuoteItem, QuoteResponse } from '@/types/quote';
 import type { QuoteRequest, QuoteRequestReference } from '@/types/quote-request';
-import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
+import {dogstarWorkflowEnabled,withDogstarWorkflow,legacyPortalRequested,withLegacyPortal} from '@/services/firebase/dogstar-workflow';
 import type { QuoteDraftInput } from '@/schemas/quote.schema';
 
 export async function listQuoteRequests(atelierId: string):Promise<QuoteRequest[]> {
@@ -42,6 +42,7 @@ export async function listQuotes(atelierId: string):Promise<Quote[]> {
 
 export async function listClientQuotes(email: string) {
   if (!email.trim()) return [];
+  if(legacyPortalRequested()){const p=await withLegacyPortal((g,e)=>g.listLegacyClientQuotes(e));if(p.nextCursor)throw Error('Abra a lista paginada para consultar todos os registros.');return p.rows;}
   const { db } = requireFirebase();
   const result = await getDocs(query(
     collectionGroup(db, 'quotes'),
@@ -106,6 +107,8 @@ export async function listManagementQuotePage(atelierId:string,afterId?:string){
 }
 export async function listClientQuotePage(email:string,atelierId:string,afterId?:string){
  if(atelierId&&dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.listQuotes(atelierId,'client',afterId));
- if(atelierId||afterId)throw Error('Consulta privada indisponível.');
+ if(atelierId)throw Error('Consulta privada indisponível.');
+ if(legacyPortalRequested())return withLegacyPortal((g,e)=>g.listLegacyClientQuotes(e,afterId));
+ if(afterId)throw Error('Paginação indisponível.');
  return {rows:await listClientQuotes(email),nextCursor:null};
 }
