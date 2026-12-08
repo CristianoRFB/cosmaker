@@ -370,3 +370,57 @@ for(const mode of ['node','workerd']){
   assert.equal((await readCommercial(mode,{token:bearer('synthetic-reader')})).status,403);
  });
 }
+
+const platformToken=(uid,claim=true)=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'},...(claim?{platformAdmin:true}:{})});
+const adminAuth={token:platformToken('synthetic-platform-admin')};
+const adminOp='updatePlatformTenantCommercialState';
+const adminPayload=(target,operation,extra={})=>({atelierId:target,operation,reason:'Synthetic authorized commercial audit',...extra});
+async function seedPlatform(){
+ const profiles=['synthetic-platform-admin','synthetic-admin-stale','synthetic-admin-unclaimed'].map(uid=>'users/'+uid);
+ await run(async tx=>{const old=await Promise.all(profiles.map(p=>tx.read(p)));for(let i=0;i<profiles.length;i++){const v={active:true,accountType:'platform_admin'};if(old[i])tx.update(profiles[i],v);else tx.create(profiles[i],v);}});
+}
+async function audits(target){
+ const res=await fetch('http://127.0.0.1:18085/v1/projects/demo-cosmaker/databases/(default)/documents:runQuery',{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({structuredQuery:{from:[{collectionId:'auditLogs'}],where:{fieldFilter:{field:{fieldPath:'atelierId'},op:'EQUAL',value:{stringValue:target}}},limit:100}})});
+ assert.equal(res.status,200);const rows=await res.json();return rows.filter(x=>x.document).map(x=>x.document.fields);
+}
+for(const mode of ['node','workerd']){
+ test(mode+': global admin signed and live claim plus active global profile; atomic audit and preserved operational suspension',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant,other}=await seedManagers(f);await seedPlatform();
+  const path=f.root+'/commercial/state',data=adminPayload(tenant,'assign_plan',{planId:'pro',subscriptionStatus:'active'});
+  assert.equal((await gatewaySend(mode,adminOp,data)).status,401);
+  for(const token of [bearer('synthetic-owner'),platformToken('synthetic-admin-stale'),platformToken('synthetic-admin-unclaimed',false),platformToken('synthetic-owner')]){
+   assert.equal((await gatewaySend(mode,adminOp,data,{token})).status,403);
+  }
+  assert.equal((await gatewaySend(mode,adminOp,data,{...adminAuth,app:null})).status,401);
+  assert.equal((await gatewaySend(mode,adminOp,{...data,atelierId:other},adminAuth)).status,403);
+  assert.equal(await read(path),null);assert.equal((await audits(tenant)).length,0);
+  await run(async tx=>{await tx.read(f.root);tx.update(f.root,{active:false});});
+  const result=await gatewaySend(mode,adminOp,data,adminAuth);assert.equal(result.status,200,JSON.stringify(result));
+  assert.deepEqual(await read(path),result.body.result.state);assert.equal((await read(f.root)).active,false);
+  assert.equal(result.body.result.state.planId,'pro');assert.equal(result.body.result.state.subscriptionStatus,'active');
+  const logs=await audits(tenant);assert.equal(logs.length,1);assert.equal(logs[0].actorId.stringValue,'synthetic-platform-admin');assert.equal(logs[0].action.stringValue,'platform.commercial.plan_assigned');assert.equal(logs[0].before.nullValue,null);assert.ok(logs[0].timestamp.timestampValue);
+  const suspension=await gatewaySend(mode,adminOp,adminPayload(tenant,'set_status',{subscriptionStatus:'suspended'}),adminAuth);
+  assert.equal(suspension.status,200,JSON.stringify(suspension));assert.equal((await read(path)).subscriptionStatus,'suspended');assert.equal((await audits(tenant)).length,2);
+  assert.equal((await gatewaySend(mode,adminOp,adminPayload(tenant,'set_entitlement_override',{featureKey:'test_only.operation_probe',enabled:true}),adminAuth)).status,400);
+  assert.equal((await gatewaySend(mode,adminOp,{...data,actorId:'forged'},adminAuth)).status,400);
+  await run(async tx=>{const profile='users/synthetic-platform-admin';await tx.read(profile);tx.update(profile,{accountType:'atelier_member'});});
+  assert.equal((await gatewaySend(mode,adminOp,data,adminAuth)).status,403);
+  assert.equal((await read(path)).subscriptionStatus,'suspended');assert.equal((await audits(tenant)).length,2);
+ });
+ test(mode+': simultaneous trial grant is one-time, with a single committed audit and no charge',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant}=await seedManagers(f);await seedPlatform();
+  const data=adminPayload(tenant,'start_trial');
+  const results=await Promise.all(Array.from({length:4},()=>gatewaySend(mode,adminOp,data,adminAuth)));
+  assert.equal(results.filter(r=>r.status===200).length,1,JSON.stringify(results.map(r=>r.status)));
+  assert.ok(results.every(r=>[200,400,409,503].includes(r.status)));
+  const stored=await read(f.root+'/commercial/state');assert.equal(stored.subscriptionStatus,'trial');assert.equal(stored.planId,'premium');assert.ok(Date.parse(stored.trialUntil)>epoch*1000);
+  assert.equal((await audits(tenant)).length,1);
+  assert.equal((await gatewaySend(mode,adminOp,data,adminAuth)).status,400);
+  assert.equal((await audits(tenant)).length,1);
+  assert.equal(await quoteCount(f.root),0);
+ });
+}
+test('admin activation is separately disabled',async()=>{
+ const gateway=labGateway(jwk,cert,{adminEnabled:false});
+ assert.equal((await gatewaySend('node',adminOp,{}, {...adminAuth,gateway})).status,404);
+});

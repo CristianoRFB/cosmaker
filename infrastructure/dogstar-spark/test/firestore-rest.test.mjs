@@ -137,3 +137,10 @@ test('nested literal commercial keys decode safely; write field-path restriction
   assert.throws(()=>decodeValue({mapValue:{fields:{featureConfig:{mapValue:{fields:{[k]:{booleanValue:true}}}}}}}));
  }
 });
+
+test('full document replacement requires prior read/version, omits update mask, and supports audit REQUEST_TIME',async()=>{
+ const {db,calls}=harness({records:{'commercial/state':{old:'must disappear',planId:'pro'}}});
+ await call(db,async tx=>{await tx.read('commercial/state');tx.replace('commercial/state',{planId:'premium'});});
+ const w=calls.find(c=>c.op===':commit').body.writes[0];
+ assert.equal(w.updateMask,undefined);assert.deepEqual(w.currentDocument,{updateTime:time});assert.deepEqual(w.update.fields,{planId:{stringValue:'premium'}});
+});
