@@ -1,3 +1,11 @@
+# S010 — 2026-12-08
+
+Source d0b38a03e5393f32ef24669e61457c9cd8209a10, PR #38. CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {"dogstar-spark-hosting":"in_progress","usability":"queued","verify":"queued","integration":"queued","dogstar-browser":"in_progress","dogstar-spark-feasibility":"queued"}; unit pending, runtime pending.
+
+Initial guard [47977904050](https://github.com/CristianoRFB/cosmaker/actions/runs/47977904050) passed six jobs, 37/37 unit and 15/15 prior runtime. Scoped staging candidate 774208 [CI log](https://github.com/CristianoRFB/cosmaker/actions/runs/47978088941/job/147180398857) passed 38/38 unit, but six new runtime cases blocked in startup (ERR_RUNTIME_FAILURE, exported address constant not handler; cleanup also failed). Corrected default-only Worker entrypoint by splitting test fixtures. Added canonical slug/atelier demo checks from existing Functions contract and direct count of persisted quote docs. Final corrected source status above. No fake concurrency PASS, no secrets, no deployment. HMAC uses normalized trusted address from server callback, not client header; actual ingress provenance not yet configured. App Check signed synthetic provider, not real provider. 64 KiB JSON before attestation/DB, not a change to attachment bytes. Domain stage test only; full product validator and migration compatibility still pending. Matrix {"PASS":50,"NOT_RUN":369}, no accepted rounds. No independent audit.
+
+Next: Inspect corrected CI 47978411280 (source d0b38a03e5393f32ef24669e61457c9cd8209a10). If failure, diagnose exact log within AntiLoop; if pass, reconcile R006 and proceed S011/R007 business validator/staging. No production activation.
+
 # S008/S009 checkpoint — 2026-12-07 BRT / 2026-12-08 UTC
 
 Code candidate d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. [PR #38](https://github.com/CristianoRFB/cosmaker/pull/38). CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15.

@@ -1,0 +1,2106 @@
+{
+  "manifest": {
+    "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+    "targetSha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
+    "activation": {
+      "request": "CONTINUE — S010: rate limiting transacional, HMAC, idempotência, limite de payload, App Check e concorrência",
+      "objective": "R006: candidate server-only antiabuse transaction, existing intake semantics, isolated lab",
+      "target": "CristianoRFB/cosmaker",
+      "methodRef": "main",
+      "scope": [
+        "github",
+        "implementation",
+        "ui",
+        "evolve",
+        "audit",
+        "integrations",
+        "api",
+        "cloudflare",
+        "alternatives"
+      ],
+      "scopeEvidence": "TXT Dogstar_Cap_ChatGPT_Normal_Desenvolvimento_e_Publicacao_RFB, seções 02/05/06/08/10/14; autorização condicionada, sem pagamento, preservar visual e demo",
+      "targetContextEvidence": "HEAD 46d54d45ed9704523b1e7912b650de9d1a1b12ed; CI 47972795390 6/6; 22 PRs, 0 independent issues; original TXT R006/R007 reopened; same scope/method; prior receipts retained, not a new full reading.; CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {\"dogstar-spark-hosting\":\"in_progress\",\"usability\":\"queued\",\"verify\":\"queued\",\"integration\":\"queued\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"queued\"}; unit pending, runtime pending. same method SHA, prior receipts structurally reused; not fresh full-read claim.",
+      "readOrder": [
+        "AGENTS.md",
+        "compliance/BOOTSTRAP.md",
+        "compliance/catalog.json",
+        "compliance/README.md",
+        "github/README.md",
+        "github/TRIAGE.md",
+        "github/CLOSURE-GATES.md",
+        "skills/github-governance/SKILL.md",
+        "docs/INTEGRATION-MAP.md",
+        "docs/CONTEXT.md",
+        "README.md",
+        "stack.md",
+        "docs/AGENT-MANUAL.md",
+        "orchestrator/SESSION-ORCHESTRATOR.md",
+        "checkpoint/README.md",
+        "checkpoint/RESUME.md",
+        "METHOD.md",
+        "docs/CHAT-NORMAL.md",
+        "docs/SECURITY.md",
+        "docs/QUALITY.md",
+        "checkpoint/WHEN-TO-SAVE.md",
+        "anti-loop/README.md",
+        "anti-loop/STOP-RULES.md",
+        "anti-loop/TEST-BUDGET.md",
+        "anti-loop/REGRESSION-LEDGER.md",
+        "skills/orchestrator/SKILL.md",
+        "skills/checkpoint/SKILL.md",
+        "antivibecoding/README.md",
+        "antivibecoding/PROTOCOLS.md",
+        "antivibecoding/GATES.md",
+        "antivibecoding/RESEARCH-CADENCE.md",
+        "antivibecoding/THREAT-MODEL.md",
+        "antivibecoding/AUDIT-TEMPLATE.md",
+        "antivibecoding/SOURCES.md",
+        "anti-preguica/README.md",
+        "anti-preguica/RESEARCH.md",
+        "proatividade/README.md",
+        "proatividade/RESEARCH.md",
+        "criatividade/README.md",
+        "criatividade/RESEARCH.md",
+        "beyond/README.md",
+        "beyond/MEDIA-SVG.md",
+        "beyond/RESEARCH.md",
+        "demos/COMMERCIAL-PARITY.md",
+        "anti-ai/README.md",
+        "anti-ai/GATES.md",
+        "anti-ai/ANTI-PATTERNS.md",
+        "skills/anti-ai/SKILL.md",
+        "anti-ai/REVIEW-TEMPLATE.md",
+        "lifecycle/README.md",
+        "lifecycle/RFB-INTEGRATION.md",
+        "qa/TRIPLE-VERIFICATION.md",
+        "lifecycle/catalog.json",
+        "qa/README.md",
+        "qa/TEST-CATALOG.md",
+        "qa/ORGANIZATION.md",
+        "qa/RUNBOOK.md",
+        "qa/EVIDENCE.md",
+        "qa/EXECUTORS.md",
+        "qa/VISUAL-QA.md",
+        "qa/VISUAL-SELF-CORRECTION.md",
+        "skills/design/SKILL.md",
+        "docs/DESIGN-QUALITY.md",
+        "brand/README.md",
+        "brand/assinatura-rfb.svg",
+        "skills/development/SKILL.md",
+        "skills/audit/SKILL.md",
+        "skills/integrations/SKILL.md",
+        "skills/api-development/SKILL.md",
+        "skills/api-contracts/SKILL.md",
+        "skills/alternatives/SKILL.md",
+        "alternatives/README.md",
+        "skills/cloudflare-integration/SKILL.md",
+        "docs/COMMERCIAL-DEMO-AND-EVOLVE.md",
+        "commercial/README.md"
+      ],
+      "discoveryComplete": true
+    },
+    "modules": [
+      {
+        "id": "CORE",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "AGENTS.md",
+            "blobSha": "e4870c2a8281938fef41b566f38eb0105d0e884c",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/AGENTS.md",
+            "summary": "Ativar antes de editar; gates e branch isolada"
+          },
+          {
+            "path": "METHOD.md",
+            "blobSha": "f9a7d5769e1cc7ee7bdd54094432786b01344573",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/METHOD.md",
+            "summary": "Ciclo iterativo e DoD verificável"
+          },
+          {
+            "path": "README.md",
+            "blobSha": "77db50ee17c9a8c518742535b611a8210f09abb3",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/README.md",
+            "summary": "Main canônica e evidências reais"
+          },
+          {
+            "path": "stack.md",
+            "blobSha": "d4afca4b95e365d2b60c2dd6cdcc0bdb5694da0a",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/stack.md",
+            "summary": "Spark e Workers Free; sem cobrança"
+          },
+          {
+            "path": "docs/AGENT-MANUAL.md",
+            "blobSha": "c2539de5ffc68f0dc45964bc920022b8f3c19526",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/AGENT-MANUAL.md",
+            "summary": "Reconciliação e checkpoint antes de escrita"
+          },
+          {
+            "path": "docs/CHAT-NORMAL.md",
+            "blobSha": "7d4bcd28c53a075782463c972aa5c2589c360112",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/CHAT-NORMAL.md",
+            "summary": "Ferramentas reais; não simular execução"
+          },
+          {
+            "path": "docs/SECURITY.md",
+            "blobSha": "c303127d404e5d40b87fd3aa60acf695b5f64495",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/SECURITY.md",
+            "summary": "T0/T1; proteger produção e segredos"
+          },
+          {
+            "path": "docs/CONTEXT.md",
+            "blobSha": "5740fd8005ed5ed244f420e1484efa96dd21da9f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/CONTEXT.md",
+            "summary": "Reuso de leitura só por identidade e conteúdo integral acessível"
+          },
+          {
+            "path": "docs/QUALITY.md",
+            "blobSha": "55adb77ed7a39eb5338be6c91ac3df43d4eb9764",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/QUALITY.md",
+            "summary": "Testes negativos, rollback e prova"
+          },
+          {
+            "path": "docs/INTEGRATION-MAP.md",
+            "blobSha": "96cd158096bd0dd652e392b2cb3f2b8a51e92c05",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/INTEGRATION-MAP.md",
+            "summary": "Ciclo integrado; FATIA e gates"
+          }
+        ],
+        "gates": [
+          {
+            "id": "objective",
+            "status": "PASS",
+            "action": "Preserve official shared Dogstar tenant",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "scope",
+            "status": "PASS",
+            "action": "S010 backend guard only; no production mutation",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "safety",
+            "status": "PASS",
+            "action": "No secrets, isolated emulator, closed candidate",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "GITHUB",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "github/README.md",
+            "blobSha": "e0d964870b2282a666efd001c85bddbe48904589",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/github/README.md",
+            "summary": "Inventário antes de edição e encerramento"
+          },
+          {
+            "path": "github/TRIAGE.md",
+            "blobSha": "d6f9dba0e73b43c2721a0ed16bb6bc6de614acd3",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/github/TRIAGE.md",
+            "summary": "Classificar e preservar drafts pertinentes"
+          },
+          {
+            "path": "github/CLOSURE-GATES.md",
+            "blobSha": "bdd2799b83a86148330b9a402b60c7eaa8ab6c77",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/github/CLOSURE-GATES.md",
+            "summary": "Não fechar sem QA e critérios"
+          },
+          {
+            "path": "skills/github-governance/SKILL.md",
+            "blobSha": "4cb921d4bf6f9d762fe568be5250b62fc7828b8e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/github-governance/SKILL.md",
+            "summary": "Registrar triagem e evidências"
+          }
+        ],
+        "gates": [
+          {
+            "id": "intake",
+            "status": "PASS",
+            "action": "PR #38, 22 PRs/0 independent issues inspected",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "reconcile",
+            "status": "PASS",
+            "action": "No duplicate PR or closure",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "ORCHESTRATOR",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "orchestrator/SESSION-ORCHESTRATOR.md",
+            "blobSha": "2dcf1301854b8235906801db459be4e2f2a81682",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/orchestrator/SESSION-ORCHESTRATOR.md",
+            "summary": "Uma fatia por dependência e continuidade"
+          },
+          {
+            "path": "checkpoint/README.md",
+            "blobSha": "4aebbefd3260687bf5cdc76baf32d0bf73e9e50b",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/checkpoint/README.md",
+            "summary": "Estado canônico por eventos"
+          },
+          {
+            "path": "checkpoint/RESUME.md",
+            "blobSha": "16fb0a787d21114a216870cbb196e2136a888eb9",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/checkpoint/RESUME.md",
+            "summary": "Reconciliar HEAD divergente e testes"
+          },
+          {
+            "path": "checkpoint/WHEN-TO-SAVE.md",
+            "blobSha": "11e2e243685e71f4f3ceefb02d36e19f0a7d877f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/checkpoint/WHEN-TO-SAVE.md",
+            "summary": "Salvar BEFORE_WRITE e SLICE_COMMITTED"
+          },
+          {
+            "path": "skills/orchestrator/SKILL.md",
+            "blobSha": "157c12ed2ec2c3083d8840d3530b89755c9bacf0",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/orchestrator/SKILL.md",
+            "summary": "Priorizar fatia elegível e checkpoint"
+          },
+          {
+            "path": "skills/checkpoint/SKILL.md",
+            "blobSha": "1c72b77703caa9a20862f214ab8a3b99b49d9c1e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/checkpoint/SKILL.md",
+            "summary": "Persistir SHA e estado de QA"
+          }
+        ],
+        "gates": [
+          {
+            "id": "baseline",
+            "status": "PASS",
+            "action": "STATE and baseline 6/6 reconciled",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "checkpoint",
+            "status": "PASS",
+            "action": "Guard, runtime and hardening commits/checkpoints persisted",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "ANTI_LOOP",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "anti-loop/README.md",
+            "blobSha": "0dd9ee1a05f99c4728b6e8b8cacbfe18a556ecc7",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-loop/README.md",
+            "summary": "Hipótese única e patch mínimo"
+          },
+          {
+            "path": "anti-loop/STOP-RULES.md",
+            "blobSha": "8edf1e9d4fb33bd8ebea22995c7c8bf700a048e0",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-loop/STOP-RULES.md",
+            "summary": "Parar repetição e regressão crítica"
+          },
+          {
+            "path": "anti-loop/TEST-BUDGET.md",
+            "blobSha": "6ec609a9d6b21e888a4d798bc2cfea311cd90905",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-loop/TEST-BUDGET.md",
+            "summary": "Testar foco e regressão proporcional"
+          },
+          {
+            "path": "anti-loop/REGRESSION-LEDGER.md",
+            "blobSha": "55b9034b208c176b27a907cb42ef335f060a5696",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-loop/REGRESSION-LEDGER.md",
+            "summary": "Comparar antes/depois sem inventar PASS"
+          }
+        ],
+        "gates": [
+          {
+            "id": "stop_budget",
+            "status": "BLOCKED",
+            "reason": "First startup error diagnosed and patched; current CI queued/pending, no blind retry."
+          }
+        ]
+      },
+      {
+        "id": "ANTI_VIBE",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "antivibecoding/README.md",
+            "blobSha": "99499dc55ac219383352302e12482412af65e34e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/README.md",
+            "summary": "Risco crítico bloqueia release"
+          },
+          {
+            "path": "antivibecoding/PROTOCOLS.md",
+            "blobSha": "7fdf1273925b7b7823ca06637467d3165ec58304",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/PROTOCOLS.md",
+            "summary": "AV-03/05/07/14/17 para persistência"
+          },
+          {
+            "path": "antivibecoding/GATES.md",
+            "blobSha": "8deedf196ff5790e1aebacf3d8c2ab8815467bc9",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/GATES.md",
+            "summary": "G0 a G5 com evidência"
+          },
+          {
+            "path": "antivibecoding/RESEARCH-CADENCE.md",
+            "blobSha": "e4945e10872a7e876da108f19fc622cb83af4ead",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/RESEARCH-CADENCE.md",
+            "summary": "Verificar docs oficiais atuais"
+          },
+          {
+            "path": "antivibecoding/THREAT-MODEL.md",
+            "blobSha": "acfe8c2c66e963b697d7e2f48859730f0e08e7dd",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/THREAT-MODEL.md",
+            "summary": "Isolar produção; não confiar em inputs"
+          },
+          {
+            "path": "antivibecoding/AUDIT-TEMPLATE.md",
+            "blobSha": "6542ae4b8b06b17daa335a9d6f03a3a55f873083",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/AUDIT-TEMPLATE.md",
+            "summary": "Registrar achado e teste por AV-ID"
+          },
+          {
+            "path": "antivibecoding/SOURCES.md",
+            "blobSha": "86de068885951b5064dcc582a5aeca9a2fba3b74",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/antivibecoding/SOURCES.md",
+            "summary": "Fontes de risco não são certificação"
+          }
+        ],
+        "gates": [
+          {
+            "id": "risk",
+            "status": "PASS",
+            "action": "AV-03/04/05/06/14/17/19, fixed slug and scoped writes",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "verification",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "AP",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "anti-preguica/README.md",
+            "blobSha": "ac7e8865b352fbfe1e7ebbf83275467473d85445",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-preguica/README.md",
+            "summary": "Inventário de consumidores; não ocultar gaps"
+          },
+          {
+            "path": "anti-preguica/RESEARCH.md",
+            "blobSha": "bc6efc08c4c0e2e5cf3af3580be27d5a44a13e7e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-preguica/RESEARCH.md",
+            "summary": "Rastrear origem e consumidores"
+          }
+        ],
+        "gates": [
+          {
+            "id": "AP-G0",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "AP-G1",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "AP-G2",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "PRV",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "proatividade/README.md",
+            "blobSha": "b53306457b2bd432f4aafaa945eb88d13ba90243",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/proatividade/README.md",
+            "summary": "Iniciativa elegível, sem ampliar risco"
+          },
+          {
+            "path": "proatividade/RESEARCH.md",
+            "blobSha": "8a93709027467ca6c560c55f546a1f2b3c633586",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/proatividade/RESEARCH.md",
+            "summary": "Autonomia com guardrails"
+          },
+          {
+            "path": "demos/COMMERCIAL-PARITY.md",
+            "blobSha": "1e5ec31abdedbcdd0fe5610c752f3befdcdac273",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/demos/COMMERCIAL-PARITY.md",
+            "summary": "Autonomia reversível; demo não é produto"
+          }
+        ],
+        "gates": [
+          {
+            "id": "PRV-G0",
+            "status": "PASS",
+            "action": "Found private demo/slug parity gap",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "PRV-G1",
+            "status": "PASS",
+            "action": "Applied correction and added negative test",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "PRV-G2",
+            "status": "PASS",
+            "action": "Evidence and pending CI recorded",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "CR",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "criatividade/README.md",
+            "blobSha": "d2bd822f0b22636c9a008db6b872ed0ea873cf58",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/criatividade/README.md",
+            "summary": "Comparar alternativas com critérios e vetos"
+          },
+          {
+            "path": "criatividade/RESEARCH.md",
+            "blobSha": "fafe89a7cd17fe6f1c65f3c1b5b820d805972119",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/criatividade/RESEARCH.md",
+            "summary": "Prototipar e testar sem autoaprovação"
+          }
+        ],
+        "gates": [
+          {
+            "id": "CR-G0",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CR-G1",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CR-G2",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "BEYOND",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "beyond/README.md",
+            "blobSha": "6fc1a985cc47c169a4220368c9761973150aa13f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/beyond/README.md",
+            "summary": "Executar código e segunda revisão"
+          },
+          {
+            "path": "beyond/MEDIA-SVG.md",
+            "blobSha": "2dc3442b5ad36cf953c250187d1057a7e6236567",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/beyond/MEDIA-SVG.md",
+            "summary": "Preservar fotos e não alterar UI nesta fatia"
+          },
+          {
+            "path": "beyond/RESEARCH.md",
+            "blobSha": "5c55576fee1f79ef49aa36cbd188cbbac22bb3c7",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/beyond/RESEARCH.md",
+            "summary": "Evidência externa e ciclos limitados"
+          }
+        ],
+        "gates": [
+          {
+            "id": "B-G0",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G1",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G2",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G3",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "COMPLIANCE",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "compliance/README.md",
+            "blobSha": "32276d97b38a14f5117d9bb69b737dcc35ad287e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/compliance/README.md",
+            "summary": "Recibos FULL; verificador read/final separado"
+          },
+          {
+            "path": "compliance/catalog.json",
+            "blobSha": "0cebbbbd9f1cbbf52471d9d5bcfbe90e0bce2b91",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/compliance/catalog.json",
+            "summary": "31 módulos; roteamento por facetas e gates"
+          },
+          {
+            "path": "compliance/BOOTSTRAP.md",
+            "blobSha": "1dc765f8d86897523c10d4a8c68ef0024df66066",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/compliance/BOOTSTRAP.md",
+            "summary": "ACT-0 a ACT-4 e leitura fail-closed"
+          }
+        ],
+        "gates": [
+          {
+            "id": "CG0",
+            "status": "PASS",
+            "action": "Canonical main SHA fixed",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "CG1",
+            "status": "PASS",
+            "action": "Prior receipts checked against immutable tree; current initial norms reread",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "CG2",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CG3",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "activation",
+            "status": "PASS",
+            "action": "Structural preflight READ_RECEIPTS_COMPLETE",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "ANTI_AI",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "anti-ai/README.md",
+            "blobSha": "846ead1dc85f9b1612169495579f99a173b981d1",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-ai/README.md",
+            "summary": "Não anunciar integração inexistente"
+          },
+          {
+            "path": "anti-ai/GATES.md",
+            "blobSha": "17fb048d32b8b8630d538f74a6a291b2a311af7e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-ai/GATES.md",
+            "summary": "AAS funcional e entrega honesta"
+          },
+          {
+            "path": "anti-ai/ANTI-PATTERNS.md",
+            "blobSha": "7e45e6a447689fd77e9759ad991bf4dfc413e529",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-ai/ANTI-PATTERNS.md",
+            "summary": "Não criar código de fachada"
+          },
+          {
+            "path": "skills/anti-ai/SKILL.md",
+            "blobSha": "67506884444ff9b00573c58cfdb633f6a99f0b9d",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/anti-ai/SKILL.md",
+            "summary": "Código e teste reais"
+          },
+          {
+            "path": "anti-ai/REVIEW-TEMPLATE.md",
+            "blobSha": "a5d3ed668ef3142dc236506d3be44b69f3c1562e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/anti-ai/REVIEW-TEMPLATE.md",
+            "summary": "Revisão específica; limites registrados"
+          }
+        ],
+        "gates": [
+          {
+            "id": "quality_review",
+            "status": "PASS",
+            "action": "Actual code and real test logs, no fabricated runtime acceptance",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          }
+        ]
+      },
+      {
+        "id": "QA",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "qa/README.md",
+            "blobSha": "2670872c7f3a06ead626076a1336aef720022d9c",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/README.md",
+            "summary": "QA isolado, sem confundir CI com produção"
+          },
+          {
+            "path": "qa/TEST-CATALOG.md",
+            "blobSha": "bd856a6187821be1cfe447260beaa96795b1cd21",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/TEST-CATALOG.md",
+            "summary": "CRUD, auth, adversarial e persistência"
+          },
+          {
+            "path": "qa/ORGANIZATION.md",
+            "blobSha": "d8199677a7304a088e05a8a49b949dd117a78072",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/ORGANIZATION.md",
+            "summary": "Papéis lógicos e evidência"
+          },
+          {
+            "path": "qa/RUNBOOK.md",
+            "blobSha": "80142ed587e777f1c0f01e1c008498300547ab94",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/RUNBOOK.md",
+            "summary": "Projeto sintético e flags de escrita"
+          },
+          {
+            "path": "qa/EVIDENCE.md",
+            "blobSha": "9ea8ab77d411d10b3b1fbbe51d41874c1f0c367e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/EVIDENCE.md",
+            "summary": "Sem PII em evidências públicas"
+          },
+          {
+            "path": "qa/EXECUTORS.md",
+            "blobSha": "dcbcd98e2bfdde5e69d621d8c327d7952dc51b43",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/EXECUTORS.md",
+            "summary": "CI público existente; não usar produção"
+          },
+          {
+            "path": "qa/VISUAL-QA.md",
+            "blobSha": "5829d8b13e09253701869a60cf3c9b91562b285f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/VISUAL-QA.md",
+            "summary": "Visual não homologado por testes de geometria"
+          }
+        ],
+        "gates": [
+          {
+            "id": "runtime",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "evidence",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "DESIGN",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/design/SKILL.md",
+            "blobSha": "4b4ac599b82c69866af91a00c5556b7ec574ab02",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/design/SKILL.md",
+            "summary": "Sem redesenho da identidade aprovada"
+          },
+          {
+            "path": "docs/DESIGN-QUALITY.md",
+            "blobSha": "38b56938bd34386707b947d1a14936e0c7b4e361",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/DESIGN-QUALITY.md",
+            "summary": "Capturas reais para aceite visual"
+          },
+          {
+            "path": "brand/README.md",
+            "blobSha": "8be02e5e449a267a4e8fd7e5e86e789906de5fc5",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/brand/README.md",
+            "summary": "Marca cliente preservada"
+          },
+          {
+            "path": "brand/assinatura-rfb.svg",
+            "blobSha": "7238d443c37e57ba4dfb3db4bf333e1a929a309f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/brand/assinatura-rfb.svg",
+            "summary": "Assinatura institucional não substitui marca"
+          },
+          {
+            "path": "beyond/MEDIA-SVG.md",
+            "blobSha": "2dc3442b5ad36cf953c250187d1057a7e6236567",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/beyond/MEDIA-SVG.md",
+            "summary": "Preservar fotos e não alterar UI nesta fatia"
+          },
+          {
+            "path": "qa/VISUAL-QA.md",
+            "blobSha": "5829d8b13e09253701869a60cf3c9b91562b285f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/VISUAL-QA.md",
+            "summary": "Visual não homologado por testes de geometria"
+          },
+          {
+            "path": "qa/VISUAL-SELF-CORRECTION.md",
+            "blobSha": "cd3a5e10f05c092c9b91734a24c9ef3c45d26ad1",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/VISUAL-SELF-CORRECTION.md",
+            "summary": "Preservar baseline visual; revisão posterior"
+          }
+        ],
+        "gates": [
+          {
+            "id": "assets",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "svg",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual_quality",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual_self_correction",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "DEMOS",
+        "applicable": false,
+        "reason": "Produto oficial em continuidade; demo é baseline preservada, não objeto de nova demo."
+      },
+      {
+        "id": "HUMAN",
+        "applicable": false,
+        "reason": "Sem negociação, comunicação ou dados comerciais novos."
+      },
+      {
+        "id": "MYOWN",
+        "applicable": false,
+        "reason": "Alvo Cosmaker, não o método."
+      },
+      {
+        "id": "PORTFOLIO",
+        "applicable": false,
+        "reason": "Produto cliente, não portfólio."
+      },
+      {
+        "id": "STARTER",
+        "applicable": false,
+        "reason": "Sistema existente e PR aberta, não Starter Pack."
+      },
+      {
+        "id": "CODEX_PC",
+        "applicable": false,
+        "reason": "Execução neste chat, não prompt para PC."
+      },
+      {
+        "id": "INITIAL_DEVELOPMENT",
+        "applicable": false,
+        "reason": "Continuação de base existente."
+      },
+      {
+        "id": "DEVELOPMENT",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/development/SKILL.md",
+            "blobSha": "05b75d4fd38c6dae93095f461eb878ce3cb44f80",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/development/SKILL.md",
+            "summary": "Implementar e validar fatia mínima"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "reason": "Runtime retest pending after harness startup failure."
+          }
+        ]
+      },
+      {
+        "id": "AUDIT",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/audit/SKILL.md",
+            "blobSha": "4a36cc13b90ae9a3baea8acb29b694a79b654b8c",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/audit/SKILL.md",
+            "summary": "Auditoria por risco e escopo real"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "PAYMENTS",
+        "applicable": false,
+        "reason": "Cobranças e checkout expressamente fora do escopo."
+      },
+      {
+        "id": "INTEGRATIONS",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/integrations/SKILL.md",
+            "blobSha": "a164c580bd7c3871813d90f195fb9f0bbb4838bb",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/integrations/SKILL.md",
+            "summary": "Contrato, timeouts, idempotência, sandbox"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "reason": "Real App Check/IAM and production ingress not verified."
+          }
+        ]
+      },
+      {
+        "id": "API_DEVELOPMENT",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/api-development/SKILL.md",
+            "blobSha": "8904579aec25f9c42e5b25ca756ff213b6803e05",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/api-development/SKILL.md",
+            "summary": "Separar adaptador, autorização, transação"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "API_CONTRACTS",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/api-contracts/SKILL.md",
+            "blobSha": "c25e53ea08b373f7a0f86ec28e2db45d265c0b7d",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/api-contracts/SKILL.md",
+            "summary": "Erros e contrato compatíveis"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "ALTERNATIVES",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/alternatives/SKILL.md",
+            "blobSha": "d9be056b1a4d618526669e7992fa94fead3207af",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/alternatives/SKILL.md",
+            "summary": "Fallback gratuito sem burlar gates"
+          },
+          {
+            "path": "alternatives/README.md",
+            "blobSha": "48252b819a1ddd1dd7dfa93aff8f779eeed80f85",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/alternatives/README.md",
+            "summary": "Três caminhos e decisão reversível"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "CLOUDFLARE_INTEGRATION",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "skills/cloudflare-integration/SKILL.md",
+            "blobSha": "4d497c94348243e658c2b7675f5d86892e97aa7e",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/skills/cloudflare-integration/SKILL.md",
+            "summary": "Sem deploy até runtime e rollback comprovados"
+          }
+        ],
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "reason": "No production runtime or actual quota verification."
+          }
+        ]
+      },
+      {
+        "id": "FULL_SYSTEM_LIFECYCLE",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "lifecycle/README.md",
+            "blobSha": "79d86ed5a02d17d0531db4cde9bce3ab417c0cb1",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/lifecycle/README.md",
+            "summary": "Não promover maturidade sem pré-requisitos"
+          },
+          {
+            "path": "lifecycle/catalog.json",
+            "blobSha": "c146c2913bbcc718f645e7b9eb8767151c59f948",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/lifecycle/catalog.json",
+            "summary": "13 áreas e 15 níveis"
+          },
+          {
+            "path": "lifecycle/RFB-INTEGRATION.md",
+            "blobSha": "a9c6a63ffe8bae2701f8b2bcbb224fee080dd861",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/lifecycle/RFB-INTEGRATION.md",
+            "summary": "R-ID, áreas, nível e evidência"
+          }
+        ],
+        "gates": [
+          {
+            "id": "inventory",
+            "status": "PASS",
+            "action": "419 criteria, 30 rounds retained",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "execution",
+            "status": "PASS",
+            "action": "S010 candidate implementation and CI tracked",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280"
+          },
+          {
+            "id": "promotion",
+            "status": "BLOCKED",
+            "reason": "Release gates incomplete."
+          },
+          {
+            "id": "final",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "TRIPLE_VERIFICATION",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "qa/TRIPLE-VERIFICATION.md",
+            "blobSha": "33549352b7cc2a90265bf41daaeb929e2805875d",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/qa/TRIPLE-VERIFICATION.md",
+            "summary": "Funcional, adversarial, replay e promoção"
+          }
+        ],
+        "gates": [
+          {
+            "id": "TV-G0",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G1",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G2",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G3",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "COMMERCIAL_STRICT",
+        "applicable": true,
+        "reads": [
+          {
+            "path": "docs/COMMERCIAL-DEMO-AND-EVOLVE.md",
+            "blobSha": "ec138fbdda6eae8de51c09e23bb589a1e325628f",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/docs/COMMERCIAL-DEMO-AND-EVOLVE.md",
+            "summary": "E01/E02; evolução, roadmap e painel"
+          },
+          {
+            "path": "commercial/README.md",
+            "blobSha": "25d13e52f630445492a53e67ffc6784766caa0f7",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/commercial/README.md",
+            "summary": "Gate demo não equivale a produto; não inventar manifesto"
+          },
+          {
+            "path": "demos/COMMERCIAL-PARITY.md",
+            "blobSha": "1e5ec31abdedbcdd0fe5610c752f3befdcdac273",
+            "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+            "full": true,
+            "evidence": "Leitura GitHub integral no SHA fixado, reutilizada da conversa atual conforme docs/CONTEXT.md; https://github.com/CristianoRFB/rfb-method-gpt/blob/d7ee917af1b601604fc64a45ab2f5a4df8138a54/demos/COMMERCIAL-PARITY.md",
+            "summary": "Autonomia reversível; demo não é produto"
+          }
+        ],
+        "gates": [
+          {
+            "id": "scope_acceptance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "research_relevance",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "brand_and_strategy_parity",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "autonomy",
+            "status": "NOT_RUN",
+            "reason": "New slice execution pending"
+          }
+        ]
+      }
+    ],
+    "preflight": {
+      "status": "READ_RECEIPTS_COMPLETE",
+      "gateBlob": "4f6e49b0c841dc8b08800191bf65acad63f87cdc",
+      "methodTreeVerified": true,
+      "limitations": "Structural check executed in JS; no release/QA certification."
+    }
+  },
+  "gateResult": {
+    "status": "INCOMPLETE",
+    "errors": [
+      "ANTI_LOOP: unverified gate stop_budget",
+      "ANTI_VIBE: unverified gate verification",
+      "AP: unverified gate AP-G0",
+      "AP: unverified gate AP-G1",
+      "AP: unverified gate AP-G2",
+      "CR: unverified gate CR-G0",
+      "CR: unverified gate CR-G1",
+      "CR: unverified gate CR-G2",
+      "BEYOND: unverified gate B-G0",
+      "BEYOND: unverified gate B-G1",
+      "BEYOND: unverified gate B-G2",
+      "BEYOND: unverified gate B-G3",
+      "COMPLIANCE: unverified gate CG2",
+      "COMPLIANCE: unverified gate CG3",
+      "QA: unverified gate runtime",
+      "QA: unverified gate evidence",
+      "DESIGN: unverified gate assets",
+      "DESIGN: unverified gate svg",
+      "DESIGN: unverified gate visual",
+      "DESIGN: unverified gate visual_quality",
+      "DESIGN: unverified gate visual_self_correction",
+      "DEVELOPMENT: unverified gate skill_acceptance",
+      "AUDIT: unverified gate skill_acceptance",
+      "INTEGRATIONS: unverified gate skill_acceptance",
+      "API_DEVELOPMENT: unverified gate skill_acceptance",
+      "API_CONTRACTS: unverified gate skill_acceptance",
+      "ALTERNATIVES: unverified gate skill_acceptance",
+      "CLOUDFLARE_INTEGRATION: unverified gate skill_acceptance",
+      "FULL_SYSTEM_LIFECYCLE: unverified gate promotion",
+      "FULL_SYSTEM_LIFECYCLE: unverified gate final",
+      "TRIPLE_VERIFICATION: unverified gate TV-G0",
+      "TRIPLE_VERIFICATION: unverified gate TV-G1",
+      "TRIPLE_VERIFICATION: unverified gate TV-G2",
+      "TRIPLE_VERIFICATION: unverified gate TV-G3",
+      "COMMERCIAL_STRICT: unverified gate scope_acceptance",
+      "COMMERCIAL_STRICT: unverified gate research_relevance",
+      "COMMERCIAL_STRICT: unverified gate brand_and_strategy_parity",
+      "COMMERCIAL_STRICT: unverified gate autonomy"
+    ],
+    "protocols": [
+      {
+        "id": "CORE",
+        "name": "Segurança, integridade e escopo",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "APPLIED_VERIFIED",
+        "reason": "",
+        "reads": {
+          "required": 10,
+          "verified": 10
+        },
+        "gates": [
+          {
+            "id": "objective",
+            "status": "PASS",
+            "action": "Preserve official shared Dogstar tenant",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "scope",
+            "status": "PASS",
+            "action": "S010 backend guard only; no production mutation",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "safety",
+            "status": "PASS",
+            "action": "No secrets, isolated emulator, closed candidate",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "GITHUB",
+        "name": "Governança GitHub",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "APPLIED_VERIFIED",
+        "reason": "",
+        "reads": {
+          "required": 4,
+          "verified": 4
+        },
+        "gates": [
+          {
+            "id": "intake",
+            "status": "PASS",
+            "action": "PR #38, 22 PRs/0 independent issues inspected",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "reconcile",
+            "status": "PASS",
+            "action": "No duplicate PR or closure",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "ORCHESTRATOR",
+        "name": "Orquestração e checkpoints",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "APPLIED_VERIFIED",
+        "reason": "",
+        "reads": {
+          "required": 6,
+          "verified": 6
+        },
+        "gates": [
+          {
+            "id": "baseline",
+            "status": "PASS",
+            "action": "STATE and baseline 6/6 reconciled",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "checkpoint",
+            "status": "PASS",
+            "action": "Guard, runtime and hardening commits/checkpoints persisted",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "ANTI_LOOP",
+        "name": "AntiLoop",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "BLOCKED",
+        "reason": "",
+        "reads": {
+          "required": 4,
+          "verified": 4
+        },
+        "gates": [
+          {
+            "id": "stop_budget",
+            "status": "BLOCKED",
+            "action": "",
+            "evidence": "",
+            "reason": "First startup error diagnosed and patched; current CI queued/pending, no blind retry."
+          }
+        ]
+      },
+      {
+        "id": "ANTI_VIBE",
+        "name": "AntiVibeCoding",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "PARTIAL",
+        "reason": "",
+        "reads": {
+          "required": 7,
+          "verified": 7
+        },
+        "gates": [
+          {
+            "id": "risk",
+            "status": "PASS",
+            "action": "AV-03/04/05/06/14/17/19, fixed slug and scoped writes",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "verification",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "AP",
+        "name": "Anti-Preguiça",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 2,
+          "verified": 2
+        },
+        "gates": [
+          {
+            "id": "AP-G0",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "AP-G1",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "AP-G2",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "PRV",
+        "name": "Proatividade",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "APPLIED_VERIFIED",
+        "reason": "",
+        "reads": {
+          "required": 3,
+          "verified": 3
+        },
+        "gates": [
+          {
+            "id": "PRV-G0",
+            "status": "PASS",
+            "action": "Found private demo/slug parity gap",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "PRV-G1",
+            "status": "PASS",
+            "action": "Applied correction and added negative test",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "PRV-G2",
+            "status": "PASS",
+            "action": "Evidence and pending CI recorded",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "CR",
+        "name": "Criatividade",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 2,
+          "verified": 2
+        },
+        "gates": [
+          {
+            "id": "CR-G0",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CR-G1",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CR-G2",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "BEYOND",
+        "name": "Beyond — Ir Além",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 3,
+          "verified": 3
+        },
+        "gates": [
+          {
+            "id": "B-G0",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G1",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G2",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "B-G3",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "COMPLIANCE",
+        "name": "Compliance",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "PARTIAL",
+        "reason": "",
+        "reads": {
+          "required": 3,
+          "verified": 3
+        },
+        "gates": [
+          {
+            "id": "CG0",
+            "status": "PASS",
+            "action": "Canonical main SHA fixed",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "CG1",
+            "status": "PASS",
+            "action": "Prior receipts checked against immutable tree; current initial norms reread",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "CG2",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "CG3",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "activation",
+            "status": "PASS",
+            "action": "Structural preflight READ_RECEIPTS_COMPLETE",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "ANTI_AI",
+        "name": "Anti-AI Slop",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "APPLIED_VERIFIED",
+        "reason": "",
+        "reads": {
+          "required": 5,
+          "verified": 5
+        },
+        "gates": [
+          {
+            "id": "quality_review",
+            "status": "PASS",
+            "action": "Actual code and real test logs, no fabricated runtime acceptance",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          }
+        ]
+      },
+      {
+        "id": "QA",
+        "name": "QA funcional",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 7,
+          "verified": 7
+        },
+        "gates": [
+          {
+            "id": "runtime",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "evidence",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "DESIGN",
+        "name": "Design e QA Visual",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 7,
+          "verified": 7
+        },
+        "gates": [
+          {
+            "id": "assets",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "svg",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual_quality",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "visual_self_correction",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "DEMOS",
+        "name": "Demos V7, Parity e Realism",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Produto oficial em continuidade; demo é baseline preservada, não objeto de nova demo.",
+        "reads": {
+          "required": 17,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "HUMAN",
+        "name": "Negociação e relacionamento",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Sem negociação, comunicação ou dados comerciais novos.",
+        "reads": {
+          "required": 7,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "MYOWN",
+        "name": "MYOWN",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Alvo Cosmaker, não o método.",
+        "reads": {
+          "required": 8,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "PORTFOLIO",
+        "name": "Portfólio e README",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Produto cliente, não portfólio.",
+        "reads": {
+          "required": 4,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "STARTER",
+        "name": "Starter Pack",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Sistema existente e PR aberta, não Starter Pack.",
+        "reads": {
+          "required": 3,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "CODEX_PC",
+        "name": "Codex PC",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Execução neste chat, não prompt para PC.",
+        "reads": {
+          "required": 2,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "INITIAL_DEVELOPMENT",
+        "name": "Desenvolvimento inicial",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Continuação de base existente.",
+        "reads": {
+          "required": 1,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "DEVELOPMENT",
+        "name": "Desenvolvimento",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "BLOCKED",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "action": "",
+            "evidence": "",
+            "reason": "Runtime retest pending after harness startup failure."
+          }
+        ]
+      },
+      {
+        "id": "AUDIT",
+        "name": "Auditoria",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "PAYMENTS",
+        "name": "Pagamentos",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_APPLICABLE",
+        "reason": "Cobranças e checkout expressamente fora do escopo.",
+        "reads": {
+          "required": 1,
+          "verified": 0
+        },
+        "gates": []
+      },
+      {
+        "id": "INTEGRATIONS",
+        "name": "Integrações",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "BLOCKED",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "action": "",
+            "evidence": "",
+            "reason": "Real App Check/IAM and production ingress not verified."
+          }
+        ]
+      },
+      {
+        "id": "API_DEVELOPMENT",
+        "name": "Desenvolvimento de APIs",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "API_CONTRACTS",
+        "name": "Contratos de API",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "ALTERNATIVES",
+        "name": "Alternativas",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 2,
+          "verified": 2
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "CLOUDFLARE_INTEGRATION",
+        "name": "Cloudflare",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "BLOCKED",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "skill_acceptance",
+            "status": "BLOCKED",
+            "action": "",
+            "evidence": "",
+            "reason": "No production runtime or actual quota verification."
+          }
+        ]
+      },
+      {
+        "id": "FULL_SYSTEM_LIFECYCLE",
+        "name": "Full System Lifecycle",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "BLOCKED",
+        "reason": "",
+        "reads": {
+          "required": 3,
+          "verified": 3
+        },
+        "gates": [
+          {
+            "id": "inventory",
+            "status": "PASS",
+            "action": "419 criteria, 30 rounds retained",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "execution",
+            "status": "PASS",
+            "action": "S010 candidate implementation and CI tracked",
+            "evidence": "https://github.com/CristianoRFB/cosmaker/commit/d0b38a03e5393f32ef24669e61457c9cd8209a10; https://github.com/CristianoRFB/cosmaker/actions/runs/47978411280",
+            "reason": ""
+          },
+          {
+            "id": "promotion",
+            "status": "BLOCKED",
+            "action": "",
+            "evidence": "",
+            "reason": "Release gates incomplete."
+          },
+          {
+            "id": "final",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "TRIPLE_VERIFICATION",
+        "name": "Triple Verification",
+        "classification": "INEGOCIAVEL_GLOBAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 1,
+          "verified": 1
+        },
+        "gates": [
+          {
+            "id": "TV-G0",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G1",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G2",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "TV-G3",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      },
+      {
+        "id": "COMMERCIAL_STRICT",
+        "name": "Commercial Demo Excellence e Continuous EVOLVE",
+        "classification": "INEGOCIAVEL_CONDICIONAL",
+        "status": "NOT_RUN",
+        "reason": "",
+        "reads": {
+          "required": 3,
+          "verified": 3
+        },
+        "gates": [
+          {
+            "id": "scope_acceptance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "research_relevance",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "brand_and_strategy_parity",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          },
+          {
+            "id": "autonomy",
+            "status": "NOT_RUN",
+            "action": "",
+            "evidence": "",
+            "reason": "New slice execution pending"
+          }
+        ]
+      }
+    ],
+    "pendingDocuments": [],
+    "requiredModules": [
+      "CORE",
+      "ORCHESTRATOR",
+      "ANTI_LOOP",
+      "ANTI_VIBE",
+      "AP",
+      "PRV",
+      "CR",
+      "BEYOND",
+      "COMPLIANCE",
+      "ANTI_AI",
+      "FULL_SYSTEM_LIFECYCLE",
+      "TRIPLE_VERIFICATION",
+      "GITHUB",
+      "DEVELOPMENT",
+      "QA",
+      "DESIGN",
+      "COMMERCIAL_STRICT",
+      "AUDIT",
+      "INTEGRATIONS",
+      "API_CONTRACTS",
+      "API_DEVELOPMENT",
+      "CLOUDFLARE_INTEGRATION",
+      "ALTERNATIVES"
+    ],
+    "methodSha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+    "targetSha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
+    "reportMeaning": "Structural receipts only; independent verification of evidence is still required."
+  },
+  "receiptProvenance": "Prior exact-SHA same-scope receipts revalidated; current AGENTS/bootstrap/catalog/compliance retrieved; other prior norms retained, fresh full reread not claimed."
+}

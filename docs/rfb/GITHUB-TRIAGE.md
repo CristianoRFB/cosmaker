@@ -1,3 +1,3 @@
-# GitHub triage — 2026-12-07 BRT
+# GitHub triage — 2026-12-08
 
-PR #38 draft, branch feat/dogstar-official-20261205 source d8fc7bce72af5d3f82bcfc4a5522bab03967ab23; main 939fedf6b64739ad096ab51f661120bbba827902. API inventory 22 PRs, 0 independent issues; #33 gates pending, #1 demo preserved. No closure/merge; all writes isolated to #38 branch. CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15. Cloudflare unchanged, no alias.
+PR #38 draft, branch feat/dogstar-official-20261205 source d0b38a03e5393f32ef24669e61457c9cd8209a10; main 939fedf6b64739ad096ab51f661120bbba827902. API inventory 22 PRs/0 independent issues. No closure/merge, all writes isolated. CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {"dogstar-spark-hosting":"in_progress","usability":"queued","verify":"queued","integration":"queued","dogstar-browser":"in_progress","dogstar-spark-feasibility":"queued"}; unit pending, runtime pending.

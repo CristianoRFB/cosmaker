@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S010_HARNESS_PATCHED_RETEST_REQUIRED",
+  "phase": "S010_RUNTIME_RETEST_PENDING_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
+  "source_remote_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "verified_source_tree": "501a5b21f3e43c0868836d753a467c0cccd99c57",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -35,7 +35,10 @@
     "R005 candidate emulator adapter 20/20 unit and 11/11 runtime, source 74ed0e3646a083b88085b4b4738f33c657f2148a",
     "S008 fixed-project OAuth RS256 provider and Firestore factory, synthetic provider contract",
     "S009 strict App Check JWKS/RS256 and workerd security harness, real production disabled",
-    "Corrected document root and manual fail-closed redirects; old test updated with explicit redirect-denial regression coverage"
+    "Corrected document root and manual fail-closed redirects; old test updated with explicit redirect-denial regression coverage",
+    "S010 transaction guard with App Check, HMAC and 5/10min cap, bounded JSON, replay/tenant and same transaction stage",
+    "S010 scope-limited quote/reference writes, real emulator/workerd adversarial cases, private demo and slug parity checks",
+    "S010 workerd startup corrected by splitting fixtures from default-only handler; current retest tracked"
   ],
   "tests": {
     "unit": 100,
@@ -47,24 +50,25 @@
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
-    "currentCi": "CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}; Spark unit 33/33, runtime 15/15.",
+    "currentCi": "CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {\"dogstar-spark-hosting\":\"in_progress\",\"usability\":\"queued\",\"verify\":\"queued\",\"integration\":\"queued\",\"dogstar-browser\":\"in_progress\",\"dogstar-spark-feasibility\":\"queued\"}; unit pending, runtime pending.",
     "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
     "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
-    "intakeGuard": "CI_PENDING_47978263656",
-    "intakeConcurrency": "CI_PENDING_47978263656"
+    "intakeGuard": "PASS prior source 774208: 38/38; corrected candidate retest pending",
+    "intakeConcurrency": "NOT_RUN current; initial harness ERR_RUNTIME_FAILURE before cases"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
-    "Production Google OAuth exchange and IAM permissions not verified; no service account/secret created or exposed",
-    "App Check real provider/app registration, transactional Worker antiabuse, payload limits and business operation port pending",
-    "Private uploads, product RBAC, visual parity, three-round QA and onboarding not fully verified",
-    "Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan",
-    "Official entry absent; shared Worker reserved; release blocked"
+    "Real Firebase IAM/OAuth and App Check registration/homologation not verified; production ingress address provenance not configured",
+    "Corrected S010 real concurrency runtime not yet verified; startup failure fixed, new CI pending",
+    "Full product domain validator/staging, payload hash compatibility and frontend gateway port pending; no concurrent Functions/Worker writes",
+    "Private attachment transport, retention/orphan cleanup, global quota, product RBAC, triple verification, visual QA/onboarding pending",
+    "Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan",
+    "Official entry absent; shared Worker reserved; no release"
   ],
-  "next_action": "Verify CI for split fixture/default-only Worker entrypoint; test real concurrency and reconcile criteria; do not promote.",
-  "updated_at": "2026-12-08",
-  "ci_run": 47978263656,
+  "next_action": "Inspect corrected CI 47978411280 (source d0b38a03e5393f32ef24669e61457c9cd8209a10). If failure, diagnose exact log within AntiLoop; if pass, reconcile R006 and proceed S011/R007 business validator/staging. No production activation.",
+  "updated_at": "2026-12-08T03:22:20Z",
+  "ci_run": 47978411280,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -90,26 +94,26 @@
     "unit": "38/38 PASS",
     "runtime": "15 prior PASS; 6 new tests blocked in setup and cleanup failure"
   },
-  "last_commit_sha": "a4a495cb49a59b906c19fc454787b4a5f88a779b",
+  "last_commit_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "verified_slice_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
   "acceptance": {
     "criteria": 419,
     "counts": {
-      "PASS": 51,
-      "NOT_RUN": 368
+      "PASS": 50,
+      "NOT_RUN": 369
     },
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
   },
-  "matrix_validation": "Prior structural validator CI 47931604758 PASS; new checkpoint CI not run yet",
+  "matrix_validation": "Prior validator CI 47972795390 PASS; updated matrix retest pending",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
   "ci_jobs": {
-    "dogstar-spark-hosting": "success",
-    "verify": "success",
-    "dogstar-browser": "success",
-    "dogstar-spark-feasibility": "success",
-    "integration": "success",
-    "usability": "success"
+    "dogstar-spark-hosting": "in_progress",
+    "usability": "queued",
+    "verify": "queued",
+    "integration": "queued",
+    "dogstar-browser": "in_progress",
+    "dogstar-spark-feasibility": "queued"
   },
   "regression_history": [
     {

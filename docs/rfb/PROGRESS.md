@@ -1,3 +1,11 @@
+# S010 — 2026-12-08
+
+Source d0b38a03e5393f32ef24669e61457c9cd8209a10, PR #38. CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {"dogstar-spark-hosting":"in_progress","usability":"queued","verify":"queued","integration":"queued","dogstar-browser":"in_progress","dogstar-spark-feasibility":"queued"}; unit pending, runtime pending.
+
+Initial guard [47977904050](https://github.com/CristianoRFB/cosmaker/actions/runs/47977904050) passed six jobs, 37/37 unit and 15/15 prior runtime. Scoped staging candidate 774208 [CI log](https://github.com/CristianoRFB/cosmaker/actions/runs/47978088941/job/147180398857) passed 38/38 unit, but six new runtime cases blocked in startup (ERR_RUNTIME_FAILURE, exported address constant not handler; cleanup also failed). Corrected default-only Worker entrypoint by splitting test fixtures. Added canonical slug/atelier demo checks from existing Functions contract and direct count of persisted quote docs. Final corrected source status above. No fake concurrency PASS, no secrets, no deployment. HMAC uses normalized trusted address from server callback, not client header; actual ingress provenance not yet configured. App Check signed synthetic provider, not real provider. 64 KiB JSON before attestation/DB, not a change to attachment bytes. Domain stage test only; full product validator and migration compatibility still pending. Matrix {"PASS":50,"NOT_RUN":369}, no accepted rounds. No independent audit.
+
+Next: Inspect corrected CI 47978411280 (source d0b38a03e5393f32ef24669e61457c9cd8209a10). If failure, diagnose exact log within AntiLoop; if pass, reconcile R006 and proceed S011/R007 business validator/staging. No production activation.
+
 ## S010 AntiLoop patch 1
 
 CI 47978088941 job 147180398857: 38/38 unit PASS; workerd startup error Incorrect type for map entry 'address'; six new cases blocked by setup, cleanup also failed; prior 15 runtime PASS. Split test-only helper exports into intake-fixture.mjs, default-only Worker entrypoint. No guard/acceptance weakening. Retest required.

@@ -1,9 +1,10 @@
 # Bloqueios reais
 
-- Production Google OAuth exchange and IAM permissions not verified; no service account/secret created or exposed
-- App Check real provider/app registration, transactional Worker antiabuse, payload limits and business operation port pending
-- Private uploads, product RBAC, visual parity, three-round QA and onboarding not fully verified
-- Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan
-- Official entry absent; shared Worker reserved; release blocked
+- Real Firebase IAM/OAuth and App Check registration/homologation not verified; production ingress address provenance not configured
+- Corrected S010 real concurrency runtime not yet verified; startup failure fixed, new CI pending
+- Full product domain validator/staging, payload hash compatibility and frontend gateway port pending; no concurrent Functions/Worker writes
+- Private attachment transport, retention/orphan cleanup, global quota, product RBAC, triple verification, visual QA/onboarding pending
+- Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan
+- Official entry absent; shared Worker reserved; no release
 
-Release BLOQUEADA. Não ativar cobrança, produção ou intake.
+Release BLOQUEADA. Sem billing ou produção.

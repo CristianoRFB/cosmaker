@@ -1,15 +1,15 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte: TXT técnico, SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. Status global BLOQUEADO. PASS mede critério verificado no ambiente e SHA citados, não maturidade integral. Nenhuma rodada aceita. CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15.
+Fonte: TXT técnico, SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source d0b38a03e5393f32ef24669e61457c9cd8209a10. Global BLOQUEADO. PASS comprova apenas o ambiente e SHA citados. Nenhuma rodada aceita. CI 47978411280 source d0b38a03e5393f32ef24669e61457c9cd8209a10: {"dogstar-spark-hosting":"in_progress","usability":"queued","verify":"queued","integration":"queued","dogstar-browser":"in_progress","dogstar-spark-feasibility":"queued"}; unit pending, runtime pending.
 
 | Rodada | Estado | PASS / aplicáveis | Critérios |
 |---|---|---:|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 | 10 |
-| R002 — CI E REGRESSÕES | VALIDATING | 10/10 | 10 |
+| R002 — CI E REGRESSÕES | VALIDATING | 3/10 | 10 |
 | R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 | 14 |
 | R004 — AUTORIZAÇÃO MULTI-TENANT | IMPLEMENTED_UNVERIFIED | 7/13 | 13 |
 | R005 — FIRESTORE REST TRANSACIONAL | IMPLEMENTED_UNVERIFIED | 11/15 | 15 |
-| R006 — APP CHECK E ANTIABUSO | IMPLEMENTED_UNVERIFIED | 5/13 | 13 |
+| R006 — APP CHECK E ANTIABUSO | IMPLEMENTED_UNVERIFIED | 11/13 | 13 |
 | R007 — INTAKE E BRIEFING | NOT_STARTED | 0/15 | 15 |
 | R008 — CONTEXTO COMERCIAL | NOT_STARTED | 0/11 | 11 |
 | R009 — ORÇAMENTOS E APROVAÇÕES | NOT_STARTED | 0/12 | 12 |
@@ -35,4 +35,4 @@ Fonte: TXT técnico, SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f
 | R029 — MONITORAMENTO OPERACIONAL | NOT_STARTED | 0/12 | 12 |
 | R030 — EVOLUÇÃO CONTÍNUA (ACEITE POR CICLO) | NOT_STARTED | 0/12 | 12 |
 
-Evidências e limitações por critério: [ACCEPTANCE-MATRIX.json](ACCEPTANCE-MATRIX.json). Critérios congelados: [ACCEPTANCE-CRITERIA.json](ACCEPTANCE-CRITERIA.json). Validador e testes no CI.
+Evidências por critério: [ACCEPTANCE-MATRIX.json](ACCEPTANCE-MATRIX.json). Critérios congelados: [ACCEPTANCE-CRITERIA.json](ACCEPTANCE-CRITERIA.json). Validador e testes no CI.
