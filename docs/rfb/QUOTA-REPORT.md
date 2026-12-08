@@ -1,3 +1,3 @@
-# Quota gate — BLOCKED
+# Quota gate BLOCKED
 
-Default 16 writes retained; draft opt-in 104, approval 330; 110-doc batches, 100 item/measurement/response bounds, five references, 40 RPC and 512 KiB bounds, three attempts. No account CPU/actual quota validation. Legacy overflow fails closed. No paid services. S014 admin 9defb976b614a969d026168cce05ebe9e5adecb7, CI 47986424662 6/6, Spark 45/45 and 47/47; draft 40a6c5243d00ab3991d6b80ba83ab2791dfef854, CI 47986654360 {"dogstar-spark-feasibility":"success","dogstar-browser":"success","verify":"success","usability":"success","integration":"success","dogstar-spark-hosting":"success"}, Spark 46/46 and 49/49; latest approval/order 788132c93856274779160e6c9b0306143692dcff, CI 47987089080: {"usability":"success","dogstar-spark-feasibility":"success","integration":"success","verify":"success","dogstar-browser":"success","dogstar-spark-hosting":"in_progress"}, Spark 46/46 unit, 53/53 runtime.
+512 KiB REST bound; 40 RPC, 3 attempts, recovery 230 write cap; 100-item/measurement/response bounds, 5 references. 101-item refused. Real quotas/CPU/legacy audit pending. No paid service.
