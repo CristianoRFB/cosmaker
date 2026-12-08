@@ -1038,7 +1038,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'respondToQuote',{...scope,decision:'approved'},clientAuth)).status,200);
   const approved=await gatewaySend(mode,'getClientQuoteRecord',scope,clientAuth);assert.equal(approved.status,200,JSON.stringify(approved));
   assert.equal(approved.body.result.quote.status,'approved');assert.equal(approved.body.result.responses.length,1);assert.ok(!('actorId' in approved.body.result.responses[0]));assert.ok(!('email' in approved.body.result.responses[0]));
-  const wrongSameEmail={token:quoteClientToken('synthetic-outsider','test@example.invalid')};
+  const wrongSameEmail={token:quoteClientToken('synthetic-same-email','test@example.invalid')};
   assert.equal((await gatewaySend(mode,'getClientQuoteRecord',scope,wrongSameEmail)).status,403);
   assert.equal((await gatewaySend(mode,'getClientQuote',scope,wrongSameEmail)).status,403);
  });
@@ -1092,8 +1092,8 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
   const root=f.root+'/orders/'+orderId;await put(root,{internalSecret:'not projected'});
   const clientOrders=await gatewaySend(mode,'listClientOrders',scope,clientAuth);assert.equal(clientOrders.status,200,JSON.stringify(clientOrders));assert.deepEqual(clientOrders.body.result.rows.map(r=>r.id),[orderId]);assert.ok(!JSON.stringify(clientOrders).includes('internalSecret'));
-  const sameEmail={token:quoteClientToken('synthetic-outsider','test@example.invalid')};
-  assert.deepEqual((await gatewaySend(mode,'listClientOrders',scope,sameEmail)).body.result.rows,[]);
+  const sameEmail={token:quoteClientToken('synthetic-same-email','test@example.invalid')};
+  const noOrders=await gatewaySend(mode,'listClientOrders',scope,sameEmail);assert.equal(noOrders.status,200,JSON.stringify(noOrders));assert.deepEqual(noOrders.body.result.rows,[]);
   assert.equal((await gatewaySend(mode,'listClientOrders',{...scope,afterId:orderId},sameEmail)).status,403);
   assert.equal((await gatewaySend(mode,'listClientQuotes',scope,sameEmail)).status,403);
   assert.equal((await gatewaySend(mode,'listClientOrders',{atelierId:other},clientAuth)).status,403);
