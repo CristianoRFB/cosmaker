@@ -61,8 +61,8 @@ for(const mode of ['node','workerd']){
   const results=await Promise.all(Array.from({length:20},()=>send(mode,p)));
   // Contention may reject requests with bounded retries. At least one must commit.
   const successes=results.filter(r=>r.status===200);
-  assert.ok(successes.length>=1,JSON.stringify(results.map(r=>r.status)));
-  assert.ok(results.every(r=>[200,409,503].includes(r.status)),JSON.stringify(results.map(r=>r.status)));
+  assert.ok(successes.length>=1,JSON.stringify(results.map(r=>({status:r.status,code:r.body?.code??null}))));
+  assert.ok(results.every(r=>[200,409,503].includes(r.status)),JSON.stringify(results.map(r=>({status:r.status,code:r.body?.code??null}))));
   assert.equal(new Set(successes.map(r=>r.body.requestId)).size,1);
   const saved=await read(submissionPath(f.root,p.submissionKey));
   assert.equal(saved.requestId,successes[0].body.requestId);
@@ -78,7 +78,7 @@ for(const mode of ['node','workerd']){
   assert.ok(results.every(r=>[200,409,429,503].includes(r.status)));
   const committed=[];
   for(const p of ps){const saved=await read(submissionPath(f.root,p.submissionKey));if(saved)committed.push({p,saved});}
-  assert.ok(committed.length>=1&&committed.length<=5,JSON.stringify(results.map(r=>r.status)));
+  assert.ok(committed.length>=1&&committed.length<=5,JSON.stringify(results.map(r=>({status:r.status,code:r.body?.code??null}))));
   assert.equal(new Set(committed.map(c=>c.saved.requestId)).size,committed.length);
   assert.equal((await read(f.rate)).count,committed.length);
   for(let i=committed.length;i<5;i++){const p=body();const r=await send(mode,p);assert.equal(r.status,200,JSON.stringify(r));}
@@ -134,7 +134,7 @@ for(const mode of ['node','workerd']){
   now=epoch*1000;const f=await seed(),p=brief();
   const results=await Promise.all(Array.from({length:20},()=>domainSend(mode,p)));
   const successes=results.filter(r=>r.status===200);
-  assert.ok(successes.length>=1,JSON.stringify(results.map(r=>r.status)));
+  assert.ok(successes.length>=1,JSON.stringify(results.map(r=>({status:r.status,code:r.body?.code??null}))));
   assert.ok(results.every(r=>[200,409,503].includes(r.status)));
   assert.equal(new Set(successes.map(r=>JSON.stringify(r.body))).size,1);
   assert.equal(await quoteCount(f.root),1);assert.equal((await read(f.rate)).count,1);

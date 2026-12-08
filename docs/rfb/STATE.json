@@ -2,7 +2,7 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S011_DOMAIN_RUNTIME_COMMITTED_UNVERIFIED",
+  "phase": "S011_CONTENTION_PATCHED_RETEST_REQUIRED",
   "source_local_sha": "7190595",
   "source_remote_sha": "4aa922f673e534484714553852104d2f8571b61e",
   "verified_source_tree": "4d4daa4ca84333370aa318af1f67b0449d80802f",
@@ -66,7 +66,7 @@
     "Cloudflare actual CPU/quotas and Firebase Spark capacity unverified; no paid plan",
     "Official entry absent; shared Worker reserved; no release"
   ],
-  "next_action": "Inspect CI of shared domain with full commercial Node/workerd tests, fix actual failures, then reconcile R007. Real uploads, UI gateway, actual provider and release remain blocked.",
+  "next_action": "Retest S010 and S011 concurrency on patched code; inspect actual error codes if any remaining failure; no promotion.",
   "updated_at": "2026-12-08T03:28:31.8931994Z",
   "ci_run": 47980842896,
   "ci_conclusion": "pending",
@@ -87,12 +87,12 @@
   },
   "last_verified_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",
   "last_failure": {
-    "run": 47978088941,
-    "job": 147180398857,
-    "code": "ERR_RUNTIME_FAILURE",
-    "cause": "workerd module namespace exports address constant as entrypoint; split fixtures from default handler",
-    "unit": "38/38 PASS",
-    "runtime": "15 prior PASS; 6 new tests blocked in setup and cleanup failure"
+    "run": 47980678297,
+    "job": 147188960094,
+    "unit": "42/42 PASS",
+    "runtime": "20/21 PASS",
+    "case": "node 20 concurrent identical keys all 409",
+    "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
   "last_commit_sha": "4aa922f673e534484714553852104d2f8571b61e",
   "verified_slice_sha": "d0b38a03e5393f32ef24669e61457c9cd8209a10",

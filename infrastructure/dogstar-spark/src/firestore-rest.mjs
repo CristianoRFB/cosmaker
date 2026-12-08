@@ -162,7 +162,11 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // the domain idempotency record before reporting success or retrying the request.
         if(token){try{await rpc(':rollback',{transaction:token},true);}catch{/* server transaction expires */}}
         if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=maxRequests-3)throw e;
-        await new Promise(resolve=>setTimeout(resolve,10*attempt));
+        // Explicit ABORTED only: bounded randomized backoff avoids synchronized retry storms.
+        // No retry for ambiguous commits, permission denial or failed preconditions.
+        const jitter=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
+        const backoff=(100+Math.floor(jitter*400))*2**(attempt-1);
+        await new Promise(resolve=>setTimeout(resolve,backoff));
       }
     }
     fail('ABORTED',409);

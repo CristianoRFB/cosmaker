@@ -1,3 +1,7 @@
+## S011 AntiLoop patch 1
+
+CI 47980678297 job 147188960094: 42/42 unit, 20/21 runtime; 20 same-key Node requests all returned 409, while the equivalent workerd and other runtime cases passed. Hypothesis: synchronized 10/20 ms retries amplify contention; randomized bounded exponential backoff only on explicit ABORTED, three attempts unchanged. Added sanitized response-code diagnostics, no relaxation. Official REST error guidance: https://firebase.google.com/docs/firestore/use-rest-api . Retest required.
+
 ## S011 full domain runtime COMMITTED
 
 Source 4aa922f673e534484714553852104d2f8571b61e; real Node/workerd tests for full domain, pending reference metadata, exact fingerprint, legacy record replay, 20 simultaneous full submissions and ambiguous response recovery. CI [{"id":47980842896,"status":"queued","conclusion":null}] pending. Prior candidate jobs [{"name":"integration","status":"in_progress","conclusion":null},{"name":"verify","status":"completed","conclusion":"success"},{"name":"dogstar-spark-hosting","status":"in_progress","conclusion":null},{"name":"dogstar-spark-feasibility","status":"completed","conclusion":"failure"},{"name":"usability","status":"in_progress","conclusion":null},{"name":"dogstar-browser","status":"in_progress","conclusion":null}]. No production writes.
