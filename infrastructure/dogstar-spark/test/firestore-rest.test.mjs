@@ -55,7 +55,7 @@ test('read, create, field-mask update and version precondition in single commit'
   assert.deepEqual(writes[0].currentDocument,{updateTime:time});
   assert.deepEqual(writes[0].updateMask,{fieldPaths:['qty']});
   assert.deepEqual(writes[1].currentDocument,{exists:false});
-  assert.ok(calls.every(c=>c.redirect==='error'));
+  assert.ok(calls.every(c=>c.redirect==='manual'));
   await assert.rejects(call(db,async()=>null),{code:'OPERATION_ALREADY_USED'});
 });
 test('explicit ABORTED retries entire transaction and authorization, at most three',async()=>{
