@@ -51,7 +51,8 @@ export async function listClientQuotes(email: string) {
   return result.docs.map((snapshot) => ({ id: snapshot.id, atelierId: String(snapshot.data().atelierId), ...snapshot.data() } as Quote));
 }
 
-export async function getQuote(atelierId: string, quoteId: string) {
+export async function getQuote(atelierId: string, quoteId: string, viewer:'atelier'|'client'='atelier') {
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.getQuoteRecord(atelierId,quoteId,viewer));
   const { db } = requireFirebase();
   const quoteRef = doc(db, 'ateliers', atelierId, 'quotes', quoteId);
   const quoteSnapshot = await getDoc(quoteRef);

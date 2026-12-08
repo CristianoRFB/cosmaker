@@ -72,9 +72,11 @@ export async function publishDogstarQuote({firestore,identity,data,clock}){
   const root='ateliers/'+grant.atelierId,path=root+'/quotes/'+data.quoteId,quote=await tx.read(path);
   if(!quote)fail('NOT_FOUND',404);
   const now=new Date(clock());if(!Number.isFinite(now.getTime()))fail('UNAVAILABLE',503);
-  if(quote.status!=='draft'||quote.atelierId!==grant.atelierId||!id(quote.requestId)||typeof quote.validUntil!=='string'||quote.validUntil<now.toISOString().slice(0,10))closed();
+  if(quote.atelierId!==grant.atelierId||!id(quote.requestId)||typeof quote.validUntil!=='string')closed();
   const rp=root+'/quoteRequests/'+quote.requestId,request=await tx.read(rp),audit='auditLogs/'+newId();
-  if(!request||request.activeQuoteId!==data.quoteId||request.status!=='under_review')closed();
+  if(!request||request.activeQuoteId!==data.quoteId)closed();
+  if(quote.status==='sent'&&request.status==='quoted'&&quote.sentAt instanceof Date)return {quoteId:data.quoteId,status:'sent'};
+  if(quote.status!=='draft'||quote.validUntil<now.toISOString().slice(0,10)||request.status!=='under_review')closed();
   await tx.read(audit);
   tx.update(path,{status:'sent',sentAt:now,updatedAt:now});
   tx.update(rp,{status:'quoted',updatedAt:now});

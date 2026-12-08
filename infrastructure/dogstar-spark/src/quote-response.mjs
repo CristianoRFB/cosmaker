@@ -3,7 +3,8 @@
  */
 import {defaultProductionStages} from '../../../functions/src/orders/production-template.ts';
 import {IntakeFault} from './intake-guard.mjs';
-import {projectQuote,projectItem,projectResponse,projectReference,projectMeasurement} from './order-projection.mjs';
+import {authorizeDogstarManager} from './order-access.mjs';
+import {projectQuote,projectItem,projectResponse,projectReference,projectMeasurement,pick} from './order-projection.mjs';
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
 const deny=()=>fail('PERMISSION_DENIED',403),invalid=()=>fail('INVALID_INPUT',400),closed=()=>fail('QUOTE_PRECONDITION',400);
@@ -22,14 +23,25 @@ const quoteAccess=(q,g,identity)=>{
  if(!q)fail('NOT_FOUND',404);
  if(q.atelierId!==g.target||normalizeEmail(q.email)!==identity.email)deny();
 };
-export async function getDogstarClientQuote({firestore,identity,data}){
+export async function getDogstarClientQuote({firestore,identity,data,safeRecord=false}){
  exact(data,['atelierId','quoteId']);if(!id(data.quoteId))invalid();
  return (await firestore().transaction({authorize:tx=>authorize(tx,identity,data.atelierId),execute:async(tx,g)=>{
   const path=g.root+'/quotes/'+data.quoteId,q=await tx.read(path);quoteAccess(q,g,identity);
   if(!['sent','approved','rejected','expired'].includes(q.status))deny();
+  if(q.clientId!=null){if(!id(q.clientId))deny();const client=await tx.read(g.root+'/clients/'+q.clientId);if(!client||client.userId!==identity.uid||normalizeEmail(client.email)!==identity.email)deny();}
   const items=await tx.queryCollection(path+(q.status==='approved'?'/approvedItems':'/items')),responses=await tx.queryCollection(path+'/responses');
   // ID is derived from the path, never a stored spoofed id; nested fields explicitly projected.
-  return {quote:{...projectQuote(q),id:data.quoteId},items:items.map(x=>({...projectItem(x.data),id:x.id})),responses:responses.map(x=>({...projectResponse(x.data),id:x.id}))};
+  return {quote:{...projectQuote(q),id:data.quoteId},items:items.map(x=>({...projectItem(x.data),id:x.id})),responses:responses.map(x=>({...(safeRecord?pick(x.data,['decision','comment','createdAt']):projectResponse(x.data)),id:x.id})).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id))};
+ }})).result;
+}
+export async function getDogstarManagementQuote({firestore,identity,data}){
+ exact(data,['atelierId','quoteId']);if(!id(data.quoteId))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'quotes:read'),execute:async(tx,g)=>{
+  const path=g.root+'/quotes/'+data.quoteId,q=await tx.read(path);
+  if(!q)fail('NOT_FOUND',404);
+  if(q.atelierId!==g.target||!id(q.requestId)||!['draft','sent','approved','rejected','expired','superseded'].includes(q.status))closed();
+  const items=await tx.queryCollection(path+(q.status==='approved'?'/approvedItems':'/items')),responses=await tx.queryCollection(path+'/responses');
+  return {quote:{...projectQuote(q),id:data.quoteId},items:items.map(x=>({...projectItem(x.data),id:x.id})),responses:responses.map(x=>({...projectResponse(x.data),id:x.id})).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id))};
  }})).result;
 }
 export async function respondDogstarQuote({firestore,identity,data,clock}){

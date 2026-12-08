@@ -74,18 +74,21 @@ export function useClientQuotes() {
   return { quotes, loading, error };
 }
 
-export function useQuoteDetail(atelierId: string, quoteId: string) {
+export function useQuoteDetail(atelierId: string, quoteId: string,viewer:'atelier'|'client'='atelier') {
   const [record, setRecord] = useState<{ quote: Quote; items: QuoteItem[]; responses: QuoteResponse[] } | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const {firebaseUser}=useAuth();
+  const [revision,setRevision]=useState(0);
   useEffect(() => {
     let active = true;
+    setRecord(null);
     if (!atelierId || !quoteId) { setRecord(null); setError('O ateliê deste orçamento não foi informado.'); setLoading(false); return; }
     setLoading(true); setError('');
-    getQuote(atelierId, quoteId).then((result) => { if (active) setRecord(result); })
+    getQuote(atelierId, quoteId,viewer).then((result) => { if (active) setRecord(result); })
       .catch((loadError) => { if (active) setError(loadError instanceof Error ? loadError.message : 'Não foi possível abrir o orçamento.'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [atelierId, quoteId]);
-  return { record, loading, error };
+  }, [atelierId, quoteId,viewer,firebaseUser?.uid,revision]);
+  return { record, loading, error,reload:()=>setRevision(n=>n+1) };
 }

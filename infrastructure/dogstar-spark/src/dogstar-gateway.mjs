@@ -8,7 +8,7 @@ import {requireWorkspaceAccess,requireWorkspaceMembership} from './workspace-acc
 import {CommercialContextFault,projectTenantCommercialContext,projectTenantFeatureAccess} from '../../../functions/src/commercial/context-policy.ts';
 import {updateDogstarCommercialState} from './commercial-admin.mjs';
 import {createDogstarQuoteDraft,publishDogstarQuote} from './quote-draft.mjs';
-import {getDogstarClientQuote,respondDogstarQuote} from './quote-response.mjs';
+import {getDogstarClientQuote,getDogstarManagementQuote,respondDogstarQuote} from './quote-response.mjs';
 import {recoverDogstarOrder,expireDogstarQuote} from './order-recovery.mjs';
 import {confirmDogstarDeposit,updateDogstarProductionStage,respondDogstarProductionApproval,getDogstarOrderTracking} from './production.mjs';
 import {createDogstarFileHandler,createDogstarProductionPhoto} from './private-files.mjs';
@@ -16,8 +16,8 @@ import {dogstarMessaging} from './messaging.mjs';
 const messagingOperations=new Set(['getClientOrderConversation','sendClientOrderMessage','getManagementOrderConversation','sendManagementOrderMessage','getClientOrderNotifications','getManagementOrderNotifications','readClientOrderNotification','readManagementOrderNotification']);
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
-const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 for(const op of messagingOperations){operations.add(op);privateOperations.add(op);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
@@ -155,8 +155,8 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(['createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)&&filesEnabled!==true)fail('NOT_FOUND',404);
    if(['confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking'].includes(op)&&productionEnabled!==true)fail('NOT_FOUND',404);
    if(['recoverApprovedOrder','expireQuote'].includes(op)&&recoveryEnabled!==true)fail('NOT_FOUND',404);
-   if(['getClientQuote','respondToQuote'].includes(op)&&approvalEnabled!==true)fail('NOT_FOUND',404);
-   if(['createQuoteDraft','publishQuote'].includes(op)&&quotesEnabled!==true)fail('NOT_FOUND',404);
+   if(['getClientQuote','getClientQuoteRecord','respondToQuote'].includes(op)&&approvalEnabled!==true)fail('NOT_FOUND',404);
+   if(['createQuoteDraft','publishQuote','getManagementQuoteRecord'].includes(op)&&quotesEnabled!==true)fail('NOT_FOUND',404);
    if(op==='updatePlatformTenantCommercialState'&&adminEnabled!==true)fail('NOT_FOUND',404);
    if(op==='createPublicQuoteRequest'&&intakeEnabled!==true)fail('INTAKE_CLOSED',400);
    const bytes=await readBody(request);
@@ -190,7 +190,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     return result(photo?{photoId:file,status:'ready'}:{uploadId:file,ready:true});
    }
    // Optional Firebase auth, when sent, must be verified; never ignore an invalid credential.
-   const user=(messagingOperations.has(op)&&/^(get|send|read)Client/.test(op))||['getClientQuote','respondToQuote','respondToProductionApproval','getClientOrderTracking'].includes(op)?await identity.authenticateQuoteClient(request):op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
+   const user=(messagingOperations.has(op)&&/^(get|send|read)Client/.test(op))||['getClientQuote','getClientQuoteRecord','respondToQuote','respondToProductionApproval','getClientOrderTracking'].includes(op)?await identity.authenticateQuoteClient(request):op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
    if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(privateOperations.has(op)){
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
@@ -201,7 +201,8 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     if(op==='respondToProductionApproval')return result(await respondDogstarProductionApproval({firestore,identity:user,data,clock}));
     if(op==='getClientOrderTracking')return result(await getDogstarOrderTracking({firestore,identity:user,data,clock}));
     if(op==='recoverApprovedOrder'||op==='expireQuote')return result(await (op==='recoverApprovedOrder'?recoverDogstarOrder:expireDogstarQuote)({firestore,identity:user,data,clock}));
-    if(op==='getClientQuote'||op==='respondToQuote')return result(await (op==='getClientQuote'?getDogstarClientQuote:respondDogstarQuote)({firestore,identity:user,data,clock}));
+    if(op==='getManagementQuoteRecord')return result(await getDogstarManagementQuote({firestore,identity:user,data,clock}));
+    if(op==='getClientQuote'||op==='getClientQuoteRecord'||op==='respondToQuote')return result(await (op==='respondToQuote'?respondDogstarQuote:getDogstarClientQuote)({firestore,identity:user,data,clock,safeRecord:op==='getClientQuoteRecord'}));
     if(op==='createQuoteDraft'||op==='publishQuote')return result(await (op==='createQuoteDraft'?createDogstarQuoteDraft:publishDogstarQuote)({firestore,identity:user,data,clock}));
     if(op==='updatePlatformTenantCommercialState')return result(await updateDogstarCommercialState({firestore,identity:user,data,clock}));
     return result(['getManagementBriefing','getManagementBriefingRecord'].includes(op)?await management(firestore,user,data,op==='getManagementBriefingRecord'):await commercial(firestore,user,op,data,clock));

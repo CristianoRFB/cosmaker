@@ -2,6 +2,7 @@
 
 import { httpsCallableFromURL, type Functions } from 'firebase/functions';
 import { z } from 'zod';
+import type {Quote,QuoteItem,QuoteResponse} from '@/types/quote';
 import type {QuoteDraftInput} from '@/schemas/quote.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 import type { PublicTenantResolution } from '@/services/firebase/public-tenant';
@@ -126,6 +127,8 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
   const createPhoto=call<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}>('createProductionPhotoUpload');
   const tracking=call<OrderScope>('getClientOrderTracking');
+  const managementQuote=call<{atelierId:string;quoteId:string}>('getManagementQuoteRecord');
+  const clientQuote=call<{atelierId:string;quoteId:string}>('getClientQuoteRecord');
   const createDraft=call<QuoteDraftInput&{atelierId:string;attemptId:string;expectedPreviousQuoteId:string|null}>('createQuoteDraft');
   const publish=call<{atelierId:string;quoteId:string}>('publishQuote');
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
@@ -150,6 +153,18 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const scope=orderScope(input.atelierId,input.orderId);
       const r=parseCandidate(z.object({photoId:z.string().regex(uuid),storagePath:z.string()}),(await createPhoto({...input,...scope,stageId:trackingId.parse(input.stageId)})).data);
       if(r.photoId!==input.uploadId.toLowerCase()||r.storagePath!=='ateliers/'+scope.atelierId+'/orders/'+scope.orderId+'/production/'+r.photoId)throw invalid();return r;
+    },
+    async getQuoteRecord(atelierId:string,quoteId:string,viewer:'atelier'|'client'):Promise<{quote:Quote;items:QuoteItem[];responses:QuoteResponse[]}>{
+      const scope={atelierId:trackingId.parse(atelierId),quoteId:trackingId.parse(quoteId)};
+      const money=z.number().finite().nonnegative();
+      const optionalDate=z.string().nullish().transform(v=>v??undefined);
+      const schema=z.object({quote:z.object({id:trackingId,atelierId:trackingId,requestId:trackingId,clientId:trackingId.nullable(),email:z.string().email(),status:z.enum(['draft','sent','approved','rejected','expired','superseded']),materialsCost:money,laborCost:money,otherCost:money.optional().default(0),urgencyFee:money,shipping:money,discount:money,subtotal:money,total:money,depositPercentage:percent,depositAmount:money,validUntil:z.string(),expectedStartDate:optionalDate,expectedCompletionDate:optionalDate,createdAt:trackingDate,updatedAt:trackingDate}),
+       items:z.array(z.object({id:trackingId,description:z.string(),category:z.enum(['material','labor','other']),quantity:z.number().finite().positive(),unitPrice:money,total:money})).max(100),
+       responses:z.array(z.object({id:trackingId,decision:z.enum(['approved','rejected','request_changes']),comment:z.string(),actorId:trackingId.optional(),email:z.string().optional(),createdAt:trackingDate})).max(100)});
+      const r=parseCandidate(schema,(await (viewer==='client'?clientQuote:managementQuote)(scope)).data);
+      if(r.quote.id!==quoteId||r.quote.atelierId!==atelierId||r.quote.total>r.quote.subtotal||r.quote.depositAmount>r.quote.total||new Set(r.items.map(x=>x.id)).size!==r.items.length||new Set(r.responses.map(x=>x.id)).size!==r.responses.length)throw invalid();
+      if(viewer==='client'&&(!['sent','approved','rejected','expired'].includes(r.quote.status)||r.responses.some(x=>x.actorId!==undefined||x.email!==undefined)))throw invalid();
+      return r;
     },
     async createQuoteDraft(atelierId:string,input:QuoteDraftInput,attemptId:string,expectedPreviousQuoteId:string|null){
       if(!uuid.test(attemptId))throw invalid();

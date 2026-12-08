@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { formatDate, formatMoney, formatTimestamp, itemCategoryLabel, quoteStatusLabel } from '@/features/quotes/quote-format';
 import { useAuth } from '@/providers/auth-provider';
 import { useQuoteDetail } from '@/features/quotes/use-quote-workspace';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 import { respondToQuote } from '@/repositories/quotes.repository';
 
 export default function ClientQuoteDetailPage() {
@@ -26,7 +27,7 @@ export default function ClientQuoteDetailPage() {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
-  const { record, loading, error: loadError } = useQuoteDetail(atelierId, params.orcamentoId);
+  const { record, loading, error: loadError,reload } = useQuoteDetail(atelierId, params.orcamentoId,'client');
 
   useEffect(() => { setAtelierId(new URLSearchParams(window.location.search).get('atelierId') ?? ''); }, []);
 
@@ -36,6 +37,9 @@ export default function ClientQuoteDetailPage() {
     try {
       await respondToQuote(record.quote.atelierId, record.quote.id, choice, comment);
       setDecision(null);
+      if(dogstarWorkflowEnabled(atelierId)){
+        setSuccess(choice==='approved'?'Orçamento aprovado e pedido registrado.':choice==='rejected'?'Orçamento recusado. Sua resposta foi registrada.':'Seu pedido de ajuste foi registrado.');setComment('');reload();return;
+      }
       if (choice === 'request_changes') {
         setSuccess('Seu pedido de ajuste foi registrado e ficará no histórico do orçamento.');
         setComment('');

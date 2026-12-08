@@ -1017,3 +1017,25 @@ for(const mode of ['node','workerd']){
   const legacy=await gatewaySend(mode,op,scope,managerAuth);assert.equal(legacy.body.result.references[0].uploadStatus,'unavailable');assert.ok(!('sha256' in legacy.body.result.references[0]));
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': quote record read is scoped, publication replay safe, linked customer identity checked',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f);
+  const intake=await gatewaySend(mode,'createPublicQuoteRequest',brief());assert.equal(intake.status,200);
+  const requestId=intake.body.result.requestId,d=await gatewaySend(mode,'createQuoteDraft',draftPayload(tenant,requestId),writerAuth);assert.equal(d.status,200);
+  const quoteId=d.body.result.quoteId,scope={atelierId:tenant,quoteId};
+  const management=await gatewaySend(mode,'getManagementQuoteRecord',scope,managerAuth);assert.equal(management.status,200,JSON.stringify(management));assert.equal(management.body.result.quote.status,'draft');
+  assert.equal((await gatewaySend(mode,'getManagementQuoteRecord',scope,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'getManagementQuoteRecord',{...scope,atelierId:other},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'getClientQuoteRecord',scope,clientAuth)).status,403);
+  const published=await gatewaySend(mode,'publishQuote',scope,writerAuth);assert.equal(published.status,200);
+  assert.deepEqual((await gatewaySend(mode,'publishQuote',scope,writerAuth)).body,published.body);
+  const sent=await gatewaySend(mode,'getClientQuoteRecord',scope,clientAuth);assert.equal(sent.status,200,JSON.stringify(sent));assert.equal(sent.body.result.quote.status,'sent');
+  assert.equal((await gatewaySend(mode,'respondToQuote',{...scope,decision:'approved'},clientAuth)).status,200);
+  const approved=await gatewaySend(mode,'getClientQuoteRecord',scope,clientAuth);assert.equal(approved.status,200,JSON.stringify(approved));
+  assert.equal(approved.body.result.quote.status,'approved');assert.equal(approved.body.result.responses.length,1);assert.ok(!('actorId' in approved.body.result.responses[0]));assert.ok(!('email' in approved.body.result.responses[0]));
+  const wrongSameEmail={token:quoteClientToken('synthetic-outsider','test@example.invalid')};
+  assert.equal((await gatewaySend(mode,'getClientQuoteRecord',scope,wrongSameEmail)).status,403);
+  assert.equal((await gatewaySend(mode,'getClientQuote',scope,wrongSameEmail)).status,403);
+ });
+}
