@@ -1,0 +1,125 @@
+/** Candidate production operations; no real payment or upload provider is invoked. */
+import {defaultProductionStages,calculateWeightedProductionProgress,orderStatusForStage} from '../../../functions/src/orders/production-template.ts';
+import {authorizeDogstarManager,authorizeDogstarClient,id,fail,invalid,closed,deny,exact,email} from './order-access.mjs';
+import {pick} from './order-projection.mjs';
+const uuid=()=>crypto.randomUUID();
+const activeOrderStatuses=new Set(['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','ready_to_ship','paused']);
+const stageStatuses=new Set(['pending','in_progress','waiting_approval','approved','completed','blocked']);
+const stamp=clock=>{const now=new Date(clock());if(!Number.isFinite(now.getTime()))fail('UNAVAILABLE',503);return now;};
+const money=v=>typeof v==='number'&&Number.isFinite(v)&&v>=0;
+async function stagesOf(tx,path,target,orderId){
+ const rows=await tx.queryCollection(path+'/productionStages');
+ if(!rows.length)closed();
+ const stages=rows.map(({id:stageId,data})=>({...data,id:stageId}));
+ if(stages.some(s=>s.atelierId!==target||s.orderId!==orderId||!stageStatuses.has(s.status)||typeof s.name!=='string'||!Number.isSafeInteger(s.order)||s.order<0||!Number.isFinite(s.progress)||s.progress<0||s.progress>100||!Number.isFinite(s.progressWeight)||s.progressWeight<0)||new Set(stages.map(s=>s.order)).size!==stages.length)closed();
+ return stages.sort((a,b)=>a.order-b.order);
+}
+const weighted=(stages,stageId,progress)=>calculateWeightedProductionProgress(stages.map(s=>({progress:s.id===stageId?progress:s.progress,progressWeight:s.progressWeight})));
+function orderCheck(order,orderId){if(!order)fail('NOT_FOUND',404);if(order.quoteId!==orderId||!id(order.requestId)||!money(order.amountRemaining))closed();}
+async function clientOrder(tx,g,identity,orderId){
+ const path=g.root+'/orders/'+orderId,order=await tx.read(path);orderCheck(order,orderId);
+ if(order.clientUserId!==identity.uid||email(order.email)!==identity.email||!id(order.clientId))deny();
+ const client=await tx.read(g.root+'/clients/'+order.clientId);
+ if(!client||client.userId!==identity.uid||email(client.email)!==identity.email)deny();
+ return {path,order};
+}
+export async function confirmDogstarDeposit({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','method','reference']);if(!id(data.orderId)||!['pix','bank_transfer','cash','other'].includes(data.method))invalid();
+ const reference=typeof data.reference==='string'?data.reference.trim():'';if(reference.length>120)invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'payments:write'),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+data.orderId,pp=path+'/payments/deposit',order=await tx.read(path),payment=await tx.read(pp);
+  orderCheck(order,data.orderId);
+  if(order.status==='confirmed'&&payment?.status==='paid')return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:true};
+  const amount=payment?.amount,total=order.approvedQuoteSnapshot?.total;
+  if(order.status!=='waiting_deposit'||payment?.status!=='pending'||!money(amount)||amount<=0||amount!==order.approvedQuoteSnapshot?.depositAmount||!money(total)||amount>total||order.amountPaid!==0||order.amountRemaining!==total)closed();
+  const stagePaths=defaultProductionStages.map(s=>path+'/productionStages/'+s.id);
+  const history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid(),existing=await tx.readMany([...stagePaths,history,audit]);
+  if(existing.slice(0,stagePaths.length).some(s=>s!==null))closed();
+  const now=stamp(clock);
+  tx.update(pp,{status:'paid',method:data.method,reference:reference||null,confirmedBy:identity.uid,paidAt:now,updatedAt:now});
+  tx.update(path,{status:'confirmed',amountPaid:amount,amountRemaining:Math.max(0,total-amount),updatedAt:now});
+  defaultProductionStages.forEach((s,i)=>tx.create(stagePaths[i],{...s,atelierId:g.target,orderId:data.orderId,status:'pending',progress:0},['createdAt','updatedAt']));
+  tx.create(history,{status:'confirmed',actorId:identity.uid,source:'manual_deposit_confirmation'},['createdAt']);
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'payment.deposit_confirmed_manually',entity:'order',entityId:data.orderId,before:{orderStatus:order.status,paymentStatus:payment.status,amount},after:{orderStatus:'confirmed',paymentStatus:'paid',method:data.method,reference:reference||null}},['timestamp']);
+  return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:false};
+ }})).result;
+}
+export async function updateDogstarProductionStage({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','stageId','action','progress','note']);const {orderId,stageId,action}=data;
+ if(!id(orderId)||!id(stageId)||!['start','progress','complete','block'].includes(action))invalid();
+ const note=typeof data.note==='string'?data.note.trim():'',progress=data.progress===undefined?undefined:Number(data.progress);
+ if(note.length>600||(action==='block'&&note.length<4)||(action==='progress'&&(!Number.isInteger(progress)||progress<1||progress>99)))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+orderId,sp=path+'/productionStages/'+stageId,order=await tx.read(path);
+  orderCheck(order,orderId);if(!activeOrderStatuses.has(order.status))closed();
+  const stages=await stagesOf(tx,path,g.target,orderId),current=stages.find(s=>s.id===stageId);if(!current)fail('NOT_FOUND',404);
+  if(action==='start'){
+   if(!['pending','blocked'].includes(current.status)||stages.some(s=>s.order<current.order&&!['completed','approved'].includes(s.status)))closed();
+   if(stageId==='stage-shipping'&&order.amountRemaining>0)closed();
+  }else if(current.status!=='in_progress')closed();
+  // Strict monotonic progress: competing stale/lower updates cannot silently overwrite a higher value.
+  if(action==='progress'&&progress<current.progress)closed();
+  if(action==='progress'&&progress===current.progress&&(!note||note===current.notes))return {orderId,stageId,status:order.status,progress:order.progress};
+  const now=stamp(clock);
+  let stageStatus=current.status,stageProgress=current.progress,orderStatus=order.status,approvalId=null,approvalPath,event,notification;
+  if(action==='start'){stageStatus='in_progress';orderStatus=orderStatusForStage(stageId,'start');}
+  if(action==='progress')stageProgress=progress;
+  if(action==='block'){stageStatus='blocked';orderStatus='paused';}
+  if(action==='complete'){
+   stageProgress=100;
+   if(current.requiresClientApproval===true){
+    const photos=await tx.queryCollection(path+'/photos',{filters:[{fieldPath:'stageId',value:stageId},{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}],limit:1,truncate:true});
+    if(!photos.length||photos[0].data.atelierId!==g.target||photos[0].data.orderId!==orderId)closed();
+    if(current.pendingApprovalId)closed();
+    stageStatus='waiting_approval';approvalId=uuid();approvalPath=path+'/approvals/'+approvalId;event=approvalPath+'/events/'+uuid();
+    if(id(order.clientUserId))notification=g.root+'/notifications/'+uuid();
+   }else{stageStatus='completed';orderStatus=stageId==='stage-finishing'&&order.amountRemaining===0?'ready_to_ship':orderStatusForStage(stageId,'complete');}
+  }
+  const update=sp+'/updates/'+uuid(),history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid();
+  await tx.readMany([update,history,audit,...(approvalPath?[approvalPath,event]:[]),...(notification?[notification]:[])]);
+  const resultProgress=weighted(stages,stageId,stageProgress);
+  if(approvalPath){
+   tx.create(approvalPath,{atelierId:g.target,orderId,stageId,stageName:current.name,clientId:order.clientId??null,status:'pending',requestedBy:identity.uid,requestedAt:now,comment:note||null});
+   tx.create(event,{actorId:identity.uid,action:'requested',comment:note||null,createdAt:now});
+   if(notification)tx.create(notification,{userId:order.clientUserId,type:'approval_required',title:'Aprovação de etapa necessária',message:'A etapa '+current.name+' do projeto '+String(order.character)+' aguarda sua aprovação.',orderId,createdAt:now,read:false});
+  }
+  tx.update(sp,{status:stageStatus,progress:stageProgress,...(note?{notes:note}:{}),...(action==='start'&&!current.startedAt?{startedAt:now}:{}),...(action==='complete'&&stageStatus==='completed'?{completedAt:now}:{}),...(approvalId?{pendingApprovalId:approvalId}:{}),updatedAt:now});
+  tx.update(path,{status:orderStatus,progress:resultProgress,updatedAt:now});
+  tx.create(update,{actorId:identity.uid,action,before:{status:current.status,progress:current.progress},after:{status:stageStatus,progress:stageProgress},note:note||null,createdAt:now});
+  if(orderStatus!==order.status)tx.create(history,{status:orderStatus,actorId:identity.uid,source:'production_stage_'+action,createdAt:now});
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'production.stage_'+action,entity:'order',entityId:orderId,before:{stageId,status:current.status,progress:current.progress,orderStatus:order.status},after:{stageId,status:stageStatus,progress:stageProgress,orderStatus}},['timestamp']);
+  return {orderId,stageId,status:orderStatus,progress:resultProgress};
+ }})).result;
+}
+export async function respondDogstarProductionApproval({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','approvalId','decision','comment']);const {orderId,approvalId,decision}=data;
+ if(!id(orderId)||!id(approvalId)||!['approved','changes_requested'].includes(decision))invalid();
+ const comment=typeof data.comment==='string'?data.comment.trim():'';if(comment.length>1000||(decision==='changes_requested'&&comment.length<5))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarClient(tx,identity,data.atelierId),execute:async(tx,g)=>{
+  const {path,order}=await clientOrder(tx,g,identity,orderId);
+  const ap=path+'/approvals/'+approvalId,approval=await tx.read(ap);if(!approval)fail('NOT_FOUND',404);
+  if(approval.atelierId!==g.target||approval.orderId!==orderId||approval.clientId!==order.clientId||!id(approval.stageId))deny();
+  if(approval.status===decision&&approval.respondedBy===identity.uid&&approval.responseComment===(comment||null))return {orderId,approvalId,status:decision,progress:order.progress};
+  if(approval.status!=='pending'||!activeOrderStatuses.has(order.status))closed();
+  const stageId=approval.stageId,sp=path+'/productionStages/'+stageId,stages=await stagesOf(tx,path,g.target,orderId),current=stages.find(s=>s.id===stageId);
+  if(!current||current.status!=='waiting_approval'||current.pendingApprovalId!==approvalId)closed();
+  const now=stamp(clock),accepted=decision==='approved',stageStatus=accepted?'completed':'in_progress',stageProgress=accepted?100:50,orderStatus=accepted?order.status:'adjustments',progress=weighted(stages,stageId,stageProgress);
+  const event=ap+'/events/'+uuid(),history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid();await tx.readMany([event,history,audit]);
+  tx.update(ap,{status:decision,respondedBy:identity.uid,responseComment:comment||null,respondedAt:now});
+  tx.create(event,{actorId:identity.uid,action:decision,comment:comment||null,createdAt:now});
+  tx.update(sp,{status:stageStatus,progress:stageProgress,pendingApprovalId:null,...(accepted?{completedAt:now}:{notes:comment}),updatedAt:now});
+  tx.update(path,{status:orderStatus,progress,updatedAt:now});
+  tx.create(history,{status:orderStatus,actorId:identity.uid,source:accepted?'client_approved_production_stage':'client_requested_production_adjustment',createdAt:now});
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:accepted?'production.client_approved_stage':'production.client_requested_adjustment',entity:'order',entityId:orderId,before:{approvalStatus:approval.status,stageStatus:current.status,orderStatus:order.status},after:{approvalStatus:decision,stageStatus,orderStatus,comment:comment||null}},['timestamp']);
+  return {orderId,approvalId,status:decision,progress};
+ }})).result;
+}
+export async function getDogstarOrderTracking({firestore,identity,data}){
+ exact(data,['atelierId','orderId']);if(!id(data.orderId))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarClient(tx,identity,data.atelierId),execute:async(tx,g)=>{
+  const {path,order}=await clientOrder(tx,g,identity,data.orderId);
+  const [stages,history,approvals]=await Promise.all([tx.queryCollection(path+'/productionStages'),tx.queryCollection(path+'/statusHistory'),tx.queryCollection(path+'/approvals')]);
+  const project=(rows,fields)=>rows.map(x=>({...pick(x.data,fields),id:x.id}));
+  return {order:{...pick(order,['quoteId','requestId','character','status','progress','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target},stages:project(stages,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']).sort((a,b)=>a.order-b.order),history:project(history,['status','source','createdAt']).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)),approvals:project(approvals,['stageId','stageName','status','requestedAt','respondedAt','responseComment'])};
+ }})).result;
+}

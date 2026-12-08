@@ -503,3 +503,63 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(f.root+'/orders/'+zero.quoteId+'/productionStages/stage-start')).status,'pending');
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': production stages, permission and race guards, client approval and tracking persist',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,0);
+  const orderId=quoteId,root=f.root+'/orders/'+orderId;
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  const stage=(stageId,action,extra={},auth=managerAuth)=>gatewaySend(mode,'updateProductionStage',{atelierId:tenant,orderId,stageId,action,...extra},auth);
+  assert.equal((await stage('stage-start','start',{},writerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'updateProductionStage',{atelierId:other,orderId,stageId:'stage-start',action:'start'},managerAuth)).status,403);
+  assert.equal((await stage('stage-modeling','start')).status,400);
+  assert.equal((await stage('stage-start','start')).status,200);
+  const updates=await Promise.all([stage('stage-start','progress',{progress:20}),stage('stage-start','progress',{progress:80})]);
+  assert.ok(updates.some(x=>x.status===200));assert.equal((await read(root+'/productionStages/stage-start')).progress,80);
+  assert.equal((await stage('stage-start','progress',{progress:10})).status,400);
+  assert.equal((await stage('stage-start','block',{note:'Synthetic material delay'})).body.result.status,'paused');
+  assert.equal((await stage('stage-start','start')).status,200);
+  assert.equal((await stage('stage-start','complete')).status,200);
+  for(const sid of ['stage-modeling','stage-production']){assert.equal((await stage(sid,'start')).status,200);assert.equal((await stage(sid,'complete')).status,200);}
+  assert.equal((await stage('stage-fitting','start')).status,200);
+  assert.equal((await stage('stage-fitting','complete')).status,400);
+  await put(root+'/photos/synthetic-ready',{atelierId:tenant,orderId,stageId:'stage-fitting',visibleToClient:true,uploadStatus:'ready'});
+  assert.equal((await stage('stage-fitting','complete')).status,200);
+  let fitting=await read(root+'/productionStages/stage-fitting'),approvalId=fitting.pendingApprovalId;
+  assert.equal(fitting.status,'waiting_approval');
+  const response=(decision,comment,auth=clientAuth)=>gatewaySend(mode,'respondToProductionApproval',{atelierId:tenant,orderId,approvalId,decision,comment},auth);
+  assert.equal((await response('approved','OK',wrongClient)).status,403);
+  assert.equal((await response('changes_requested','Synthetic fitting adjustment')).status,200);
+  assert.equal((await read(root)).status,'adjustments');
+  assert.equal((await stage('stage-fitting','complete')).status,200);
+  approvalId=(await read(root+'/productionStages/stage-fitting')).pendingApprovalId;
+  assert.equal((await response('approved','OK')).status,200);
+  assert.equal((await response('approved','OK')).status,200);
+  assert.equal((await stage('stage-finishing','start')).status,200);
+  assert.equal((await stage('stage-finishing','complete')).body.result.status,'waiting_final_payment');
+  assert.equal((await stage('stage-shipping','start')).status,400);
+  // Synthetic fixture represents externally reconciled final balance. No actual payment or gateway call.
+  await put(root,{amountRemaining:0});
+  await put(root,{status:'ready_to_ship'});
+  assert.equal((await stage('stage-shipping','start')).status,200);
+  assert.equal((await stage('stage-shipping','complete')).body.result.status,'shipped');
+  const detail=await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},clientAuth);
+  assert.equal(detail.status,200,JSON.stringify(detail));assert.equal(detail.body.result.order.progress,100);assert.equal(detail.body.result.order.status,'shipped');assert.ok(detail.body.result.history.length>5);assert.equal(detail.body.result.approvals.length,2);
+  assert.equal((await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},wrongClient)).status,403);
+  const stored=await read(root+'/productionStages/stage-fitting');assert.ok(stored.completedAt instanceof Date);assert.equal(stored.status,'completed');
+  const logs=await audits(tenant);assert.ok(logs.some(x=>x.action?.stringValue==='production.client_approved_stage'&&x.actorId?.stringValue==='synthetic-client'&&x.timestamp?.timestampValue));
+  assert.ok(logs.some(x=>x.action?.stringValue==='production.stage_complete'&&x.actorId?.stringValue==='synthetic-owner'&&x.timestamp?.timestampValue));
+ });
+ test(mode+': manual deposit bookkeeping atomic and replay does not duplicate stages/history',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,20);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  const data={atelierId:tenant,orderId:quoteId,method:'pix',reference:'Synthetic offline reconciliation'};
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',data,writerAuth)).status,403);
+  const out=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(out.status,200,JSON.stringify(out));assert.equal(out.body.result.alreadyConfirmed,false);
+  const replay=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(replay.body.result.alreadyConfirmed,true);
+  const path=f.root+'/orders/'+quoteId,order=await read(path);
+  assert.equal(order.status,'confirmed');assert.equal((await read(path+'/payments/deposit')).confirmedBy,'synthetic-owner');
+  assert.equal((await read(path+'/productionStages/stage-start')).status,'pending');
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='payment.deposit_confirmed_manually').length,1);
+ });
+}
