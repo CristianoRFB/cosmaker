@@ -1235,7 +1235,7 @@ for(const mode of ['node','workerd']){
    rows.set(f.root+'/quotes/hidden',common);rows.set('ateliers/'+slugOnly+'/quotes/hidden',common);
    rows.set('ateliers/'+legacyA+'/quotes/draft',{...common,status:'draft'});
    rows.set('ateliers/'+legacyA+'/quotes/foreign',{...common,email:'other@example.invalid'});
-   rows.set('otherRoots/legacy/quotes/unrelated',common);
+   rows.set('otherRoots/legacy-'+mode+'-'+key()+'/quotes/unrelated',common);
    const order={...common,status:'confirmed',approvedQuoteSnapshot:{total:100,depositAmount:10,depositPercentage:10,internalSecret:'MUST_NOT_PROJECT'}};
    rows.set('ateliers/'+legacyA+'/orders/order',order);rows.set('ateliers/'+legacyB+'/orders/order',order);rows.set(f.root+'/orders/hidden',order);rows.set('ateliers/'+slugOnly+'/orders/hidden',order);
    await tx.readMany([...rows.keys()]);for(const [path,value] of rows)tx.create(path,value);

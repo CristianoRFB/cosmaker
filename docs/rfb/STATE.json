@@ -514,6 +514,8 @@
     "legacyPortalConclusion": "S021-A CI 48182512272: lint and Spark unit import failed, malformed regex string from JS replacement substitution; no runtime reached; syntax correction reconstructed from verified baseline, all tests retained.",
     "syntaxFixCommit": "a11e76cc01c0e9cf24fbe48bac308adccdcb4e2a",
     "syntaxFixRun": 48183103659,
-    "rulesCorrection": "B browser CI 48182935332 reproduced unrelated reference read permission error at Rules L217 get(parent). Hypothesis redundant exists/get exhaust 10 access calls. Use documented get returns null, single config/mapping/public and briefing/quote/order reads, no widening of intended legacy permission predicates. Test keeps every prior assertion, adds role/path diagnostics."
+    "rulesCorrection": "B browser CI 48182935332 reproduced unrelated reference read permission error at Rules L217 get(parent). Hypothesis redundant exists/get exhaust 10 access calls. Use documented get returns null, single config/mapping/public and briefing/quote/order reads, no widening of intended legacy permission predicates. Test keeps every prior assertion, adds role/path diagnostics.",
+    "syntaxFixConclusion": "CI 48183103659 Spark unit 48/48, runtime 100/101; Node shared legacy portal passed; workerd fixture CONFLICT at tx.create before gateway call, reused otherRoots/legacy/quotes/unrelated path from Node case. Browser Rules failure remained before subsequent rules correction; verify, integration and hosting passed.",
+    "fixtureCorrection": "Give noncanonical-path fixture unique mode/key parent. Same collection-group exclusion and all security assertions retained. Retest required."
   }
 }
