@@ -11,11 +11,11 @@ import {createDogstarQuoteDraft,publishDogstarQuote} from './quote-draft.mjs';
 import {getDogstarClientQuote,respondDogstarQuote} from './quote-response.mjs';
 import {recoverDogstarOrder,expireDogstarQuote} from './order-recovery.mjs';
 import {confirmDogstarDeposit,updateDogstarProductionStage,respondDogstarProductionApproval,getDogstarOrderTracking} from './production.mjs';
-import {createDogstarFileHandler} from './private-files.mjs';
+import {createDogstarFileHandler,createDogstarProductionPhoto} from './private-files.mjs';
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking']);
-const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const privateOperations=new Set(['getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
@@ -138,6 +138,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    }
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
+   if(['createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)&&filesEnabled!==true)fail('NOT_FOUND',404);
    if(['confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking'].includes(op)&&productionEnabled!==true)fail('NOT_FOUND',404);
    if(['recoverApprovedOrder','expireQuote'].includes(op)&&recoveryEnabled!==true)fail('NOT_FOUND',404);
    if(['getClientQuote','respondToQuote'].includes(op)&&approvalEnabled!==true)fail('NOT_FOUND',404);
@@ -150,11 +151,36 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    // Firebase httpsCallable<void> encodes undefined as null. Only this no-argument operation accepts it.
    const data=op==='getTenantCommercialContext'&&envelope.data===null?{}:envelope.data;
    if(!plain(data))invalid();
+   if(['completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)){
+    const photo=op==='completeProductionPhotoUpload',discard=op==='discardPublicQuoteReferenceUpload';
+    keys(data,photo?['atelierId','orderId','photoId']:['tenantSlug','requestId','uploadId']);
+    let target,parent,file;
+    if(photo){target=data.atelierId;parent=data.orderId;file=data.photoId;}
+    else{
+     if(data.tenantSlug!==SLUG||!id(data.requestId)||!id(data.uploadId))invalid();
+     // Resolve from canonical slug, then recheck inside every file transaction.
+     // App Check and receipt required before even reading the slug mapping.
+     const attestation=await appCheck.verifyRequest(request);
+     if(typeof attestation?.appId!=='string'||!attestation.appId||!request.headers.has('x-submission-key'))deny();
+     const mapping=(await firestore().transaction({requestLimit:5,authorize:internal,execute:tx=>tx.read('publicAtelierSlugs/'+SLUG)})).result;
+     if(mapping?.slug!==SLUG||!id(mapping.atelierId))deny();
+     target=mapping.atelierId;parent=data.requestId;file=data.uploadId;
+    }
+    if(!id(target)||!id(parent)||!id(file))invalid();
+    const h=new Headers();
+    for(const k of ['authorization','x-firebase-appcheck','x-submission-key'])if(request.headers.has(k))h.set(k,request.headers.get(k));
+    const r=await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,clock:fileClock??clock}).fetch(new Request(origin+'/api/files/'+(photo?'photo':'reference')+'/'+target+'/'+parent+'/'+file+'/'+(discard?'discard':'complete'),{method:'POST',headers:h}));
+    const saved=await r.json();
+    if(discard){if(saved.status!=='discarded')fail('FILE_STATE_CONFLICT',409);return result({discarded:true});}
+    if(saved.status!=='ready')fail('FILE_STATE_CONFLICT',409);
+    return result(photo?{photoId:file,status:'ready'}:{uploadId:file,ready:true});
+   }
    // Optional Firebase auth, when sent, must be verified; never ignore an invalid credential.
    const user=['getClientQuote','respondToQuote','respondToProductionApproval','getClientOrderTracking'].includes(op)?await identity.authenticateQuoteClient(request):op==='updatePlatformTenantCommercialState'?await identity.authenticatePlatformAdmin(request):privateOperations.has(op)||request.headers.has('authorization')?await identity.authenticate(request):null;
    if(op==='resolvePublicTenant')return result(await resolve(firestore,envelope.data,intakeEnabled));
    if(privateOperations.has(op)){
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
+    if(op==='createProductionPhotoUpload')return result(await createDogstarProductionPhoto({firestore,identity:user,data,limits:fileLimits,clock:fileClock??clock}));
     if(op==='confirmOrderDeposit')return result(await confirmDogstarDeposit({firestore,identity:user,data,clock}));
     if(op==='updateProductionStage')return result(await updateDogstarProductionStage({firestore,identity:user,data,clock}));
     if(op==='respondToProductionApproval')return result(await respondDogstarProductionApproval({firestore,identity:user,data,clock}));

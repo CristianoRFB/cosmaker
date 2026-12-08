@@ -1,7 +1,7 @@
 /** Default-off Dogstar attachment gateway. No caller-supplied storage paths or IAM authority.
  * This module is a candidate, not a deployed route. Only isolated RTDB factory is wired.
  */
-import {authorizeDogstarManager,authorizeDogstarClient,id,fail,invalid,deny,email} from './order-access.mjs';
+import {authorizeDogstarManager,authorizeDogstarClient,id,fail,invalid,deny,email,exact} from './order-access.mjs';
 import {CHUNK_BYTES,MAX_FILE_BYTES,chunkSize,digest,hashValid,readChunkBody,assemble} from './private-chunks.mjs';
 import {imageType,validateImageEnvelope} from './image-envelope.mjs';
 const conflict=()=>fail('FILE_STATE_CONFLICT',409);
@@ -108,7 +108,7 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
   const capability=secret===null?null:digest(new TextEncoder().encode(secret));
   const user=s.action==='client-download'?await identity.authenticateQuoteClient(request):request.headers.has('authorization')||!capability?await identity.authenticate(request):null;
   const authorize=tx=>access(tx,s,p,user,capability,clock(),limits);
-  const transact=execute=>firestore().transaction({authorize,execute,requestLimit:16});
+  const transact=execute=>firestore().transaction({authorize,execute,requestLimit:14});
   const beginHash=request.headers.get('x-file-sha256'),beginSize=request.headers.get('x-file-size');
   if(s.action==='begin'&&(!hashValid(beginHash)||!beginSize||! /^\d{1,8}$/.test(beginSize)))invalid();
   if(s.action==='begin'&&Number(beginSize)>MAX_FILE_BYTES)fail('PAYLOAD_TOO_LARGE',413);
@@ -125,8 +125,16 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
      if(!['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','paused'].includes(parent.status)||!['in_progress','waiting_approval','completed','blocked'].includes(stage?.status)||stage.atelierId!==s.tenant||stage.orderId!==s.parent)conflict();
     }
     const count=Math.ceil(size/CHUNK_BYTES),next={kind:s.kind,parent:s.parent,file:s.file,size,sha256:beginHash,contentType:metadata.contentType,count,owner:g.owner,createdMs:now,expiresMs:now+limits.pendingTtlMs,reservedBytes:storageCost(size,count),status:'pending'};
-    const writeQuota=await prepareQuota(tx,s,limits,now,{storage:next.reservedBytes,objects:1});writeQuota();
+    const writeQuota=await prepareQuota(tx,s,limits,now,{storage:next.reservedBytes,objects:s.kind==='photo'&&metadata.privateReservationCounted===true?0:1});writeQuota();
     tx.create(p.manifest,next,['createdAt','updatedAt']);return {m:next,done:true};
+   }
+   if(!m&&['discard','cleanup'].includes(action)){
+    if(metadata.uploadStatus==='rejected')return {done:true,response:{status:'discarded',count:0}};
+    if(metadata.uploadStatus!=='pending'||(action==='cleanup'&&(!(metadata.createdAt instanceof Date)||now<metadata.createdAt.getTime()+limits.pendingTtlMs)))conflict();
+    const audit='auditLogs/'+crypto.randomUUID();await tx.read(audit);
+    tx.update(p.metadata,{uploadStatus:'rejected',rejectedAt:new Date(clock())});
+    tx.create(audit,{actorId:g.mode==='capability'?'public_intake':g.owner,atelierId:s.tenant,action:'private_file.discarded',entity:s.kind,entityId:s.file,before:{status:'pending'},after:{status:'discarded',reserved:false}},['timestamp']);
+    return {done:true,response:{status:'discarded',count:0}};
    }
    if(!m)fail('NOT_FOUND',404);
    if(action==='status')return {m,done:true};
@@ -147,7 +155,7 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
    const writeQuota=await prepareQuota(tx,s,limits,now,{traffic:trafficCost(action==='chunk'?2:m.count)});writeQuota();return {m};
   });
   const m=first.result.m,action=s.action;
-  if(first.result.done)return reply(publicManifest(m));
+  if(first.result.done)return reply(first.result.response??publicManifest(m));
   const store=chunkStore();
   if(action==='chunk'){
    const bytes=await readChunkBody(request,chunkSize(m.size,s.index)),saved=await store.put(s,s.index,bytes);
@@ -187,4 +195,23 @@ export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck
   const last=await transact(async(tx,g)=>{const {metadata,m:current}=await load(tx,s,p,g,user);if(!same(m,current)||current.status!=='ready'||metadata.uploadStatus!=='ready'||metadata.sha256!==m.sha256||metadata.size!==m.size)conflict();return true;});
   return new Response(bytes,{headers:{'Content-Type':m.contentType,'Content-Length':String(m.size),'Content-Disposition':'attachment','Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'none'; sandbox",'X-Content-SHA256':m.sha256,'X-Transport-Subrequests':String(first.subrequests+last.subrequests+store.stats().subrequests),'X-Transport-JSON-Bytes':String(store.stats().jsonBytes)}});
  }});
+}
+
+/** Original callable metadata contract; byte reservation follows begin. Quota counts
+ * metadata-only attempts as well, so unstarted uploads cannot grow without bound. */
+export async function createDogstarProductionPhoto({firestore,identity,data,limits,clock}){
+ limits=validateLimits(limits);
+ exact(data,['atelierId','orderId','stageId','originalName','contentType','caption','visibleToClient']);
+ if(!id(data.atelierId)||!id(data.orderId)||!id(data.stageId)||typeof data.originalName!=='string'||!data.originalName.trim()||data.originalName.length>160||!imageType(data.contentType)||typeof data.visibleToClient!=='boolean')invalid();
+ const caption=typeof data.caption==='string'?data.caption.trim():'';if(caption.length>500)invalid();
+ return (await firestore().transaction({requestLimit:14,authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
+  const root=g.root+'/orders/'+data.orderId,photoId=crypto.randomUUID(),path=root+'/photos/'+photoId,storagePath=root+'/production/'+photoId;
+  const [order,stage,prior]=await tx.readMany([root,root+'/productionStages/'+data.stageId,path]);
+  if(!order||!stage)fail('NOT_FOUND',404);
+  if(prior||stage.atelierId!==g.target||stage.orderId!==data.orderId||!['confirmed','scheduled','modeling','in_production','fitting','adjustments','finishing','paused'].includes(order.status)||!['in_progress','waiting_approval','completed','blocked'].includes(stage.status))conflict();
+  const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
+  const writeQuota=await prepareQuota(tx,{tenant:g.target},limits,now,{storage:1024,objects:1});writeQuota();
+  tx.create(path,{atelierId:g.target,orderId:data.orderId,stageId:data.stageId,storagePath,caption,originalName:data.originalName.trim(),contentType:data.contentType,size:null,visibleToClient:data.visibleToClient,uploadStatus:'pending',uploadedBy:identity.uid,privateReservationCounted:true},['createdAt']);
+  return {photoId,storagePath};
+ }})).result;
 }

@@ -187,9 +187,9 @@ const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture
 const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
 const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
-async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false}={}){
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
  const r=mode==='node'?await (loseCommit?labGateway(jwk,cert,{loseCommit:true,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
@@ -688,6 +688,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(s.metadata)).uploadStatus,'pending');
   const complete=await fileJson(mode,s,'complete');assert.equal(complete.status,200,JSON.stringify(complete));assert.equal(complete.body.status,'ready');assert.equal(complete.body.sha256,fileHash(bytes));assert.equal(complete.body.subrequests,10);
   assert.equal((await fileJson(mode,s,'complete')).body.status,'ready');assert.equal((await read(s.metadata)).sha256,fileHash(bytes));
+  const callable=await gatewaySend(mode,'completePublicQuoteReferenceUpload',{tenantSlug:'dogstar-cap',requestId:s.parent,uploadId:s.file},{submissionKey:s.secret});assert.deepEqual(callable.body,{result:{uploadId:s.file,ready:true}});
   assert.equal((await fileJson(mode,s,'discard')).status,409);
   assert.equal((await fileJson(mode,s,'download')).status,403);
   assert.equal((await fileJson(mode,s,'download',{token:bearer('synthetic-outsider'),secret:null})).status,403);
@@ -723,12 +724,13 @@ for(const mode of ['node','workerd']){
   const invalidBytes=Buffer.from('<html>synthetic malformed image</html>'),bad=await newReference(mode,f,tenant,invalidBytes);
   assert.equal((await beginFile(mode,bad,invalidBytes)).status,200);assert.equal((await uploadChunk(mode,bad,invalidBytes,0)).status,200);
   assert.equal((await fileJson(mode,bad,'complete')).status,400);assert.equal((await read(bad.metadata)).uploadStatus,'pending');
-  assert.equal((await fileJson(mode,bad,'discard')).status,200);
+  const discard=await gatewaySend(mode,'discardPublicQuoteReferenceUpload',{tenantSlug:'dogstar-cap',requestId:bad.parent,uploadId:bad.file},{submissionKey:bad.secret});assert.deepEqual(discard.body,{result:{discarded:true}});
   const expired=await newReference(mode,f,tenant,bytes);
   assert.equal((await beginFile(mode,expired,bytes,{shortTtl:true})).status,200);
   assert.equal((await fileJson(mode,expired,'cleanup',fileManager)).status,409);
   const cleaned=await fileJson(mode,expired,'cleanup',{...fileManager,expire:true});assert.equal(cleaned.status,200,JSON.stringify(cleaned));assert.equal(cleaned.body.status,'discarded');assert.deepEqual(await fileRaw(expired,0),{deleted:true});
   assert.equal((await read(f.root+'/privateFileQuotas/ledger')).reservedBytes,3*1024);
+  const unstarted=await newReference(mode,f,tenant,bytes);assert.equal((await fileJson(mode,unstarted,'discard')).body.status,'discarded');assert.equal(await read(unstarted.manifest),null);assert.equal((await read(unstarted.metadata)).uploadStatus,'rejected');assert.equal((await beginFile(mode,unstarted,bytes)).status,409);
  });
  test(mode+': quota denial before RTDB storage and conflicting manifest reservation',{timeout:120000},async()=>{
   now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),bytes=syntheticPng(),s=await newReference(mode,f,tenant,bytes);
@@ -744,12 +746,16 @@ for(const mode of ['node','workerd']){
   now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,0);
   assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
   const start=await gatewaySend(mode,'updateProductionStage',{atelierId:tenant,orderId:quoteId,stageId:'stage-start',action:'start'},managerAuth);assert.equal(start.status,200);
-  const bytes=syntheticPng(),file=key(),parent=f.root+'/orders/'+quoteId,s={kind:'photo',tenant,parent:quoteId,file,secret:null,metadata:parent+'/photos/'+file,manifest:f.root+'/privateFileManifests/'+file};
-  await put(s.metadata,{atelierId:tenant,orderId:quoteId,stageId:'stage-start',storagePath:parent+'/production/'+file,caption:'Synthetic',originalName:'photo.png',contentType:'image/png',size:null,visibleToClient:false,uploadStatus:'pending',uploadedBy:'synthetic-owner'});
+  const photoInput={atelierId:tenant,orderId:quoteId,stageId:'stage-start',caption:'Synthetic',originalName:'photo.png',contentType:'image/png',visibleToClient:false};
+  assert.equal((await gatewaySend(mode,'createProductionPhotoUpload',photoInput,writerAuth)).status,403);
+  const created=await gatewaySend(mode,'createProductionPhotoUpload',photoInput,managerAuth);assert.equal(created.status,200,JSON.stringify(created));
+  const bytes=syntheticPng(),file=created.body.result.photoId,parent=f.root+'/orders/'+quoteId,s={kind:'photo',tenant,parent:quoteId,file,secret:null,metadata:parent+'/photos/'+file,manifest:f.root+'/privateFileManifests/'+file};
+  assert.equal(created.body.result.storagePath,parent+'/production/'+file);
+  assert.equal((await read(s.metadata)).uploadStatus,'pending');
   assert.equal((await beginFile(mode,s,bytes,{token:writerAuth.token})).status,403);
   assert.equal((await beginFile(mode,s,bytes,fileManager)).status,200);
   assert.equal((await uploadChunk(mode,s,bytes,0,fileManager)).status,200);
-  assert.equal((await fileJson(mode,s,'complete',fileManager)).status,200);
+  const completed=await gatewaySend(mode,'completeProductionPhotoUpload',{atelierId:tenant,orderId:quoteId,photoId:file},managerAuth);assert.deepEqual(completed.body,{result:{photoId:file,status:'ready'}});
   assert.equal((await fileJson(mode,s,'client-download',fileClient)).status,403);
   await put(s.metadata,{visibleToClient:true});
   const download=await fileRequest(mode,s,'client-download',fileClient);assert.equal(download.status,200);assert.equal(fileHash(Buffer.from(await download.arrayBuffer())),fileHash(bytes));
