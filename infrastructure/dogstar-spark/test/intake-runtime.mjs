@@ -105,10 +105,12 @@ for(const mode of ['node','workerd']){
   const out=await domainSend(mode,p);assert.equal(out.status,200,JSON.stringify(out));
   assert.match(out.body.requestId,/^[A-Za-z0-9]{20}$/);assert.equal(out.body.references.length,1);
   const q=await read(f.root+'/quoteRequests/'+out.body.requestId);
-  assert.deepEqual(q,{...goldenInput,createdAt:new Date(epoch*1000),updatedAt:new Date(epoch*1000)});
+  assert.ok(q.createdAt instanceof Date&&Number.isFinite(q.createdAt.getTime()));
+  assert.deepEqual(q,{...goldenInput,createdAt:q.createdAt,updatedAt:q.createdAt});
   const ref=out.body.references[0];assert.equal(ref.storagePath,f.root+'/quoteRequests/'+out.body.requestId+'/references/'+ref.uploadId);
-  assert.deepEqual(await read(ref.storagePath),{storagePath:ref.storagePath,originalName:'example.png',contentType:'image/png',size:10485760,uploadStatus:'pending',createdAt:new Date(epoch*1000)});
+  assert.deepEqual(await read(ref.storagePath),{storagePath:ref.storagePath,originalName:'example.png',contentType:'image/png',size:10485760,uploadStatus:'pending',createdAt:q.createdAt});
   const ledger=await read(submissionPath(f.root,p.submissionKey));
+  assert.deepEqual(ledger.createdAt,q.createdAt);
   assert.equal(ledger.payloadHash,createHash('sha256').update(JSON.stringify({input:goldenInput,descriptors:p.references})).digest('hex'));
   assert.deepEqual(await domainSend(mode,p),out);
   assert.equal((await domainSend(mode,{...p,input:{...p.input,capCustomization:{...p.input.capCustomization,quantity:3}}})).status,409);

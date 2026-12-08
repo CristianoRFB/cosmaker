@@ -121,14 +121,14 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
      const scopedPath=p=>{if(p!==quotePath&&!(typeof p==='string'&&p.startsWith(quotePath+'/references/')&&uuid(p.slice((quotePath+'/references/').length))))unavailable();return p;};
      const scoped=Object.freeze({
       read:p=>tx.read(scopedPath(p)),
-      create:(p,value)=>{const path=scopedPath(p);tx.create(path,value);created.add(path);}
+      create:(p,value,timestamps)=>{const path=scopedPath(p);tx.create(path,value,timestamps);created.add(path);}
      });
      const staged=resultShape(await stage({tx:scoped,root,requestId,normalized,now}),root);
      if(staged.requestId!==requestId||staged.references.length!==normalized.descriptors.length||created.size!==staged.references.length+1||!created.has(quotePath)||staged.references.some(r=>!created.has(r.storagePath)))unavailable();
      // Business callback must stage the quote and references before these guard writes.
      // All reads precede writes; all effects share one commit.
      if(rate===null)tx.create(ratePath,next);else tx.update(ratePath,next);
-     tx.create(submissionPath,{...staged,payloadHash,createdAt:new Date(now)});
+     tx.create(submissionPath,{...staged,payloadHash},['createdAt']);
      return staged;
     }
    });

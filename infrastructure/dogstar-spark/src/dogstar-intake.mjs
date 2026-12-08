@@ -17,7 +17,7 @@ export function prepareDogstarBriefing({input,references,tenant}){
  // Shared validator preserves original normalized property order. No server timestamps in digest.
  return {input:quote,descriptors};
 }
-export async function stageDogstarBriefing({tx,root,requestId,normalized,now}){
+export async function stageDogstarBriefing({tx,root,requestId,normalized}){
  const quotePath=root+'/quoteRequests/'+requestId;
  const references=normalized.descriptors.map(descriptor=>{
   const uploadId=crypto.randomUUID();
@@ -26,10 +26,9 @@ export async function stageDogstarBriefing({tx,root,requestId,normalized,now}){
  // All reads must precede writes. REST adapter requires create preconditions.
  await tx.read(quotePath);
  await Promise.all(references.map(r=>tx.read(r.storagePath)));
- // Candidate Worker clock; DB REQUEST_TIME transform equivalence remains a release gate.
- const stamp=new Date(now);
- tx.create(quotePath,{...normalized.input,createdAt:stamp,updatedAt:stamp});
- for(const {storagePath,descriptor} of references)tx.create(storagePath,{storagePath,originalName:descriptor.name,contentType:descriptor.contentType,size:descriptor.size,uploadStatus:'pending',createdAt:stamp});
+ // Same DB-generated timestamp as the existing Functions contract.
+ tx.create(quotePath,normalized.input,['createdAt','updatedAt']);
+ for(const {storagePath,descriptor} of references)tx.create(storagePath,{storagePath,originalName:descriptor.name,contentType:descriptor.contentType,size:descriptor.size,uploadStatus:'pending'},['createdAt']);
  return {requestId,references:references.map(({uploadId,storagePath})=>({uploadId,storagePath}))};
 }
 export function createDogstarIntake(options){

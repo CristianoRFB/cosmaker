@@ -25,8 +25,8 @@ test('required fields, malformed dates, forged catalog selection and reference d
 test('stage creates quote and pending references with matching opaque paths, never upload-ready',async()=>{
  const normalized=prepareDogstarBriefing({tenant,input,references:[descriptor]});
  const root='ateliers/synthetic',requestId='abcdefghijklmnopqrst',reads=[],writes=new Map();
- const result=await stageDogstarBriefing({tx:{read:async p=>{assert.equal(writes.size,0);reads.push(p);return null;},create:(p,v)=>{assert.ok(reads.includes(p));writes.set(p,v);}},root,requestId,normalized,now:1800000000000});
+ const result=await stageDogstarBriefing({tx:{read:async p=>{assert.equal(writes.size,0);reads.push(p);return null;},create:(p,v,t)=>{assert.ok(reads.includes(p));writes.set(p,{value:v,transforms:t});}},root,requestId,normalized,now:1800000000000});
  assert.equal(result.requestId,requestId);assert.equal(writes.size,2);
- assert.deepEqual(writes.get(root+'/quoteRequests/'+requestId),{...expected,createdAt:new Date(1800000000000),updatedAt:new Date(1800000000000)});
- const r=result.references[0];assert.match(r.uploadId,/^[a-f0-9-]{36}$/);assert.deepEqual(writes.get(r.storagePath),{storagePath:r.storagePath,originalName:'example.png',contentType:'image/png',size:10485760,uploadStatus:'pending',createdAt:new Date(1800000000000)});
+ assert.deepEqual(writes.get(root+'/quoteRequests/'+requestId),{value:expected,transforms:['createdAt','updatedAt']});
+ const r=result.references[0];assert.match(r.uploadId,/^[a-f0-9-]{36}$/);assert.deepEqual(writes.get(r.storagePath),{value:{storagePath:r.storagePath,originalName:'example.png',contentType:'image/png',size:10485760,uploadStatus:'pending'},transforms:['createdAt']});
 });

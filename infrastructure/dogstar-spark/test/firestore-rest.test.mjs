@@ -107,3 +107,24 @@ test('manual redirect refusal prevents token forwarding; commit redirect is ambi
  const seen=[];const d=createFirestoreRest({...config,fetcher:async(url,init)=>{seen.push(url);assert.ok(url.startsWith(config.origin));assert.equal(init.redirect,'manual');const body=JSON.parse(init.body);if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);if(url.endsWith(':commit'))return new Response(null,{status:307,headers:{Location:'https://evil.invalid'}});if(url.endsWith(':rollback'))return Response.json({});assert.fail('unexpected');}});
  await assert.rejects(call(d,async tx=>{await tx.read('orders/one');tx.create('orders/one',{qty:1});}),{code:'COMMIT_UNKNOWN'});assert.equal(seen.filter(x=>x.endsWith(':commit')).length,1);
 });
+
+test('REQUEST_TIME transforms preserve creation precondition and reject unknown confirmation',async()=>{
+ const seen=[];
+ const mock=async(url,init)=>{
+  const body=JSON.parse(init.body);seen.push({url,body});
+  if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});
+  if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);
+  if(url.endsWith(':commit'))return Response.json({commitTime:'2026-12-08T00:00:00Z',writeResults:[{transformResults:[{timestampValue:'2026-12-08T00:00:00Z'},{timestampValue:'2026-12-08T00:00:00Z'}]}]});
+  if(url.endsWith(':rollback'))return Response.json({});
+  throw Error('unexpected');
+ };
+ const db=createFirestoreRest({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085',fetcher:mock});
+ await db.transaction({authorize:async()=>({ok:true}),execute:async tx=>{await tx.read('quotes/one');tx.create('quotes/one',{status:'new'},['createdAt','updatedAt']);}});
+ const w=seen.find(x=>x.url.endsWith(':commit')).body.writes[0];
+ assert.deepEqual(w.currentDocument,{exists:false});assert.deepEqual(w.update.fields,{status:{stringValue:'new'}});
+ assert.deepEqual(w.updateTransforms,[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'},{fieldPath:'updatedAt',setToServerValue:'REQUEST_TIME'}]);
+ const bad=createFirestoreRest({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085',fetcher:async(url,init)=>url.endsWith(':commit')?Response.json({commitTime:'2026-12-08T00:00:00Z',writeResults:[{}]}):mock(url,init)});
+ await assert.rejects(bad.transaction({authorize:async()=>({ok:true}),execute:async tx=>{await tx.read('quotes/one');tx.create('quotes/one',{status:'new'},['createdAt']);}}),{code:'COMMIT_UNKNOWN'});
+ const invalid=createFirestoreRest({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085',fetcher:mock});
+ await assert.rejects(invalid.transaction({authorize:async()=>({ok:true}),execute:async tx=>{await tx.read('quotes/one');tx.create('quotes/one',{status:'new'},['arbitrary']);}}),{code:'INVALID_TRANSFORM'});
+});
