@@ -27,7 +27,7 @@ export async function getDogstarClientQuote({firestore,identity,data}){
  return (await firestore().transaction({authorize:tx=>authorize(tx,identity,data.atelierId),execute:async(tx,g)=>{
   const path=g.root+'/quotes/'+data.quoteId,q=await tx.read(path);quoteAccess(q,g,identity);
   if(!['sent','approved','rejected','expired'].includes(q.status))deny();
-  const items=await tx.queryCollection(path+'/items'),responses=await tx.queryCollection(path+'/responses');
+  const items=await tx.queryCollection(path+(q.status==='approved'?'/approvedItems':'/items')),responses=await tx.queryCollection(path+'/responses');
   // ID is derived from the path, never a stored spoofed id; nested fields explicitly projected.
   return {quote:{...projectQuote(q),id:data.quoteId},items:items.map(x=>({...projectItem(x.data),id:x.id})),responses:responses.map(x=>({...projectResponse(x.data),id:x.id}))};
  }})).result;

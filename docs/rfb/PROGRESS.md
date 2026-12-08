@@ -1,3 +1,7 @@
+## S015 recovery candidate COMMITTED
+
+Source 19b80ebc27a8e4b7645ab15c542333215d2666e2; private default-off recovery and expiry, exact scope/bindings, immutable approved snapshot and approvedItems, orphan destination check, safe projections, current reference/measurement snapshot (not historical reconstruction), ambiguous response test hook in lab only. Corrected test option wiring and 101-item overflow proof; approved detail uses approvedItems. CI 47988559892 pending; new candidate retest. No production.
+
 ## S015 BEFORE_WRITE
 
 S014 788132c93856274779160e6c9b0306143692dcff CI 47987089080 6/6; 46/46 and 53/53. {"PASS":101,"NOT_RUN":318}. Private recovery only orders:manage, exact fixed tenant, approved snapshot and approvedItems (not mutable draft), current client binding, deterministic order, orphan destination conflict and bounded fail-closed; no reopening quote or real charge. Customer projection whitelist typed nested fields. Actual ambiguous commit proof. Production transition contract existing Functions; explicit default-off, stage ordering, weighted progress, approval and balance guards, transaction history. AV-03/04/05/06/14/17/19. Historical receipt structural reuse, not a fresh full reread.

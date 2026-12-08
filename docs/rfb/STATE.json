@@ -2,9 +2,9 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S015_BEFORE_WRITE",
+  "phase": "S015_RECOVERY_IMPLEMENTED_UNVERIFIED",
   "source_local_sha": "7190595",
-  "source_remote_sha": "788132c93856274779160e6c9b0306143692dcff",
+  "source_remote_sha": "19b80ebc27a8e4b7645ab15c542333215d2666e2",
   "verified_source_tree": "d964a73a7cddb91cf252472f030e0ba5878c7c49",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -91,10 +91,10 @@
     "Frontend remains original Functions/Storage/direct Rules; new admin/quote/approval operations default off; typed client and browser cutover not completed",
     "Private attachment bytes, completion/discard, retention, global quota and production lifecycle pending; independent QA, onboarding and release gates not met"
   ],
-  "next_action": "Private default-off recovery scoped orders:manage, derive immutable quote/approvedItems; validate all bindings, fail on orphan destination, bounded query, same deterministic ID and audit. Shared order stage helper if compatible. Safe projection and lost commit tests. Then production stages, manual deposit bookkeeping, client approval and tracking. No production.",
+  "next_action": "Verify recovery/expiry/projection/lost commit/overflow on actual emulator and workerd. Then production transitions and client approval.",
   "updated_at": "2026-12-08T04:34:57.6549666Z",
-  "ci_run": 47987089080,
-  "ci_conclusion": "success",
+  "ci_run": 47988559892,
+  "ci_conclusion": "pending",
   "previous_spark_ci": {
     "run": 47555513654,
     "conclusion": "FAILURE",
@@ -119,7 +119,7 @@
     "case": "node 20 concurrent identical keys all 409",
     "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
-  "last_commit_sha": "788132c93856274779160e6c9b0306143692dcff",
+  "last_commit_sha": "19b80ebc27a8e4b7645ab15c542333215d2666e2",
   "verified_slice_sha": "788132c93856274779160e6c9b0306143692dcff",
   "acceptance": {
     "criteria": 419,

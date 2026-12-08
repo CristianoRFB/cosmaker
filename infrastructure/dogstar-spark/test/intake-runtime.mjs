@@ -185,10 +185,10 @@ const gwBuild=await build({entryPoints:[fileURLToPath(new URL('./gateway-fixture
 const {labGateway}=await import('data:text/javascript;base64,'+Buffer.from(gwBuild.outputFiles[0].text).toString('base64'));
 const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
-async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode}={}){
+async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
- const r=mode==='node'?await gateway.fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ const r=mode==='node'?await (loseCommit?labGateway(jwk,cert,{loseCommit:true,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
 async function seedManagers(f){
