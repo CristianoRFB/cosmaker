@@ -4,7 +4,7 @@
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
   "phase": "S019_A_MANAGEMENT_ORDER_CANDIDATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "0b0c8ae42b7a6f54a8f001436629687f66edada6",
+  "source_remote_sha": "dd19b4b28e96ab2fe15f4f19918058094f5ded76",
   "verified_source_tree": "b4b9f723f1fd555d010c705eeb75d7bbf6d3cc6a",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "0b0c8ae42b7a6f54a8f001436629687f66edada6",
+  "last_commit_sha": "dd19b4b28e96ab2fe15f4f19918058094f5ded76",
   "verified_slice_sha": "0b0c8ae42b7a6f54a8f001436629687f66edada6",
   "acceptance": {
     "criteria": 419,
@@ -467,6 +467,8 @@
     "baseline": "0b0c8ae42b7a6f54a8f001436629687f66edada6",
     "baselineRun": 48119220181,
     "managerRecord": "candidate shared bounded projection with live orders:read, private pending/hidden photos, operational notes, finance:read permission gate and explicit restricted state; SDK and existing detail routed with flag; no direct Storage fallback in workflow",
-    "remaining": "manager and client lists, production board, server approval manifest proof, provider/legacy/retention and visual QA"
+    "remaining": "manager and client lists, production board, server approval manifest proof, provider/legacy/retention and visual QA",
+    "managerRecordCommit": "dd19b4b28e96ab2fe15f4f19918058094f5ded76",
+    "managerRecordFollowup": "Static review identified two replacement anchors in legacy tracking rather than new full record. Restored old tracking unchanged and scoped finance/history to management record. Actual CI needed."
   }
 }

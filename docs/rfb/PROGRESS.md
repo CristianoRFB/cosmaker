@@ -315,3 +315,5 @@ S018-C final CI 48117468509 6/6, 83/83 actual emulator runtime. S018-D CI 481182
 
 
 S018-E final exact HEAD 0b0c8ae42b7a6f54a8f001436629687f66edada6 CI 48119220181: 6/6, 48/48 Spark unit and 87/87 runtime, Chromium typed full record and both projection tests passed. S019-A: shared scoped order record for management with live orders:read, private pending/hidden photo metadata and operational notes; payment records restricted by finance:read unless owner/admin, explicit restricted state; client projection remains stripped. Workflow opt-in routes both roles, implicitly requires private photo transport rather than legacy fallback. Real emulator Node/workerd cases for owner, order reader without finance, client and foreign denial. No production activation; candidate CI pending. Original TXT not directly recovered; frozen criterion source maintained. Fresh ACT full reading/CLI not certified.
+
+S019-A static follow-up: scoped two projection replacements to full order record; legacy tracking remains identical, management gets paymentsRestricted and history actor only. CI pending.

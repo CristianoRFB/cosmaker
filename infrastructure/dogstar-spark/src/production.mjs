@@ -120,7 +120,7 @@ export async function getDogstarOrderTracking({firestore,identity,data}){
   const {path,order}=await clientOrder(tx,g,identity,data.orderId);
   const [stages,history,approvals]=await Promise.all([tx.queryCollection(path+'/productionStages'),tx.queryCollection(path+'/statusHistory'),tx.queryCollection(path+'/approvals')]);
   const project=(rows,fields)=>rows.map(x=>({...pick(x.data,fields),id:x.id}));
-  return {...(management?{paymentsRestricted}:{}),order:{...pick(order,['quoteId','requestId','character','status','progress','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target},stages:project(stages,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']).sort((a,b)=>a.order-b.order),history:project(history,['status','source','createdAt',...(management?['actorId']:[])]).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)),approvals:project(approvals,['stageId','stageName','status','requestedAt','respondedAt','responseComment'])};
+  return {order:{...pick(order,['quoteId','requestId','character','status','progress','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target},stages:project(stages,['name','order','status','progress','progressWeight','requiresClientApproval','pendingApprovalId','updatedAt']).sort((a,b)=>a.order-b.order),history:project(history,['status','source','createdAt']).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)),approvals:project(approvals,['stageId','stageName','status','requestedAt','respondedAt','responseComment'])};
  }})).result;
 }
 
@@ -167,9 +167,9 @@ async function getDogstarOrderRecord({firestore,identity,data},management){
    if(f.storagePath!==g.root+'/quoteRequests/'+order.requestId+'/references/'+fileId)closed();
    return {...pick(f,['storagePath','originalName','contentType','size','source','createdAt']),id:fileId};
   });
-  return {order:{...pick(order,['quoteId','requestId','clientId','clientName','email','character','franchise','category','description','status','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target,approvedQuoteSnapshot:pick(snapshot,['total','depositAmount','depositPercentage','expectedStartDate','expectedCompletionDate'])},
+  return {...(management?{paymentsRestricted}:{}),order:{...pick(order,['quoteId','requestId','clientId','clientName','email','character','franchise','category','description','status','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','createdAt','updatedAt']),id:data.orderId,atelierId:g.target,approvedQuoteSnapshot:pick(snapshot,['total','depositAmount','depositPercentage','expectedStartDate','expectedCompletionDate'])},
    items:items.map(x=>({...projectItem(x.data),id:x.id})),files:fileRows,
-   history:project(history,['status','source','createdAt']).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id)),
+   history:project(history,['status','source','createdAt',...(management?['actorId']:[])]).sort((a,b)=>Number(a.createdAt)-Number(b.createdAt)||a.id.localeCompare(b.id)),
    measurements:project(measurements,['type','label','value','unit','capturedAt',...(management?['notes','profileName','sourceProfileId','sourceMeasurementId']:[])]),productionStages:stageRows,productionPhotos:photoRows,approvals:approvalRows,
    payments:project(payments,['type','amount','status','dueDate','paidAt','createdAt',...(management?['method','reference']:[])])};
  }})).result;
