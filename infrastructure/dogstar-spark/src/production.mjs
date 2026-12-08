@@ -97,6 +97,36 @@ export async function updateDogstarProductionStage({firestore,identity,data,cloc
   return {orderId,stageId,status:orderStatus,progress:resultProgress};
  }})).result;
 }
+/** Migrate a pending legacy approval without inventing a review or changing its decision. */
+export async function prepareDogstarPrivateApproval({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','approvalId']);const {orderId,approvalId}=data;
+ if(!id(orderId)||!id(approvalId))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+orderId,ap=path+'/approvals/'+approvalId;
+  const [order,approval]=await tx.readMany([path,ap]);orderCheck(order,orderId);
+  if(!approval)fail('NOT_FOUND',404);
+  if(!activeOrderStatuses.has(order.status)||approval.status!=='pending'||approval.atelierId!==g.target||approval.orderId!==orderId||!id(order.clientId)||!id(order.clientUserId)||approval.clientId!==order.clientId||!id(approval.stageId)||approval.respondedBy!=null||approval.respondedAt!=null||approval.reviewedPhotoId!=null||approval.reviewedPhotoSha256!=null)closed();
+  const stageId=approval.stageId,stage=await tx.read(path+'/productionStages/'+stageId),client=await tx.read(g.root+'/clients/'+order.clientId);
+  if(!stage||stage.atelierId!==g.target||stage.orderId!==orderId||stage.status!=='waiting_approval'||stage.requiresClientApproval!==true||stage.pendingApprovalId!==approvalId||!client||client.userId!==order.clientUserId||!email(order.email)||email(client.email)!==email(order.email))closed();
+  if(approval.reviewPhotos!==undefined){
+   // Never rebind an existing snapshot, even if the caller retries after a lost response.
+   if(!Array.isArray(approval.reviewPhotos)||!approval.reviewPhotos.length||approval.reviewPhotos.length>50||new Set(approval.reviewPhotos.map(x=>x?.photoId)).size!==approval.reviewPhotos.length||approval.reviewPhotos.some(x=>!id(x?.photoId)||typeof x.sha256!=='string'||! /^[a-f0-9]{64}$/.test(x.sha256)))closed();
+   return {orderId,approvalId,status:'pending',photoCount:approval.reviewPhotos.length,alreadyPrepared:true};
+  }
+  const photos=await tx.queryCollection(path+'/photos',{filters:[{fieldPath:'stageId',value:stageId},{fieldPath:'visibleToClient',value:true},{fieldPath:'uploadStatus',value:'ready'}],limit:50});
+  if(!photos.length||photos.some(x=>x.data.atelierId!==g.target||x.data.orderId!==orderId))closed();
+  const manifests=await tx.readMany(photos.map(x=>g.root+'/privateFileManifests/'+x.id));
+  const reviewPhotos=photos.map((x,i)=>privateApprovalPhoto(x.data,manifests[i],{tenant:g.target,orderId,stageId,photoId:x.id})).filter(Boolean).sort((a,b)=>a.photoId.localeCompare(b.photoId));
+  if(!reviewPhotos.length)closed();
+  const event=ap+'/events/'+uuid(),audit='auditLogs/'+uuid(),now=stamp(clock);
+  await tx.readMany([event,audit]);
+  tx.update(ap,{reviewPhotos,privateReviewPreparedAt:now,privateReviewPreparedBy:identity.uid});
+  tx.create(event,{actorId:identity.uid,action:'private_review_prepared',createdAt:now,photoCount:reviewPhotos.length});
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'production.private_review_prepared',entity:'order',entityId:orderId,before:{approvalId,status:'pending'},after:{approvalId,status:'pending',photoCount:reviewPhotos.length}},['timestamp']);
+  return {orderId,approvalId,status:'pending',photoCount:reviewPhotos.length,alreadyPrepared:false};
+ }})).result;
+}
+
 export async function respondDogstarProductionApproval({firestore,identity,data,clock,privateApprovalRequired=false,reviewClock=clock,reviewMaxAgeMs}){
  exact(data,['atelierId','orderId','approvalId','decision','comment','photoId','photoSha256']);const {orderId,approvalId,decision,photoId,photoSha256}=data;
  if(privateApprovalRequired&&(!id(photoId)||typeof photoSha256!=='string'||! /^[a-f0-9]{64}$/.test(photoSha256)))invalid();

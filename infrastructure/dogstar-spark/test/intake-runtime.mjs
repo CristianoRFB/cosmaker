@@ -1162,3 +1162,37 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(root+'/productionStages/stage-fitting')).status,'completed');
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': legacy pending approval migration binds only valid private photos and preserves decision/history',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant,orderId},root=f.root+'/orders/'+orderId,strict={...managerAuth,privateApprovalRequired:true};
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const stage=(stageId,action,auth=managerAuth)=>gatewaySend(mode,'updateProductionStage',{...scope,stageId,action},auth);
+  for(const sid of ['stage-start','stage-modeling','stage-production']){assert.equal((await stage(sid,'start')).status,200);assert.equal((await stage(sid,'complete')).status,200);}
+  assert.equal((await stage('stage-fitting','start')).status,200);
+  await put(root+'/photos/synthetic-ready',{atelierId:tenant,orderId,stageId:'stage-fitting',visibleToClient:true,uploadStatus:'ready'});
+  assert.equal((await stage('stage-fitting','complete')).status,200);
+  const approvalId=(await read(root+'/productionStages/stage-fitting')).pendingApprovalId,ap=root+'/approvals/'+approvalId,original=await read(ap),orderBefore=await read(root),input={...scope,approvalId},op='preparePrivateProductionApproval';
+  assert.equal(original.reviewPhotos,undefined);
+  assert.equal((await gatewaySend(mode,op,input,managerAuth)).status,404);
+  assert.equal((await gatewaySend(mode,op,input,{...writerAuth,privateApprovalRequired:true})).status,403);
+  assert.equal((await gatewaySend(mode,op,{...input,atelierId:other},strict)).status,403);
+  assert.equal((await gatewaySend(mode,op,input,strict)).status,400);
+  const bytes=syntheticPng(),photoId=key(),hash=fileHash(bytes);
+  const reserved=await gatewaySend(mode,'createProductionPhotoUpload',{...scope,stageId:'stage-fitting',uploadId:photoId,originalName:'legacy-review.png',contentType:'image/png',caption:'Synthetic migration',visibleToClient:true},strict);assert.equal(reserved.status,200,JSON.stringify(reserved));
+  const s={kind:'photo',tenant,parent:orderId,file:photoId,secret:null,metadata:root+'/photos/'+photoId,manifest:f.root+'/privateFileManifests/'+photoId};
+  assert.equal((await beginFile(mode,s,bytes,fileManager)).status,200);
+  assert.equal((await uploadChunk(mode,s,bytes,0,fileManager)).status,200);
+  assert.equal((await fileJson(mode,s,'complete',fileManager)).status,200);
+  const migrated=await gatewaySend(mode,op,input,strict);assert.equal(migrated.status,200,JSON.stringify(migrated));assert.equal(migrated.body.result.alreadyPrepared,false);
+  const saved=await read(ap);assert.deepEqual(saved.reviewPhotos,[{photoId,sha256:hash}]);assert.equal(saved.status,'pending');assert.deepEqual(saved.requestedAt,original.requestedAt);assert.equal(saved.requestedBy,original.requestedBy);assert.deepEqual(await read(root),orderBefore);
+  assert.equal((await read(root+'/productionStages/stage-fitting')).status,'waiting_approval');
+  assert.equal((await gatewaySend(mode,op,input,strict)).body.result.alreadyPrepared,true);
+  const client={...clientAuth,privateApprovalRequired:true},response={...input,decision:'approved',comment:'OK',photoId,photoSha256:hash};
+  assert.equal((await gatewaySend(mode,'respondToProductionApproval',response,client)).status,400);
+  const downloaded=await fileRequest(mode,s,'client-download',{...fileClient,privateApprovalRequired:true});assert.equal(downloaded.status,200);assert.deepEqual(Buffer.from(await downloaded.arrayBuffer()),bytes);
+  assert.equal((await gatewaySend(mode,'respondToProductionApproval',response,client)).status,200);
+  assert.equal((await gatewaySend(mode,op,input,strict)).status,400);
+  assert.equal((await read(ap)).status,'approved');
+ });
+}

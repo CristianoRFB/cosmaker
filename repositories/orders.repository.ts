@@ -144,3 +144,9 @@ export async function getProductionBoardPage(atelierId:string,afterId?:string){
  if(!dogstarWorkflowEnabled(atelierId))throw Error('Quadro privado indisponível.');
  return withDogstarWorkflow(atelierId,g=>g.listProductionBoard(atelierId,afterId));
 }
+
+/** Strict server-owned migration, never falls back to a legacy Functions approval. */
+export async function preparePrivateProductionApproval(input:{atelierId:string;orderId:string;approvalId:string}){
+ if(!dogstarWorkflowEnabled(input.atelierId))throw Error('Migração privada indisponível.');
+ return withDogstarWorkflow(input.atelierId,g=>g.preparePrivateProductionApproval(input));
+}
