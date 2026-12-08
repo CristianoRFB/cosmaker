@@ -347,3 +347,5 @@ S020-B CI 48169331951 exact ad55ac4d2d9e4d510fe93937993b334de5a01c92: 6/6, 48/48
 
 
 S021-B candidate: typed same-origin shared legacy list consumer, explicit public/server switches, composite tenant/document pagination identity, no direct fallback. Admin SDK only pinned staged Rules cutover blocks recursive quote/order collection-group reads and Dogstar nested direct reads/briefing writes only when activated; other tenant scoped details preserved. Synthetic Rules regression tests gate off/on, canonical mapping deletion, tenant access and write denial; actual CI pending. New migration contract describes incompatible legacy bundle and remaining direct Functions/Storage bypass gates. No production activation or new services.
+
+S021-A CI 48182512272 exposed unterminated string in new query regex: JS replacement string interpreted the dollar-quote sequence as original suffix. Reconstruct adapter from verified S020-B and insert only dedicated method using callback literal replacement; avoid dollar replacement expansion. No tests weakened. S021-B source unchanged otherwise. Retest required.

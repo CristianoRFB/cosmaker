@@ -4,7 +4,7 @@
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
   "phase": "S021_B_STAGED_RULES_AND_CLIENT_CANDIDATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "59166f4e7679679c8613f0e9c57b3848ffdf2660",
+  "source_remote_sha": "9faae3d197a601391b74015582f807e123909c90",
   "verified_source_tree": "b723072172cf4cbb60e2ff18a311bcf499394f4e",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -130,7 +130,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile A/B CI, validate staged legacy portal and all private page consumers. No actual cutover until all adjacent legacy readers and storage paths, provider/cost quotas and full QA verified.",
+  "next_action": "Reconcile corrected S021-B CI; verify actual legacy list, gated Rules and Chromium.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48169331951,
   "ci_conclusion": "success",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "59166f4e7679679c8613f0e9c57b3848ffdf2660",
+  "last_commit_sha": "9faae3d197a601391b74015582f807e123909c90",
   "verified_slice_sha": "ad55ac4d2d9e4d510fe93937993b334de5a01c92",
   "acceptance": {
     "criteria": 419,
@@ -508,6 +508,9 @@
     "legacyPortal": "candidate default-off fixed shared Worker operations, live verified email and App Check, canonical path, exclude canonical mapping and slug-only Dogstar, 25 result rows /60 scanned, composite authorized cursor, explicit error on exhausted filtered scan; no new Firebase Functions/Blaze. Backend tests only; frontend and staged rule activation follow.",
     "legacyPortalCommit": "59166f4e7679679c8613f0e9c57b3848ffdf2660",
     "legacyPortalRun": 48182512272,
-    "clientCutover": "candidate typed paginated shared portal, same origin Worker only when explicit flag, composite row identity, no fallback on error; admin-SDK-only pinned tenant cutover Rules guard all Dogstar quoteRequests/quotes/orders and nested direct reads, global group disabled only when enabled; unrelated direct paths unchanged; candidate rule test"
+    "clientCutover": "candidate typed paginated shared portal, same origin Worker only when explicit flag, composite row identity, no fallback on error; admin-SDK-only pinned tenant cutover Rules guard all Dogstar quoteRequests/quotes/orders and nested direct reads, global group disabled only when enabled; unrelated direct paths unchanged; candidate rule test",
+    "clientCutoverCommit": "9faae3d197a601391b74015582f807e123909c90",
+    "clientCutoverRun": 48182935332,
+    "legacyPortalConclusion": "S021-A CI 48182512272: lint and Spark unit import failed, malformed regex string from JS replacement substitution; no runtime reached; syntax correction reconstructed from verified baseline, all tests retained."
   }
 }

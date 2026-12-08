@@ -188,62 +188,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
       async function queryLegacyClientRows(kind,email,afterPath){
         if(closed||writePhase)fail('READ_AFTER_WRITE',400);
         if(!['quotes','orders'].includes(kind)||typeof email!=='string'||email.length>254||!email.includes('@'))fail('INVALID_QUERY',400);
-        const visible=['sent','approved','rejected','expired'],pathPattern=new RegExp('^ateliers/([A-Za-z0-9_-]{1,128})/'+kind+'/([A-Za-z0-9_-]{1,128})
-        if(closed||pending||!seen.has(path)||writes.has(path)||writes.size>=writeLimit)fail('INVALID_WRITE_SEQUENCE',400);
-        const name=documentName(path,root), prior=seen.get(path);
-        if(create?prior!==null:prior===null)fail('CONFLICT',409);
-        const encoded=fields(value,0),keys=Object.keys(encoded);
-        if(!keys.length)fail('EMPTY_WRITE',400);
-        // Only these server-owned top-level timestamps are supported. No arbitrary transforms.
-        if(!Array.isArray(serverTimestamps)||serverTimestamps.length>2||new Set(serverTimestamps).size!==serverTimestamps.length||serverTimestamps.some(k=>!['createdAt','updatedAt','timestamp','supersededAt','capturedAt'].includes(k)||Object.hasOwn(encoded,k))||(!create&&serverTimestamps.some(k=>!['updatedAt','supersededAt'].includes(k))))fail('INVALID_TRANSFORM',400);
-        const transforms=serverTimestamps.map(fieldPath=>({fieldPath,setToServerValue:'REQUEST_TIME'}));
-        writePhase=true;
-        writes.set(path,{update:{name,fields:encoded},currentDocument:create?{exists:false}:{updateTime:prior.version},...(create||replace?{}:{updateMask:{fieldPaths:keys}}),...(transforms.length?{updateTransforms:transforms}:{})});
-      }
-      try{
-        const started=await rpc(':beginTransaction',{options:{readWrite:{}}});
-        token=started?.transaction;
-        if(typeof token!=='string'||! /^[A-Za-z0-9+/=_-]{1,4096}$/.test(token))fail('INVALID_TRANSACTION');
-        // Authorization is reevaluated inside every transaction attempt, before exposing writes.
-        const grant=await authorize(Object.freeze({read,readMany}));
-        if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
-        const result=await execute(Object.freeze({read,readMany,queryCollection,queryLegacyClientRows,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
-        closed=true;
-        if(pending)fail('UNAWAITED_READ',400);
-        // A transaction that made only reads has no durable write to confirm. Close it
-        // with rollback instead of requiring write metadata on an empty commit.
-        if(!writes.size){
-          const readToken=token;token=undefined;
-          await rpc(':rollback',{transaction:readToken},true);
-          return {result,attempts:attempt,subrequests:requests};
-        }
-        const commit=await rpc(':commit',{transaction:token,writes:[...writes.values()]});
-        if(!plain(commit)||!Array.isArray(commit.writeResults)||commit.writeResults.length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
-        for(const [i,w] of [...writes.values()].entries()){
-          if(w.updateTransforms?.length){
-            const values=commit.writeResults[i]?.transformResults;
-            if(!Array.isArray(values)||values.length!==w.updateTransforms.length||values.some(v=>typeof v?.timestampValue!=='string'||!Number.isFinite(Date.parse(v.timestampValue))))fail('COMMIT_UNKNOWN');
-          }
-        }
-        return {result,attempts:attempt,subrequests:requests};
-      }catch(e){
-        closed=true;
-        // An ambiguous commit must not be replayed automatically. Caller must reconcile
-        // the domain idempotency record before reporting success or retrying the request.
-        if(token){try{await rpc(':rollback',{transaction:token},true);}catch{/* server transaction expires */}}
-        if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=budget-3)throw e;
-        // Explicit ABORTED only: bounded randomized backoff avoids synchronized retry storms.
-        // No retry for ambiguous commits, permission denial or failed preconditions.
-        const jitter=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
-        const backoff=(100+Math.floor(jitter*400))*2**(attempt-1);
-        await new Promise(resolve=>setTimeout(resolve,backoff));
-      }
-    }
-    fail('ABORTED',409);
-  }
-  return Object.freeze({transaction});
-}
-);
+        const visible=['sent','approved','rejected','expired'],pathPattern=new RegExp('^ateliers/([A-Za-z0-9_-]{1,128})/'+kind+'/([A-Za-z0-9_-]{1,128})'+'$');
         const common=['email','status','createdAt','updatedAt','requestId','clientId'];
         const selected=kind==='quotes'?[...common,'materialsCost','laborCost','otherCost','urgencyFee','shipping','discount','subtotal','total','depositPercentage','depositAmount','validUntil','expectedStartDate','expectedCompletionDate']:[...common,'quoteId','clientName','character','franchise','category','description','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','approvedQuoteSnapshot.total','approvedQuoteSnapshot.depositAmount','approvedQuoteSnapshot.depositPercentage','approvedQuoteSnapshot.expectedStartDate','approvedQuoteSnapshot.expectedCompletionDate'];
         const clauses=[{fieldFilter:{field:{fieldPath:'email'},op:'EQUAL',value:encodeValue(email)}}];
@@ -295,7 +240,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // Authorization is reevaluated inside every transaction attempt, before exposing writes.
         const grant=await authorize(Object.freeze({read,readMany}));
         if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
-        const result=await execute(Object.freeze({read,readMany,queryCollection,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
+        const result=await execute(Object.freeze({read,readMany,queryCollection,queryLegacyClientRows,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
         closed=true;
         if(pending)fail('UNAWAITED_READ',400);
         // A transaction that made only reads has no durable write to confirm. Close it
