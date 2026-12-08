@@ -1,3 +1,7 @@
+## S016 private gateway candidate COMMITTED
+
+Source 38a4fba7c5a7a2d853cc187ab89963af53787368; default-off routes, receipt-bound reference upload, verified manager/client access, photo metadata path, explicit server quota/expiry config, immutable manifest, staged complete/discard, no ready deletion, full hash before return, final access recheck and bounded subrequests. RTDB provider emulator-only; image validation is container-level. CI [{"id":47991607428,"status":"in_progress","conclusion":null}]. Tests next; no production.
+
 ## S016 transport primitives COMMITTED
 
 Source 22348cd4f13a36812a30abac2b5f76d877c16c96; emulator-only bounded RTDB CAS, per-chunk and full SHA-256, tombstone fencing, exact chunk lengths and image container guards; optional operation-specific Firestore request budget. No production adapter. CI [{"id":47991229588,"status":"in_progress","conclusion":null}]. Next: domain auth, quota, ready/discard and tests.
