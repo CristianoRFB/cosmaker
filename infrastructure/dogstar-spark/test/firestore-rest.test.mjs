@@ -128,3 +128,12 @@ test('REQUEST_TIME transforms preserve creation precondition and reject unknown 
  const invalid=createFirestoreRest({mode:'emulator',project:'demo-cosmaker',origin:'http://127.0.0.1:18085',fetcher:mock});
  await assert.rejects(invalid.transaction({authorize:async()=>({ok:true}),execute:async tx=>{await tx.read('quotes/one');tx.create('quotes/one',{status:'new'},['arbitrary']);}}),{code:'INVALID_TRANSFORM'});
 });
+
+test('nested literal commercial keys decode safely; write field-path restriction unchanged',()=>{
+ const value={mapValue:{fields:{featureConfig:{mapValue:{fields:{'test_only.operation_probe':{booleanValue:true}}}}}}};
+ assert.deepEqual(decodeValue(value),{featureConfig:{'test_only.operation_probe':true}});
+ assert.throws(()=>encodeValue({featureConfig:{'test_only.operation_probe':true}}),{code:'INVALID_FIELD'});
+ for(const k of ['a.constructor','a.prototype','a.__proto__','a..b','a/b']){
+  assert.throws(()=>decodeValue({mapValue:{fields:{featureConfig:{mapValue:{fields:{[k]:{booleanValue:true}}}}}}}));
+ }
+});

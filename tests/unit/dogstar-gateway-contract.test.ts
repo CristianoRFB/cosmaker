@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {parseDogstarSubmission,parseDogstarManagementBriefing,parseDogstarTenant} from '@/services/firebase/dogstar-gateway';
+import {parseDogstarSubmission,parseDogstarManagementBriefing,parseDogstarTenant,parseDogstarCommercialContext,parseDogstarFeatureAccess} from '@/services/firebase/dogstar-gateway';
 const id='abcdefghijklmnopqrst',uploadId='12345678-1234-4123-8123-123456789abc';
 const storagePath='ateliers/synthetic/quoteRequests/'+id+'/references/'+uploadId;
 describe('Dogstar Worker client contract',()=>{
@@ -23,5 +23,23 @@ describe('Dogstar Worker client contract',()=>{
   const tenant={slug:'dogstar-cap',published:true,quoteRequestsEnabled:false,businessType:'caps',demoWorkspace:false};
   expect(parseDogstarTenant({status:'available',tenant}).tenant).toEqual(tenant);
   expect(()=>parseDogstarTenant({status:'available',tenant:{...tenant,slug:'other'}})).toThrow();
+ });
+});
+
+describe('Dogstar commercial callable client contract',()=>{
+ it('preserves pending assignment and rejects an inconsistent or forged state',()=>{
+  const pending={assignment:'pending_assignment',state:null,demoWorkspace:false,temporaryAccessExpired:false};
+  expect(parseDogstarCommercialContext(pending)).toEqual(pending);
+  const assigned={assignment:'assigned',state:{planId:'premium',subscriptionStatus:'suspended'},demoWorkspace:false,temporaryAccessExpired:false};
+  expect(parseDogstarCommercialContext(assigned)).toEqual(assigned);
+  expect(()=>parseDogstarCommercialContext({...assigned,state:{planId:'forged',subscriptionStatus:'active'}})).toThrow();
+  expect(()=>parseDogstarCommercialContext({...pending,state:assigned.state})).toThrow();
+ });
+ it('rejects mismatched, inconsistent and enabled TEST_ONLY availability',()=>{
+  const featureKey='test_only.operation_probe',denied={featureKey,allowed:false,available:false,implemented:false,configured:false,reason:'unknown_feature'};
+  expect(parseDogstarFeatureAccess(denied,featureKey)).toEqual(denied);
+  expect(()=>parseDogstarFeatureAccess(denied,'other')).toThrow();
+  expect(()=>parseDogstarFeatureAccess({...denied,available:true},featureKey)).toThrow();
+  expect(()=>parseDogstarFeatureAccess({...denied,allowed:true,available:true,implemented:true,configured:true},featureKey)).toThrow();
  });
 });

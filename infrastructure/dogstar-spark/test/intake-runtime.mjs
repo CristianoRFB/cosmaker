@@ -268,3 +268,105 @@ test('gateway and intake activation defaults fail closed without configuration o
  const intakeClosed=labGateway(jwk,cert,{intakeEnabled:false});
  assert.equal((await gatewaySend('node','createPublicQuoteRequest',brief(),{gateway:intakeClosed})).body.error.status,'FAILED_PRECONDITION');
 });
+
+// Commercial policy tests use only synthetic emulator docs. Direct fixture writes are
+// isolated to demo-cosmaker; dotted map keys are literal names, not update field paths.
+async function seedCommercialDocument(path,fields){
+ if(!/^ateliers\/proof-[a-f0-9-]+\/commercial\/(?:state|config)$/.test(path))throw Error('Synthetic fixture path required');
+ const r=await fetch('http://127.0.0.1:18085/v1/projects/demo-cosmaker/databases/(default)/documents/'+path,{method:'PATCH',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:JSON.stringify({fields})});
+ assert.equal(r.status,200,await r.text());
+}
+const s=v=>({stringValue:v}),b=v=>({booleanValue:v}),map=fields=>({mapValue:{fields}});
+const commercialState=(planId,subscriptionStatus,trialUntil)=>({planId:s(planId),subscriptionStatus:s(subscriptionStatus),...(trialUntil===undefined?{}:{trialUntil:s(trialUntil)})});
+const ownerAuth={token:bearer('synthetic-owner')};
+const readCommercial=(mode,options=ownerAuth,data=null)=>gatewaySend(mode,'getTenantCommercialContext',data,options);
+const readFeature=(mode,key,options=ownerAuth)=>gatewaySend(mode,'getTenantFeatureAccess',{featureKey:key},options);
+const deniedFeature=featureKey=>({featureKey,allowed:false,available:false,implemented:false,configured:false,reason:'unknown_feature'});
+for(const mode of ['node','workerd']){
+ test(mode+': commercial context preserves pending assignment, all plans, subscription states and trial expiry boundary',async()=>{
+  now=epoch*1000;const f=await seed();await seedManagers(f);
+  const path=f.root+'/commercial/state';
+  const empty=await readCommercial(mode);
+  assert.deepEqual(empty,{status:200,body:{result:{assignment:'pending_assignment',state:null,demoWorkspace:false,temporaryAccessExpired:false}},cache:'no-store'});
+  for(const planId of ['essencial','pro','premium']){
+   await seedCommercialDocument(path,commercialState(planId,'active'));
+   assert.deepEqual((await readCommercial(mode)).body,{result:{assignment:'assigned',state:{planId,subscriptionStatus:'active'},demoWorkspace:false,temporaryAccessExpired:false}});
+  }
+  for(const subscriptionStatus of ['suspended','past_due','cancelled']){
+   await seedCommercialDocument(path,commercialState('premium',subscriptionStatus));
+   const out=await readCommercial(mode);assert.equal(out.status,200);assert.equal(out.body.result.state.subscriptionStatus,subscriptionStatus);
+   assert.equal(out.body.result.temporaryAccessExpired,false);
+   assert.deepEqual((await readFeature(mode,'payments.checkout')).body,{result:deniedFeature('payments.checkout')});
+  }
+  for(const [offset,expired] of [[1,false],[0,true],[-1,true]]){
+   const trialUntil=new Date(epoch*1000+offset).toISOString();
+   await seedCommercialDocument(path,commercialState('premium','trial',trialUntil));
+   const out=await readCommercial(mode);
+   assert.deepEqual(out.body,{result:{assignment:'assigned',state:{planId:'premium',subscriptionStatus:'trial',trialUntil},demoWorkspace:false,temporaryAccessExpired:expired}});
+  }
+  // Existing no-plan/trial-without-date semantics are not silently repaired.
+  await seedCommercialDocument(path,commercialState('premium','trial'));
+  assert.equal((await readCommercial(mode)).body.result.temporaryAccessExpired,false);
+  const trialUntil=new Date(epoch*1000-1).toISOString();
+  await seedCommercialDocument(path,commercialState('premium','demo',trialUntil));
+  assert.equal((await readCommercial(mode)).body.result.temporaryAccessExpired,true);
+  // Reading never changes a subscription, generates a charge or creates any quote.
+  assert.deepEqual(await read(path),{planId:'premium',subscriptionStatus:'demo',trialUntil});
+  assert.equal(await quoteCount(f.root),0);
+ });
+ test(mode+': literal entitlement maps never activate TEST_ONLY; forged benefits and commercial writes denied',async()=>{
+  now=epoch*1000;const f=await seed();await seedManagers(f);
+  const statePath=f.root+'/commercial/state',configPath=f.root+'/commercial/config',featureKey='test_only.operation_probe';
+  const stored={planId:'premium',subscriptionStatus:'active',entitlementOverrides:{[featureKey]:true},limitOverrides:{'test_only.operation_count':99}};
+  await seedCommercialDocument(statePath,{...commercialState('premium','active'),entitlementOverrides:map({[featureKey]:b(true)}),limitOverrides:map({'test_only.operation_count':{integerValue:'99'}})});
+  await seedCommercialDocument(configPath,{featureConfig:map({[featureKey]:b(true)})});
+  assert.deepEqual((await readCommercial(mode)).body.result.state,stored);
+  assert.deepEqual((await readFeature(mode,featureKey)).body,{result:deniedFeature(featureKey)});
+  assert.deepEqual((await readFeature(mode,'unapproved.feature')).body,{result:deniedFeature('unapproved.feature')});
+  for(const data of [{planId:'premium'},{entitlementOverrides:{[featureKey]:true}},{atelierId:f.root.slice(9)},{allowTestOnly:true}]){
+   assert.equal((await readCommercial(mode,ownerAuth,data)).status,400);
+   assert.equal((await gatewaySend(mode,'getTenantFeatureAccess',{featureKey,...data},ownerAuth)).status,400);
+  }
+  for(const op of ['runTestOnlyCommercialOperation','setTenantCommercialState','assignPlan','createCheckout','chargeSubscription']){
+   assert.equal((await gatewaySend(mode,op,{},ownerAuth)).status,404);
+  }
+  assert.deepEqual(await read(statePath),stored);
+  assert.deepEqual(await read(configPath),{featureConfig:{[featureKey]:true}});
+  assert.equal(await quoteCount(f.root),0);
+ });
+ test(mode+': context active membership and settings permissions, revoked and malformed state fail closed',async()=>{
+  now=epoch*1000;const f=await seed();const {tenant}=await seedManagers(f);
+  const statePath=f.root+'/commercial/state';
+  await seedCommercialDocument(statePath,commercialState('premium','active'));
+  for(const uid of ['synthetic-reader','synthetic-writer','synthetic-no-scope']){
+   const opts={token:bearer(uid)};
+   assert.equal((await readCommercial(mode,opts)).status,200);
+   assert.equal((await readFeature(mode,'unapproved.feature',opts)).status,403);
+  }
+  const settings=f.root+'/members/synthetic-no-scope';
+  await run(async tx=>{await tx.read(settings);tx.update(settings,{permissions:['atelier:settings']});});
+  assert.equal((await readFeature(mode,'unapproved.feature',{token:bearer('synthetic-no-scope')})).status,200);
+  for(const uid of ['synthetic-outsider','synthetic-client','synthetic-revoked']){
+   const opts={token:bearer(uid)};
+   assert.ok([401,403].includes((await readCommercial(mode,opts)).status));
+   assert.ok([401,403].includes((await readFeature(mode,'unapproved.feature',opts)).status));
+  }
+  assert.equal((await readCommercial(mode,{token:null})).status,401);
+  assert.equal((await readCommercial(mode,{token:'invalid'})).status,401);
+  assert.equal((await readCommercial(mode,{...ownerAuth,app:null})).status,401);
+  await seedCommercialDocument(statePath,commercialState('unknown','active'));
+  const invalidState=await readCommercial(mode);
+  assert.equal(invalidState.status,400);assert.equal(invalidState.body.error.status,'FAILED_PRECONDITION');
+  assert.ok(!JSON.stringify(invalidState).includes('unknown'));
+  await seedCommercialDocument(statePath,commercialState('premium','trial','not-a-date'));
+  assert.equal((await readCommercial(mode)).body.error.status,'FAILED_PRECONDITION');
+  await seedCommercialDocument(statePath,commercialState('premium','active'));
+  await run(async tx=>{const p='users/synthetic-owner';await tx.read(p);tx.update(p,{active:false});});
+  assert.equal((await readCommercial(mode)).status,403);
+  await run(async tx=>{const p='users/synthetic-owner';await tx.read(p);tx.update(p,{active:true,atelierId:tenant});await Promise.resolve();});
+  await run(async tx=>{const p=f.root+'/members/synthetic-owner';await tx.read(p);tx.update(p,{active:false});});
+  assert.equal((await readCommercial(mode)).status,403);
+  await run(async tx=>{const p=f.root;await tx.read(p);tx.update(p,{active:false});});
+  assert.equal((await readCommercial(mode,{token:bearer('synthetic-reader')})).status,403);
+ });
+}

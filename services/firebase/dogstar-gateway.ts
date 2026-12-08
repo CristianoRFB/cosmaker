@@ -5,6 +5,8 @@ import { z } from 'zod';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 import type { PublicTenantResolution } from '@/services/firebase/public-tenant';
 import type { QuoteRequest } from '@/types/quote-request';
+import type { TenantCommercialContext,TenantFeatureAccess } from '@/repositories/commercial.repository';
+import { resolveCommercialState } from '@/lib/commercial/entitlements';
 
 // Candidate SDK consumer only. Existing screens are deliberately not switched until
 // the gateway route, real providers, quota and reference transport are homologated.
@@ -59,6 +61,27 @@ export function parseDogstarTenant(value:unknown):PublicTenantResolution {
   if(!parsed.success)throw invalid();
   return parsed.data;
 }
+const commercialSchema=z.object({assignment:z.enum(['assigned','pending_assignment']),state:z.unknown(),demoWorkspace:z.boolean(),temporaryAccessExpired:z.boolean()});
+const featureSchema=z.object({featureKey:z.string(),allowed:z.boolean(),available:z.boolean(),implemented:z.boolean(),configured:z.boolean(),reason:z.string()});
+export function parseDogstarCommercialContext(value:unknown):TenantCommercialContext{
+ const parsed=commercialSchema.safeParse(value);
+ if(!parsed.success)throw invalid();
+ const d=parsed.data;
+ if(d.assignment==='pending_assignment'){
+  if(d.state!==null||d.temporaryAccessExpired)throw invalid();
+  return {assignment:'pending_assignment',state:null,demoWorkspace:d.demoWorkspace,temporaryAccessExpired:false};
+ }
+ const resolved=resolveCommercialState({commercialState:d.state});
+ if(resolved.assignment!=='assigned')throw invalid();
+ return {assignment:'assigned',state:resolved.state,demoWorkspace:d.demoWorkspace,temporaryAccessExpired:d.temporaryAccessExpired};
+}
+export function parseDogstarFeatureAccess(value:unknown,featureKey:string):TenantFeatureAccess{
+ const parsed=featureSchema.safeParse(value);
+ if(!parsed.success||parsed.data.featureKey!==featureKey)throw invalid();
+ const d=parsed.data;
+ if(d.available!==(d.allowed&&d.implemented&&d.configured)||(featureKey.startsWith('test_only.')&&(d.allowed||d.available)))throw invalid();
+ return d;
+}
 /** Firebase SDK supplies Auth and App Check tokens. No generic operation selector or fallback. */
 export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   if(!enabled||typeof window==='undefined')throw new Error('Gateway Dogstar ainda não habilitado.');
@@ -66,7 +89,11 @@ export function createDogstarGatewayClient(functions:Functions,enabled=false) {
   const resolve=httpsCallableFromURL<{tenantSlug:string},unknown>(functions,base+'resolvePublicTenant');
   const submit=httpsCallableFromURL<{tenantSlug:string;submissionKey:string;input:CapQuotePayload;references:DogstarReferenceDescriptor[]},unknown>(functions,base+'createPublicQuoteRequest');
   const detail=httpsCallableFromURL<{requestId:string},unknown>(functions,base+'getManagementBriefing');
+  const commercial=httpsCallableFromURL<void,unknown>(functions,base+'getTenantCommercialContext');
+  const feature=httpsCallableFromURL<{featureKey:string},unknown>(functions,base+'getTenantFeatureAccess');
   return Object.freeze({
+    async getTenantCommercialContext():Promise<TenantCommercialContext>{return parseDogstarCommercialContext((await commercial()).data);},
+    async getTenantFeatureAccess(featureKey:string):Promise<TenantFeatureAccess>{return parseDogstarFeatureAccess((await feature({featureKey})).data,featureKey);},
     async resolve():Promise<PublicTenantResolution>{return parseDogstarTenant((await resolve({tenantSlug:'dogstar-cap'})).data);},
     // This returns a durable protocol and PENDING metadata only, not upload completion.
     async submit(input:CapQuotePayload,submissionKey:string,references:DogstarReferenceDescriptor[]=[]):Promise<DogstarSubmission>{
