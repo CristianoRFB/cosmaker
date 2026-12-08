@@ -1056,7 +1056,7 @@ for(const mode of ['node','workerd']){
   await put(root+'/photos/'+hidden,{...photo,storagePath:root+'/production/'+hidden,visibleToClient:false});
   const op='getClientOrderRecord',out=await gatewaySend(mode,op,scope,clientAuth);
   assert.equal(out.status,200,JSON.stringify(out));const value=out.body.result;
-  assert.equal(value.order.id,orderId);assert.equal(value.order.status,'in_production');assert.equal(value.productionPhotos.length,1);assert.equal(value.productionPhotos[0].id,id);
+  assert.equal(value.order.id,orderId);assert.equal((await read(root)).status,'confirmed');assert.equal(value.order.status,'confirmed');assert.equal(value.productionStages.find(s=>s.id==='stage-start').status,'in_progress');assert.equal(value.productionPhotos.length,1);assert.equal(value.productionPhotos[0].id,id);
   assert.ok(!JSON.stringify(value).includes('internal team note'));assert.ok(!JSON.stringify(value).includes('private internal reference'));assert.ok(!JSON.stringify(value).includes('private-provider-id'));assert.ok(!JSON.stringify(value).includes('synthetic-owner'));assert.ok(!JSON.stringify(value).includes(hidden));
   assert.equal((await gatewaySend(mode,op,scope,wrongClient)).status,403);
   assert.equal((await gatewaySend(mode,op,{...scope,atelierId:other},clientAuth)).status,403);
