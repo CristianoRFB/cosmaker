@@ -1,20 +1,20 @@
-# Protocolos RFB utilizados — S012 / INCOMPLETE
+# Protocolos RFB utilizados — S013 / INCOMPLETE
 
-Método d7ee917af1b601604fc64a45ab2f5a4df8138a54; source 551d189060ad90554d47e912c07ebab4701aedf0. Recibos anteriores do mesmo SHA/escopo revalidados estruturalmente; sem alegação de nova leitura integral independente. 36 pendências estruturais, 0 documentos pendentes no manifesto. S012 gateway source 52f056ac47534960a2f7b8a8bc3f64dd39eb445a, CI 47983847311: six jobs {"dogstar-spark-feasibility":"success","dogstar-browser":"success","dogstar-spark-hosting":"success","verify":"success","integration":"success","usability":"success"}, Spark 43/43 unit and 36/36 runtime. Latest SDK-only source 551d189060ad90554d47e912c07ebab4701aedf0, CI 47984201953: {"dogstar-spark-hosting":"in_progress","verify":"success","usability":"in_progress","integration":"success","dogstar-browser":"in_progress","dogstar-spark-feasibility":"in_progress"}, Spark pending unit, pending runtime.. Sem auditor independente; release bloqueada.
+Método d7ee917af1b601604fc64a45ab2f5a4df8138a54; source 11954d287902144afa57e7cad079065565f91751. Recibos históricos do mesmo SHA/escopo revalidados estruturalmente; normas pertinentes relidas, sem alegação de nova leitura integral independente. 36 pendências estruturais, 0 documentos pendentes no manifesto. S013 implementation 6b7a74c554d68faf3ec9fcd15f5aa7f918649699, CI 47985352862 six jobs successful. Current source 11954d287902144afa57e7cad079065565f91751, CI 47985512484: {"verify":"success","dogstar-spark-feasibility":"success","integration":"success","dogstar-spark-hosting":"in_progress","dogstar-browser":"in_progress","usability":"in_progress"}; Spark 44/44 unit and 42/42 runtime, SDK verify success.. Sem auditor independente; release bloqueada.
 
 | Protocolo | Classe | Estado | Recibos | Ação/limitação |
 |---|---|---|---|---|
-| CORE | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 10/10 | Shared Dogstar tenant and official destination preserved; Restricted backend and SDK candidate; existing demo/screens unchanged; Synthetic isolated data, no real secrets or writes |
-| GITHUB | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 4/4 | PR #38, 22 open PRs and zero independent issues reconciled; Existing PR, no duplicate or merge |
-| ORCHESTRATOR | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 6/6 | S011 exact CI and checkpoint reconciled; Resolver/gateway, runtime, SDK and evidence persisted |
-| ANTI_LOOP | INEGOCIAVEL_GLOBAL | BLOCKED | 4/4 | No new failing gateway test; latest SDK CI pending, no blind reruns. |
-| ANTI_VIBE | INEGOCIAVEL_GLOBAL | PARTIAL | 7/7 | AV-03/04/05/06/14/17/19: allowlist, scoped auth, input bounds, no generic path; New slice pending |
+| CORE | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 10/10 | Dogstar as shared Cosmaker tenant preserved; Read-only commercial operations, no charge or platform mutation; Synthetic isolated data, no secrets or real writes |
+| GITHUB | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 4/4 | PR #38, 22 PRs and zero independent issues reconciled; No duplicate PR or merge |
+| ORCHESTRATOR | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 6/6 | S012 final exact CI and checkpoint reconciled; Commercial implementation/runtime/SDK/evidence persisted |
+| ANTI_LOOP | INEGOCIAVEL_GLOBAL | BLOCKED | 4/4 | No new observed failure; final CI pending, no blind reruns. |
+| ANTI_VIBE | INEGOCIAVEL_GLOBAL | PARTIAL | 7/7 | AV-03/04/05/06/14/17/19 addressed by shared policy, transaction scoped membership, safe codec, fail-closed; New slice pending |
 | AP | INEGOCIAVEL_GLOBAL | NOT_RUN | 2/2 | New slice pending; New slice pending; New slice pending |
-| PRV | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 3/3 | Identified public projection/SDK timestamp compatibility and intake flag gap; Shared policy, safe projection and typed SDK client implemented; CI evidence and limitations recorded |
+| PRV | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 3/3 | Identified void callable null and literal nested map key compatibility; Strict read-only nested key decoding and callable envelope implemented; Real test evidence and pending positive admin mutation documented |
 | CR | INEGOCIAVEL_GLOBAL | NOT_RUN | 2/2 | New slice pending; New slice pending; New slice pending |
 | BEYOND | INEGOCIAVEL_GLOBAL | NOT_RUN | 3/3 | New slice pending; New slice pending; New slice pending; New slice pending |
-| COMPLIANCE | INEGOCIAVEL_GLOBAL | PARTIAL | 3/3 | Canonical method main SHA fixed; Prior same-scope receipts checked against immutable tree, current pertinent entry norms read; New slice pending; New slice pending; Structural read preflight READ_RECEIPTS_COMPLETE |
-| ANTI_AI | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 5/5 | Real gateway code and actual emulator/CI proof, no fake UI or deployment |
+| COMPLIANCE | INEGOCIAVEL_GLOBAL | PARTIAL | 3/3 | Canonical method SHA fixed; Historical receipts checked against immutable tree and pertinent norms reread; not complete fresh reading; New slice pending; New slice pending; Structural preflight READ_RECEIPTS_COMPLETE |
+| ANTI_AI | INEGOCIAVEL_GLOBAL | APPLIED_VERIFIED | 5/5 | Actual policy and actual emulator evidence; no fabricated benefits |
 | QA | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 7/7 | New slice pending; New slice pending |
 | DESIGN | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 7/7 | New slice pending; New slice pending; New slice pending; New slice pending; New slice pending |
 | DEMOS | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/17 | Produto oficial em continuidade; demo é baseline preservada, não objeto de nova demo. |
@@ -24,16 +24,16 @@ Método d7ee917af1b601604fc64a45ab2f5a4df8138a54; source 551d189060ad90554d47e91
 | STARTER | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/3 | Sistema existente e PR aberta, não Starter Pack. |
 | CODEX_PC | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/2 | Execução neste chat, não prompt para PC. |
 | INITIAL_DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/1 | Continuação de base existente. |
-| DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | Gateway 6/6 approved; latest SDK candidate CI not yet complete. |
+| DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | Current Spark/verify passed; full final CI pending. |
 | AUDIT | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 1/1 | New slice pending |
 | PAYMENTS | INEGOCIAVEL_CONDICIONAL | NOT_APPLICABLE | 0/1 | Cobranças e checkout expressamente fora do escopo. |
-| INTEGRATIONS | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | Actual IAM/App Check and production gateway route, commercial context and frontend cutover not verified. |
-| API_DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Restricted three-operation gateway verified in Node/workerd, actual demo Firestore |
-| API_CONTRACTS | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Callable envelope/projection and failure status tests verified on gateway candidate; SDK verification tracked separately |
+| INTEGRATIONS | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | Real IAM/App Check and production gateway, commercial mutation/client cutover pending. |
+| API_DEVELOPMENT | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Two explicit read-only commercial operations, Node and workerd verified |
+| API_CONTRACTS | INEGOCIAVEL_CONDICIONAL | APPLIED_VERIFIED | 1/1 | Shared context, entitlement projection, null envelope and client parsers verified |
 | ALTERNATIVES | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 2/2 | New slice pending |
-| CLOUDFLARE_INTEGRATION | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | No production deploy, actual quotas/CPU not verified. |
-| FULL_SYSTEM_LIFECYCLE | INEGOCIAVEL_GLOBAL | BLOCKED | 3/3 | 419 criteria/30 rounds preserved; S012 actual gateway and client candidate persisted; Release gates incomplete.; New slice pending |
+| CLOUDFLARE_INTEGRATION | INEGOCIAVEL_CONDICIONAL | BLOCKED | 1/1 | No production deploy or actual quota/CPU proof. |
+| FULL_SYSTEM_LIFECYCLE | INEGOCIAVEL_GLOBAL | BLOCKED | 3/3 | 419 criteria/30 rounds preserved; S013 implemented and actual runtime proved; Release gates incomplete.; New slice pending |
 | TRIPLE_VERIFICATION | INEGOCIAVEL_GLOBAL | NOT_RUN | 1/1 | New slice pending; New slice pending; New slice pending; New slice pending |
 | COMMERCIAL_STRICT | INEGOCIAVEL_CONDICIONAL | NOT_RUN | 3/3 | New slice pending; New slice pending; New slice pending; New slice pending |
 
-[Manifesto e saída oficial](PROTOCOL-REPORT-S012.json). [Matriz](ACCEPTANCE-MATRIX.json). [Relatório S011](PROTOCOL-REPORT-S011.json). Sem certificação produtiva.
+[Manifesto e saída oficial](PROTOCOL-REPORT-S013.json). [Matriz](ACCEPTANCE-MATRIX.json). [Relatório S012](PROTOCOL-REPORT-S012.json). Sem certificação produtiva.

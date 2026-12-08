@@ -1,17 +1,17 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source 551d189060ad90554d47e912c07ebab4701aedf0; CI 47984201953 6/6. Release BLOQUEADA; zero rodadas aceitas.
+Fonte: TXT técnico SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source 11954d287902144afa57e7cad079065565f91751. Global BLOQUEADO. PASS limitado ao SHA e ambiente citados; zero rodadas aceitas. S013 implementation 6b7a74c554d68faf3ec9fcd15f5aa7f918649699, CI 47985352862 six jobs successful. Current source 11954d287902144afa57e7cad079065565f91751, CI 47985512484: {"verify":"success","dogstar-spark-feasibility":"success","integration":"success","dogstar-spark-hosting":"in_progress","dogstar-browser":"in_progress","usability":"in_progress"}; Spark 44/44 unit and 42/42 runtime, SDK verify success.
 
-| Rodada | Estado | PASS / total |
+| Rodada | Estado | PASS / aplicáveis |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
-| R002 — CI E REGRESSÕES | VALIDATING | 10/10 |
+| R002 — CI E REGRESSÕES | VALIDATING | 8/10 |
 | R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 |
 | R004 — AUTORIZAÇÃO MULTI-TENANT | VALIDATING | 12/13 |
 | R005 — FIRESTORE REST TRANSACIONAL | VALIDATING | 12/15 |
 | R006 — APP CHECK E ANTIABUSO | VALIDATING | 12/13 |
 | R007 — INTAKE E BRIEFING | VALIDATING | 12/15 |
-| R008 — CONTEXTO COMERCIAL | NOT_STARTED | 0/11 |
+| R008 — CONTEXTO COMERCIAL | VALIDATING | 10/11 |
 | R009 — ORÇAMENTOS E APROVAÇÕES | NOT_STARTED | 0/12 |
 | R010 — PEDIDOS E PRODUÇÃO | NOT_STARTED | 0/13 |
 | R011 — ARMAZENAMENTO PRIVADO | NOT_STARTED | 0/19 |
@@ -35,4 +35,4 @@ Fonte 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b; source 5
 | R029 — MONITORAMENTO OPERACIONAL | NOT_STARTED | 0/12 |
 | R030 — EVOLUÇÃO CONTÍNUA (ACEITE POR CICLO) | NOT_STARTED | 0/12 |
 
-[Evidências](ACCEPTANCE-MATRIX.json).
+[Evidências e histórico](ACCEPTANCE-MATRIX.json). [Critérios congelados](ACCEPTANCE-CRITERIA.json).
