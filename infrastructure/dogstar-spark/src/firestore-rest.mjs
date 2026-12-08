@@ -152,6 +152,8 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         const clauses=filters.map(({fieldPath,value,op='EQUAL'})=>{
           if(op==='IN'){
             if(collection!=='quotes'||fieldPath!=='status'||!Array.isArray(value)||value.length!==4||new Set(value).size!==4||value.some(v=>!visibleQuoteStatuses.includes(v)))fail('INVALID_QUERY',400);
+          }else if(collection==='privateFileManifests'&&['kind','status'].includes(fieldPath)){
+            if(op!=='EQUAL'||!(fieldPath==='kind'?['reference','photo']:['pending','discarding','ready']).includes(value))fail('INVALID_QUERY',400);
           }else if(op!=='EQUAL'||!['email','clientId','clientUserId','active','stageId','visibleToClient','uploadStatus','userId','orderId'].includes(fieldPath)||!['string','boolean'].includes(typeof value))fail('INVALID_QUERY',400);
           return {fieldFilter:{field:{fieldPath},op,value:encodeValue(value)}};
         });

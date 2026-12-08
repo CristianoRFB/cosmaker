@@ -140,6 +140,42 @@ export async function listDogstarPendingFiles({firestore,identity,data,limits,cl
   return {atelierId,kind,parentId,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now,quota:{reservedBytes:q.reservedBytes,maxBytes:limits.tenantBytes,objects:q.objects,maxObjects:limits.tenantObjects,dailyBytes:q.trafficBytes,maxDailyBytes:limits.tenantDailyBytes,monthlyBytes:q.monthTrafficBytes,maxMonthlyBytes:limits.tenantMonthlyBytes}};
  }})).result;
 }
+/** Bounded tenant-wide manifest inventory. Never deletes ready or orphaned files.
+ * Unstarted descriptors remain discoverable by the existing parent-scoped endpoint.
+ */
+export async function listDogstarPrivateRetention({firestore,identity,data,limits,clock}){
+ validateLimits(limits);exact(data,['atelierId','kind','status','afterId']);
+ const {atelierId,kind,status,afterId}=data;
+ if(!id(atelierId)||!['reference','photo'].includes(kind)||!['pending','discarding','ready'].includes(status)||(afterId!==undefined&&!id(afterId)))invalid();
+ const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,atelierId,kind==='reference'?'quotes:write':'orders:manage'),execute:async(tx,g)=>{
+  const collection=g.root+'/privateFileManifests';
+  if(afterId!==undefined){
+   const anchor=await tx.read(collection+'/'+afterId);
+   if(!anchor||anchor.kind!==kind||anchor.status!==status||!(anchor.createdAt instanceof Date))conflict();
+  }
+  const rows=await tx.queryCollection(collection,{filters:[{fieldPath:'kind',value:kind},{fieldPath:'status',value:status}],orderBy:'createdAt',limit:11,truncate:true,...(afterId?{afterId}:{})});
+  const page=rows.slice(0,10),valid=row=>uuid(row.id)&&id(row.data.parent)&&row.data.file===row.id&&row.data.createdAt instanceof Date;
+  const scopes=page.filter(valid).map(row=>paths({kind,tenant:atelierId,parent:row.data.parent,file:row.id}));
+  const reads=[...new Set(scopes.flatMap(p=>[p.parent,p.metadata]))];if(reads.length)await tx.readMany(reads);
+  const files=await Promise.all(page.map(async row=>{
+   const blocked={id:row.id,parentId:null,state:'blocked',expiresMs:null};
+   if(!valid(row))return blocked;
+   const s={kind,tenant:atelierId,parent:row.data.parent,file:row.id,action:'cleanup'};
+   try{
+    const {metadata,m}=await load(tx,s,paths(s),{mode:'manager',owner:identity.uid},identity);
+    if(!m||m.status!==status)return blocked;
+    if(status==='ready'){
+     if(metadata.uploadStatus!=='ready'||metadata.transport!=='private-rtdb-v1'||metadata.sha256!==m.sha256||metadata.size!==m.size)return blocked;
+     return {id:row.id,parentId:s.parent,state:'protected',expiresMs:null};
+    }
+    if(metadata.uploadStatus!=='pending')return blocked;
+    return {id:row.id,parentId:s.parent,state:now>=m.expiresMs?'cleanup_eligible':'pending',expiresMs:m.expiresMs};
+   }catch(e){if(['NOT_FOUND','FILE_STATE_CONFLICT'].includes(e?.code))return blocked;throw e;}
+  }));
+  return {atelierId,kind,status,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now};
+ }})).result;
+}
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const publicManifest=m=>({status:m.status,size:m.size,sha256:m.sha256,count:m.count,chunkBytes:CHUNK_BYTES,expiresMs:m.expiresMs});
 export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck,limits,privateApprovalRequired=false,clock=()=>Date.now()}){

@@ -1277,3 +1277,32 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(otherPath)).dailyRequests,1);assert.equal((await read(global)).dailyRequests,after.dailyRequests+1);
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': tenant-wide retention inventory paginates, blocks orphans and protects completed files',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),bytes=syntheticPng(),pending=await newReference(mode,f,tenant,bytes),ready=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,pending,bytes)).status,200);
+  assert.equal((await beginFile(mode,ready,bytes)).status,200);
+  assert.equal((await uploadChunk(mode,ready,bytes,0)).status,200);
+  assert.equal((await fileJson(mode,ready,'complete')).status,200);
+  await put(pending.manifest,{createdMs:1,expiresMs:2});
+  const source=await read(pending.manifest),orphans=[];
+  for(let i=0;i<11;i++)orphans.push(randomUUID());
+  await run(async tx=>{const paths=orphans.map(id=>f.root+'/privateFileManifests/'+id);await tx.readMany(paths);for(let i=0;i<paths.length;i++)tx.create(paths[i],{...source,parent:'missing-parent',file:orphans[i],createdAt:new Date(2020,0,1)});});
+  const op='listPrivateRetentionCandidates',data={atelierId:tenant,kind:'reference',status:'pending'};
+  assert.equal((await gatewaySend(mode,op,data,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,data,{token:bearer('synthetic-reader')})).status,403);
+  assert.equal((await gatewaySend(mode,op,{...data,atelierId:other},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth)).status,400);
+  assert.equal((await gatewaySend(mode,op,{...data,afterId:ready.file},managerAuth)).status,409);
+  const a=await gatewaySend(mode,op,data,managerAuth);assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.body.result.files.length,10);
+  const b=await gatewaySend(mode,op,{...data,afterId:a.body.result.nextCursor},managerAuth);assert.equal(b.status,200,JSON.stringify(b));assert.equal(b.body.result.nextCursor,null);
+  const all=[...a.body.result.files,...b.body.result.files];assert.equal(all.length,12);assert.equal(new Set(all.map(x=>x.id)).size,12);
+  assert.deepEqual(all.find(x=>x.id===pending.file),{id:pending.file,parentId:pending.parent,state:'cleanup_eligible',expiresMs:2});
+  assert.equal(all.filter(x=>x.state==='blocked'&&x.parentId===null).length,11);
+  assert.deepEqual(await read(pending.manifest),source);
+  const complete=await gatewaySend(mode,op,{...data,status:'ready'},managerAuth);assert.equal(complete.status,200,JSON.stringify(complete));assert.deepEqual(complete.body.result.files,[{id:ready.file,parentId:ready.parent,state:'protected',expiresMs:null}]);
+  assert.ok(!JSON.stringify(complete).includes('sha256'));assert.equal((await fileJson(mode,ready,'cleanup',fileManager)).status,409);
+  assert.equal((await fileJson(mode,pending,'cleanup',fileManager)).status,200);
+ });
+}

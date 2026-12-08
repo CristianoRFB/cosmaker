@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S022_D_AGGREGATE_PUBLIC_INTAKE_BUDGETS",
+  "phase": "S022_E_BOUNDED_RETENTION_INVENTORY",
   "source_local_sha": "7190595",
-  "source_remote_sha": "6f70019d41e2695bc021ec1d558bc745de01b85b",
+  "source_remote_sha": "ab85ab14ba03a2f5fd2bc6e0b80cb9bbcf11392c",
   "verified_source_tree": "4d282c4432be306c04ae0e248e8d7b677de20674",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S022-D",
+  "slice": "S022-E",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -541,6 +541,8 @@
     "privatePagesConclusion": "CI 48188497376 6/6; PRIVATE_NEXT_PAGES_PASS 15 pages, 52 calls, 390/1440, persisted quote/order/message and foreign denied; local screenshots not independently inspected.",
     "intakeBudgetsCommit": "10893bb304adddac0374b58861319291bd84162d",
     "intakeBudgetsRun": 48188940742,
-    "intakeBudgetsInitialFailure": "Spark unit 2 failures 503 instead of 200; fake transaction missing readMany. Restore fixture API parity, keep assertions. Real runtime still to execute."
+    "intakeBudgetsInitialFailure": "Spark unit 2 failures 503 instead of 200; fake transaction missing readMany. Restore fixture API parity, keep assertions. Real runtime still to execute.",
+    "intakeFixtureFix": "ab85ab14ba03a2f5fd2bc6e0b80cb9bbcf11392c",
+    "retention": "Tenant-wide manifest inventory, exact kind/status, manager capability, 10/page, validated cursor, batch read parent/metadata, read-only pending/discarding expiry eligibility, orphan blocked, completed protected. Unstarted descriptors remain parent-scoped; no automatic deletion or production activation. Node/workerd tests pending."
   }
 }
