@@ -19,7 +19,7 @@ export async function buildInventory(root){
     const source=ts.createSourceFile(p,await readFile(p,'utf8'),ts.ScriptTarget.Latest,true);
     function visit(node){if(ts.isCallExpression(node)&&node.expression.getText(source)==='httpsCallable'&&node.arguments[1]&&ts.isStringLiteral(node.arguments[1]))callers.push({operation:node.arguments[1].text,source:relative(root,p).replaceAll('\\','/')});ts.forEachChild(node,visit);}visit(source);
   }
-  const reference=await readFile(join(root,'functions/src/public/tenant.ts'),'utf8');
+  const reference=await readFile(join(root,'functions/src/public/intake-policy.ts'),'utf8');
   const photos=await readFile(join(root,'functions/src/orders/production-photos.ts'),'utf8');
   const number=(s,name)=>{const m=s.match(new RegExp('const '+name+' = (\\d+) \\* 1024 \\* 1024;'));if(!m)throw Error('Unrecognized source limit '+name);return Number(m[1])*1024*1024;};
   const routes=(await files(join(root,'app'))).filter(p=>/page\.tsx$|route\.ts$/.test(p)).map(p=>relative(root,p).replaceAll('\\','/')).sort();

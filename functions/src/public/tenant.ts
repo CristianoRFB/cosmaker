@@ -2,14 +2,10 @@ import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { adminDb, adminStorage } from '../admin';
-import { categoryMatchesBusinessType, describeCapCustomization, parseCapCustomization, validateDogstarSelection } from './cap-policy';
+import { validateDogstarSelection } from './cap-policy';
+import { allowedImageTypes, maxReferenceSize, PublicIntakeValidationError, validateQuoteInput, validateReferenceDescriptors } from './intake-policy';
 
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
-const maxReferenceSize = 10 * 1024 * 1024;
-const maxReferenceFiles = 5;
-const validCategories = new Set(['full_cosplay', 'wig', 'armor', 'prop', 'accessory', 'other', 'custom_cap']);
-
 type TenantStatus = 'available' | 'unpublished' | 'suspended' | 'not_found' | 'invalid_slug';
 
 interface TenantLookup {
@@ -79,97 +75,6 @@ export const resolvePublicTenant = onCall(async (call) => {
   return { status: lookup.status, tenant: lookup.tenant };
 });
 
-function readText(data: Record<string, unknown>, key: string, minimum: number, maximum: number): string;
-function readText(data: Record<string, unknown>, key: string, minimum: number, maximum: number, optional: true): string | undefined;
-function readText(data: Record<string, unknown>, key: string, minimum: number, maximum: number, optional = false): string | undefined {
-  const value = data[key];
-  if (optional && (value === undefined || value === null || value === '')) return undefined;
-  if (typeof value !== 'string') throw new HttpsError('invalid-argument', `O campo ${key} é inválido.`);
-  const trimmed = value.trim();
-  if (trimmed.length < minimum || trimmed.length > maximum) throw new HttpsError('invalid-argument', `O campo ${key} é inválido.`);
-  return trimmed;
-}
-
-function readDate(data: Record<string, unknown>, key: string, optional = false) {
-  const value = data[key];
-  if (optional && (value === undefined || value === null || value === '')) return undefined;
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    throw new HttpsError('invalid-argument', `A data informada em ${key} é inválida.`);
-  }
-  const parsed = new Date(`${value}T00:00:00.000Z`);
-  if (!Number.isFinite(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== value) throw new HttpsError('invalid-argument', `A data informada em ${key} é inválida.`);
-  return value;
-}
-
-function validateQuoteInput(value: unknown, businessType: 'cosmaker' | 'caps', tenantName?: string) {
-  if (!value || typeof value !== 'object' || Array.isArray(value)) throw new HttpsError('invalid-argument', 'Os dados do formulário são inválidos.');
-  const data = value as Record<string, unknown>;
-  if ('atelierId' in data) throw new HttpsError('invalid-argument', 'O ateliê é resolvido pelo endereço público.');
-  const email = readText(data, 'email', 5, 254).toLowerCase();
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new HttpsError('invalid-argument', 'Informe um e-mail válido.');
-  const category = data.category;
-  if (typeof category !== 'string' || !validCategories.has(category)) throw new HttpsError('invalid-argument', 'A categoria informada é inválida.');
-  const isCap = category === 'custom_cap';
-  if (!categoryMatchesBusinessType(category, businessType)) throw new HttpsError('invalid-argument', 'Categoria não permitida neste ateliê.');
-  let cap: ReturnType<typeof parseCapCustomization> | undefined;
-  if (isCap) {
-    try { cap = parseCapCustomization(data.capCustomization); }
-    catch (error) { throw new HttpsError('invalid-argument', error instanceof Error ? error.message : 'Personalização inválida.'); }
-  } else if ('capCustomization' in data) {
-    throw new HttpsError('invalid-argument', 'Personalização de boné não permitida para esta categoria.');
-  }
-  const urgency = data.urgency;
-  if (urgency !== 'normal' && urgency !== 'urgent') throw new HttpsError('invalid-argument', 'A urgência informada é inválida.');
-
-  const budgetMin = data.budgetMin === undefined || data.budgetMin === '' ? undefined : Number(data.budgetMin);
-  const budgetMax = data.budgetMax === undefined || data.budgetMax === '' ? undefined : Number(data.budgetMax);
-  if (budgetMin !== undefined && (!Number.isFinite(budgetMin) || budgetMin < 0)) throw new HttpsError('invalid-argument', 'O investimento mínimo é inválido.');
-  if (budgetMax !== undefined && (!Number.isFinite(budgetMax) || budgetMax < 0)) throw new HttpsError('invalid-argument', 'O investimento máximo é inválido.');
-  if (budgetMin !== undefined && budgetMax !== undefined && budgetMin > budgetMax) throw new HttpsError('invalid-argument', 'O investimento mínimo não pode superar o máximo.');
-
-  const phone = readText(data, 'phone', 1, 30, true);
-  const eventDate = readDate(data, 'eventDate', true);
-  const observations = readText(data, 'observations', 1, 1000, true);
-
-  return {
-    clientId: null,
-    name: readText(data, 'name', 2, 100),
-    email,
-    ...(phone ? { phone } : {}),
-    character: cap ? cap.model : readText(data, 'character', 2, 120),
-    franchise: cap ? (tenantName?.trim().slice(0, 120) || 'Marca de bonés') : readText(data, 'franchise', 2, 120),
-    category,
-    description: cap ? describeCapCustomization(cap) : readText(data, 'description', 20, 2000),
-    ...(cap ? { capCustomization: cap } : {}),
-    ...(eventDate ? { eventDate } : {}),
-    desiredDeliveryDate: readDate(data, 'desiredDeliveryDate'),
-    ...(budgetMin !== undefined ? { budgetMin } : {}),
-    ...(budgetMax !== undefined ? { budgetMax } : {}),
-    urgency,
-    ...(observations ? { observations } : {}),
-    status: 'new',
-    createdAt: FieldValue.serverTimestamp(),
-    updatedAt: FieldValue.serverTimestamp(),
-  };
-}
-
-interface ReferenceDescriptor { name: string; contentType: string; size: number; }
-
-function validateReferenceDescriptors(value: unknown): ReferenceDescriptor[] {
-  if (value === undefined) return [];
-  if (!Array.isArray(value) || value.length > maxReferenceFiles) throw new HttpsError('invalid-argument', `Anexe no máximo ${maxReferenceFiles} imagens.`);
-  return value.map((entry) => {
-    if (!entry || typeof entry !== 'object' || Array.isArray(entry)) throw new HttpsError('invalid-argument', 'Uma referência é inválida.');
-    const data = entry as Record<string, unknown>;
-    const name = readText(data, 'name', 1, 255);
-    const contentType = data.contentType;
-    const size = data.size;
-    if (typeof contentType !== 'string' || !allowedImageTypes.has(contentType)) throw new HttpsError('invalid-argument', 'Use imagens JPEG, PNG ou WebP.');
-    if (typeof size !== 'number' || !Number.isInteger(size) || size <= 0 || size > maxReferenceSize) throw new HttpsError('invalid-argument', 'Cada imagem pode ter até 10 MB.');
-    return { name, contentType, size };
-  });
-}
-
 function assertIntakeAvailable(lookup: TenantLookup) {
   if (lookup.status === 'invalid_slug') throw new HttpsError('invalid-argument', 'O endereço público do ateliê é inválido.');
   if (lookup.status === 'not_found' || lookup.status === 'unpublished') throw new HttpsError('not-found', 'Este ateliê não está disponível para solicitações públicas.');
@@ -186,8 +91,17 @@ export const createPublicQuoteRequest = onCall(async (call) => {
   }
   const lookup = await lookupTenant(call.data?.tenantSlug);
   const atelierId = assertIntakeAvailable(lookup);
-  const quoteRequest = validateQuoteInput(call.data?.input, lookup.tenant!.businessType, lookup.tenant?.name);
-  const descriptors = validateReferenceDescriptors(call.data?.references);
+  const { quoteRequest, descriptors } = (() => {
+    try {
+      return {
+        quoteRequest: {...validateQuoteInput(call.data?.input, lookup.tenant!.businessType, lookup.tenant?.name), createdAt: FieldValue.serverTimestamp(), updatedAt: FieldValue.serverTimestamp()},
+        descriptors: validateReferenceDescriptors(call.data?.references),
+      };
+    } catch (error) {
+      if (error instanceof PublicIntakeValidationError) throw new HttpsError('invalid-argument', error.message);
+      throw error;
+    }
+  })();
   if (lookup.tenant?.demoWorkspace === true && descriptors.length) {
     throw new HttpsError('failed-precondition', 'A demonstração não permite anexos de clientes.');
   }

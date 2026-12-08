@@ -4,6 +4,7 @@ const enc=new TextEncoder(),dec=new TextDecoder('utf-8',{fatal:true});
 const hex=b=>Array.from(new Uint8Array(b),x=>x.toString(16).padStart(2,'0')).join('');
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{10,150}$/.test(x);
+function newRequestId(){const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';let value='';while(value.length<20){for(const b of crypto.getRandomValues(new Uint8Array(32))){if(b<248)value+=alphabet[b%62];if(value.length===20)break;}}return value;}
 const tenantId=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x);
 const obj=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 export class IntakeFault extends Error{constructor(code,status){super(code);this.code=code;this.status=status;}}
@@ -109,12 +110,13 @@ export function createIntakeGuard({firestore,appCheck,rateSalt,readTrustedAddres
       if(prior.payloadHash!==payloadHash)fail('SUBMISSION_CONFLICT',409);
       const saved=resultShape(prior,root);
       if(!await tx.read(root+'/quoteRequests/'+saved.requestId))unavailable();
+      for(const ref of saved.references){const metadata=await tx.read(ref.storagePath);if(metadata?.storagePath!==ref.storagePath)unavailable();}
       return saved;
      }
      const rate=await tx.read(ratePath),now=clock();
      if(!Number.isSafeInteger(now)||now<0)unavailable();
      const next=rateState(rate,now);
-     const requestId=crypto.randomUUID(),quotePath=root+'/quoteRequests/'+requestId;
+     const requestId=newRequestId(),quotePath=root+'/quoteRequests/'+requestId;
      const created=new Set();
      const scopedPath=p=>{if(p!==quotePath&&!(typeof p==='string'&&p.startsWith(quotePath+'/references/')&&uuid(p.slice((quotePath+'/references/').length))))unavailable();return p;};
      const scoped=Object.freeze({
