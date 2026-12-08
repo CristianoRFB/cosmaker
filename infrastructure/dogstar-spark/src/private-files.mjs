@@ -103,6 +103,43 @@ async function load(tx,s,p,g,user){
  if(m){manifest(m,s,metadata);if(s.kind==='reference'&&metadata.size!==m.size)conflict();if(g.mode==='capability'&&m.owner!==g.owner)deny();if(s.kind==='photo'&&m.owner!==metadata.uploadedBy)conflict();}
  return {parent,metadata,m};
 }
+/** Read-only discovery. Cleanup still goes through the existing reauthorizing, expiry-checked route.
+ * No global ledger, byte content, filenames, actor identifiers or unapproved ready deletion.
+ */
+export async function listDogstarPendingFiles({firestore,identity,data,limits,clock}){
+ limits=validateLimits(limits);exact(data,['atelierId','kind','parentId','afterId']);
+ const {atelierId,kind,parentId,afterId}=data;
+ if(!id(atelierId)||!id(parentId)||!['reference','photo'].includes(kind)||(afterId!==undefined&&!id(afterId)))invalid();
+ const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,atelierId,kind==='reference'?'quotes:write':'orders:manage'),execute:async(tx,g)=>{
+  const parent=g.root+(kind==='reference'?'/quoteRequests/':'/orders/')+parentId,collection=parent+(kind==='reference'?'/references':'/photos');
+  const record=await tx.read(parent);if(!record)fail('NOT_FOUND',404);
+  if(kind==='reference'&&record.category!=='custom_cap')conflict();
+  if(afterId!==undefined){
+   const anchor=await tx.read(collection+'/'+afterId);
+   if(!anchor||anchor.uploadStatus!=='pending'||!(anchor.createdAt instanceof Date))conflict();
+  }
+  const rows=await tx.queryCollection(collection,{filters:[{fieldPath:'uploadStatus',value:'pending'}],orderBy:'createdAt',limit:11,truncate:true,...(afterId?{afterId}:{})});
+  const page=rows.slice(0,10);
+  const validIds=page.filter(row=>uuid(row.id)).map(row=>g.root+'/privateFileManifests/'+row.id);
+  if(validIds.length)await tx.readMany(validIds);
+  const files=await Promise.all(page.map(async row=>{
+   const blocked={id:row.id,state:'blocked',expiresMs:null};
+   if(!uuid(row.id)||!(row.data.createdAt instanceof Date))return blocked;
+   const s={kind,tenant:atelierId,parent:parentId,file:row.id,action:'cleanup'},p=paths(s);
+   try{
+    const {metadata,m}=await load(tx,s,p,{mode:'manager',owner:identity.uid},identity);
+    if(metadata.uploadStatus!=='pending')return blocked;
+    if(m&&!['pending','discarding'].includes(m.status))return blocked;
+    const expiresMs=m?m.expiresMs:metadata.createdAt.getTime()+limits.pendingTtlMs;
+    if(!integer(expiresMs,0,Number.MAX_SAFE_INTEGER))return blocked;
+    return {id:row.id,state:now>=expiresMs?'cleanup_eligible':'pending',expiresMs};
+   }catch(e){if(['NOT_FOUND','FILE_STATE_CONFLICT'].includes(e?.code))return blocked;throw e;}
+  }));
+  const q=ledger(await tx.read(g.root+'/privateFileQuotas/ledger'),new Date(now).toISOString().slice(0,10));
+  return {atelierId,kind,parentId,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now,quota:{reservedBytes:q.reservedBytes,maxBytes:limits.tenantBytes,objects:q.objects,maxObjects:limits.tenantObjects,dailyBytes:q.trafficBytes,maxDailyBytes:limits.tenantDailyBytes,monthlyBytes:q.monthTrafficBytes,maxMonthlyBytes:limits.tenantMonthlyBytes}};
+ }})).result;
+}
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
 const publicManifest=m=>({status:m.status,size:m.size,sha256:m.sha256,count:m.count,chunkBytes:CHUNK_BYTES,expiresMs:m.expiresMs});
 export function createDogstarFileHandler({firestore,chunkStore,identity,appCheck,limits,privateApprovalRequired=false,clock=()=>Date.now()}){

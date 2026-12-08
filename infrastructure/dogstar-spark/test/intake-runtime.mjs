@@ -1196,3 +1196,29 @@ for(const mode of ['node','workerd']){
   assert.equal((await read(ap)).status,'approved');
  });
 }
+
+for(const mode of ['node','workerd']){
+ test(mode+': pending file discovery is read-only, scoped, excludes ready files, and cleanup rechecks expiry',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),bytes=syntheticPng(),s=await newReference(mode,f,tenant,bytes);
+  const input={atelierId:tenant,kind:'reference',parentId:s.parent},op='listPendingPrivateFiles';
+  const before=await read(s.metadata);
+  const unstarted=await gatewaySend(mode,op,input,managerAuth);
+  assert.equal(unstarted.status,200,JSON.stringify(unstarted));assert.deepEqual(unstarted.body.result.files.map(x=>[x.id,x.state]),[[s.file,'pending']]);assert.equal(unstarted.body.result.nextCursor,null);assert.deepEqual(await read(s.metadata),before);
+  assert.equal((await gatewaySend(mode,op,input,{token:bearer('synthetic-reader')})).status,403);
+  assert.equal((await gatewaySend(mode,op,input,clientAuth)).status,403);
+  assert.equal((await gatewaySend(mode,op,{...input,atelierId:other},managerAuth)).status,403);
+  assert.equal((await beginFile(mode,s,bytes)).status,200);
+  const stored=await read(s.manifest);const pending=await gatewaySend(mode,op,input,managerAuth);
+  assert.equal(pending.status,200,JSON.stringify(pending));assert.equal(pending.body.result.files[0].state,'pending');assert.equal(pending.body.result.files[0].expiresMs,stored.expiresMs);assert.ok(pending.body.result.quota.reservedBytes>0);assert.ok(!JSON.stringify(pending).includes('synthetic-owner'));
+  assert.equal((await fileJson(mode,s,'cleanup',fileManager)).status,409);
+  await put(s.manifest,{createdMs:1,expiresMs:2});
+  const expired=await gatewaySend(mode,op,input,managerAuth);assert.equal(expired.status,200,JSON.stringify(expired));assert.equal(expired.body.result.files[0].state,'cleanup_eligible');
+  assert.equal((await read(s.metadata)).uploadStatus,'pending');
+  assert.equal((await fileJson(mode,s,'cleanup',fileManager)).status,200);
+  assert.deepEqual((await gatewaySend(mode,op,input,managerAuth)).body.result.files,[]);
+  const ready=await newReference(mode,f,tenant,bytes);
+  assert.equal((await beginFile(mode,ready,bytes)).status,200);assert.equal((await uploadChunk(mode,ready,bytes,0)).status,200);assert.equal((await fileJson(mode,ready,'complete')).status,200);
+  const readyList=await gatewaySend(mode,op,{...input,parentId:ready.parent},managerAuth);assert.equal(readyList.status,200);assert.deepEqual(readyList.body.result.files,[]);
+  assert.equal((await fileJson(mode,ready,'cleanup',fileManager)).status,409);
+ });
+}

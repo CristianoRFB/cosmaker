@@ -11,14 +11,14 @@ import {createDogstarQuoteDraft,publishDogstarQuote} from './quote-draft.mjs';
 import {getDogstarClientQuote,getDogstarManagementQuote,respondDogstarQuote} from './quote-response.mjs';
 import {recoverDogstarOrder,expireDogstarQuote} from './order-recovery.mjs';
 import {confirmDogstarDeposit,updateDogstarProductionStage,prepareDogstarPrivateApproval,respondDogstarProductionApproval,getDogstarOrderTracking,getDogstarClientOrderRecord,getDogstarManagementOrderRecord} from './production.mjs';
-import {createDogstarFileHandler,createDogstarProductionPhoto} from './private-files.mjs';
+import {createDogstarFileHandler,createDogstarProductionPhoto,listDogstarPendingFiles} from './private-files.mjs';
 import {dogstarMessaging} from './messaging.mjs';
 import {dogstarList,listOperations,dogstarProductionBoard} from './private-lists.mjs';
 const messagingOperations=new Set(['getClientOrderConversation','sendClientOrderMessage','getManagementOrderConversation','sendManagementOrderMessage','getClientOrderNotifications','getManagementOrderNotifications','readClientOrderNotification','readManagementOrderNotification']);
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
-const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
-const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
+const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 for(const op of [...messagingOperations,...listOperations]){operations.add(op);privateOperations.add(op);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
@@ -156,7 +156,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(messagingOperations.has(op)&&messagingEnabled!==true)fail('NOT_FOUND',404);
    if(op==='preparePrivateProductionApproval'&&privateApprovalRequired!==true)fail('NOT_FOUND',404);
    if(listOperations.has(op)&&((op==='listClientQuotes'&&approvalEnabled!==true)||(op==='listManagementQuotes'&&quotesEnabled!==true)||(/Orders$/.test(op)&&productionEnabled!==true)))fail('NOT_FOUND',404);
-   if(['createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)&&filesEnabled!==true)fail('NOT_FOUND',404);
+   if(['listPendingPrivateFiles','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)&&filesEnabled!==true)fail('NOT_FOUND',404);
    if(['confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard'].includes(op)&&productionEnabled!==true)fail('NOT_FOUND',404);
    if(['recoverApprovedOrder','expireQuote'].includes(op)&&recoveryEnabled!==true)fail('NOT_FOUND',404);
    if(['getClientQuote','getClientQuoteRecord','respondToQuote'].includes(op)&&approvalEnabled!==true)fail('NOT_FOUND',404);
@@ -201,6 +201,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     if(op==='listProductionBoard')return result(await dogstarProductionBoard({firestore,identity:user,data}));
     if(listOperations.has(op))return result(await dogstarList({firestore,identity:user,data,op,briefingProjection:managementProjection}));
     if(messagingOperations.has(op))return result(await dogstarMessaging({firestore,identity:user,data,op,clock}));
+    if(op==='listPendingPrivateFiles')return result(await listDogstarPendingFiles({firestore,identity:user,data,limits:fileLimits,clock:fileClock??clock}));
     if(op==='createProductionPhotoUpload')return result(await createDogstarProductionPhoto({firestore,identity:user,data,limits:fileLimits,clock:fileClock??clock}));
     if(op==='confirmOrderDeposit')return result(await confirmDogstarDeposit({firestore,identity:user,data,clock}));
     if(op==='updateProductionStage')return result(await updateDogstarProductionStage({firestore,identity:user,data,clock,privateApprovalRequired}));

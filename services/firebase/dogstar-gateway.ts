@@ -148,6 +148,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
+  const pendingFiles=call<{atelierId:string;kind:'reference'|'photo';parentId:string;afterId?:string}>('listPendingPrivateFiles');
   const prepareApproval=call<OrderScope&{approvalId:string}>('preparePrivateProductionApproval');
   const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string;photoId?:string;photoSha256?:string}>('respondToProductionApproval');
   const messaging=(role:'Client'|'Management')=>{
@@ -204,6 +205,12 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const data={...orderScope(input.atelierId,input.orderId),stageId:trackingId.parse(input.stageId),action:input.action,...(input.progress!==undefined?{progress:input.progress}:{}),...(input.note!==undefined?{note:input.note}:{})};
       const r=parseCandidate(z.object({orderId:trackingId,stageId:trackingId,status:orderStatus,progress:percent}),(await stage(data)).data);
       if(r.orderId!==input.orderId||r.stageId!==input.stageId)throw invalid();return r;
+    },
+    async listPendingPrivateFiles(atelierId:string,kind:'reference'|'photo',parentId:string,afterId?:string){
+      const scope={atelierId:trackingId.parse(atelierId),kind,parentId:trackingId.parse(parentId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
+      const n=z.number().int().nonnegative().safe();
+      const r=parseCandidate(z.object({atelierId:trackingId,kind:z.enum(['reference','photo']),parentId:trackingId,files:z.array(z.object({id:trackingId,state:z.enum(['blocked','pending','cleanup_eligible']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:z.object({reservedBytes:n,maxBytes:n,objects:n,maxObjects:n,dailyBytes:n,maxDailyBytes:n,monthlyBytes:n,maxMonthlyBytes:n})}),(await pendingFiles(scope)).data);
+      if(r.atelierId!==atelierId||r.parentId!==parentId||r.kind!==kind||new Set(r.files.map(f=>f.id)).size!==r.files.length||r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.expiresMs!==null:!uuid.test(f.id)||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs)))||(r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();return r;
     },
     async preparePrivateProductionApproval(input:OrderScope&{approvalId:string}){
       const r=parseCandidate(z.object({orderId:trackingId,approvalId:trackingId,status:z.literal('pending'),photoCount:z.number().int().min(1).max(50),alreadyPrepared:z.boolean()}),(await prepareApproval({...orderScope(input.atelierId,input.orderId),approvalId:trackingId.parse(input.approvalId)})).data);
