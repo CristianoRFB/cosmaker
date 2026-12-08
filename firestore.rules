@@ -37,22 +37,22 @@ service cloud.firestore {
 
     // Official Dogstar conversations and notifications are server-mediated only.
     function dogstarServerOnly(atelierId) {
-      let publicPath = /databases/$(database)/documents/publicAteliers/$(atelierId);
-      let mapping = /databases/$(database)/documents/publicAtelierSlugs/dogstar-cap;
-      return (exists(mapping) && get(mapping).data.atelierId == atelierId)
-        || (exists(publicPath) && get(publicPath).data.get('slug', '') == 'dogstar-cap');
+      let mapping = get(/databases/$(database)/documents/publicAtelierSlugs/dogstar-cap);
+      let publicAtelier = get(/databases/$(database)/documents/publicAteliers/$(atelierId));
+      return (mapping != null && mapping.data.get('atelierId', '') == atelierId)
+        || (publicAtelier != null && publicAtelier.data.get('slug', '') == 'dogstar-cap');
     }
 
     // Admin SDK only. Never activate before the new shared portal and all Dogstar routes are verified.
     function dogstarPrivatePortalCutover() {
-      let config = /databases/$(database)/documents/dogstarPrivatePortalCutover/active;
-      return exists(config) && get(config).data.get('enabled', false) == true;
+      let config = get(/databases/$(database)/documents/dogstarPrivatePortalCutover/active);
+      return config != null && config.data.get('enabled', false) == true;
     }
 
     function legacyTenantDirectAccess(atelierId) {
-      let config = /databases/$(database)/documents/dogstarPrivatePortalCutover/active;
-      return !dogstarPrivatePortalCutover()
-        || (!dogstarServerOnly(atelierId) && get(config).data.get('atelierId', '') != atelierId);
+      let config = get(/databases/$(database)/documents/dogstarPrivatePortalCutover/active);
+      return config == null || config.data.get('enabled', false) != true
+        || (config.data.get('atelierId', '') != atelierId && !dogstarServerOnly(atelierId));
     }
 
     function verifiedDogstarMember(atelierId) {
@@ -79,33 +79,29 @@ service cloud.firestore {
     }
 
     function isOwnQuoteRequest(atelierId, requestId) {
-      let requestPath = /databases/$(database)/documents/ateliers/$(atelierId)/quoteRequests/$(requestId);
-      return signedIn() && exists(requestPath)
-        && get(requestPath).data.email is string
-        && verifiedEmailMatches(get(requestPath).data.email);
+      let briefing = get(/databases/$(database)/documents/ateliers/$(atelierId)/quoteRequests/$(requestId));
+      return signedIn() && briefing != null
+        && briefing.data.get('email', null) is string
+        && verifiedEmailMatches(briefing.data.email);
     }
 
     function isOwnQuote(atelierId, quoteId) {
-      let quotePath = /databases/$(database)/documents/ateliers/$(atelierId)/quotes/$(quoteId);
-      return signedIn() && exists(quotePath)
-        && verifiedEmailMatches(get(quotePath).data.email)
-        && get(quotePath).data.status in ['sent', 'approved', 'rejected', 'expired'];
+      let quote = get(/databases/$(database)/documents/ateliers/$(atelierId)/quotes/$(quoteId));
+      return signedIn() && quote != null
+        && quote.data.get('email', null) is string
+        && verifiedEmailMatches(quote.data.email)
+        && quote.data.get('status', '') in ['sent', 'approved', 'rejected', 'expired'];
     }
 
     function canReadOrder(atelierId, orderId) {
-      let orderPath = /databases/$(database)/documents/ateliers/$(atelierId)/orders/$(orderId);
-      return hasAtelierPermission(atelierId, 'orders:read')
-        || (signedIn() && exists(orderPath) && (
-          (get(orderPath).data.clientId is string && isOwnClient(atelierId, get(orderPath).data.clientId))
-          || verifiedEmailMatches(get(orderPath).data.email)
-      ));
+      return hasAtelierPermission(atelierId, 'orders:read') || isOrderClient(atelierId, orderId);
     }
 
     function isOrderClient(atelierId, orderId) {
-      let orderPath = /databases/$(database)/documents/ateliers/$(atelierId)/orders/$(orderId);
-      return signedIn() && exists(orderPath) && (
-        (get(orderPath).data.clientId is string && isOwnClient(atelierId, get(orderPath).data.clientId))
-        || verifiedEmailMatches(get(orderPath).data.email)
+      let order = get(/databases/$(database)/documents/ateliers/$(atelierId)/orders/$(orderId));
+      return signedIn() && order != null && (
+        (order.data.get('clientId', null) is string && isOwnClient(atelierId, order.data.clientId))
+        || (order.data.get('email', null) is string && verifiedEmailMatches(order.data.email))
       );
     }
 

@@ -4,7 +4,7 @@
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
   "phase": "S021_B_STAGED_RULES_AND_CLIENT_CANDIDATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "9faae3d197a601391b74015582f807e123909c90",
+  "source_remote_sha": "a11e76cc01c0e9cf24fbe48bac308adccdcb4e2a",
   "verified_source_tree": "b723072172cf4cbb60e2ff18a311bcf499394f4e",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
@@ -130,7 +130,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile corrected S021-B CI; verify actual legacy list, gated Rules and Chromium.",
+  "next_action": "Reconcile corrected CI; verify no other tenant regression; stop further speculative edits if repeated same failure.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48169331951,
   "ci_conclusion": "success",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "9faae3d197a601391b74015582f807e123909c90",
+  "last_commit_sha": "a11e76cc01c0e9cf24fbe48bac308adccdcb4e2a",
   "verified_slice_sha": "ad55ac4d2d9e4d510fe93937993b334de5a01c92",
   "acceptance": {
     "criteria": 419,
@@ -511,6 +511,9 @@
     "clientCutover": "candidate typed paginated shared portal, same origin Worker only when explicit flag, composite row identity, no fallback on error; admin-SDK-only pinned tenant cutover Rules guard all Dogstar quoteRequests/quotes/orders and nested direct reads, global group disabled only when enabled; unrelated direct paths unchanged; candidate rule test",
     "clientCutoverCommit": "9faae3d197a601391b74015582f807e123909c90",
     "clientCutoverRun": 48182935332,
-    "legacyPortalConclusion": "S021-A CI 48182512272: lint and Spark unit import failed, malformed regex string from JS replacement substitution; no runtime reached; syntax correction reconstructed from verified baseline, all tests retained."
+    "legacyPortalConclusion": "S021-A CI 48182512272: lint and Spark unit import failed, malformed regex string from JS replacement substitution; no runtime reached; syntax correction reconstructed from verified baseline, all tests retained.",
+    "syntaxFixCommit": "a11e76cc01c0e9cf24fbe48bac308adccdcb4e2a",
+    "syntaxFixRun": 48183103659,
+    "rulesCorrection": "B browser CI 48182935332 reproduced unrelated reference read permission error at Rules L217 get(parent). Hypothesis redundant exists/get exhaust 10 access calls. Use documented get returns null, single config/mapping/public and briefing/quote/order reads, no widening of intended legacy permission predicates. Test keeps every prior assertion, adds role/path diagnostics."
   }
 }

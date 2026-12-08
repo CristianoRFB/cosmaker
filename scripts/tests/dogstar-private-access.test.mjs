@@ -102,7 +102,7 @@ test('staged private portal cutover closes wildcard and nested Dogstar reads whi
   }
   await assertFails(updateDoc(doc(owner,root+'/quoteRequests/request'),{status:'under_review'}));
   for(const suffix of ['quoteRequests/request','quoteRequests/request/references/ref','quotes/quote','quotes/quote/items/item','quotes/quote/approvedItems/item','quotes/quote/responses/response','orders/order','orders/order/productionStages/stage','orders/order/photos/photo','orders/order/approvals/approval/events/event']){
-   await assertSucceeds(getDoc(doc(client,otherRoot+'/'+suffix)));await assertSucceeds(getDoc(doc(owner,otherRoot+'/'+suffix)));
+   for(const [role,db] of [['client',client],['owner',owner]]){try{await assertSucceeds(getDoc(doc(db,otherRoot+'/'+suffix)));}catch(error){throw Error('Unrelated tenant access regression: '+role+' '+suffix,{cause:error});}}
   }
   await assertSucceeds(getDocs(query(collection(client,otherRoot+'/orders'),where('email','==',email))));
   await assertSucceeds(updateDoc(doc(owner,otherRoot+'/quoteRequests/request'),{status:'under_review'}));
