@@ -1,3 +1,7 @@
+## S014 BEFORE_WRITE
+
+S013 11954d287902144afa57e7cad079065565f91751 CI 47985512484 6/6, 44/44 + 42/42. {"PASS":86,"NOT_RUN":333}. S014 choose fixed Dogstar restricted operation with separately default-off admin flag, shared pure policy, signed platformAdmin and current lookup claim (fail closed if absent), active platform profile within tx, full state replace and audit same commit, no billing. No TEST_ONLY override. R009 existing max100 items vs adapter max16 writes/40 RPC; do not silently reduce. AV-03/04/05/06/14/17/19. Prior exact SHA receipts structural only; fresh full read not asserted.
+
 # S013 — 2026-12-08
 
 S013 implementation 6b7a74c554d68faf3ec9fcd15f5aa7f918649699, CI 47985352862 six jobs successful. Current source 11954d287902144afa57e7cad079065565f91751, CI 47985512484: {"verify":"success","dogstar-spark-feasibility":"success","integration":"success","dogstar-spark-hosting":"in_progress","dogstar-browser":"in_progress","usability":"in_progress"}; Spark 44/44 unit and 42/42 runtime, SDK verify success.
