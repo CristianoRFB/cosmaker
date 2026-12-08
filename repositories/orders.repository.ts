@@ -5,6 +5,7 @@ import { requireFirebase } from '@/services/firebase/firebase.client';
 import type { Order, OrderFile, OrderHistoryEntry, OrderLineItem, OrderRecord } from '@/types/order';
 import type { Measurement } from '@/types/measurement';
 import {dogstarPrivateProductionEnabled} from '@/services/firebase/dogstar-private-production';
+import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
 import type { ProductionStageAction } from '@/types/production';
 
 function orderFromSnapshot(snapshot: { id: string; ref: { path: string }; data: () => Record<string, unknown> }, atelierId?: string) {
@@ -71,6 +72,7 @@ export async function getOrder(atelierId: string, orderId: string, viewer: 'atel
 
 export async function confirmOrderDeposit(atelierId: string, orderId: string, method: 'pix' | 'bank_transfer' | 'cash' | 'other', reference: string) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.confirmOrderDeposit(atelierId,orderId,method,reference));
   const call = httpsCallable<{ atelierId: string; orderId: string; method: string; reference: string }, { orderId: string; status: 'confirmed'; alreadyConfirmed: boolean }>(functions, 'confirmOrderDeposit');
   return (await call({ atelierId, orderId, method, reference })).data;
 }
@@ -79,6 +81,7 @@ export async function updateProductionStage(input: {
   atelierId: string; orderId: string; stageId: string; action: ProductionStageAction; progress?: number; note?: string;
 }) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(input.atelierId))return withDogstarWorkflow(input.atelierId,g=>g.updateProductionStage(input));
   const call = httpsCallable<typeof input, { orderId: string; stageId: string; status: string; progress: number }>(functions, 'updateProductionStage');
   return (await call(input)).data;
 }
@@ -87,6 +90,7 @@ export async function respondToProductionApproval(input: {
   atelierId: string; orderId: string; approvalId: string; decision: 'approved' | 'changes_requested'; comment: string;
 }) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(input.atelierId))return withDogstarWorkflow(input.atelierId,g=>g.respondToProductionApproval(input));
   const call = httpsCallable<typeof input, { orderId: string; approvalId: string; status: string; progress: number }>(functions, 'respondToProductionApproval');
   return (await call(input)).data;
 }

@@ -938,11 +938,14 @@ test('real Chromium enabled order panel against workerd and Firebase emulators, 
   await management.getByRole('button',{name:'Marcar como lida'}).click();await management.getByText('Nova mensagem no pedido · Lida',{exact:true}).waitFor();
   await management.getByLabel('Mensagem',{exact:true}).fill('Synthetic browser reply');await management.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
   await management.getByText('Synthetic browser reply',{exact:true}).waitFor();
-  assert.equal((await gatewaySend('workerd','updateProductionStage',{...scope,stageId:'stage-start',action:'start'},managerAuth)).status,200);
-  const updated=await gatewaySend('workerd','updateProductionStage',{...scope,stageId:'stage-start',action:'progress',progress:50},managerAuth);assert.equal(updated.status,200,JSON.stringify(updated));
+  const started=await management.evaluate(async scope=>window.labGateway.updateProductionStage({...scope,stageId:'stage-start',action:'start'}),scope);
+  assert.equal(started.stageId,'stage-start');
+  const updated=await management.evaluate(async scope=>window.labGateway.updateProductionStage({...scope,stageId:'stage-start',action:'progress',progress:50}),scope);
+  assert.equal(updated.stageId,'stage-start');
+  assert.equal(await customer.evaluate(async scope=>{try{await window.labGateway.updateProductionStage({...scope,stageId:'stage-start',action:'progress',progress:99});return false;}catch{return true;}},scope),true);
   await customer.getByRole('button',{name:'Atualizar',exact:true}).click();
   await customer.getByText('Synthetic browser reply',{exact:true}).waitFor();
-  await customer.waitForFunction(expected=>Number(document.querySelector('progress')?.value)===expected,updated.body.result.progress);
+  await customer.waitForFunction(expected=>Number(document.querySelector('progress')?.value)===expected,updated.progress);
   await customer.evaluate(()=>{localStorage.clear();sessionStorage.clear();});await customer.reload();
   await customer.getByText('Synthetic browser reply',{exact:true}).waitFor();
   await customer.getByRole('button',{name:'Marcar como lida'}).click();await customer.getByText('Nova mensagem no pedido · Lida',{exact:true}).waitFor();

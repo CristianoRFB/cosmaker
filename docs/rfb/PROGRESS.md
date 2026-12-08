@@ -294,3 +294,6 @@ G CI 48005460623: actual Spark runtime passed, verify and hosting failed due to 
 
 
 H CI 48005962770 runtime 78/79: Chromium reached panel, failed at wait for ambiguity message after raw socket drop; no claim of completed E2E. Browser-specific cause not proven. Replace transport fault with deterministic HTTP 503 after actual upstream successful commit, keep assertion of durable count 1, retry same UUID, and add sanitized synthetic response/status diagnostics. This is a distinct ambiguity mechanism, not an acceptance relaxation. G fix CI 48006103627 pending; TypeScript step passed at last observation. No production changes.
+
+
+S017-H final baseline b2e6c8fab1263ce1ea4cc82c0554d94b6882979d CI 48006505359: 6/6 success, 48/48 Spark unit, 79/79 runtime, Chromium test 68 passed. Actual persisted message after lost confirmation, replay, notifications, two contexts, client isolation and private binary bytes. Full Next page/provider not certified. S018-A: named typed SDK receipt validation for publish/response/deposit/stage/approval; explicit matching tenant default-off routing in existing repositories; never fallback after selection, session check after result. Quote draft not switched until its separate idempotency proof. Real Chromium now invokes typed stage operations and tests client denial. No UI design change, no acceptance promotion/deploy/billing.

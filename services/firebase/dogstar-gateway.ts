@@ -124,6 +124,11 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const orderScope=(atelierId:string,orderId:string):OrderScope=>({atelierId:trackingId.parse(atelierId),orderId:trackingId.parse(orderId)});
   const createPhoto=call<OrderScope&{stageId:string;uploadId:string;originalName:string;contentType:string;caption:string;visibleToClient:boolean}>('createProductionPhotoUpload');
   const tracking=call<OrderScope>('getClientOrderTracking');
+  const publish=call<{atelierId:string;quoteId:string}>('publishQuote');
+  const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
+  const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
+  const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
+  const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string}>('respondToProductionApproval');
   const messaging=(role:'Client'|'Management')=>{
    const getChat=call<OrderScope&{afterId?:string}>('get'+role+'OrderConversation');
    const send=call<OrderScope&{messageId:string;text:string}>('send'+role+'OrderMessage');
@@ -142,6 +147,28 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const scope=orderScope(input.atelierId,input.orderId);
       const r=parseCandidate(z.object({photoId:z.string().regex(uuid),storagePath:z.string()}),(await createPhoto({...input,...scope,stageId:trackingId.parse(input.stageId)})).data);
       if(r.photoId!==input.uploadId.toLowerCase()||r.storagePath!=='ateliers/'+scope.atelierId+'/orders/'+scope.orderId+'/production/'+r.photoId)throw invalid();return r;
+    },
+    async publishQuote(atelierId:string,quoteId:string){
+      const scope={atelierId:trackingId.parse(atelierId),quoteId:trackingId.parse(quoteId)};
+      const r=parseCandidate(z.object({quoteId:trackingId,status:z.literal('sent')}),(await publish(scope)).data);
+      if(r.quoteId!==quoteId)throw invalid();return r;
+    },
+    async respondToQuote(atelierId:string,quoteId:string,decision:'approved'|'rejected'|'request_changes',comment:string){
+      const r=parseCandidate(z.object({quoteId:trackingId,decision:z.enum(['approved','rejected','request_changes'])}),(await quoteResponse({atelierId:trackingId.parse(atelierId),quoteId:trackingId.parse(quoteId),decision,comment})).data);
+      if(r.quoteId!==quoteId||r.decision!==decision)throw invalid();return r;
+    },
+    async confirmOrderDeposit(atelierId:string,orderId:string,method:'pix'|'bank_transfer'|'cash'|'other',reference:string){
+      const r=parseCandidate(z.object({orderId:trackingId,status:z.literal('confirmed'),alreadyConfirmed:z.boolean()}),(await deposit({...orderScope(atelierId,orderId),method,reference})).data);
+      if(r.orderId!==orderId)throw invalid();return r;
+    },
+    async updateProductionStage(input:OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}){
+      const data={...orderScope(input.atelierId,input.orderId),stageId:trackingId.parse(input.stageId),action:input.action,...(input.progress!==undefined?{progress:input.progress}:{}),...(input.note!==undefined?{note:input.note}:{})};
+      const r=parseCandidate(z.object({orderId:trackingId,stageId:trackingId,status:orderStatus,progress:percent}),(await stage(data)).data);
+      if(r.orderId!==input.orderId||r.stageId!==input.stageId)throw invalid();return r;
+    },
+    async respondToProductionApproval(input:OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string}){
+      const r=parseCandidate(z.object({orderId:trackingId,approvalId:trackingId,status:z.enum(['approved','changes_requested']),progress:percent}),(await approval({...orderScope(input.atelierId,input.orderId),approvalId:trackingId.parse(input.approvalId),decision:input.decision,comment:input.comment})).data);
+      if(r.orderId!==input.orderId||r.approvalId!==input.approvalId||r.status!==input.decision)throw invalid();return r;
     },
     clientMessaging:messaging('Client'),
     managementMessaging:messaging('Management'),

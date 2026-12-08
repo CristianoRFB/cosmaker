@@ -6,6 +6,7 @@ import { getDownloadURL, ref } from 'firebase/storage';
 import { requireFirebase } from '@/services/firebase/firebase.client';
 import type { Quote, QuoteItem, QuoteResponse } from '@/types/quote';
 import type { QuoteRequest, QuoteRequestReference } from '@/types/quote-request';
+import {dogstarWorkflowEnabled,withDogstarWorkflow} from '@/services/firebase/dogstar-workflow';
 import type { QuoteDraftInput } from '@/schemas/quote.schema';
 
 export async function listQuoteRequests(atelierId: string) {
@@ -73,12 +74,14 @@ export async function createQuoteDraft(atelierId: string, input: QuoteDraftInput
 
 export async function publishQuote(atelierId: string, quoteId: string) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.publishQuote(atelierId,quoteId));
   const publish = httpsCallable<{ atelierId: string; quoteId: string }, { quoteId: string; status: 'sent' }>(functions, 'publishQuote');
   return (await publish({ atelierId, quoteId })).data;
 }
 
 export async function respondToQuote(atelierId: string, quoteId: string, decision: 'approved' | 'rejected' | 'request_changes', comment: string) {
   const { functions } = requireFirebase();
+  if(dogstarWorkflowEnabled(atelierId))return withDogstarWorkflow(atelierId,g=>g.respondToQuote(atelierId,quoteId,decision,comment));
   const respond = httpsCallable<{ atelierId: string; quoteId: string; decision: string; comment: string }, { quoteId: string; decision: string }>(functions, 'respondToQuote');
   return (await respond({ atelierId, quoteId, decision, comment })).data;
 }

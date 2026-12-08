@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S017_H_BROWSER_AMBIGUOUS_RESPONSE_RETEST",
+  "phase": "S018_A_WORKFLOW_CANDIDATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "6466f60c3bc0f13d7ef4d80c7af092f42baec128",
-  "verified_source_tree": "71dea0bb63008a6ceddd883c2cab87789d68d022",
+  "source_remote_sha": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
+  "verified_source_tree": "500fab09f5f89388e987a315cac5fa2cd66f844a",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S017-file-sdk-messaging-tracking",
+  "slice": "S018-workflow-persistence",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -78,7 +78,7 @@
     "gatewayRuntime": "PASS 43/43 unit 36/36 runtime CI 47984201953",
     "gatewayClient": "PASS all six jobs",
     "managementApi": "PASS signed synthetic identity and real demo Firestore in Node/workerd; no visual management cutover",
-    "managementBrowser": "NOT_RUN via new gateway",
+    "managementBrowser": "PASS isolated Chromium real panel + workerd/Firestore/RTDB, signed synthetic identities; full Next page/provider still NOT_RUN",
     "commercialContext": "PASS actual Node/workerd emulator, CI 47985512484 44/44 unit and 42/42 runtime, synthetic signed provider; no actual plan assigned",
     "commercialClient": "PASS current verify job",
     "commercialMutation": "PASS admin CI 47986424662 6/6; 45/45 unit, 47/47 runtime; synthetic signed/live claim and actual persisted audit",
@@ -88,7 +88,7 @@
     "quoteApproval": "PASS 46/46 unit 53/53 runtime CI 47987089080",
     "recovery": "PASS Node/workerd actual emulator: legacy immutable items, measurements, orphan/overflow denial, lost commit replay",
     "production": "PASS Node/workerd actual emulator: stage order, race guards, approval/change request, tracking to shipped and manual deposit replay",
-    "runtime": "74/74",
+    "runtime": "79/79",
     "privateFiles": "PASS actual Firestore/RTDB emulators Node/workerd 10MiB, per-chunk/full digest, resume, revoked, corruption, private complete/discard, actual photo and original callable adapters; bounded PNG scanline and valid JPEG/WebP",
     "fileQuota": "PASS global/tenant storage, daily/monthly traffic, rollover and concurrent reservation",
     "fileMetrics": [
@@ -118,7 +118,8 @@
     "privateSdk": "PASS 8/8 SDK unit tests, all six jobs CI 47999876073",
     "messaging": "PASS 48/48 Spark unit, 76/76 actual emulator runtime including messaging Node/workerd, all six jobs CI 48000793379",
     "trackingSdk": "PASS 3/3 tracking SDK unit tests; 116/116 root unit suite, CI 48001140616",
-    "directMessagingRules": "PASS 2/2 Firestore Rules regression cases, incl. mapping-only and unrelated tenant preservation, CI 48001140616"
+    "directMessagingRules": "PASS 2/2 Firestore Rules regression cases, incl. mapping-only and unrelated tenant preservation, CI 48001140616",
+    "enabledPanel": "PASS 48006505359 job 147273913883, test 68"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
@@ -129,9 +130,9 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile follow-up CI; verify real Chromium error+replay; do not count browser scenario unless complete. Retention, whole-page provider and remaining R012 gates pending.",
-  "updated_at": "2026-12-08T06:23:00Z",
-  "ci_run": 48003037629,
+  "next_action": "Reconcile S018-A CI; add idempotent quote draft reservation and management references/read path; continue actual browser tests without production switch.",
+  "updated_at": "2026-12-08T17:16:00Z",
+  "ci_run": 48006505359,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -148,7 +149,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "9e1a36938c00e7c212f49f8e1484f049fd578569",
+  "last_verified_sha": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
   "last_failure": {
     "run": 47992000069,
     "job": 147226225669,
@@ -164,8 +165,8 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "6466f60c3bc0f13d7ef4d80c7af092f42baec128",
-  "verified_slice_sha": "9e1a36938c00e7c212f49f8e1484f049fd578569",
+  "last_commit_sha": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
+  "verified_slice_sha": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
   "acceptance": {
     "criteria": 419,
     "counts": {
@@ -415,7 +416,7 @@
     "panelFollowupCommit": "63cfb4417c917e46e8f7fb42c8e768650d5f8b28",
     "panelFollowupRun": 48001866805,
     "panelFollowupConclusion": "6/6 success",
-    "pagination": "candidate: authenticated cursor, 50 rows, timestamp plus document ID; actual runtime pending",
+    "pagination": "PASS 78/78 runtime historical 48003037629, retained in 79/79",
     "messageQuota": "candidate: 100 global/60 tenant daily; 1000 global/600 tenant monthly; existing 30 per user daily and 2000 per thread; lab only",
     "paginationCommit": "1969d1ad7c2b62822a6a0fe18594a472965b78bc",
     "paginationRun": 48002607347,
@@ -428,12 +429,19 @@
     "productionPhotoCommit": "b99b05d72a463f1c6b6136578a29c3611f3159bd",
     "productionPhotoRun": 48005460623,
     "browserHarness": "candidate: actual production panel content and typed consumer compiled into test-only browser entry; loopback bridge forwards signed synthetic tokens and requests to workerd, actual Firestore/RTDB; mobile/desktop, lost response, same UUID, cross-session, refresh and file bytes; no real Firebase provider or full-page styling claim",
-    "productionPhotoConclusion": "G runtime pass, verify/hosting failed TS2451 duplicate input; scoped rename in follow-up",
+    "productionPhotoConclusion": "PASS baseline CI 48006505359 including build and private SDK proof; production UI full-page not certified",
     "browserHarnessCommit": "8726c5838ab2b354146b325be31c71b23064c10e",
     "browserHarnessRun": 48005962770,
     "photoFollowup": "rename DOM file input variable; no behavioral change",
-    "browserHarnessConclusion": "H 48005962770: 78/79 runtime; real Chromium reached enabled panel, missing expected ambiguity error after socket drop; deterministic post-commit HTTP 503 and diagnostic outcomes in follow-up, cause not yet proven",
+    "browserHarnessConclusion": "PASS 6/6 CI 48006505359, 79/79 runtime including post-commit 503/replay/reload/second context/outsider/private bytes",
     "photoFixCommit": "6466f60c3bc0f13d7ef4d80c7af092f42baec128",
     "photoFixRun": 48006103627
+  },
+  "s018": {
+    "baseline": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
+    "baselineRun": 48006505359,
+    "workflow": "candidate opt-in same-origin quote publish/response/deposit/stage/approval via validated SDK, no fallback, actual browser stage test extended",
+    "draft": "not switched; separate idempotency required",
+    "remaining": "management reads, draft idempotency, client order projection/cutover, production board, legacy retention/provider/cost and visual QA"
   }
 }
