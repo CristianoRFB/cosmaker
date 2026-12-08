@@ -29,12 +29,11 @@ export const firebaseApp: FirebaseApp | null = firebaseConfigured
     : initializeApp(config)
   : null;
 
-if (typeof window !== 'undefined' && firebaseApp && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS !== 'true' && process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY) {
-  initializeAppCheck(firebaseApp, {
+export const appCheck = typeof window !== 'undefined' && firebaseApp && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS !== 'true' && process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
+  ? initializeAppCheck(firebaseApp, {
     provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY),
     isTokenAutoRefreshEnabled: true,
-  });
-}
+  }) : null;
 
 export const auth: Auth | null = firebaseApp ? getAuth(firebaseApp) : null;
 export const db: Firestore | null = firebaseApp ? getFirestore(firebaseApp) : null;

@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { ArrowRight, ImagePlus, ShieldCheck, X } from 'lucide-react';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
 import { firebaseConfigured } from '@/services/firebase/firebase.client';
+import {dogstarPrivateIntakeEnabled,dogstarFileFingerprint,submitDogstarPrivateBriefing} from '@/services/firebase/dogstar-private-intake';
 import type { DogstarBriefing } from '@/lib/dogstar-briefing';
 import { DOGSTAR_CAP_COLORS, isDogstarCapSlug } from '@/lib/dogstar-cap-colors';
 import { publicSubmissionKey } from '@/lib/public-submission';
@@ -37,6 +38,8 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
   const [files, setFiles] = useState<File[]>([]);
   const inFlight = useRef(false);
   const attempt = useRef<{fingerprint:string;key:string} | null>(null);
+  const [registered, setRegistered] = useState('');
+  const privateIntake=dogstarPrivateIntakeEnabled(tenantSlug,tenant?.demoWorkspace===true);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState('');
   const isDemo = tenant?.demoWorkspace === true;
@@ -67,14 +70,20 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
       const signatures = await validateReferenceFileSignatures(selectedFiles);
       if (signatures.length) { setError(signatures.map(x => x.message).join(' ')); return; }
       const payload = toCapQuotePayload(parsed.data);
-      const identity = {payload,files:selectedFiles.map(file => ({name:file.name,size:file.size,type:file.type,lastModified:file.lastModified}))};
+      const identity = {payload,files:privateIntake?await Promise.all(selectedFiles.map(dogstarFileFingerprint)):selectedFiles.map(file => ({name:file.name,size:file.size,type:file.type,lastModified:file.lastModified}))};
       const fingerprint = JSON.stringify(identity);
-      if (attempt.current?.fingerprint !== fingerprint) attempt.current = {fingerprint,key:await publicSubmissionKey(tenantSlug, identity)};
-      const result = await createPublicQuoteRequest(tenantSlug, payload, selectedFiles, attempt.current.key);
+      if(privateIntake&&attempt.current&&attempt.current.fingerprint!==fingerprint){
+        setError('Já existe uma tentativa de envio nesta tela. Restaure os dados e arquivos originais para confirmar sem duplicar a solicitação.');return;
+      }
+      if (attempt.current?.fingerprint !== fingerprint) attempt.current = {fingerprint,key:privateIntake?crypto.randomUUID():await publicSubmissionKey(tenantSlug, identity)};
+      const result = privateIntake
+        ? await submitDogstarPrivateBriefing(payload,selectedFiles,attempt.current.key,setRegistered)
+        : await createPublicQuoteRequest(tenantSlug, payload, selectedFiles, attempt.current.key);
       if (!result.failedFiles.length) {
         router.push('/' + encodeURIComponent(tenantSlug) + '/orcamento/sucesso?protocolo=' + encodeURIComponent(result.requestId));
         return;
       }
+      if(privateIntake){setError('Solicitação registrada: '+result.requestId+'. Há anexos sem confirmação. Repita o envio com os mesmos arquivos para retomar, sem criar outro pedido.');return;}
       setSuccess('Solicitação registrada. Alguns anexos não foram enviados. Protocolo: ' + result.requestId);
       form.reset(); setFiles([]); setCapColor('');
     } catch (cause) {
@@ -99,6 +108,7 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
       {!enabled ? <p role="status" className="mt-5 rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">
         {loading ? 'Carregando informações da marca…' : 'O recebimento de encomendas ainda não foi habilitado.'}
       </p> : null}
+      {privateIntake&&registered ? <p role="status" className="mt-5 rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">Protocolo registrado: {registered}. Confirme os anexos antes de sair desta tela.</p> : null}
       {error ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p> : null}
       {success ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">{success}</p> : null}
       <form onSubmit={submit} noValidate className="mt-8 grid gap-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">

@@ -152,7 +152,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
           return {fieldFilter:{field:{fieldPath},op:'EQUAL',value:encodeValue(value)}};
         });
         if(orderBy!==undefined&&!['updatedAt','createdAt'].includes(orderBy))fail('INVALID_QUERY',400);
-        if(afterId!==undefined&&(!orderBy||typeof afterId!=='string'||!field(afterId)))fail('INVALID_QUERY',400);
+        if(afterId!==undefined&&(!orderBy||typeof afterId!=='string'||! /^[A-Za-z0-9_-]{1,128}$/.test(afterId)||/^__.*__$/.test(afterId)))fail('INVALID_QUERY',400);
         let cursor;
         if(afterId!==undefined){
           const key=path+'/'+afterId,anchor=seen.get(key);
