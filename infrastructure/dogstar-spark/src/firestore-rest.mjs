@@ -1,10 +1,9 @@
-/** Internal server-side adapter, isolated Firestore emulator only.
- * Never expose a generic document endpoint or accept client-provided authorization.
- * Real OAuth/IAM binding and workerd verification are separate release gates.
- */
+/** Internal server-side adapter; no generic route or client authority. */
+import {createGoogleDatastoreTokenProvider} from './google-oauth.mjs';
 const PROJECT='demo-cosmaker';
 const ORIGIN='http://127.0.0.1:18085';
-const ROOT='projects/'+PROJECT+'/databases/(default)/documents';
+const REAL_PROJECT='cosmaker-7c53c';
+const REAL_ORIGIN='https://firestore.googleapis.com';
 const MAX_BYTES=512*1024, MAX_WRITES=16, MAX_DEPTH=16;
 export class FirestoreFault extends Error {
   constructor(code,status=503){super(code);this.code=code;this.status=status;}
@@ -46,11 +45,11 @@ export function decodeValue(v,depth=0){
   }
   fail('UNSUPPORTED_FIRESTORE_VALUE');
 }
-function documentName(path){
+function documentName(path,root){
   if(typeof path!=='string'||path.length>1024)fail('INVALID_PATH',400);
   const parts=path.split('/');
   if(parts.length<2||parts.length>20||parts.length%2||parts.some(x=>! /^[A-Za-z0-9_-]{1,128}$/.test(x)||/^__.*__$/.test(x)))fail('INVALID_PATH',400);
-  return ROOT+'/'+path;
+  return root+'/'+path;
 }
 async function boundedJson(response){
   if(!response.body)fail('INVALID_RESPONSE');
@@ -68,16 +67,29 @@ async function boundedJson(response){
 }
 export function createFirestoreRest({mode,project,origin,fetcher=fetch,maxRequests=40,maxAttempts=3}={}){
   if(mode!=='emulator'||project!==PROJECT||origin!==ORIGIN)fail('EMULATOR_ONLY');
+  return createInternalRest({project:PROJECT,origin:ORIGIN,fetcher,maxRequests,maxAttempts,getToken:async()=> 'owner'});
+}
+/** Explicitly opt-in candidate factory. No route is wired and no real key is stored here.
+ * IAM bypasses Firestore Rules; only server-owned domain callbacks may use this.
+ * Each operation obtains one cached OAuth token; no retry on HTTP 401/403.
+ */
+export function createProductionFirestoreFactory({enabled,serviceAccountJson,fetcher=fetch,clock}={}){
+  if(enabled!==true)fail('PRODUCTION_DISABLED');
+  const provider=createGoogleDatastoreTokenProvider({serviceAccountJson,fetcher,clock});
+  return ()=>createInternalRest({project:REAL_PROJECT,origin:REAL_ORIGIN,fetcher,maxRequests:40,maxAttempts:3,getToken:()=>provider.getToken()});
+}
+function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getToken}){
+  const root='projects/'+project+'/databases/(default)/documents';
   if(typeof fetcher!=='function'||!Number.isInteger(maxRequests)||maxRequests<4||maxRequests>40||!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>3)fail('INVALID_CONFIG',400);
   // One instance per operation; counts include all attempts and rollback calls.
-  let used=false,requests=0;
+  let used=false,requests=0,accessToken;
   async function rpc(suffix,payload,rollback=false){
     if(requests>=maxRequests-(rollback?0:1))fail('SUBREQUEST_BUDGET',429);
     const body=JSON.stringify(payload);
     if(new TextEncoder().encode(body).byteLength>MAX_BYTES)fail('REQUEST_LIMIT',413);
     requests++;
     let r;
-    try{r=await fetcher(ORIGIN+'/v1/'+ROOT+suffix,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(8000)});}
+    try{r=await fetcher(origin+'/v1/'+root+suffix,{method:'POST',headers:{Authorization:'Bearer '+accessToken,'Content-Type':'application/json'},body,redirect:'error',signal:AbortSignal.timeout(8000)});}
     catch{fail(suffix===':commit'?'COMMIT_UNKNOWN':'FIRESTORE_UNAVAILABLE');}
     let j;
     try{j=await boundedJson(r);}
@@ -94,12 +106,13 @@ export function createFirestoreRest({mode,project,origin,fetcher=fetch,maxReques
     if(used)fail('OPERATION_ALREADY_USED',400);
     used=true;
     if(typeof authorize!=='function'||typeof execute!=='function')fail('AUTHORIZATION_REQUIRED',403);
+    accessToken=await getToken();
     for(let attempt=1;attempt<=maxAttempts;attempt++){
       let token,closed=false,writePhase=false,pending=0;
       const seen=new Map(),writes=new Map();
       async function read(path){
         if(closed||writePhase)fail('READ_AFTER_WRITE',400);
-        const name=documentName(path);
+        const name=documentName(path,root);
         if(seen.has(path))return structuredClone(seen.get(path)?.data??null);
         pending++;
         try{
