@@ -1,9 +1,9 @@
 # Bloqueios reais
 
-- Firestore production OAuth/IAM and worker runtime integration not verified
-- App Check, operation port and private uploads incomplete
-- Product-level tenant RBAC, visual parity, three-round QA and real onboarding not verified
-- Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan
-- Official entry not provisioned; shared Worker remains reserved; release blocked
+- Production Google OAuth exchange and IAM permissions not verified; no service account/secret created or exposed
+- App Check real provider/app registration, transactional Worker antiabuse, payload limits and business operation port pending
+- Private uploads, product RBAC, visual parity, three-round QA and onboarding not fully verified
+- Cloudflare CPU/actual quotas and Firebase configuration not verified; no paid plan
+- Official entry absent; shared Worker reserved; release blocked
 
-Release bloqueada. Autorização após gates não é prova de homologação. Nenhum custo adicional ativado.
+Release BLOQUEADA. Não ativar cobrança, produção ou intake.

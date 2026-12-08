@@ -1,3 +1,11 @@
+# S008/S009 checkpoint — 2026-12-07 BRT / 2026-12-08 UTC
+
+Code candidate d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. [PR #38](https://github.com/CristianoRFB/cosmaker/pull/38). CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15.
+
+OAuth service account JWT uses WebCrypto RS256, fixed Google token endpoint, datastore-only scope, bounded cache; opt-in fixed-project REST adapter; no public route or credential. App Check verifier uses strict issuer/audience/project/app allowlist, expiry and bounded JWKS; no debug bypass. Actual workerd synthetic provider cases (OAuth/identity/App Check) passed on 9ac0d42 [log](https://github.com/CristianoRFB/cosmaker/actions/runs/47971473042/job/147158340801). Node Firestore emulator write regression corrected in fa5df0d, 14/15 runtime; workerd failure diagnosed as likely redirect:error incompatibility with pinned 2026-10-26 runtime. ff1d7d5 refuses all 3xx manually with no follow and no token forwarding; CI 32/33 unit showed one obsolete assertion, corrected in d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. Full retest result above. No provider real, no production write/deploy, no billing. Matrix counts {"PASS":51,"NOT_RUN":368}, zero accepted rounds. [Preflight](PREFLIGHT-S008.json) reuses earlier exact-SHA receipts and revalidates read structure; no fresh full-read claim.
+
+Next: Port existing intake rate/idempotency transaction to Worker with trusted address, HMAC salt, payload bound, App Check and tenant checks; test concurrency in emulator/workerd. Confirm full CI and real IAM/App Check configuration before activation.
+
 ## S008/S009 — regression correction
 
 CI 47971151246 job 147157285755: 25/25 unit passed, 8/11 runtime passed; 3 Firestore write failures FIRESTORE_REJECTED. Static diff confirms write() omitted root argument after refactor, unlike read(). Fixed exact call; added assertions on full document names in emulator and production-candidate synthetic tests. No security weakening. New CI required. AntiLoop patch 1.

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "target_sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -180,6 +180,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions snapshot",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Inspect GitHub Actions jobs API",
+            "expected": "Jobs relevantes do CI atual inspecionados.",
+            "observed": "{\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -198,6 +210,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions + source review",
+            "utc": "2026-12-08T02:36:00Z",
+            "procedure": "Inspect three failed runs and targeted source diffs",
+            "expected": "Logs de falhas analisados e causas identificadas.",
+            "observed": "Missing document root after refactor; verified root fix with Node emulator; remaining workerd FIRESTORE_UNAVAILABLE led to documented redirect compatibility fix; legacy test expected error instead of manual. All three logged and corrected.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47971607353/job/147158798225; https://github.com/CristianoRFB/cosmaker/actions/runs/47971827012/job/147159536865",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -228,6 +252,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Inspect current verify steps",
+            "expected": "Lint sem erros.",
+            "observed": "Successful Run npm run lint on current candidate",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161272979",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -258,6 +294,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Inspect current verify steps",
+            "expected": "TypeScript sem erros.",
+            "observed": "Successful Run npx tsc --noEmit on current candidate",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161272979",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -288,6 +336,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Inspect current verify steps",
+            "expected": "Build de produção concluído.",
+            "observed": "Successful Run npm run build on current candidate",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161272979",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -318,6 +378,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current unit tests and verify job",
+            "expected": "Testes unitários aprovados.",
+            "observed": "Spark 33/33; verify success",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -348,6 +420,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current runtime and product integration",
+            "expected": "Testes de integração aprovados.",
+            "observed": "Spark runtime 15/15 and integration job successful",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -378,6 +462,18 @@
             "next_action": "Revalidar se SHA, escopo ou ambiente mudar."
           },
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current browser jobs",
+            "expected": "Testes de navegador aprovados.",
+            "observed": "Both browser jobs successful",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Chromium; synthetic",
             "utc": "2026-12-07T22:08:48Z",
@@ -396,6 +492,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Source review and CI",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Review source and test diffs",
+            "expected": "Nenhum teste ou asserção enfraquecido para obter CI verde.",
+            "observed": "Updated obsolete redirect-mode assertion to manual; explicit redirect refusal and ambiguous-commit-no-retry tests retained; no runtime assertion bypassed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/commit/d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Same-session static review and CI",
             "utc": "2026-12-07T22:08:48Z",
@@ -414,6 +522,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current complete CI",
+            "expected": "Regressões corrigidas e retestadas.",
+            "observed": "6/6 jobs, Spark 33/33 unit and 15/15 runtime; original failures retested",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "GitHub Actions Linux; synthetic Firebase emulators",
             "utc": "2026-12-07T22:08:48Z",
@@ -439,6 +559,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Token RS256 legítimo aceito.",
+            "observed": "signed session accepted with synthetic RSA certificate",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -457,6 +589,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Assinatura adulterada recusada.",
+            "observed": "wrong signing key rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -475,6 +619,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Algoritmo não permitido recusado.",
+            "observed": "alg none rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -493,6 +649,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Token expirado recusado.",
+            "observed": "expired token rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -511,6 +679,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Outro projeto recusado.",
+            "observed": "foreign project rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -529,6 +709,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Issuer/audience incorretos recusados.",
+            "observed": "wrong issuer/audience rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -547,6 +739,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Token unsigned recusado fora do emulador.",
+            "observed": "malformed/unsigned token rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -571,6 +775,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Sessão revogada recusada.",
+            "observed": "validSince revocation rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -589,6 +805,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "E-mail não verificado recusado quando exigido.",
+            "observed": "email verification required in token and lookup",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -607,6 +835,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "firebase-identity.test.mjs rerun in current Spark unit suite",
+            "expected": "Indisponibilidade do provedor falha de forma segura.",
+            "observed": "provider lookup outage denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic RS256 and mocked provider; no real Firebase or workerd identity approval",
             "utc": "2026-12-07T22:08:48Z",
@@ -629,7 +869,19 @@
           "id": "R003-C13",
           "description": "Execução no workerd real comprovada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Actual Miniflare/workerd; simulated identity provider",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "security-runtime.mjs workerd Firebase identity case",
+            "expected": "Execução no workerd real comprovada.",
+            "observed": "Actual pinned workerd ran Firebase identity verification and revocation lookup contract with synthetic signed token; no real provider egress.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R003-C14",
@@ -650,6 +902,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Perfil ativo obrigatório.",
+            "observed": "inactive profile denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -668,6 +932,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Associação ativa obrigatória.",
+            "observed": "missing/inactive membership denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -686,6 +962,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Tenant ativo obrigatório.",
+            "observed": "inactive tenant denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -704,6 +992,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Permissões consultadas em fonte confiável.",
+            "observed": "permissions obtained from trusted reader",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -722,6 +1022,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Usuário acessa apenas seu escopo.",
+            "observed": "insufficient scope denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -770,6 +1082,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Workspace authorization unit suite rerun",
+            "expected": "Revogação impede a próxima operação protegida.",
+            "observed": "real emulator membership revoked; next operation denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -788,6 +1112,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "security-runtime.mjs / Firestore transaction",
+            "expected": "Escrita sensível revalida autorização em transação.",
+            "observed": "Workspace authorization re-evaluated inside a transaction; cross tenant and revocation cases executed in actual workerd on demo emulator.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit tests",
             "utc": "2026-12-07T22:08:48Z",
@@ -819,6 +1155,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Leitura REST funcional.",
+            "observed": "real emulator read and reread",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -837,6 +1185,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Criação funcional.",
+            "observed": "real emulator created synthetic documents",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -855,6 +1215,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Atualização funcional.",
+            "observed": "real emulator field-mask update preserves other fields",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -879,6 +1251,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Atomicidade comprovada.",
+            "observed": "multi-document write committed and aborted update did not change either document",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -897,6 +1281,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Rollback comprovado.",
+            "observed": "real emulator rollback; both data values preserved",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -915,6 +1311,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Conflito concorrente tratado.",
+            "observed": "two concurrent logical create operations; single record; bounded explicit ABORTED retries",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -933,15 +1341,27 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
-            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
-            "environment": "Synthetic Firestore emulator / unit harness",
-            "utc": "2026-12-07T22:08:48Z",
-            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
             "expected": "Retries limitados e fundamentados.",
             "observed": "synthetic explicit ABORTED retries, maximum three and reauthorization",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
-            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current firestore-rest.test.mjs suite",
+            "expected": "Retries limitados e fundamentados.",
+            "observed": "synthetic explicit ABORTED retries, maximum three and reauthorization",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           }
         },
@@ -957,6 +1377,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Falha intermediária não confirma registros parciais.",
+            "observed": "failed staged writes did not alter records; ambiguous commit no automatic replay",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -975,15 +1407,27 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
-            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
-            "environment": "Synthetic Firestore emulator / unit harness",
-            "utc": "2026-12-07T22:08:48Z",
-            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
             "expected": "Caminhos de documentos validados.",
             "observed": "traversal, encoded slash, query injection and invalid document paths rejected",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
-            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current firestore-rest.test.mjs suite",
+            "expected": "Caminhos de documentos validados.",
+            "observed": "traversal, encoded slash, query injection and invalid document paths rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           }
         },
@@ -1005,6 +1449,18 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
+            "expected": "Integração com emulador real comprovada.",
+            "observed": "real Firestore Emulator four runtime cases passed",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
             "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
             "environment": "Synthetic Firestore emulator / unit harness",
             "utc": "2026-12-07T22:08:48Z",
@@ -1023,15 +1479,27 @@
           "mandatory": true,
           "status": "PASS",
           "evidence": {
-            "sha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
-            "environment": "Synthetic Firestore emulator / unit harness",
-            "utc": "2026-12-07T22:08:48Z",
-            "procedure": "firestore-rest.test.mjs / firestore-runtime.mjs",
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current Firestore unit and actual runtime emulator tests",
             "expected": "Orçamento de subrequests aplicado com recusa controlada.",
             "observed": "low-budget test rejects and reserves rollback; hard maximum 40",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47930588517/job/147017624611",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
             "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
-            "limitations": "R005 only; production token/IAM, full domain types and operation idempotency not yet verified.",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          },
+          "previous_evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "GitHub Actions; synthetic keys and isolated emulator only",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "Current firestore-rest.test.mjs suite",
+            "expected": "Orçamento de subrequests aplicado com recusa controlada.",
+            "observed": "low-budget test rejects and reserves rollback; hard maximum 40",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
             "next_action": "Revalidate when affected code, contract or environment changes."
           }
         }
@@ -1040,37 +1508,97 @@
     {
       "id": "R006",
       "title": "APP CHECK E ANTIABUSO",
-      "status": "NOT_STARTED",
+      "status": "IMPLEMENTED_UNVERIFIED",
       "criteria": [
         {
           "id": "R006-C01",
           "description": "App Check legítimo aceito.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Synthetic signed JWT, generated RSA and simulated Firebase JWKS; not production",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "app-check.test.mjs — cases 1 and 2; real signature validation with simulated JWKS",
+            "expected": "App Check legítimo aceito.",
+            "observed": "Configured web app accepted with signed synthetic RS256 JWT",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R006-C02",
           "description": "Token ausente recusado quando obrigatório.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Synthetic signed JWT, generated RSA and simulated Firebase JWKS; not production",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "app-check.test.mjs — cases 1 and 2; real signature validation with simulated JWKS",
+            "expected": "Token ausente recusado quando obrigatório.",
+            "observed": "Missing App Check rejected",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R006-C03",
           "description": "Token inválido recusado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Synthetic signed JWT, generated RSA and simulated Firebase JWKS; not production",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "app-check.test.mjs — cases 1 and 2; real signature validation with simulated JWKS",
+            "expected": "Token inválido recusado.",
+            "observed": "Invalid algorithm, type, unsigned or forged JWT denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R006-C04",
           "description": "Aplicação não autorizada recusada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Synthetic signed JWT, generated RSA and simulated Firebase JWKS; not production",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "app-check.test.mjs — cases 1 and 2; real signature validation with simulated JWKS",
+            "expected": "Aplicação não autorizada recusada.",
+            "observed": "Wrong app/project/audience denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R006-C05",
           "description": "Token expirado recusado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23",
+            "environment": "Synthetic signed JWT, generated RSA and simulated Firebase JWKS; not production",
+            "utc": "2026-12-08T02:39:37.0507194Z",
+            "procedure": "app-check.test.mjs — cases 1 and 2; real signature validation with simulated JWKS",
+            "expected": "Token expirado recusado.",
+            "observed": "Expired token denied",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/47972344415/job/147161273027",
+            "responsible": "DEV/QA — mesma sessão ChatGPT e executor GitHub Actions",
+            "limitations": "Only cited source, case and environment. No production authorization, IAM, App Check or release certification.",
+            "next_action": "Revalidate when affected code, contract or environment changes."
+          }
         },
         {
           "id": "R006-C06",
@@ -3359,7 +3887,8 @@
     "Criteria IDs and descriptions verified 419/419 against original TXT, exact order preserved.",
     "PASS scoped to cited test; no round accepted without all applicable gates. Source SHA 74ed0e3646a083b88085b4b4738f33c657f2148a. Documentation-only checkpoint may have later branch SHA.",
     "CI statuses at checkpoint: {\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-browser\":\"success\"}",
-    "Historical CI failure preserved in REGRESSION-LEDGER.md. No production changes."
+    "Historical CI failure preserved in REGRESSION-LEDGER.md. No production changes.",
+    "S008/S009 CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {\"dogstar-spark-hosting\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"usability\":\"success\"}; Spark unit 33/33, runtime 15/15. Historical PASS evidence remains scoped to exact cited SHA; current R002 retests reopened when not proved. R006 App Check cases synthetic only. No rounds accepted."
   ],
-  "updated_at": "2026-12-07T22:08:48Z"
+  "updated_at": "2026-12-08T02:39:37.0507194Z"
 }

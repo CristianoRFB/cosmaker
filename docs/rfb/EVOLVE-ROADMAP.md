@@ -1,3 +1,3 @@
 # EVOLVE — Dogstar oficial
 
-A matriz canônica tem as 30 rodadas e 419 critérios. Ver [matriz](ACCEPTANCE-MATRIX.md) e [dependências](ROUND-DEPENDENCIES.md). Candidata 74ed0e3646a083b88085b4b4738f33c657f2148a. Próxima ação: Verify remaining CI jobs. Implement server-only OAuth token provider and fixed-project production candidate adapter behind no public route; validate workerd and IAM before App Check/operation port. Production remains closed.
+30 rounds / 419 frozen criteria; [matrix](ACCEPTANCE-MATRIX.md), [dependencies](ROUND-DEPENDENCIES.md). Source d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. Counts {"PASS":51,"NOT_RUN":368}; no round accepted. Next: Port existing intake rate/idempotency transaction to Worker with trusted address, HMAC salt, payload bound, App Check and tenant checks; test concurrency in emulator/workerd. Confirm full CI and real IAM/App Check configuration before activation.

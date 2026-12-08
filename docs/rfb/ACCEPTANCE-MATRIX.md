@@ -1,15 +1,15 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Fonte: TXT técnico, SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source 74ed0e3646a083b88085b4b4738f33c657f2148a. Status global BLOQUEADO. PASS mede critério verificado no ambiente citado, não maturidade integral. Nenhuma rodada aceita.
+Fonte: TXT técnico, SHA256 93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b. Source d8fc7bce72af5d3f82bcfc4a5522bab03967ab23. Status global BLOQUEADO. PASS mede critério verificado no ambiente e SHA citados, não maturidade integral. Nenhuma rodada aceita. CI 47972344415 at d8fc7bce72af5d3f82bcfc4a5522bab03967ab23: {"dogstar-spark-hosting":"success","verify":"success","dogstar-browser":"success","dogstar-spark-feasibility":"success","integration":"success","usability":"success"}; Spark unit 33/33, runtime 15/15.
 
 | Rodada | Estado | PASS / aplicáveis | Critérios |
 |---|---|---:|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 | 10 |
 | R002 — CI E REGRESSÕES | VALIDATING | 10/10 | 10 |
-| R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 10/14 | 14 |
+| R003 — IDENTIDADE FIREBASE | IMPLEMENTED_UNVERIFIED | 11/14 | 14 |
 | R004 — AUTORIZAÇÃO MULTI-TENANT | IMPLEMENTED_UNVERIFIED | 7/13 | 13 |
 | R005 — FIRESTORE REST TRANSACIONAL | IMPLEMENTED_UNVERIFIED | 11/15 | 15 |
-| R006 — APP CHECK E ANTIABUSO | NOT_STARTED | 0/13 | 13 |
+| R006 — APP CHECK E ANTIABUSO | IMPLEMENTED_UNVERIFIED | 5/13 | 13 |
 | R007 — INTAKE E BRIEFING | NOT_STARTED | 0/15 | 15 |
 | R008 — CONTEXTO COMERCIAL | NOT_STARTED | 0/11 | 11 |
 | R009 — ORÇAMENTOS E APROVAÇÕES | NOT_STARTED | 0/12 | 12 |
