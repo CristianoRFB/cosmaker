@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "S014_R009_APPROVAL_ORDER_COMMITTED_UNVERIFIED",
+  "phase": "S014_R009_LAB_VERIFIED_RELEASE_BLOCKED",
   "source_local_sha": "7190595",
   "source_remote_sha": "788132c93856274779160e6c9b0306143692dcff",
-  "verified_source_tree": "6789e157ac8637cc40af181aa45af42253c82762",
+  "verified_source_tree": "d964a73a7cddb91cf252472f030e0ba5878c7c49",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "S014-platform-commercial-admin",
+  "slice": "S014-platform-admin-and-R009",
   "baseline_sha": "939fedf6b64739ad096ab51f661120bbba827902",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -47,7 +47,11 @@
     "S012 typed Firebase callable SDK client candidate, response validation and Date conversion; not enabled, latest CI tracked",
     "S012 final SDK CI 47984201953 all six green, 43/43 unit and 36/36 runtime",
     "S013 shared commercial context and feature decisions, existing catalog and subscription semantics; read-only Worker gateway; actual emulator/workerd 44/44 unit and 42/42 runtime",
-    "S013 typed callable client candidate with schema validation, no cutover; current verify pass"
+    "S013 typed callable client candidate with schema validation, no cutover; current verify pass",
+    "S013 final CI 47985512484 six jobs green 44/44+42/42",
+    "S014 commercial admin shared mutation policy and fixed Dogstar scope, signed/live claim, transactional state/audit and one-time trial tested in Node/workerd 45/45+47/47 all six jobs green",
+    "R009 draft/publish shared money policy with max100 items and bounded batch reads, runtime 46/46+49/49",
+    "R009 candidate approval/rejection and deterministic atomic order, bounded query and write budget; final CI tracked"
   ],
   "tests": {
     "unit": 100,
@@ -59,7 +63,7 @@
     "sparkLocalFeasibility": "PASS_CI_47585563195",
     "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
     "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
-    "currentCi": "S013 implementation 6b7a74c554d68faf3ec9fcd15f5aa7f918649699, CI 47985352862 six jobs successful. Current source 11954d287902144afa57e7cad079065565f91751, CI 47985512484: {\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"in_progress\",\"dogstar-browser\":\"in_progress\",\"usability\":\"in_progress\"}; Spark 44/44 unit and 42/42 runtime, SDK verify success.",
+    "currentCi": "S014 admin 9defb976b614a969d026168cce05ebe9e5adecb7, CI 47986424662 6/6, Spark 45/45 and 47/47; draft 40a6c5243d00ab3991d6b80ba83ab2791dfef854, CI 47986654360 {\"dogstar-spark-feasibility\":\"success\",\"dogstar-browser\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}, Spark 46/46 and 49/49; latest approval/order 788132c93856274779160e6c9b0306143692dcff, CI 47987089080: {\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"in_progress\"}, Spark 46/46 unit, 53/53 runtime.",
     "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
     "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
     "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
@@ -73,20 +77,23 @@
     "managementBrowser": "NOT_RUN via new gateway",
     "commercialContext": "PASS actual Node/workerd emulator, CI 47985512484 44/44 unit and 42/42 runtime, synthetic signed provider; no actual plan assigned",
     "commercialClient": "PASS current verify job",
-    "commercialMutation": "NOT_RUN authorized Worker write; existing Functions integration and read-only denial scoped proof",
+    "commercialMutation": "PASS admin CI 47986424662 6/6; 45/45 unit, 47/47 runtime; synthetic signed/live claim and actual persisted audit",
     "testOnly": "PASS absent route and stored probe override/config denied in both runtimes",
-    "billing": "No billing route, no real charges or production writes"
+    "billing": "No real charges or production mutations; pending deposit bookkeeping only",
+    "quoteDraft": "PASS 46/46 unit, 49/49 runtime CI 47986654360; actual emulator 100 items and revision",
+    "quoteApproval": "PASS 46/46 unit 53/53 runtime CI 47987089080"
   },
   "deployment": "NOT_DEPLOYED",
   "blockers": [
-    "Real Firebase IAM/OAuth and App Check provider, verified Cloudflare ingress address and actual quotas/CPU unverified",
-    "R008-C08 authorized global commercial state mutation not ported to Worker; no mutation route exposed through Dogstar gateway",
-    "Existing frontend remains on Functions/Storage/direct Rules; typed client not cut over, visual management/reload and same-origin production routing unverified",
-    "Private attachment byte transport, completion/discard, retention/orphan cleanup, global quota, quote/order/production domain operations pending",
-    "Independent QA, visual review and authorized production onboarding pending; official entry absent; no release"
+    "Actual Firebase IAM/App Check and live Google customAttributes/email contract, Cloudflare trusted ingress, real quota/CPU and indexes unverified",
+    "Latest approval/order full CI incomplete; earlier admin 6/6 and draft Spark 46/46+49/49 passed",
+    "Legacy approved-without-order recovery and private expiry scheduler missing; unbounded legacy measurement/response/ref histories may exceed current explicit bounds; actual migration audit required",
+    "Current customer quote detail uses bounded subcollection projection; full field minimization, order/measurement/reference parity and lost-commit adversarial proof require review",
+    "Frontend remains original Functions/Storage/direct Rules; new admin/quote/approval operations default off; typed client and browser cutover not completed",
+    "Private attachment bytes, completion/discard, retention, global quota and production lifecycle pending; independent QA, onboarding and release gates not met"
   ],
-  "next_action": "Inspect exact CI for admin, draft, approval/order. Check bounded transactional query, 100-item approval race, client email+live lookup, replay, snapshots, rejection/expiry; correct actual failures. No deployment. Legacy approved-without-order recovery and oversized histories still blocked.",
-  "updated_at": "2026-12-08T04:20:42.5146922Z",
+  "next_action": "Reconcile full CI; strengthen quote projection, actual measurement snapshots/overflow, lost commit proof, legacy approved-without-order recovery and SDK cutover. R010 state transitions/history and private attachment transport after gates.",
+  "updated_at": "2026-12-08T04:34:57.6549666Z",
   "ci_run": 47987089080,
   "ci_conclusion": "pending",
   "previous_spark_ci": {
@@ -104,7 +111,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "11954d287902144afa57e7cad079065565f91751",
+  "last_verified_sha": "40a6c5243d00ab3991d6b80ba83ab2791dfef854",
   "last_failure": {
     "run": 47980678297,
     "job": 147188960094,
@@ -114,25 +121,25 @@
     "hypothesis": "synchronized 10/20 ms retry schedule aggravates Firestore contention; randomized bounded exponential delay, retain three attempts and all assertions"
   },
   "last_commit_sha": "788132c93856274779160e6c9b0306143692dcff",
-  "verified_slice_sha": "11954d287902144afa57e7cad079065565f91751",
+  "verified_slice_sha": "788132c93856274779160e6c9b0306143692dcff",
   "acceptance": {
     "criteria": 419,
     "counts": {
-      "PASS": 86,
-      "NOT_RUN": 333
+      "PASS": 100,
+      "NOT_RUN": 319
     },
     "accepted_rounds": 0,
     "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
   },
-  "matrix_validation": "Prior CI verify success; latest checkpoint validator retest required",
+  "matrix_validation": "Checkpoint validator CI pending; previous CI verified",
   "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
   "ci_jobs": {
-    "verify": "success",
-    "integration": "success",
     "usability": "success",
-    "dogstar-browser": "success",
     "dogstar-spark-feasibility": "success",
-    "dogstar-spark-hosting": "success"
+    "integration": "success",
+    "verify": "success",
+    "dogstar-browser": "success",
+    "dogstar-spark-hosting": "in_progress"
   },
   "regression_history": [
     {
@@ -239,6 +246,41 @@
       },
       "unit": "44/44",
       "runtime": "42/42"
+    },
+    {
+      "run": 47986424662,
+      "source": "9defb976b614a969d026168cce05ebe9e5adecb7",
+      "status": "6/6 success",
+      "unit": "45/45",
+      "runtime": "47/47"
+    },
+    {
+      "run": 47986654360,
+      "source": "40a6c5243d00ab3991d6b80ba83ab2791dfef854",
+      "status": {
+        "dogstar-spark-feasibility": "success",
+        "dogstar-browser": "success",
+        "verify": "success",
+        "usability": "success",
+        "integration": "success",
+        "dogstar-spark-hosting": "success"
+      },
+      "unit": "46/46",
+      "runtime": "49/49"
+    },
+    {
+      "run": 47987089080,
+      "source": "788132c93856274779160e6c9b0306143692dcff",
+      "status": {
+        "usability": "success",
+        "dogstar-spark-feasibility": "success",
+        "integration": "success",
+        "verify": "success",
+        "dogstar-browser": "success",
+        "dogstar-spark-hosting": "in_progress"
+      },
+      "unit": "46/46",
+      "runtime": "53/53"
     }
   ]
 }
