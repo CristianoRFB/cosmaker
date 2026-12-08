@@ -1,3 +1,7 @@
+## S009 SLICE_COMMITTED — 2026-12-07
+
+Source 9ac0d42064c5171e1fcd02ab776623800e9d56bd; App Check RS256/JWKS strict app allowlist and workerd test harness wired into real synthetic Firestore emulator CI. OAuth and identity provider responses simulated; no production egress or real bindings. New tests pending. Rate limiting/idempotent abuse protection and actual provider/IAM configuration still blocked. No change to production. S008 CI snapshot [{"name":"verify","id":147157285393,"status":"completed","conclusion":"success","failed":[]},{"name":"usability","id":147157285668,"status":"in_progress","conclusion":null,"failed":[]},{"name":"dogstar-spark-hosting","id":147157285726,"status":"in_progress","conclusion":null,"failed":[]},{"name":"integration","id":147157285731,"status":"completed","conclusion":"success","failed":[]},{"name":"dogstar-spark-feasibility","id":147157285755,"status":"completed","conclusion":"failure","unit":"success","failed":["Run node infrastructure/dogstar-spark/run.mjs"]},{"name":"dogstar-browser","id":147157285787,"status":"completed","conclusion":"success","failed":[]}].
+
 ## S008 SLICE_COMMITTED — 2026-12-07
 
 Source 3cf3cbe176e46c6919118abcd85bc986c1f080cd — OAuth server-only token provider, fixed-project production candidate REST factory, synthetic credential tests. No route/IAM/secret provisioned. CI pending. Next S009 App Check and workerd test harness. Production blocked. Sources Google OAuth, Firestore REST, Cloudflare limits (2026-12-07).
