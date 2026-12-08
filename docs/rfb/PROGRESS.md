@@ -1,3 +1,7 @@
+## S014 admin runtime COMMITTED
+
+Source 9defb976b614a969d026168cce05ebe9e5adecb7; corrected dispatcher private operation classification, real emulator and workerd tests for global claim+profile, cross tenant, audit, inactive operational tenant, concurrent trial, no billing and default-off route. CI [{"id":47986424662,"status":"queued","conclusion":null}]. R009 next: preserve max100 items and avoid premature approval route.
+
 ## S014 admin source COMMITTED
 
 Source e9b121b79ba8d86931506e8bb64c91456090b8b9; extracted existing commercial mutation calculation, explicit default-off flag, signed and current lookup claim, active global profile, fixed Dogstar target; full replacement and audit in one commit. CI [{"id":47986250715,"status":"queued","conclusion":null}]. No production data/charges. Runtime proof next.
