@@ -11,6 +11,7 @@ import {createDogstarQuoteDraft,publishDogstarQuote} from './quote-draft.mjs';
 import {getDogstarClientQuote,respondDogstarQuote} from './quote-response.mjs';
 import {recoverDogstarOrder,expireDogstarQuote} from './order-recovery.mjs';
 import {confirmDogstarDeposit,updateDogstarProductionStage,respondDogstarProductionApproval,getDogstarOrderTracking} from './production.mjs';
+import {createDogstarFileHandler} from './private-files.mjs';
 const SLUG='dogstar-cap';
 const BASE='/api/callable/';
 const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getClientQuote','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking']);
@@ -33,6 +34,11 @@ const faults={
  APP_CHECK_INVALID:[401,'UNAUTHENTICATED','Verificação do aplicativo inválida.'],
  EMAIL_NOT_VERIFIED:[403,'PERMISSION_DENIED','Acesso não autorizado.'],
  PERMISSION_DENIED:[403,'PERMISSION_DENIED','Acesso não autorizado.'],
+ FILE_STATE_CONFLICT:[409,'FAILED_PRECONDITION','Estado do arquivo incompatível.'],
+ FILE_CONTENT_MISMATCH:[409,'FAILED_PRECONDITION','Integridade do arquivo inválida.'],
+ FILE_CHUNK_INVALID:[409,'FAILED_PRECONDITION','Fragmento ausente ou inválido.'],
+ FILE_QUOTA_EXCEEDED:[429,'RESOURCE_EXHAUSTED','Limite de armazenamento ou tráfego atingido.'],
+ INVALID_IMAGE:[400,'INVALID_ARGUMENT','Imagem inválida.'],
  QUOTE_PRECONDITION:[400,'FAILED_PRECONDITION','O orçamento não permite esta operação.'],
  COMMERCIAL_INVALID_STATE:[400,'FAILED_PRECONDITION','O estado comercial precisa ser revisado pela administração da plataforma.'],
  INTAKE_CLOSED:[400,'FAILED_PRECONDITION','O recebimento de solicitações está fechado.'],
@@ -119,13 +125,17 @@ async function commercial(firestore,identity,op,data,clock){
   }
  })).result;
 }
-export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
+export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEnabled=false,quotesEnabled=false,approvalEnabled=false,recoveryEnabled=false,productionEnabled=false,filesEnabled=false,chunkStore,fileLimits,fileClock,origin,firestore,identity,appCheck,rateSalt,readTrustedAddress,clock=()=>Date.now()}={}){
  if(enabled!==true)return Object.freeze({fetch:async()=>error('UNAVAILABLE')});
  if(typeof origin!=='string'||new URL(origin).origin!==origin||typeof firestore!=='function'||typeof identity?.authenticate!=='function'||typeof appCheck?.verifyRequest!=='function')throw Error('Invalid gateway configuration');
  return Object.freeze({async fetch(request){
   try{
    const url=new URL(request.url),callerOrigin=request.headers.get('origin');
    if(url.origin!==origin||(callerOrigin!==null&&callerOrigin!==origin))deny();
+   if(url.pathname.startsWith('/api/files/')){
+    if(filesEnabled!==true)fail('NOT_FOUND',404);
+    return await createDogstarFileHandler({firestore,identity,appCheck,chunkStore,limits:fileLimits,clock:fileClock??clock}).fetch(request);
+   }
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
    if(['confirmOrderDeposit','updateProductionStage','respondToProductionApproval','getClientOrderTracking'].includes(op)&&productionEnabled!==true)fail('NOT_FOUND',404);
