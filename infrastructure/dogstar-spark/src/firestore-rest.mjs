@@ -82,9 +82,9 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
   const root='projects/'+project+'/databases/(default)/documents';
   if(typeof fetcher!=='function'||!Number.isInteger(maxRequests)||maxRequests<4||maxRequests>40||!Number.isInteger(maxAttempts)||maxAttempts<1||maxAttempts>3)fail('INVALID_CONFIG',400);
   // One instance per operation; counts include all attempts and rollback calls.
-  let used=false,requests=0,accessToken;
+  let used=false,requests=0,accessToken,budget=maxRequests;
   async function rpc(suffix,payload,rollback=false){
-    if(requests>=maxRequests-(rollback?0:1))fail('SUBREQUEST_BUDGET',429);
+    if(requests>=budget-(rollback?0:1))fail('SUBREQUEST_BUDGET',429);
     const body=JSON.stringify(payload);
     if(new TextEncoder().encode(body).byteLength>MAX_BYTES)fail('REQUEST_LIMIT',413);
     requests++;
@@ -104,9 +104,11 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
     }
     return j;
   }
-  async function transaction({authorize,execute,writeLimit=16}={}){
+  async function transaction({authorize,execute,writeLimit=16,requestLimit=maxRequests}={}){
     if(used)fail('OPERATION_ALREADY_USED',400);
     used=true;
+    if(!Number.isSafeInteger(requestLimit)||requestLimit<4||requestLimit>maxRequests)fail('INVALID_CONFIG',400);
+    budget=requestLimit;
     if(!Number.isSafeInteger(writeLimit)||writeLimit<1||writeLimit>MAX_WRITES)fail('INVALID_CONFIG',400);
     if(typeof authorize!=='function'||typeof execute!=='function')fail('AUTHORIZATION_REQUIRED',403);
     accessToken=await getToken();
@@ -186,7 +188,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         token=started?.transaction;
         if(typeof token!=='string'||! /^[A-Za-z0-9+/=_-]{1,4096}$/.test(token))fail('INVALID_TRANSACTION');
         // Authorization is reevaluated inside every transaction attempt, before exposing writes.
-        const grant=await authorize(Object.freeze({read}));
+        const grant=await authorize(Object.freeze({read,readMany}));
         if(!grant||typeof grant!=='object')fail('PERMISSION_DENIED',403);
         const result=await execute(Object.freeze({read,readMany,queryCollection,create:(p,v,t)=>write(p,v,true,t),update:(p,v,t)=>write(p,v,false,t),replace:(p,v)=>write(p,v,false,[],true)}),grant);
         closed=true;
@@ -212,7 +214,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         // An ambiguous commit must not be replayed automatically. Caller must reconcile
         // the domain idempotency record before reporting success or retrying the request.
         if(token){try{await rpc(':rollback',{transaction:token},true);}catch{/* server transaction expires */}}
-        if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=maxRequests-3)throw e;
+        if(e?.code!=='ABORTED'||attempt===maxAttempts||requests>=budget-3)throw e;
         // Explicit ABORTED only: bounded randomized backoff avoids synchronized retry storms.
         // No retry for ambiguous commits, permission denial or failed preconditions.
         const jitter=crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;
