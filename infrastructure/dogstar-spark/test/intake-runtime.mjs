@@ -1303,6 +1303,14 @@ for(const mode of ['node','workerd']){
   assert.deepEqual(await read(pending.manifest),source);
   const complete=await gatewaySend(mode,op,{...data,status:'ready'},managerAuth);assert.equal(complete.status,200,JSON.stringify(complete));assert.deepEqual(complete.body.result.files,[{id:ready.file,parentId:ready.parent,state:'protected',expiresMs:null}]);
   assert.ok(!JSON.stringify(complete).includes('sha256'));assert.equal((await fileJson(mode,ready,'cleanup',fileManager)).status,409);
+  const ledgerPath=f.root+'/privateFileQuotas/ledger',before=await read(ledgerPath);
+  assert.equal((await fileJson(mode,pending,'cleanup',fileClient)).status,403);
+  const cleaned=await fileJson(mode,pending,'cleanup',fileManager);assert.equal(cleaned.status,200,JSON.stringify(cleaned));assert.equal(cleaned.body.status,'discarded');
+  const after=await read(ledgerPath);assert.equal(after.reservedBytes,before.reservedBytes-(source.reservedBytes-source.count*1024));
   assert.equal((await fileJson(mode,pending,'cleanup',fileManager)).status,200);
+  assert.deepEqual(await read(ledgerPath),after);
+  assert.equal((await gatewaySend(mode,op,{...data,afterId:pending.file},managerAuth)).status,409);
+  const refreshed=await gatewaySend(mode,op,data,managerAuth);assert.equal(refreshed.status,200,JSON.stringify(refreshed));assert.ok(refreshed.body.result.files.every(x=>x.id!==pending.file));
+  assert.equal((await read(ready.manifest)).status,'ready');
  });
 }

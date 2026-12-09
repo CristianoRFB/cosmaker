@@ -123,3 +123,19 @@ describe('Dogstar binary file consumer (synthetic transport contract)',()=>{
 function createDogstarFileTransportForTest(fetcher:typeof fetch) {
   return {client:createDogstarFileTransport({enabled:true,fetcher,getSession:session,currentUid:()=> 'user1'})};
 }
+
+describe('Authenticated retention cleanup',()=>{
+ it('uses the manager route without a submission capability and confirms only discarded state',async()=>{
+  const {client,fetcher}=setup((path,init)=>{
+   expect(path).toBe(base+'cleanup');expect(init.method).toBe('POST');
+   const headers=new Headers(init.headers);expect(headers.get('authorization')).toBe('Bearer synthetic-token');
+   expect(headers.has('x-submission-key')).toBe(false);
+   return json({status:'discarded',count:0});
+  });
+  await expect(client.cleanup(target)).resolves.toBeUndefined();
+  await expect(client.cleanup({...scope,atelierId:'../foreign'})).rejects.toThrow();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  await expect(setup(()=>json({status:'discarding',count:0})).client.cleanup(scope)).rejects.toThrow();
+  await expect(setup(()=>new Response('',{status:409})).client.cleanup(scope)).rejects.toMatchObject({status:409});
+ });
+});

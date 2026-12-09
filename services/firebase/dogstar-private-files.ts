@@ -194,6 +194,15 @@ export function createDogstarFileTransport({ enabled = false, fetcher = fetch, g
         if (value.count !== 0) parseDogstarFileManifest(value);
       }, signal);
     },
+    async cleanup(scope: DogstarFileScope, signal?: AbortSignal): Promise<void> {
+      // Manager-only operation; the server independently verifies tenant, permission,
+      // metadata, expiry and idempotent tombstones. Never forward a submission key.
+      await send(context(scope), 'cleanup', 'POST', async response => {
+        const value = object(await readJson(response));
+        if (value.status !== 'discarded') return fail('RESPONSE');
+        if (value.count !== 0) parseDogstarFileManifest(value);
+      }, signal);
+    },
     async download(scope: DogstarFileScope, options: { asClient?: boolean; expectedSha256?: string; signal?: AbortSignal } = {}): Promise<Blob> {
       if (options.expectedSha256 !== undefined && !validHash(options.expectedSha256)) return fail('INVALID');
       // No submission capability may be used for downloads.

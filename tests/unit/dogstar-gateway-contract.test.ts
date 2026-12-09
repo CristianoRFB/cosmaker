@@ -1,5 +1,5 @@
 import {describe,it,expect} from 'vitest';
-import {parseDogstarSubmission,parseDogstarManagementBriefing,parseDogstarTenant,parseDogstarCommercialContext,parseDogstarFeatureAccess} from '@/services/firebase/dogstar-gateway';
+import {createDogstarGatewayConsumer, type DogstarCallFactory, parseDogstarSubmission,parseDogstarManagementBriefing,parseDogstarTenant,parseDogstarCommercialContext,parseDogstarFeatureAccess} from '@/services/firebase/dogstar-gateway';
 const id='abcdefghijklmnopqrst',uploadId='12345678-1234-4123-8123-123456789abc';
 const storagePath='ateliers/synthetic/quoteRequests/'+id+'/references/'+uploadId;
 describe('Dogstar Worker client contract',()=>{
@@ -41,5 +41,21 @@ describe('Dogstar commercial callable client contract',()=>{
   expect(()=>parseDogstarFeatureAccess(denied,'other')).toThrow();
   expect(()=>parseDogstarFeatureAccess({...denied,available:true},featureKey)).toThrow();
   expect(()=>parseDogstarFeatureAccess({...denied,allowed:true,available:true,implemented:true,configured:true},featureKey)).toThrow();
+ });
+});
+
+describe('Dogstar tenant retention inventory contract',()=>{
+ const base={atelierId:'synthetic',kind:'reference',status:'pending',files:[{id:uploadId,parentId:id,state:'cleanup_eligible',expiresMs:10}],nextCursor:null,asOfMs:20};
+ function consumer(value:unknown){
+  const call:DogstarCallFactory=<Input>(operation:string)=>async (data:Input)=>{
+   expect(operation).toBe('listPrivateRetentionCandidates');expect(data).toEqual({atelierId:'synthetic',kind:'reference',status:'pending'});return {data:value};
+  };
+  return createDogstarGatewayConsumer(call);
+ }
+ it('accepts only the exact requested tenant, kind and status',async()=>{
+  await expect(consumer(base).listPrivateRetentionCandidates('synthetic','reference','pending')).resolves.toEqual(base);
+  for(const row of [{...base,atelierId:'other'},{...base,kind:'photo'},{...base,status:'ready'},{...base,nextCursor:uploadId},{...base,files:[...base.files,...base.files]},{...base,files:[{...base.files[0],expiresMs:21}]},{...base,files:[{...base.files[0],parentId:null}]},{...base,files:[{...base.files[0],state:'protected',expiresMs:null}]}]){
+   await expect(consumer(row).listPrivateRetentionCandidates('synthetic','reference','pending')).rejects.toThrow();
+  }
  });
 });

@@ -158,6 +158,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
   const pendingFiles=call<{atelierId:string;kind:'reference'|'photo';parentId:string;afterId?:string}>('listPendingPrivateFiles');
+  const retention=call<{atelierId:string;kind:'reference'|'photo';status:'pending'|'discarding'|'ready';afterId?:string}>('listPrivateRetentionCandidates');
   const prepareApproval=call<OrderScope&{approvalId:string}>('preparePrivateProductionApproval');
   const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string;photoId?:string;photoSha256?:string}>('respondToProductionApproval');
   const messaging=(role:'Client'|'Management')=>{
@@ -220,6 +221,17 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const n=z.number().int().nonnegative().safe();
       const r=parseCandidate(z.object({atelierId:trackingId,kind:z.enum(['reference','photo']),parentId:trackingId,files:z.array(z.object({id:trackingId,state:z.enum(['blocked','pending','cleanup_eligible']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:z.object({reservedBytes:n,maxBytes:n,objects:n,maxObjects:n,dailyBytes:n,maxDailyBytes:n,monthlyBytes:n,maxMonthlyBytes:n})}),(await pendingFiles(scope)).data);
       if(r.atelierId!==atelierId||r.parentId!==parentId||r.kind!==kind||new Set(r.files.map(f=>f.id)).size!==r.files.length||r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.expiresMs!==null:!uuid.test(f.id)||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs)))||(r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();return r;
+    },
+    async listPrivateRetentionCandidates(atelierId:string,kind:'reference'|'photo',status:'pending'|'discarding'|'ready',afterId?:string){
+      const kindSchema=z.enum(['reference','photo']),statusSchema=z.enum(['pending','discarding','ready']);
+      const scope={atelierId:trackingId.parse(atelierId),kind:kindSchema.parse(kind),status:statusSchema.parse(status),...(afterId!==undefined?{afterId:trackingId.parse(afterId)}:{})};
+      const n=z.number().int().nonnegative().safe();
+      const r=parseCandidate(z.object({atelierId:trackingId,kind:kindSchema,status:statusSchema,files:z.array(z.object({id:trackingId,parentId:trackingId.nullable(),state:z.enum(['blocked','pending','cleanup_eligible','protected']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n}),(await retention(scope)).data);
+      if(r.atelierId!==atelierId||r.kind!==kind||r.status!==status||new Set(r.files.map(f=>f.id)).size!==r.files.length||
+        r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.parentId!==null||f.expiresMs!==null:!uuid.test(f.id)||f.parentId===null||
+          (status==='ready'?f.state!=='protected'||f.expiresMs!==null:f.state==='protected'||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs))))||
+        (r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();
+      return r;
     },
     async preparePrivateProductionApproval(input:OrderScope&{approvalId:string}){
       const r=parseCandidate(z.object({orderId:trackingId,approvalId:trackingId,status:z.literal('pending'),photoCount:z.number().int().min(1).max(50),alreadyPrepared:z.boolean()}),(await prepareApproval({...orderScope(input.atelierId,input.orderId),approvalId:trackingId.parse(input.approvalId)})).data);
