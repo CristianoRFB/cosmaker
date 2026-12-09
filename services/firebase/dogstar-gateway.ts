@@ -106,6 +106,8 @@ const messageSchema=z.object({id:trackingId,senderRole:z.enum(['client','managem
 const conversationSchema=z.object({orderId:trackingId,messages:z.array(messageSchema).max(50),hasMore:z.boolean(),nextCursor:trackingId.nullable()});
 const notificationsSchema=z.object({notifications:z.array(z.object({id:trackingId,type:z.string(),title:z.string(),message:z.string(),read:z.boolean(),createdAt:trackingDate})).max(50),nextCursor:trackingId.nullable()});
 const readSchema=z.object({id:trackingId,read:z.literal(true)});
+const quotaCount=z.number().int().nonnegative().safe(), quotaLimit=quotaCount.min(1).max(1073741824);
+const tenantFileQuota=z.object({reservedBytes:quotaCount,maxBytes:quotaLimit,objects:quotaCount,maxObjects:quotaLimit,dailyBytes:quotaCount,maxDailyBytes:quotaLimit,monthlyBytes:quotaCount,maxMonthlyBytes:quotaLimit}).refine(q=>q.monthlyBytes>=q.dailyBytes);
 function parseCandidate<S extends z.ZodTypeAny>(schema:S,value:unknown):z.infer<S>{const r=schema.safeParse(value);if(!r.success)throw invalid();return r.data;}
 
 /** Firebase SDK supplies Auth and App Check tokens. No generic operation selector or fallback. */
@@ -219,14 +221,14 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     async listPendingPrivateFiles(atelierId:string,kind:'reference'|'photo',parentId:string,afterId?:string){
       const scope={atelierId:trackingId.parse(atelierId),kind,parentId:trackingId.parse(parentId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
       const n=z.number().int().nonnegative().safe();
-      const r=parseCandidate(z.object({atelierId:trackingId,kind:z.enum(['reference','photo']),parentId:trackingId,files:z.array(z.object({id:trackingId,state:z.enum(['blocked','pending','cleanup_eligible']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:z.object({reservedBytes:n,maxBytes:n,objects:n,maxObjects:n,dailyBytes:n,maxDailyBytes:n,monthlyBytes:n,maxMonthlyBytes:n})}),(await pendingFiles(scope)).data);
+      const r=parseCandidate(z.object({atelierId:trackingId,kind:z.enum(['reference','photo']),parentId:trackingId,files:z.array(z.object({id:trackingId,state:z.enum(['blocked','pending','cleanup_eligible']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:tenantFileQuota}),(await pendingFiles(scope)).data);
       if(r.atelierId!==atelierId||r.parentId!==parentId||r.kind!==kind||new Set(r.files.map(f=>f.id)).size!==r.files.length||r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.expiresMs!==null:!uuid.test(f.id)||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs)))||(r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();return r;
     },
     async listPrivateRetentionCandidates(atelierId:string,kind:'reference'|'photo',status:'pending'|'discarding'|'ready',afterId?:string){
       const kindSchema=z.enum(['reference','photo']),statusSchema=z.enum(['pending','discarding','ready']);
       const scope={atelierId:trackingId.parse(atelierId),kind:kindSchema.parse(kind),status:statusSchema.parse(status),...(afterId!==undefined?{afterId:trackingId.parse(afterId)}:{})};
       const n=z.number().int().nonnegative().safe();
-      const r=parseCandidate(z.object({atelierId:trackingId,kind:kindSchema,status:statusSchema,files:z.array(z.object({id:trackingId,parentId:trackingId.nullable(),state:z.enum(['blocked','pending','cleanup_eligible','protected']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n}),(await retention(scope)).data);
+      const r=parseCandidate(z.object({atelierId:trackingId,kind:kindSchema,status:statusSchema,files:z.array(z.object({id:trackingId,parentId:trackingId.nullable(),state:z.enum(['blocked','pending','cleanup_eligible','protected']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:tenantFileQuota}),(await retention(scope)).data);
       if(r.atelierId!==atelierId||r.kind!==kind||r.status!==status||new Set(r.files.map(f=>f.id)).size!==r.files.length||
         r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.parentId!==null||f.expiresMs!==null:!uuid.test(f.id)||f.parentId===null||
           (status==='ready'?f.state!=='protected'||f.expiresMs!==null:f.state==='protected'||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs))))||

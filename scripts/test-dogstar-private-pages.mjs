@@ -163,6 +163,11 @@ if(!process.argv.includes('--inside')){
   const retentionReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/listPrivateRetentionCandidates'&&r.status()===200,{timeout:45000});
   await team.getByRole('button',{name:'Consultar arquivos'}).click();await retentionReply;
   await team.getByText('Identificador: '+orphanId,{exact:true}).waitFor({timeout:45000});
+  const quotaView=team.getByRole('region',{name:'Quotas privadas do ateliê'});
+  await quotaView.getByRole('heading',{name:'Quotas privadas do ateliê'}).waitFor();
+  assert.equal(await quotaView.getByRole('progressbar').count(),4);
+  const actualQuota=(await (await retentionReply).json()).result.quota;
+  assert.equal(Number(await quotaView.getByRole('progressbar',{name:'Armazenamento reservado'}).getAttribute('max')),actualQuota.maxBytes);
   assert.equal(await team.getByRole('button',{name:'Descartar upload expirado'}).count(),0);
   for(const width of [390,1440]){
    await team.setViewportSize({width,height:900});

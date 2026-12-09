@@ -11,6 +11,26 @@ type Kind = 'reference' | 'photo';
 type Status = 'pending' | 'discarding' | 'ready';
 type Page = Awaited<ReturnType<ReturnType<typeof createDogstarGatewayClient>['listPrivateRetentionCandidates']>>;
 type Row = Page['files'][number];
+function quotaBytes(bytes: number) {
+  return new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 }).format(bytes / 1048576) + ' MiB';
+}
+function RetentionQuota({ quota }: { quota: Page['quota'] }) {
+  const metrics = [
+    { label: 'Armazenamento reservado', used: quota.reservedBytes, limit: quota.maxBytes, bytes: true },
+    { label: 'Registros de arquivos', used: quota.objects, limit: quota.maxObjects, bytes: false },
+    { label: 'Tráfego reservado hoje (UTC)', used: quota.dailyBytes, limit: quota.maxDailyBytes, bytes: true },
+    { label: 'Tráfego reservado no mês (UTC)', used: quota.monthlyBytes, limit: quota.maxMonthlyBytes, bytes: true },
+  ];
+  return <section aria-label="Quotas privadas do ateliê" className={styles.card}>
+    <h4>Quotas privadas do ateliê</h4>
+    <p>Reservas conservadoras do transporte privado, não são o consumo faturado pelo provedor. Registros descartados mantêm reservas de segurança. Limites compartilhados também podem impedir novos envios.</p>
+    <dl>{metrics.map(m => <div key={m.label}>
+      <dt>{m.label}</dt><dd>{m.bytes ? quotaBytes(m.used) : m.used} / {m.bytes ? quotaBytes(m.limit) : m.limit}</dd>
+      <progress aria-label={m.label} value={Math.min(m.used,m.limit)} max={m.limit} style={{width:'100%'}} />
+      {m.used >= m.limit ? <p>Limite atingido ou excedido</p> : null}
+    </div>)}</dl>
+  </section>;
+}
 const labels: Record<Row['state'], string> = {
   blocked: 'Arquivo bloqueado', pending: 'Envio dentro do prazo',
   cleanup_eligible: 'Upload expirado', protected: 'Arquivo concluído e protegido',
@@ -102,6 +122,7 @@ export function DogstarRetentionPanel({ atelierId, uid, canReference, canPhoto }
       {notice ? <p role="status">{notice}</p> : null}
       {error ? <p role="alert">{error}</p> : null}
       {page ? <>
+        <RetentionQuota quota={page.quota} />
         {page.files.length ? <ul className={styles.cards}>
           {page.files.map(row => <li className={styles.card} key={row.id}>
             <h4>{labels[row.state]}</h4><p>Identificador: {row.id}</p>

@@ -6,3 +6,6 @@ Source 5609f791b39c51e6d3a79364298dba282f66a6f7, branch feat/dogstar-official-20
 
 
 Official references https://firebase.google.com/pricing/ ; https://firebase.google.com/docs/database/usage/billing ; https://developers.cloudflare.com/workers/platform/limits/ . No paid service. Actual account/other traffic and billed isolate CPU/memory not measured.
+
+## S023-B1 tenant quota visibility
+The same authorized tenant-wide retention snapshot now includes tenant file ledger only (encoded storage, object records including tombstones, daily/monthly reserved traffic UTC). No global counter or provider usage is projected. No quota increases or new paid services. Over-limit existing reservations remain representable. Node/workerd and Chromium regressions added; new CI pending. Provider account-wide usage, billed isolate CPU, actual RTDB IAM and App Check remain unverified. Baseline CI 48211884465 passed 6/6.

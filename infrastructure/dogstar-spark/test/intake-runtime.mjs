@@ -1304,6 +1304,9 @@ for(const mode of ['node','workerd']){
   const complete=await gatewaySend(mode,op,{...data,status:'ready'},managerAuth);assert.equal(complete.status,200,JSON.stringify(complete));assert.deepEqual(complete.body.result.files,[{id:ready.file,parentId:ready.parent,state:'protected',expiresMs:null}]);
   assert.ok(!JSON.stringify(complete).includes('sha256'));assert.equal((await fileJson(mode,ready,'cleanup',fileManager)).status,409);
   const ledgerPath=f.root+'/privateFileQuotas/ledger',before=await read(ledgerPath);
+  assert.deepEqual(complete.body.result.quota,{reservedBytes:before.reservedBytes,maxBytes:48*1024*1024,objects:before.objects,maxObjects:50,dailyBytes:before.trafficBytes,maxDailyBytes:192*1024*1024,monthlyBytes:before.monthTrafficBytes,maxMonthlyBytes:384*1024*1024});
+  assert.deepEqual(a.body.result.quota,b.body.result.quota);
+  assert.equal(Object.hasOwn(complete.body.result,'globalQuota'),false);
   assert.equal((await fileJson(mode,pending,'cleanup',fileClient)).status,403);
   const cleaned=await fileJson(mode,pending,'cleanup',fileManager);assert.equal(cleaned.status,200,JSON.stringify(cleaned));assert.equal(cleaned.body.status,'discarded');
   const after=await read(ledgerPath);assert.equal(after.reservedBytes,before.reservedBytes-(source.reservedBytes-source.count*1024));
@@ -1311,6 +1314,9 @@ for(const mode of ['node','workerd']){
   assert.deepEqual(await read(ledgerPath),after);
   assert.equal((await gatewaySend(mode,op,{...data,afterId:pending.file},managerAuth)).status,409);
   const refreshed=await gatewaySend(mode,op,data,managerAuth);assert.equal(refreshed.status,200,JSON.stringify(refreshed));assert.ok(refreshed.body.result.files.every(x=>x.id!==pending.file));
+  assert.equal(refreshed.body.result.quota.reservedBytes,after.reservedBytes);
+  assert.equal(refreshed.body.result.quota.objects,after.objects);
+  assert.equal(refreshed.body.result.quota.monthlyBytes,after.monthTrafficBytes);
   assert.equal((await read(ready.manifest)).status,'ready');
  });
 }

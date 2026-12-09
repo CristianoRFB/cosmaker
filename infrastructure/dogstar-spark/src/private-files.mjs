@@ -35,6 +35,10 @@ function ledger(old,day){
  if(!integer(old.reservedBytes,0,Number.MAX_SAFE_INTEGER)||!integer(old.objects,0,Number.MAX_SAFE_INTEGER)||!integer(old.trafficBytes,0,Number.MAX_SAFE_INTEGER)||!integer(old.monthTrafficBytes,old.trafficBytes,Number.MAX_SAFE_INTEGER)||typeof old.day!=='string'||! /^\d{4}-\d{2}-\d{2}$/.test(old.day)||old.day>day||old.month!==old.day.slice(0,7))unavailable();
  return {reservedBytes:old.reservedBytes,objects:old.objects,day,month,trafficBytes:old.day===day?old.trafficBytes:0,monthTrafficBytes:old.month===month?old.monthTrafficBytes:0};
 }
+async function tenantQuotaSnapshot(tx,root,limits,now){
+ const q=ledger(await tx.read(root+'/privateFileQuotas/ledger'),new Date(now).toISOString().slice(0,10));
+ return {reservedBytes:q.reservedBytes,maxBytes:limits.tenantBytes,objects:q.objects,maxObjects:limits.tenantObjects,dailyBytes:q.trafficBytes,maxDailyBytes:limits.tenantDailyBytes,monthlyBytes:q.monthTrafficBytes,maxMonthlyBytes:limits.tenantMonthlyBytes};
+}
 async function prepareQuota(tx,scope,limits,now,{storage=0,objects=0,traffic=0}={}){
  const day=new Date(now).toISOString().slice(0,10),paths=['privateFileQuotas/global','ateliers/'+scope.tenant+'/privateFileQuotas/ledger'];
  const records=await tx.readMany(paths);
@@ -136,15 +140,15 @@ export async function listDogstarPendingFiles({firestore,identity,data,limits,cl
     return {id:row.id,state:now>=expiresMs?'cleanup_eligible':'pending',expiresMs};
    }catch(e){if(['NOT_FOUND','FILE_STATE_CONFLICT'].includes(e?.code))return blocked;throw e;}
   }));
-  const q=ledger(await tx.read(g.root+'/privateFileQuotas/ledger'),new Date(now).toISOString().slice(0,10));
-  return {atelierId,kind,parentId,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now,quota:{reservedBytes:q.reservedBytes,maxBytes:limits.tenantBytes,objects:q.objects,maxObjects:limits.tenantObjects,dailyBytes:q.trafficBytes,maxDailyBytes:limits.tenantDailyBytes,monthlyBytes:q.monthTrafficBytes,maxMonthlyBytes:limits.tenantMonthlyBytes}};
+  const quota=await tenantQuotaSnapshot(tx,g.root,limits,now);
+  return {atelierId,kind,parentId,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now,quota};
  }})).result;
 }
 /** Bounded tenant-wide manifest inventory. Never deletes ready or orphaned files.
  * Unstarted descriptors remain discoverable by the existing parent-scoped endpoint.
  */
 export async function listDogstarPrivateRetention({firestore,identity,data,limits,clock}){
- validateLimits(limits);exact(data,['atelierId','kind','status','afterId']);
+ limits=validateLimits(limits);exact(data,['atelierId','kind','status','afterId']);
  const {atelierId,kind,status,afterId}=data;
  if(!id(atelierId)||!['reference','photo'].includes(kind)||!['pending','discarding','ready'].includes(status)||(afterId!==undefined&&!id(afterId)))invalid();
  const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
@@ -173,7 +177,8 @@ export async function listDogstarPrivateRetention({firestore,identity,data,limit
     return {id:row.id,parentId:s.parent,state:now>=m.expiresMs?'cleanup_eligible':'pending',expiresMs:m.expiresMs};
    }catch(e){if(['NOT_FOUND','FILE_STATE_CONFLICT'].includes(e?.code))return blocked;throw e;}
   }));
-  return {atelierId,kind,status,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now};
+  const quota=await tenantQuotaSnapshot(tx,g.root,limits,now);
+  return {atelierId,kind,status,files,nextCursor:rows.length>10?page.at(-1).id:null,asOfMs:now,quota};
  }})).result;
 }
 const reply=(data,status=200)=>Response.json(data,{status,headers:{'Cache-Control':'private, no-store','X-Content-Type-Options':'nosniff'}});
