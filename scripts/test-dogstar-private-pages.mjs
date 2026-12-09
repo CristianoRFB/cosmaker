@@ -55,7 +55,7 @@ if(!process.argv.includes('--inside')){
    }catch{if(!res.headersSent)res.writeHead(503);res.end();}
   });
   await new Promise((r,j)=>{proxy.once('error',j);proxy.listen(18085,'127.0.0.1',r);});
-  const gateway=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
+  let gateway=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
   const call=async(op,data,uid)=>{
    const response=await gateway.fetch(new Request('http://localhost/api/callable/'+op,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,...(uid?{authorization:'Bearer '+tokenFor(uid)}:{})},body:JSON.stringify({data})}));
    const result=await response.json();assert.equal(response.status,200,op+' '+JSON.stringify(result));return result.result;
@@ -79,10 +79,23 @@ if(!process.argv.includes('--inside')){
   await db.doc(root+'/privateFileManifests/'+orphanId).create({kind:'reference',status:'pending',parent:'missing-parent',file:orphanId,createdAt:new Date('2020-01-01T00:00:00Z')});
   // Clean only generated Next cache before second isolated dev server.
   await rm(resolve('.next'),{recursive:true,force:true});
-  server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env,stdio:'inherit'});
-  let ready=false;const deadline=Date.now()+120000;
-  while(Date.now()<deadline&&server.exitCode===null){try{if((await fetch(origin+'/login',{signal:AbortSignal.timeout(10000)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}
-  assert.equal(ready,true,'Next server not ready');
+  const startNext=async()=>{
+   server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env,stdio:'inherit',detached:process.platform!=='win32'});
+   let ready=false;const deadline=Date.now()+120000;
+   while(Date.now()<deadline&&server.exitCode===null){try{if((await fetch(origin+'/login',{signal:AbortSignal.timeout(10000)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}
+   assert.equal(ready,true,'Next server not ready');
+  };
+  const stopNext=async()=>{
+   if(!server||server.exitCode!==null||server.signalCode!==null)return;
+   const child=server;
+   await new Promise((resolve,reject)=>{
+    const timeout=setTimeout(()=>{try{if(process.platform!=='win32')process.kill(-child.pid,'SIGKILL');else child.kill('SIGKILL');}catch{}reject(Error('Next shutdown timeout'));},15000);
+    child.once('exit',()=>{clearTimeout(timeout);resolve();});
+    try{if(process.platform!=='win32')process.kill(-child.pid,'SIGTERM');else child.kill('SIGTERM');}catch(e){clearTimeout(timeout);reject(e);}
+   });
+   server=undefined;
+  };
+  await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
@@ -176,6 +189,27 @@ if(!process.argv.includes('--inside')){
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
+  // Mutate production through real management UI, then sync a separately authenticated client.
+  const stageChange=async(name)=>{
+   const response=team.waitForResponse(r=>r.url()===origin+'/api/callable/updateProductionStage'&&r.status()===200,{timeout:45000});
+   await team.getByRole('button',{name,exact:true}).click();await response;
+  };
+  await stageChange('Iniciar etapa');
+  await stageChange('Concluir etapa');
+  await stageChange('Iniciar etapa');
+  await team.locator('input[type=range]').fill('40');
+  await team.getByPlaceholder('Observação de andamento, material ou ajuste (opcional).').fill('Synthetic internal production note');
+  await stageChange('Salvar progresso');
+  const stage=await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get();
+  const persisted=await db.doc(root+'/orders/'+quoteId).get();
+  assert.equal(stage.data().progress,40);assert.equal(stage.data().status,'in_progress');
+  assert.equal(persisted.data().status,'modeling');assert.equal(persisted.data().progress,11);
+  await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByLabel('Modelagem: 40%'),'client-production-synchronized');
+  assert.equal(await client.getByText('Synthetic internal production note',{exact:true}).count(),0);
+  assert.equal(await client.getByText('Data indisponível',{exact:true}).count(),0);
+  const sync=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
+  await client.getByRole('button',{name:'Atualizar acompanhamento'}).click();await sync;
+  await client.getByLabel('Modelagem: 40%').waitFor({timeout:45000});
   await visit(team,'/atelier/producao/kanban','listProductionBoard',p=>p.getByRole('heading',{name:'Etapas ativas por pedido'}),'management-kanban');
   await visit(team,'/atelier/dogstar','listManagementBriefings',p=>p.getByLabel('Cor: Jeans'),'management-dogstar-board');
   await team.getByRole('button',{name:'03 · Gestão'}).click();
@@ -200,11 +234,25 @@ if(!process.argv.includes('--inside')){
   await foreign.goto(origin+'/atelier/dogstar');await foreign.getByRole('heading',{name:'Área indisponível'}).waitFor({timeout:45000});
   assert.equal(await foreign.getByText('Synthetic full page message',{exact:true}).count(),0);
   await client.reload();await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
+  // Restart real application and browser processes, recreate stateless gateway,
+  // retain only emulator data. No reuse of browser storage or seed.
+  await browser.close();browser=undefined;
+  const previousPid=server.pid;await stopNext();
+  gateway=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
+  await startNext();assert.notEqual(server.pid,previousPid);
+  browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  const restartedClient=await createPage('synthetic-client',390),restartedTeam=await createPage('synthetic-owner',1440);
+  await visit(restartedClient,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByLabel('Modelagem: 40%'),'client-order-after-process-restart');
+  await restartedClient.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await visit(restartedTeam,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByLabel('Modelagem: 40%'),'management-production-after-process-restart');
+  assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().progress,11);
+  assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
+  report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
-  await browser?.close();if(server&&server.exitCode===null)server.kill('SIGTERM');
+  await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
   if(proxy)await new Promise(r=>proxy.close(r));await deleteApp(app);await rm(temp,{recursive:true,force:true});
  }
 }

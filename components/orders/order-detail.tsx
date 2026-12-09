@@ -1,7 +1,8 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, CalendarDays, ClipboardList, Ruler } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ClipboardList, Ruler, RefreshCw } from 'lucide-react';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 import {DogstarOrderPanel,dogstarOrderPanelEnabled} from '@/components/orders/dogstar-order-panel';
 import { ClientProductionApprovals } from '@/components/production/client-production-approvals';
 import { OrderDepositConfirmation } from '@/components/production/order-deposit-confirmation';
@@ -17,7 +18,10 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
 }) {
   const { order, items, files, history, measurements } = record;
   return <div className="grid gap-5">
-    <Link className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700" href={backHref}><ArrowLeft size={16} />Voltar para pedidos</Link>
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Link className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700" href={backHref}><ArrowLeft size={16} />Voltar para pedidos</Link>
+      {clientView&&onRefresh&&dogstarWorkflowEnabled(order.atelierId)?<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-800" onClick={()=>void onRefresh()}><RefreshCw size={16} aria-hidden="true"/>Atualizar acompanhamento</button>:null}
+    </div>
     <Card className="overflow-hidden"><div className="h-1.5 bg-gradient-to-r from-violet-700 to-fuchsia-500" /><CardContent className="grid gap-6 p-5 sm:grid-cols-[1fr_auto] sm:p-7"><div>
       <div className="flex flex-wrap items-center gap-2"><Badge tone="violet">{orderStatusLabel[order.status] ?? order.status}</Badge><span className="text-sm text-slate-500">Pedido #{order.id.slice(0, 8).toUpperCase()}</span></div>
       <h2 className="mt-3 text-2xl font-bold text-slate-950 sm:text-3xl">{order.character}</h2><p className="mt-1 text-slate-600">{order.franchise} · {order.category}</p>

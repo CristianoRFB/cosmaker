@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
+  "target_sha": "be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -3529,7 +3529,19 @@
           "id": "R014-C07",
           "description": "Pedido inexistente tratado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-09T02:39:37Z",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48214382913/job/147998357619",
+            "responsible": "QA-BROWSER (same executor)",
+            "procedure": "Query nonexistent UUID through real gateway and verify previous order/message absent, then return to scoped list.",
+            "expected": "No record disclosure, recoverable error and navigation.",
+            "observed": "PRIVATE_NEXT_PAGES_PASS missingOrderSafe=true, 403/404 assertion and scoped list recovery passed.",
+            "limitations": "Synthetic authenticated browser; no production certification.",
+            "next_action": "Revalidate in exact-head regression CI."
+          }
         },
         {
           "id": "R014-C08",
@@ -5111,5 +5123,5 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-09T02:20:49Z"
+  "updated_at": "2026-12-09T02:39:37Z"
 }
