@@ -97,6 +97,7 @@ if(!process.argv.includes('--inside')){
   };
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  let loseMessageReply=false, lostMessageId=null;
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.route('**/api/callable/**',async route=>{
@@ -108,6 +109,10 @@ if(!process.argv.includes('--inside')){
      assert.equal(verified.uid,uid);assert.equal(live.email,identities[uid].email);assert.equal(live.emailVerified,true);assert.equal(live.disabled,false);
      const response=await gateway.fetch(new Request('http://localhost'+url.pathname,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,authorization:'Bearer '+tokenFor(uid)},body:request.postData()}));
      report.calls.push({operation,role:identities[uid].accountType,status:response.status});
+     if(loseMessageReply&&uid==='synthetic-client'&&operation==='sendClientOrderMessage'&&response.status===200){
+      loseMessageReply=false;lostMessageId=JSON.parse(request.postData()).data.messageId;
+      await response.text();await route.abort('failed');return;
+     }
      await route.fulfill({status:response.status,contentType:'application/json',headers:{'cache-control':'no-store'},body:await response.text()});
     }catch{report.errors.push('Bridge denied '+operation);await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:{status:'UNAUTHENTICATED',message:'Synthetic bridge authentication denied'}})});}
    });
@@ -157,6 +162,28 @@ if(!process.argv.includes('--inside')){
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
+  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  const conversation=root+'/conversations/'+quoteId;
+  const budgetPath=root+'/conversationLimits/tenant';
+  const priorBudget=(await db.doc(budgetPath).get()).data();
+  const priorCount=(await db.doc(conversation).get()).data().messageCount;
+  loseMessageReply=true;
+  await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic committed reply lost');
+  await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();
+  await client.getByText('Envio não confirmado. Tente novamente com a mesma mensagem.',{exact:true}).waitFor({timeout:45000});
+  assert.ok(lostMessageId);
+  assert.equal((await db.doc(conversation+'/messages/'+lostMessageId).get()).data().text,'Synthetic committed reply lost');
+  assert.equal((await db.doc(conversation).get()).data().messageCount,priorCount+1);
+  const reserved=(await db.doc(budgetPath).get()).data();assert.equal(reserved.daily,priorBudget.daily+1);
+  assert.equal(await client.getByLabel('Mensagem',{exact:true}).getAttribute('readonly'),'');
+  const replay=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200,{timeout:45000});
+  await client.getByRole('button',{name:'Repetir envio'}).click();
+  const replayResponse=await replay;
+  assert.equal(JSON.parse(replayResponse.request().postData()).data.messageId,lostMessageId);
+  await client.getByText('Synthetic committed reply lost',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await client.getByText('Synthetic committed reply lost',{exact:true}).count(),1);
+  assert.equal((await db.doc(conversation).get()).data().messageCount,priorCount+1);
+  assert.deepEqual((await db.doc(budgetPath).get()).data(),reserved);
   const reloaded=client.waitForResponse(r=>r.url()===origin+'/api/callable/getClientOrderRecord'&&r.status()===200,{timeout:45000});
   await client.reload();await reloaded;
   await client.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
@@ -249,7 +276,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

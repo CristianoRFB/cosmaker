@@ -37,8 +37,11 @@ export function createAppCheckVerifier({projectId,projectNumber,allowedAppIds,fe
   const appPattern=new RegExp('^1:'+projectNumber+':web:[a-f0-9]{8,64}$');
   if(allowedAppIds.some(x=>typeof x!=='string'||!appPattern.test(x)))unavailable('APP_CHECK_CONFIG_INVALID');
   const apps=new Set(allowedAppIds);
-  let keys=new Map(),expires=0,inFlight,lastRefresh=-Infinity;
+  let keys=new Map(),expires=0,inFlight,lastRefresh=-Infinity,retryAfter=-Infinity;
+  // Back off per verifier after provider failure. Never accept expired keys as fallback.
+  const failureCooldownSeconds=30;
   async function refresh(){
+    if(!inFlight&&clock()<retryAfter)unavailable();
     if(!inFlight)inFlight=(async()=>{
       lastRefresh=clock();
       try{
@@ -58,8 +61,8 @@ export function createAppCheckVerifier({projectId,projectNumber,allowedAppIds,fe
         const ttl=Number(cc.match(/(?:^|,)\s*max-age=(\d+)/i)?.[1]??300);
         const age=Number(response.headers.get('age')||0);
         expires=clock()+(!/no-store|no-cache/i.test(cc)&&Number.isFinite(ttl)&&Number.isFinite(age)?Math.max(0,Math.min(3600,ttl-Math.max(0,age))):0);
-        keys=next;return next;
-      }catch{unavailable();}
+        keys=next;retryAfter=-Infinity;return next;
+      }catch{retryAfter=clock()+failureCooldownSeconds;unavailable();}
     })().finally(()=>{inFlight=undefined;});
     return inFlight;
   }

@@ -49,3 +49,21 @@ test('JWKS redirect cannot select an attacker key or contact another destination
  let calls=0;const v=createAppCheckVerifier({...config,clock:()=>epoch,fetcher:async(url,init)=>{calls++;assert.equal(url,'https://firebaseappcheck.googleapis.com/v1/jwks');assert.equal(init.redirect,'manual');return new Response(null,{status:302,headers:{Location:'https://evil.invalid/keys'}});}});
  await assert.rejects(v.verifyRequest(request(token())),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,1);
 });
+
+
+test('provider outage coalesces concurrent requests and enforces bounded retry without stale-key fallback',async()=>{
+ let now=epoch,calls=0,healthy=false;
+ const v=createAppCheckVerifier({...config,clock:()=>now,fetcher:async()=>{
+  calls++;
+  return healthy?Response.json({keys:[old.jwk]},{headers:{'Cache-Control':'max-age=1'}}):new Response(null,{status:503});
+ }});
+ const verify=()=>v.verifyRequest(request(token()));
+ const results=await Promise.allSettled(Array.from({length:8},verify));
+ assert.equal(calls,1);
+ assert.ok(results.every(r=>r.status==='rejected'&&r.reason.code==='APP_CHECK_UNAVAILABLE'));
+ await assert.rejects(verify(),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,1);
+ healthy=true;now+=29;await assert.rejects(verify(),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,1);
+ now+=1;assert.deepEqual(await verify(),{appId});assert.equal(calls,2);
+ healthy=false;now+=2;await assert.rejects(verify(),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,3);
+ await assert.rejects(verify(),{code:'APP_CHECK_UNAVAILABLE'});assert.equal(calls,3);
+});
