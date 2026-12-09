@@ -152,6 +152,26 @@ if(!process.argv.includes('--inside')){
   await visit(fresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Synthetic full page message',{exact:true}),'client-order-fresh-session');
   assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
   await fresh.context().close();
+  // Inject transport failure at browser boundary; the recovery must hit the real gateway.
+  const recordUrl=origin+'/api/callable/getClientOrderRecord';
+  const disconnect=route=>route.abort('failed');
+  await client.route(recordUrl,disconnect);
+  await client.reload();
+  await client.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await client.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
+  await client.unroute(recordUrl,disconnect);
+  const recovered=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
+  await client.getByRole('button',{name:'Tentar consultar novamente'}).click();await recovered;
+  await client.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
+  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  const missing=client.waitForResponse(r=>r.url()===recordUrl&&[403,404].includes(r.status()),{timeout:45000});
+  await client.goto(origin+'/cliente/pedidos/'+randomUUID()+'?atelierId='+tenant);await missing;
+  await client.getByRole('button',{name:'Tentar consultar novamente'}).waitFor({timeout:45000});
+  assert.equal(await client.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
+  await client.getByRole('link',{name:'Voltar para pedidos',exact:true}).click();
+  await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
@@ -181,7 +201,7 @@ if(!process.argv.includes('--inside')){
   assert.equal(await foreign.getByText('Synthetic full page message',{exact:true}).count(),0);
   await client.reload();await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null)server.kill('SIGTERM');

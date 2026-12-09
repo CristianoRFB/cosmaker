@@ -22,23 +22,40 @@ export function useClientOrders(){
  return {...page,orders:page.rows,loading:!scope.ready||page.loading,privateAtelierId:scope.atelierId,availablePrivateAtelierId:scope.available};
 }
 
+type OrderDetailView = {key:string;record:OrderRecord|null;loading:boolean;error:string};
+
 export function useOrderDetail(atelierId: string, orderId: string, viewer: 'atelier' | 'client' = 'atelier') {
-  const [record, setRecord] = useState<OrderRecord | null>(null);
   const {firebaseUser}=useAuth();
-  const revision=useRef(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  const reload = useCallback(async () => {
+  const privateMode=dogstarWorkflowEnabled(atelierId);
+  const verified=firebaseUser?.emailVerified===true;
+  const uid=firebaseUser?.uid??null;
+  const key=JSON.stringify([atelierId,orderId,viewer,uid,verified,privateMode]);
+  const [view,setView]=useState<OrderDetailView|null>(null);
+  const revision=useRef(0),activeKey=useRef<string|null>(null);
+  const reload=useCallback(async()=>{
+    // A callback retained by an old detail component must not replace the new scope.
+    if(activeKey.current!==key)return;
     const current=++revision.current;
-    setRecord(null);
-    if (!atelierId || !orderId) { setLoading(false); return; }
-    setLoading(true); setError('');
-    try { const value=await getOrder(atelierId, orderId, viewer);if(current===revision.current)setRecord(value); }
-    catch (reason) { if(current===revision.current)setError(reason instanceof Error ? reason.message : 'Não foi possível abrir o pedido.'); }
-    finally { if(current===revision.current)setLoading(false); }
-  }, [atelierId, orderId, viewer,firebaseUser?.uid]);
-  useEffect(() => { void reload();return()=>{revision.current++;}; }, [reload]);
-  return { record, loading, error, reload };
+    const valid=()=>current===revision.current&&activeKey.current===key;
+    setView({key,record:null,loading:true,error:''});
+    if(!atelierId||!orderId){setView({key,record:null,loading:false,error:''});return;}
+    if(privateMode&&(!uid||!verified)){
+      setView({key,record:null,loading:false,error:'Não foi possível verificar seu acesso ao pedido.'});return;
+    }
+    try{
+      const value=await getOrder(atelierId,orderId,viewer);
+      if(valid())setView({key,record:value,loading:false,error:''});
+    }catch(reason){
+      if(valid())setView({key,record:null,loading:false,error:privateMode?'Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.':reason instanceof Error?reason.message:'Não foi possível abrir o pedido.'});
+    }
+  },[key,atelierId,orderId,viewer,uid,verified,privateMode]);
+  useEffect(()=>{
+    activeKey.current=key;
+    void reload();
+    return()=>{if(activeKey.current===key){activeKey.current=null;revision.current++;}};
+  },[key,reload]);
+  // Hide the old record synchronously on scope change, not only after useEffect.
+  return {record:view?.key===key?view.record:null,loading:view?.key!==key||view.loading,error:view?.key===key?view.error:'',reload};
 }
 
 export function useProductionBoard(){
