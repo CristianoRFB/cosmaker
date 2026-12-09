@@ -170,3 +170,10 @@
   .header { padding-top:32px; }
   .title { font-size:clamp(42px,12.3vw,68px); line-height:1.03; }
 }
+
+.retention { margin-top:1rem; background:#f9f9f4; border:1px solid var(--dog-stroke); min-width:0; }
+.retentionSummary { padding:.8rem 1rem; min-height:44px; cursor:pointer; font-size:.85rem; font-weight:800; }
+.retentionSummary:focus-visible { outline:3px solid #784114; outline-offset:2px; }
+.retentionBody { padding:0 1rem 1rem; display:grid; gap:.75rem; overflow-wrap:anywhere; }
+.retentionBody > p { font-size:.8rem; color:var(--dog-muted); }
+.retentionBody > p[role='alert'] { color:#953c27; font-weight:700; }

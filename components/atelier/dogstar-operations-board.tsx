@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { ArrowUpRight } from 'lucide-react';
-import { useId, useState } from 'react';
+import { useId, useState, type ReactNode } from 'react';
 import { DOGSTAR_CAP_COLORS } from '@/lib/dogstar-cap-colors';
 import { DOGSTAR_STAGES, type DogstarBoardRow } from '@/lib/dogstar-operation-status';
 import styles from './dogstar-operations-board.module.css';
@@ -43,8 +43,8 @@ function StageLane({ id, title, rows, headingId }: {
   );
 }
 
-export function DogstarOperationsBoard({ rows, loading, onReload }: {
-  rows: DogstarBoardRow[]; loading: boolean; onReload: () => void;
+export function DogstarOperationsBoard({ rows, loading, onReload, retention }: {
+  rows: DogstarBoardRow[]; loading: boolean; onReload: () => void; retention?: ReactNode;
 }) {
   const [view, setView] = useState<View>(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'management' ? 'management' : 'production');
   const [search, setSearch] = useState('');
@@ -150,6 +150,7 @@ export function DogstarOperationsBoard({ rows, loading, onReload }: {
               <button type="button" className={styles.reload} onClick={() => setView('production')}>Revisar quadro</button>
             </aside>
           </div>
+          {retention}
         </>}
       </div>
       <footer className={styles.footer}><Link href="/atelier">Painel Cosmaker</Link><Link href="/logout">Sair da conta</Link></footer>

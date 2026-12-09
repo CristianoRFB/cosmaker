@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import { DogstarOperationsBoard } from '@/components/atelier/dogstar-operations-board';
+import { DogstarRetentionPanel } from '@/components/atelier/dogstar-retention-panel';
 import { createDogstarBoard, type DogstarBoardRow } from '@/lib/dogstar-operation-status';
 import { listAtelierOrders } from '@/repositories/orders.repository';
 import { listQuoteRequests } from '@/repositories/quotes.repository';
@@ -42,6 +43,10 @@ export default function DogstarOperationsPage() {
   if (loading) return <p role="status">Conferindo acesso à gestão…</p>;
   if (!allowed) return <section><h2 className="text-xl font-semibold">Área indisponível</h2><p>Este painel é restrito à equipe Dogstar autorizada.</p><Link className="underline" href="/atelier">Voltar ao painel</Link></section>;
   if (view?.key === key && view.state === 'error') return <section role="alert"><h2 className="text-xl font-semibold">A fila não pôde ser carregada</h2><button type="button" className="min-h-11 underline" onClick={() => setRevision(n => n + 1)}>Tentar novamente</button></section>;
+  const canReference=hasPermission('quotes:write'),canPhoto=hasPermission('orders:manage');
+  const retention=atelierId&&firebaseUser&&dogstarWorkflowEnabled(atelierId)&&(canReference||canPhoto)
+    ? <DogstarRetentionPanel key={[firebaseUser.uid,atelierId,canReference,canPhoto].join(':')} uid={firebaseUser.uid} atelierId={atelierId} canReference={canReference} canPhoto={canPhoto} />
+    : null;
   return <DogstarOperationsBoard rows={view?.key === key ? view?.rows ?? [] : []}
-    loading={view?.key !== key} onReload={() => setRevision(n => n + 1)} />;
+    loading={view?.key !== key} onReload={() => setRevision(n => n + 1)} retention={retention} />;
 }

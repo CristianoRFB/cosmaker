@@ -75,6 +75,8 @@ if(!process.argv.includes('--inside')){
   await batch.commit();
   const brief=await call('createPublicQuoteRequest',{tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{name:'Synthetic private customer',email:'test@example.invalid',category:'custom_cap',urgency:'normal',desiredDeliveryDate:'2027-12-15',capCustomization:{model:'Épica',capColor:'Jeans',frontArtwork:'Synthetic browser embroidery',quantity:2}},references:[]});
   const requestId=brief.requestId;
+  const orphanId=randomUUID();
+  await db.doc(root+'/privateFileManifests/'+orphanId).create({kind:'reference',status:'pending',parent:'missing-parent',file:orphanId,createdAt:new Date('2020-01-01T00:00:00Z')});
   // Clean only generated Next cache before second isolated dev server.
   await rm(resolve('.next'),{recursive:true,force:true});
   server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env,stdio:'inherit'});
@@ -123,6 +125,12 @@ if(!process.argv.includes('--inside')){
   await team.waitForURL('**/atelier/orcamentos/'+quoteId);assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'draft');
   await visit(team,'/atelier/orcamentos','listManagementQuotes',p=>p.locator('a[href="/atelier/orcamentos/'+quoteId+'"]'),'management-quotes');
   await visit(team,'/atelier/orcamentos/'+quoteId,'getManagementQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'management-quote-detail');
+  await team.goto(origin+'/logout');await team.waitForURL('**/login',{timeout:45000});
+  await team.evaluate(()=>{localStorage.clear();sessionStorage.clear();});
+  await team.locator('#email').fill(identities['synthetic-owner'].email);await team.locator('#password').fill(password);
+  await team.getByRole('button',{name:'Entrar',exact:true}).click();await team.waitForURL('**/atelier',{timeout:45000});
+  await visit(team,'/atelier/orcamentos/'+quoteId,'getManagementQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'management-quote-after-relogin');
+  assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'draft');
   await team.getByRole('button',{name:'Disponibilizar ao cliente'}).click();
   const publish=team.waitForResponse(r=>r.url()===origin+'/api/callable/publishQuote'&&r.status()===200);
   await team.getByRole('button',{name:'Disponibilizar',exact:true}).click();await publish;
@@ -136,19 +144,39 @@ if(!process.argv.includes('--inside')){
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
+  const reloaded=client.waitForResponse(r=>r.url()===origin+'/api/callable/getClientOrderRecord'&&r.status()===200,{timeout:45000});
+  await client.reload();await reloaded;
+  await client.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
+  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  const fresh=await createPage('synthetic-client',390);
+  await visit(fresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Synthetic full page message',{exact:true}),'client-order-fresh-session');
+  assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
+  await fresh.context().close();
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
   await visit(team,'/atelier/producao/kanban','listProductionBoard',p=>p.getByRole('heading',{name:'Etapas ativas por pedido'}),'management-kanban');
   await visit(team,'/atelier/dogstar','listManagementBriefings',p=>p.getByLabel('Cor: Jeans'),'management-dogstar-board');
+  await team.getByRole('button',{name:'03 · Gestão'}).click();
+  await team.getByText('Retenção de arquivos privados',{exact:true}).click();
+  const retentionReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/listPrivateRetentionCandidates'&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Consultar arquivos'}).click();await retentionReply;
+  await team.getByText('Identificador: '+orphanId,{exact:true}).waitFor({timeout:45000});
+  assert.equal(await team.getByRole('button',{name:'Descartar upload expirado'}).count(),0);
+  for(const width of [390,1440]){
+   await team.setViewportSize({width,height:900});
+   assert.ok(await team.locator('html').evaluate(e=>e.scrollWidth<=innerWidth+1),'retention overflow at '+width);
+   await team.screenshot({path:join(out,'management-retention-'+width+'.png'),fullPage:true});
+  }
+  report.pages.push({label:'management-retention',operation:'listPrivateRetentionCandidates',viewports:[390,1440],status:'PASS',limitations:'Read-only UI; authenticated cleanup tested separately in Node/workerd'});
   await visit(client,'/cliente/pedidos','listLegacyClientOrders',p=>p.getByText('Nenhum pedido encontrado',{exact:true}),'client-shared-empty');
   assert.equal(await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').count(),0);
   await foreign.goto(origin+'/atelier/dogstar');await foreign.getByRole('heading',{name:'Área indisponível'}).waitFor({timeout:45000});
   assert.equal(await foreign.getByText('Synthetic full page message',{exact:true}).count(),0);
   await client.reload();await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null)server.kill('SIGTERM');
