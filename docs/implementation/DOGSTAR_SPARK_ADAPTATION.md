@@ -1,3 +1,7 @@
+## D1-E1 integração de runtime candidata — 2026-12-10
+
+A composição OpenNext + gateway Spark foi adicionada ao entrypoint local, sem novo serviço e sem deploy. Configuração produtiva fechada por padrão, projeto/origem fixos e orçamento agregado de 46 subrequests externos. O laboratório testa rotas frontend e a negação HTTP 503 das rotas API sem bindings, mais testes de configuração e orçamento com credenciais sintéticas. Provas produtivas permanecem pendentes; ver [runbook atualizado](../operations/DOGSTAR_RELEASE.md). CI da candidata pendente.
+
 ## S006 — identidade e autorização do gateway (2026-12-05)
 
 O [CI 47585563195](https://github.com/CristianoRFB/cosmaker/actions/runs/47585563195), fonte `15771e1d73679eb2fbaa5db8b0b22017a01a88d1`, terminou SUCCESS nos seis jobs. Transporte fragmentado workerd/RTDB e OpenNext locais passaram; CPU faturável, capacidade Free e backend sem Functions continuam não comprovados.

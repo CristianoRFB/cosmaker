@@ -9,10 +9,17 @@ const run=args=>new Promise((resolve,reject)=>{const p=spawn(process.execPath,ar
 if(await run([prefix+'node_modules/@opennextjs/cloudflare/dist/cli/index.js','build','--config',prefix+'wrangler.jsonc','--openNextConfigPath',prefix+'open-next.config.mjs'])!==0)throw Error('OpenNext build failed');
 const server=spawn(process.execPath,[prefix+'node_modules/wrangler/bin/wrangler.js','dev','--local','--config',prefix+'wrangler.jsonc','--port','3108','--ip','127.0.0.1'],{stdio:'inherit',env});
 let browser;
-const report={mode:'LOCAL_OPENNEXT_WORKERD',billedCpu:'NOT_MEASURED',backend:'FUNCTIONS_NOT_MIGRATED',productionReady:false,routes:[],viewports:[]};
+const report={mode:'LOCAL_OPENNEXT_WORKERD',billedCpu:'NOT_MEASURED',backend:'COMPOSED_GATEWAY_DISABLED_IN_LAB',productionReady:false,routes:[],viewports:[]};
 try{
   let ready=false;const deadline=Date.now()+90000;while(Date.now()<deadline){try{if((await fetch('http://127.0.0.1:3108/login')).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}assert.equal(ready,true,'Preview startup');
   for(const path of ['/login','/atelier/dogstar','/dogstar-cap','/dogstar-cap/orcamento','/dogstar-storefront/index.html']){const start=performance.now();const r=await fetch('http://127.0.0.1:3108'+path);assert.equal(r.status,200,path);assert.ok((await r.text()).length>100);report.routes.push({path,status:r.status,wallMs:performance.now()-start});}
+  // Closed API route must be handled by the integrated gateway, not Next or Functions.
+  for(const [path,method] of [['/api/callable/resolvePublicTenant','POST'],['/api/files/reference/synthetic/request/file/begin','POST']]){
+    const r=await fetch('http://127.0.0.1:3108'+path,{method,headers:{'content-type':'application/json'},body:'{}'});
+    assert.equal(r.status,503,path);assert.equal(r.headers.get('cache-control'),'no-store');
+    assert.equal((await r.json()).error.status,'UNAVAILABLE');
+    report.routes.push({path,status:503,expected:'GATEWAY_CLOSED'});
+  }
   browser=await chromium.launch({headless:true});
   for(const width of [320,390,1440]){const page=await browser.newPage({viewport:{width,height:900}});await page.goto('http://127.0.0.1:3108/login');await page.locator('#email').waitFor();assert.equal(await page.locator('#password').isVisible(),true);assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);await page.goto('http://127.0.0.1:3108/atelier/dogstar');await page.waitForURL(/\/login\?next=/);report.viewports.push({width,login:true,privateGuard:true,overflow:false});await page.close();}
   const worker=await readFile('.open-next/worker.js');report.entryBytes=worker.length;

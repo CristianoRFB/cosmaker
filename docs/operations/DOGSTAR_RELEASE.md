@@ -1,5 +1,16 @@
 # Dogstar — liberação, acesso e reversão
 
+## Atualização de 2026-12-10 — entrada provisionada e composição candidata
+
+Consulta autenticada Cloudflare: o Worker `dogstar-cap-oficial` existe, workers.dev habilitado, previews desabilitados, release flag false, deployment `a7150003-9563-4810-8a76-b76c67f44921` (2026-12-10T15:44:34.549046Z). A aplicação compartilhada `cosmaker` não tem bindings, deployment `835c07e1-04a1-4c19-983d-4d21cf6e34ea`. Demo intacta. Isto não é deploy do produto.
+
+O entrypoint candidato `infrastructure/dogstar-spark/hosting/worker-entry.mjs` encaminha rotas /api/callable e /api/files ao gateway Spark e as demais ao Next. A composição usa somente projeto/origem fixos, flags server-side fechadas por padrão, credenciais Firestore/RTDB separadas em secrets, App Check e identidade reais sem bypass, orçamento agregado de 46 chamadas externas por invocação. O build atual permanece de laboratório; a composição ainda exige CI, build produtivo, medição do limite Free, teste de IAM/App Check e autorização operacional. Não habilitar flags apenas para obter resposta 200.
+
+Bindings server-side requeridos: DOGSTAR_GATEWAY_ENABLED, DOGSTAR_PROVIDER_READY, DOGSTAR_PROJECT_ID, DOGSTAR_APP_ORIGIN, DOGSTAR_RATE_SALT (secret), DOGSTAR_FIRESTORE_SERVICE_ACCOUNT (secret), DOGSTAR_RTDB_SERVICE_ACCOUNT (secret), DOGSTAR_RTDB_ORIGIN, DOGSTAR_WEB_API_KEY, DOGSTAR_PROJECT_NUMBER, DOGSTAR_WEB_APP_ID. DOGSTAR_INTAKE_ENABLED, DOGSTAR_ADMIN_ENABLED e DOGSTAR_LEGACY_PORTAL_ENABLED são independentes, falsos por padrão. Valores de credenciais não entram no Git. Não confundir essas flags com NEXT_PUBLIC_* do frontend ou a flag de roteamento do Worker de entrada.
+
+A ausência de bindings e a falta de confirmação atual de IAM/attestation/capacidade de conta impedem ativação produtiva. A configuração não prova que uma credencial possui privilégio mínimo; essa validação é gate externo. A composição isola dependências por invocação para evitar I/O cruzado em workerd, sem reivindicar cache de JWKS entre invocações. A limitação de IP é uma defesa complementar; a Cloudflare documenta alterações de CF-Connecting-IP em subrequests, por isso subrequests indicadas são recusadas e os limites transacionais continuam independentes. Referências: https://opennext.js.org/cloudflare/howtos/custom-worker ; https://developers.cloudflare.com/fundamentals/reference/http-headers/ ; https://developers.cloudflare.com/workers/platform/limits/ .
+
+
 ## Destinos confirmados pelo usuário
 
 - Firebase compartilhado: `cosmaker-7c53c`, aplicativo web `cosmaker`.
