@@ -30,18 +30,24 @@ export async function confirmDogstarDeposit({firestore,identity,data,clock}){
  return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'payments:write'),execute:async(tx,g)=>{
   const path=g.root+'/orders/'+data.orderId,pp=path+'/payments/deposit',order=await tx.read(path),payment=await tx.read(pp);
   orderCheck(order,data.orderId);
-  if(order.status==='confirmed'&&payment?.status==='paid')return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:true};
-  const amount=payment?.amount,total=order.approvedQuoteSnapshot?.total;
-  if(order.status!=='waiting_deposit'||payment?.status!=='pending'||!money(amount)||amount<=0||amount!==order.approvedQuoteSnapshot?.depositAmount||!money(total)||amount>total||order.amountPaid!==0||order.amountRemaining!==total)closed();
+  const snapshot=approvedSnapshot(order.approvedQuoteSnapshot);
+  if(snapshot.requestId!==order.requestId)closed();
+  const amount=cents(payment?.amount),total=cents(snapshot.total),deposit=cents(snapshot.depositAmount);
+  if(payment?.type!=='deposit'||amount<=0||amount!==deposit||amount>total||payment.gateway!=null||payment.gatewayPaymentId!=null)closed();
+  if(order.status==='confirmed'&&payment.status==='paid'){
+   if(payment.method!==data.method||(payment.reference??null)!==(reference||null)||cents(order.amountPaid)!==amount||cents(order.amountRemaining)!==total-amount)closed();
+   return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:true};
+  }
+  if(order.status!=='waiting_deposit'||payment.status!=='pending'||payment.paidAt!=null||cents(order.amountPaid)!==0||cents(order.amountRemaining)!==total)closed();
   const stagePaths=defaultProductionStages.map(s=>path+'/productionStages/'+s.id);
   const history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid(),existing=await tx.readMany([...stagePaths,history,audit]);
   if(existing.slice(0,stagePaths.length).some(s=>s!==null))closed();
   const now=stamp(clock);
   tx.update(pp,{status:'paid',method:data.method,reference:reference||null,confirmedBy:identity.uid,paidAt:now,updatedAt:now});
-  tx.update(path,{status:'confirmed',amountPaid:amount,amountRemaining:Math.max(0,total-amount),updatedAt:now});
+  tx.update(path,{status:'confirmed',amountPaid:amount/100,amountRemaining:(total-amount)/100,updatedAt:now});
   defaultProductionStages.forEach((s,i)=>tx.create(stagePaths[i],{...s,atelierId:g.target,orderId:data.orderId,status:'pending',progress:0},['createdAt','updatedAt']));
   tx.create(history,{status:'confirmed',actorId:identity.uid,source:'manual_deposit_confirmation'},['createdAt']);
-  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'payment.deposit_confirmed_manually',entity:'order',entityId:data.orderId,before:{orderStatus:order.status,paymentStatus:payment.status,amount},after:{orderStatus:'confirmed',paymentStatus:'paid',method:data.method,reference:reference||null}},['timestamp']);
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'payment.deposit_confirmed_manually',entity:'order',entityId:data.orderId,before:{orderStatus:order.status,paymentStatus:payment.status,amount:amount/100},after:{orderStatus:'confirmed',paymentStatus:'paid',method:data.method,reference:reference||null}},['timestamp']);
   return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:false};
  }})).result;
 }

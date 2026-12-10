@@ -647,6 +647,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'confirmOrderDeposit',data,writerAuth)).status,403);
   const out=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(out.status,200,JSON.stringify(out));assert.equal(out.body.result.alreadyConfirmed,false);
   const replay=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(replay.body.result.alreadyConfirmed,true);
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{...data,reference:'Different receipt'},managerAuth)).status,400);
   const path=f.root+'/orders/'+quoteId,order=await read(path);
   assert.equal(order.status,'confirmed');assert.equal((await read(path+'/payments/deposit')).confirmedBy,'synthetic-owner');
   assert.equal((await read(path+'/productionStages/stage-start')).status,'pending');
@@ -676,6 +677,23 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{atelierId:tenant,orderId:quoteId,method:'pix'},managerAuth)).status,200);
   assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',{atelierId:tenant,orderId:quoteId,action:'cancel_unpaid',expectedStatus:'confirmed',reference:'Synthetic denied cancellation'},managerAuth)).status,400);
   assert.equal((await read(f.root+'/orders/'+quoteId)).status,'confirmed');
+  const zero=await sentQuote(mode,f,tenant,0);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:zero.quoteId,decision:'approved'},clientAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'updateProductionStage',{atelierId:tenant,orderId:zero.quoteId,stageId:'stage-start',action:'start'},managerAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',{atelierId:tenant,orderId:zero.quoteId,action:'cancel_unpaid',expectedStatus:'confirmed',reference:'Synthetic denied started work'},managerAuth)).status,400);
+ });
+ test(mode+': deposit confirmation races unpaid cancellation without partial ledger',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,20);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  const path=f.root+'/orders/'+quoteId;
+  const outcomes=await Promise.all([
+   gatewaySend(mode,'confirmOrderDeposit',{atelierId:tenant,orderId:quoteId,method:'pix',reference:'Synthetic race receipt'},managerAuth),
+   gatewaySend(mode,'transitionOrderLifecycle',{atelierId:tenant,orderId:quoteId,action:'cancel_unpaid',expectedStatus:'waiting_deposit',reference:'Synthetic race cancel'},managerAuth)
+  ]);
+  assert.equal(outcomes.filter(x=>x.status===200).length,1,JSON.stringify(outcomes));
+  const order=await read(path),payment=await read(path+'/payments/deposit'),firstStage=await read(path+'/productionStages/stage-start');
+  if(order.status==='cancelled'){assert.equal(payment.status,'cancelled');assert.equal(order.amountPaid,0);assert.equal(order.amountRemaining,0);assert.equal(firstStage,null);}
+  else{assert.equal(order.status,'confirmed');assert.equal(payment.status,'paid');assert.equal(order.amountPaid,payment.amount);assert.equal(Math.round((order.amountPaid+order.amountRemaining)*100),Math.round(order.approvedQuoteSnapshot.total*100));assert.equal(firstStage.status,'pending');}
  });
 }
 // S016 — actual Firestore + RTDB + pinned workerd. All bytes and identities synthetic.

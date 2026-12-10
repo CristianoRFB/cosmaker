@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D2_E5_RETENTION_TERMINAL_FENCE",
+  "phase": "D2_E5_FINANCE_CAS_TYPE_FIX",
   "source_local_sha": "7190595",
-  "source_remote_sha": "8a9bdabea4b6819bf2f30e1d0ea047606f9963eb",
+  "source_remote_sha": "64998e5264f7867c20b320cd6345c65e716eb10c",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D2-E5-B",
+  "slice": "D2-E5-C",
   "baseline_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -130,7 +130,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile lifecycle and retention exact CIs; advance accounting consistency and operational provider gates.",
+  "next_action": "Reconcile exact A/B/C CI and add browser lifecycle coverage. Verify providers independently.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48619504810,
   "ci_conclusion": "success",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "8a9bdabea4b6819bf2f30e1d0ea047606f9963eb",
+  "last_commit_sha": "64998e5264f7867c20b320cd6345c65e716eb10c",
   "verified_slice_sha": "bba05ee1e4fe6f46b5cf33d5a5ba54d9ddd8d766",
   "acceptance": {
     "criteria": 419,
@@ -598,7 +598,7 @@
   "intensive": {
     "day": 2,
     "stage": 5,
-    "slice": "B",
+    "slice": "C",
     "status": "CANDIDATE",
     "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
     "entryMode": "HOMOLOGATION_ONLY",
@@ -693,6 +693,10 @@
     "lifecycle": "Scoped order cancellation before payment/work; manual delivery and closure after complete stages/payment ledger; CAS, history receipt replay and audit. No external financial or carrier service.",
     "lifecycleCommit": "8a9bdabea4b6819bf2f30e1d0ea047606f9963eb",
     "lifecycleCI": 48622526338,
-    "retention": "Read-only discarded manifest inventory, protected ready and orphan rows, quota/tombstone preservation; pending photo begin/chunk/complete fenced on terminal order states in each transaction."
+    "retention": "Read-only discarded manifest inventory, protected ready and orphan rows, quota/tombstone preservation; pending photo begin/chunk/complete fenced on terminal order states in each transaction.",
+    "retentionCommit": "64998e5264f7867c20b320cd6345c65e716eb10c",
+    "retentionCI": 48622942808,
+    "typeFix": "A verify TS2345 captured at order-lifecycle-controls line23: status narrowing lost inside nested function; capture narrowed const expectedStatus",
+    "finance": "Deposit uses cents, checks snapshot identity, manual receipt exact replay, rejects ambiguous/foreign gateway records; race with cancellation and started zero deposit case."
   }
 }

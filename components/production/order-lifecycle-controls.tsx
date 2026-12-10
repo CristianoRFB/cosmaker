@@ -13,14 +13,15 @@ export function OrderLifecycleControls({record,reload}:{record:OrderRecord;reloa
  if(!dogstarWorkflowEnabled(order.atelierId)||!hasPermission('orders:manage'))return null;
  const status=order.status;
  if(status!=='waiting_deposit'&&status!=='confirmed'&&status!=='shipped'&&status!=='delivered')return null;
- const cancel=status==='waiting_deposit'||status==='confirmed';
+ const expectedStatus=status;
+ const cancel=expectedStatus==='waiting_deposit'||expectedStatus==='confirmed';
  if(cancel&&(!hasPermission('payments:write')||record.paymentsRestricted||order.amountPaid!==0||order.progress!==0||record.productionStages.some(s=>s.status!=='pending'||s.progress!==0)))return null;
  const action=cancel?'cancel_unpaid':status==='shipped'?'confirm_delivery':'complete';
  const label=cancel?'Cancelar pedido sem recebimento':status==='shipped'?'Registrar entrega confirmada':'Concluir pedido';
  const description=cancel?'Somente pedidos sem pagamento e sem início de produção podem ser cancelados. O histórico e orçamento aprovado serão preservados. Nenhum estorno será realizado.':status==='shipped'?'Confirme somente após verificar a entrega ao cliente. O sistema não consulta transportadoras.':'Confirme o encerramento após a entrega registrada. Os registros anteriores serão preservados.';
  async function submit(){
   if(lock.current||reference.trim().length<4||error)return;lock.current=true;setBusy(true);
-  try{await withDogstarWorkflow(order.atelierId,g=>g.transitionOrderLifecycle(order.atelierId,order.id,action,status,reference));setOpen(false);await reload();}
+  try{await withDogstarWorkflow(order.atelierId,g=>g.transitionOrderLifecycle(order.atelierId,order.id,action,expectedStatus,reference));setOpen(false);await reload();}
   catch{setOpen(false);setError('Alteração não confirmada. Atualize o pedido e confira o estado registrado antes de repetir.');}
   finally{lock.current=false;setBusy(false);}
  }
