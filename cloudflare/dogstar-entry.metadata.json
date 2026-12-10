@@ -2,7 +2,7 @@
   "main_module": "dogstar-entry.mjs",
   "compatibility_date": "2026-12-05",
   "bindings": [
-    {"type":"plain_text","name":"COSMAKER_ORIGIN","text":"https://cosmaker.on7.workers.dev"},
+    {"type":"plain_text","name":"COSMAKER_ORIGIN","text":"https://cosmaker.crisf-bueno10.workers.dev"},
     {"type":"plain_text","name":"DOGSTAR_RELEASE_ENABLED","text":"false"}
   ],
   "observability": {"enabled":true,"head_sampling_rate":0.1,"logs":{"enabled":true,"invocation_logs":false},"traces":{"enabled":true,"head_sampling_rate":0.1}}

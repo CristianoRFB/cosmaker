@@ -67,3 +67,6 @@ Transporte novo inicia desligado, migração por flag e operação; sem escrita 
 - https://firebase.google.com/docs/storage/faqs-storage-changes-announced-sept-2024
 
 Este documento prepara uma migração, não certifica o experimento anterior nem autoriza publicação prematura. A primeira implementação proposta é a fatia de viabilidade, com resultado medido e decisão explícita antes de mudar o transporte principal.
+
+
+D3-E2 (2026-12-10): a decisão de hospedagem acima foi sucedida pela conta isolada Cosmaker/outros e origem `https://cosmaker.crisf-bueno10.workers.dev`. Projeto Firebase e tenant permanecem; veja o runbook de release. Sem deploy ou cobrança.

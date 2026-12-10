@@ -34,7 +34,7 @@ O GLOBAL STANDARD v01 de planos/entitlements/gating comercial não foi implement
 
 A candidata preserva a vitrine aprovada, as três faces do Studio e a paleta compartilhada de 16 cores, incluindo Jeans. O briefing segue para o formulário e callable existentes; a chave de tentativa e a transação evitam duplicar solicitações em replay. Produção e Gestão usam a fila privada do Cosmaker, com busca, filtro e limites de consulta explícitos.
 
-O projeto oficial confirmado é `cosmaker-7c53c`; a Dogstar será o tenant `dogstar-cap`, com entrada exclusiva `dogstar-cap-oficial.on7.workers.dev` roteada para o Cosmaker compartilhado. A demo permanece separada. O levantamento de produção encontrou faturamento desabilitado, Auth sem configuração retornada e nenhuma release de regras. Functions/Firestore retornaram 403; não foi habilitado faturamento ou alterado banco produtivo. A arquitetura atual depende de Cloud Functions, cujo deploy exige Blaze. Build final, validação no runtime oficial e paridade visual permanecem pendentes; esta candidata não é PRODUCTION_READY.
+O projeto oficial confirmado é `cosmaker-7c53c`; a Dogstar será o tenant `dogstar-cap`, com entrada exclusiva `dogstar-cap-oficial.crisf-bueno10.workers.dev` roteada para o Cosmaker compartilhado. A demo permanece separada. O levantamento de produção encontrou faturamento desabilitado, Auth sem configuração retornada e nenhuma release de regras. Functions/Firestore retornaram 403; não foi habilitado faturamento ou alterado banco produtivo. A arquitetura atual depende de Cloud Functions, cujo deploy exige Blaze. Build final, validação no runtime oficial e paridade visual permanecem pendentes; esta candidata não é PRODUCTION_READY.
 
 As fotos fornecidas ficam em artefato local ignorado pelo Git. O usuário autorizou as 15 para uso comercial; o gerador verifica o HTML e cada JPEG por SHA256 antes de gerar `public/dogstar-storefront/`. Não depende da demo online.
 
@@ -43,3 +43,7 @@ Execução local: `node scripts/build-dogstar-storefront.mjs <baseline-absoluto>
 No sandbox Windows, a suíte original pode ser executada com `node node_modules/vitest/vitest.mjs run tests/unit --config vitest.sandbox.config.mjs --configLoader native`. O adaptador usa threads e o compilador TypeScript instalado; não muda as asserções. Typecheck separado continua obrigatório.
 
 Estado, testes e bloqueios: [relatório Dogstar](docs/rfb/PROGRESS.md), [liberação e acesso](docs/operations/DOGSTAR_RELEASE.md) e [protocolos RFB](docs/rfb/PROTOCOL-REPORT.md). Nenhuma credencial de cliente foi criada ou enviada.
+
+
+### Destino isolado autorizado (D3-E2)
+Hospedagem candidata exclusivamente na conta Cosmaker/outros `5fd47b2cd33c3e822b4db96354bd5f8f`, origem `https://cosmaker.crisf-bueno10.workers.dev` e entrada `https://dogstar-cap-oficial.crisf-bueno10.workers.dev`. Endereços planejados, ainda não publicados. Firebase `cosmaker-7c53c` permanece compartilhado; Primary/VOF e os Workers existentes não serão alterados. A adaptação Spark/Worker candidata não implica validação produtiva nem autorização de cobrança. Ver [runbook de release](docs/operations/DOGSTAR_RELEASE.md).
