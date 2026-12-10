@@ -1,5 +1,12 @@
 # Dogstar — liberação, acesso e reversão
 
+## D1-E2 — release packaging candidate (2026-12-10)
+
+The existing OpenNext build now permits two mutually exclusive modes. Lab stays fixed to demo-cosmaker and emulators. Release candidate requires COSMAKER_DOGSTAR_RELEASE_BUILD=true (no lab flag), exact cosmaker-7c53c public Web config, emulator flag false, verified matching Dogstar tenant IDs, App Check site key and Dogstar frontend flags. No service account/private key/rate salt may be passed to the Next build. Real credential/IAM/attestation checks are external gates, not implied by structural validation. The release build validates the authorized 15 asset hashes and generated storefront markers; build from the trusted baseline only. Do not run deploy, enable release flag, or install paid services from this build script. The checked-in Wrangler config remains local feasibility name and disabled workers.dev; it is deliberately not an authorized production upload config.
+
+The local hosting job also runs Wrangler deploy --dry-run with no Cloudflare credentials, records uncompressed and gzip bundle size, requires uncompressed <=64 MiB, then retains actual workerd HTTP/browser smoke. No upload or production CPU certification. As of 2026-12-10, official limits are 64 MiB uncompressed for both plans (older 3 MiB compressed Free limit removed 2026-09-04), 10ms Free CPU per request and 50 external subrequests. See https://developers.cloudflare.com/workers/platform/limits/ and https://developers.cloudflare.com/changelog/post/2026-09-04-increased-worker-size-limit/ . A local bundle pass is not a capacity guarantee. Real build with authorized Firebase config remains NOT_RUN.
+
+
 ## Atualização de 2026-12-10 — entrada provisionada e composição candidata
 
 Consulta autenticada Cloudflare: o Worker `dogstar-cap-oficial` existe, workers.dev habilitado, previews desabilitados, release flag false, deployment `a7150003-9563-4810-8a76-b76c67f44921` (2026-12-10T15:44:34.549046Z). A aplicação compartilhada `cosmaker` não tem bindings, deployment `835c07e1-04a1-4c19-983d-4d21cf6e34ea`. Demo intacta. Isto não é deploy do produto.

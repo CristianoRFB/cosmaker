@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D1_E2_CLIENT_INTAKE_STATUS",
+  "phase": "D1_E2_RELEASE_BUILD_GATE",
   "source_local_sha": "7190595",
-  "source_remote_sha": "8b5dab32917dd2453a5ceeb4c361a69b685d2c9c",
+  "source_remote_sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
   "verified_source_tree": "4d282c4432be306c04ae0e248e8d7b677de20674",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D1-E2-B",
+  "slice": "D1-E2-C",
   "baseline_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -130,9 +130,9 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile new CI for mobile and portal; verify production index and provider readiness; advance management frontend.",
+  "next_action": "Reconcile portal A/B and release package CI; verify actual Firebase/Cloudflare providers and advance stage 3.",
   "updated_at": "2026-12-08T17:16:00Z",
-  "ci_run": 48331228078,
+  "ci_run": 48595177505,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -149,7 +149,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+  "last_verified_sha": "03039f37b885fcf03ab6228292bb43aa0fb0e6cb",
   "last_failure": {
     "run": 47992000069,
     "job": 147226225669,
@@ -165,8 +165,8 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "8b5dab32917dd2453a5ceeb4c361a69b685d2c9c",
-  "verified_slice_sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+  "last_commit_sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+  "verified_slice_sha": "03039f37b885fcf03ab6228292bb43aa0fb0e6cb",
   "acceptance": {
     "criteria": 419,
     "counts": {
@@ -598,7 +598,7 @@
   "intensive": {
     "day": 1,
     "stage": 2,
-    "slice": "B",
+    "slice": "C",
     "status": "CANDIDATE",
     "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
     "entryMode": "HOMOLOGATION_ONLY",
@@ -606,8 +606,8 @@
     "aCommit": "c7174eff9a781c9c53c3068dae7b718c60de5538",
     "aCI": 48585428917,
     "b": "Dogstar receipt projection only confirmed from successful form result; unverified URL never claims persistence; no new endpoint.",
-    "bCommit": "f244ba80799daa967f93b60b7ebe0f0754531563",
-    "bCI": 48585783375,
+    "bCommit": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+    "bCI": 48595870145,
     "runnerFix": "Pin ubuntu-24.04 after exact evidence ubuntu-latest migrated to ubuntu26, missing font packages blocked Playwright install.",
     "runnerCommit": "8344d7512a105716f7a06201f2493512575d0ebc",
     "runnerCI": 48585970097,
@@ -625,6 +625,8 @@
     "portal": "Quote details keyed by tenant/record/session; retry/refresh, Dogstar-specific label and approved order link; ambiguous responses require reconciliation; scoped list refresh.",
     "portalACommit": "8b5dab32917dd2453a5ceeb4c361a69b685d2c9c",
     "portalACI": 48595451690,
-    "portalB": "Client intake status list, minimal projection with verified email and linked UID, exact tenant, pagination, required Firestore index; Node/workerd and Chromium tests pending."
+    "portalB": "Client intake status list, minimal projection with verified email and linked UID, exact tenant, pagination, required Firestore index; Node/workerd and Chromium tests pending.",
+    "publicStage": "LAB_VERIFIED_CI_48595177505",
+    "releasePackaging": "Explicit candidate build mode, exact project/tenant IDs, no service secrets, authorized photo integrity, local Wrangler dry-run metric/gate. Not deployed."
   }
 }
