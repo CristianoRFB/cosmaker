@@ -296,6 +296,16 @@ if(!process.argv.includes('--inside')){
    await team.screenshot({path:join(out,'management-retention-'+width+'.png'),fullPage:true});
   }
   report.pages.push({label:'management-retention',operation:'listPrivateRetentionCandidates',viewports:[390,1440],status:'PASS',limitations:'Read-only UI; authenticated cleanup tested separately in Node/workerd'});
+  await visit(team,'/atelier/configuracoes/permissoes',null,p=>p.getByRole('heading',{name:'Permissões da minha conta'}),'management-permissions');
+  const memberRef=db.doc(root+'/members/synthetic-owner'),priorMember=(await memberRef.get()).data();
+  await memberRef.update({role:'assistant',permissions:['orders:read']});
+  await team.getByRole('button',{name:'Atualizar permissões'}).click();
+  await team.getByText('Perfil registrado: assistant.',{exact:false}).waitFor({timeout:45000});
+  assert.equal(await team.getByText('Autorizado',{exact:true}).count(),1);
+  await memberRef.set(priorMember);
+  await team.getByRole('button',{name:'Atualizar permissões'}).click();
+  await team.getByText('Perfil registrado: owner.',{exact:false}).waitFor({timeout:45000});
+  assert.equal(await team.getByText('Não autorizado',{exact:true}).count(),0);
   await visit(client,'/cliente/pedidos','listLegacyClientOrders',p=>p.getByText('Nenhum pedido encontrado',{exact:true}),'client-shared-empty');
   assert.equal(await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').count(),0);
   await foreign.goto(origin+'/atelier/dogstar');await foreign.getByRole('heading',{name:'Área indisponível'}).waitFor({timeout:45000});
@@ -316,7 +326,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

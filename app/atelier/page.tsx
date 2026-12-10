@@ -20,6 +20,7 @@ export default function DashboardDoAteliê() {
   const navigation = navigationFor('atelier', hasPermission);
   return <div className="grid gap-5">
     {dogstar&&hasPermission('quotes:read')&&hasPermission('orders:read')?<Link href="/atelier/dogstar" className="rounded-2xl border border-violet-100 bg-white p-5 font-semibold text-violet-800">Abrir Gestão e Produção Dogstar Cap <ArrowUpRight className="inline" size={16}/></Link>:null}
+    {dogstar?<Link href="/atelier/configuracoes/permissoes" className="rounded-2xl border border-violet-100 bg-white p-5 font-semibold text-violet-800">Consultar minhas permissões <ArrowUpRight className="inline" size={16}/></Link>:null}
     {dogstar&&hasPermission('finance:read')?<Link href="/atelier/financeiro" className="rounded-2xl border border-violet-100 bg-white p-5 font-semibold text-violet-800">Consultar financeiro Dogstar <ArrowUpRight className="inline" size={16}/></Link>:null}
     <section className="grid gap-4 md:grid-cols-3" aria-label="Acessos do ateliê">
       {overview.filter((item) => navigation.some((allowed) => allowed.href === item.href)).map(({ title, description, href, icon: Icon }) => <Link className="group rounded-2xl border border-violet-100 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:border-violet-300 hover:shadow-md" href={href} key={title}>
