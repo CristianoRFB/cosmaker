@@ -1,6 +1,6 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Source e1bfb142170505eb8d5a6b079d7361c9dc42641b; CI 48595870145; 135/135 application + 52/52 Spark unit + 105/105 runtime; Chromium 3 public journeys + 23 private page cases / 121 calls. {"PASS":143,"NOT_RUN":276}. Zero rounds accepted. PASS scoped lab only.
+Source f6853be9118cf19caa674ff0a6d40faa46e3771c; CI 48612224973; 137/137 application + 54/54 Spark unit + 105/105 runtime; Chromium 3 public journeys + 26 private page cases / 129 calls. {"PASS":154,"NOT_RUN":265}. Zero rounds accepted. PASS scoped lab only.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
@@ -13,13 +13,13 @@ Source e1bfb142170505eb8d5a6b079d7361c9dc42641b; CI 48595870145; 135/135 applica
 | R007 — INTAKE E BRIEFING | VALIDATING | 12/15 |
 | R008 — CONTEXTO COMERCIAL | VALIDATING | 11/11 |
 | R009 — ORÇAMENTOS E APROVAÇÕES | VALIDATING | 12/12 |
-| R010 — PEDIDOS E PRODUÇÃO | VALIDATING | 11/13 |
+| R010 — PEDIDOS E PRODUÇÃO | VALIDATING | 12/13 |
 | R011 — ARMAZENAMENTO PRIVADO | VALIDATING | 16/19 |
 | R012 — INTEGRAÇÃO FRONTEND | VALIDATING | 5/14 |
 | R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 5/12 |
 | R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 7/11 |
 | R015 — AUDITORIA DE SEGURANÇA | NOT_STARTED | 0/17 |
-| R016 — QA FUNCIONAL INTEGRAL | NOT_STARTED | 0/15 |
+| R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 10/15 |
 | R017 — QA ADVERSARIAL | NOT_STARTED | 0/13 |
 | R018 — QA VISUAL E ACESSIBILIDADE | NOT_STARTED | 0/19 |
 | R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |

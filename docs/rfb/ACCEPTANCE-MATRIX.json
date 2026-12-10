@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+  "target_sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -2951,8 +2951,20 @@
           "id": "R010-C12",
           "description": "Reinicialização não elimina andamento.",
           "mandatory": true,
-          "status": "NOT_RUN",
-          "reason": "Persistent re-read and fresh request in both runtimes proven; full restart/reload of migrated UI and new clean runtime instance still NOT_RUN."
+          "status": "PASS",
+          "reason": "Persistent re-read and fresh request in both runtimes proven; full restart/reload of migrated UI and new clean runtime instance still NOT_RUN.",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Restart Next and Chromium processes, recreate gateway and reauthenticate without reseeding; read same order stage and message.",
+            "expected": "Production progress survives application restart.",
+            "observed": "PRIVATE_NEXT_PAGES_PASS applicationProcessRestart=true; retained emulator stage progress 40 and order progress 11.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R010-C13",
@@ -3849,61 +3861,169 @@
     {
       "id": "R016",
       "title": "QA FUNCIONAL INTEGRAL",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R016-C01",
           "description": "Navegação da vitrine funcional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Navigate public storefront and Studio; verify 15 image response hashes and responsive layout at 320/390/1440.",
+            "expected": "Public storefront navigation works in lab.",
+            "observed": "3 public Chromium cases passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C02",
           "description": "Personalização funcional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Select Jeans, switch front/back/top and keyboard select, enter notes and continue to briefing.",
+            "expected": "Selected cap customization propagates.",
+            "observed": "Public Chromium Studio Jeans journey and non-demo attachment selection passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C03",
           "description": "Briefing funcional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Submit real synthetic briefing via existing callable and check Firestore document/protocol; reload without false success.",
+            "expected": "Briefing submission persists exactly once.",
+            "observed": "Public Chromium 3/3; real persisted request and protocol checks passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C04",
           "description": "Gestão recebe solicitação.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Open management list/detail for synthetic request persisted by gateway.",
+            "expected": "Management receives same request.",
+            "observed": "Private Chromium listManagementBriefings/getManagementBriefingRecord passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C05",
           "description": "Orçamento funcional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Create draft and publish through management UI, read persisted quote before/after logout/login.",
+            "expected": "Quote creation and publication work.",
+            "observed": "PRIVATE_NEXT_PAGES_PASS actualPersistedQuoteOrderMessage=true, quoteRelogin=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C06",
           "description": "Aprovação funcional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Client verified identity approves sent quote via UI, wait real gateway and check Firestore.",
+            "expected": "Approval persists.",
+            "observed": "Actual approval and order link assertions passed, approvedQuoteOrderLink=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C07",
           "description": "Pedido criado corretamente.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Read deterministic order from actual approved quote, verify quoteId, reload and restart application.",
+            "expected": "Order created from approved quote and persisted.",
+            "observed": "confirmedOrderReload=true, applicationProcessRestart=true, actualPersistedQuoteOrderMessage=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C08",
           "description": "Produção atualizada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Management UI starts/completes stage, records modeling progress 40%; verify Firestore and Kanban.",
+            "expected": "Production updates durable record.",
+            "observed": "productionSynchronized=true; 40% stage and 11% weighted progress checked.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C09",
           "description": "Acompanhamento atualizado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Client manually synchronizes persisted production and reads own tracking, before/after approval intake status.",
+            "expected": "Tracking shows current backend state.",
+            "observed": "clientIntakeTracking=true, productionSynchronized=true, freshClientSession=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C10",
@@ -3921,7 +4041,19 @@
           "id": "R016-C12",
           "description": "Filtros e busca essenciais funcionam.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T18:11:22Z",
+            "procedure": "Search branded board for Jeans and new client directory for synthetic name; verify no-match empty state and restored results.",
+            "expected": "Essential search/filter cases respond to loaded records.",
+            "observed": "Public board search and new private directory search passed; managementDirectoryFinance=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48612224973/job/149387359555",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Lab scope only, synthetic identities/attestation, database emulator retained across application restart. No productive provider, full 3-pass or visual acceptance.",
+            "next_action": "Retain exact regressions; verify integrated productive release separately."
+          }
         },
         {
           "id": "R016-C13",
@@ -5291,5 +5423,5 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-10T16:46:40Z"
+  "updated_at": "2026-12-10T18:11:22Z"
 }
