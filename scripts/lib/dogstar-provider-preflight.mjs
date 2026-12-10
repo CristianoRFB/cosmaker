@@ -5,6 +5,7 @@ const appPattern=/^1:([1-9]\d{5,19}):web:[a-f0-9]{8,64}$/;
 const rtdbPattern=/^https:\/\/cosmaker-7c53c-default-rtdb(?:\.firebaseio\.com|\.[a-z0-9-]{1,40}\.firebasedatabase\.app)$/;
 const servicePattern=/^[a-z][a-z0-9-]{2,62}@cosmaker-7c53c\.iam\.gserviceaccount\.com$/;
 const normalizeText=s=>typeof s==='string'?s.replace(/\r\n/g,'\n').trim():null;
+const denyOnlyRules=x=>x&&typeof x==='object'&&!Array.isArray(x)&&Object.keys(x).length===1&&x.rules&&typeof x.rules==='object'&&!Array.isArray(x.rules)&&Object.keys(x.rules).length===2&&x.rules['.read']===false&&x.rules['.write']===false;
 const fieldKey=f=>[f.fieldPath,f.order??null,f.arrayConfig??null];
 export function readyIndex(want,actual){
  if(actual.state!=='READY'||actual.queryScope!==want.queryScope||!Array.isArray(actual.fields))return false;
@@ -48,13 +49,13 @@ export async function inspectDogstarProvider({getToken,fetcher=fetch,env={},inde
  let webConfig=null;
  if(app){
   const appPath=p+'/webApps/'+encodeURIComponent(app.appId);
-  webConfig=await get('webConfig','https://firebase.googleapis.com/v1beta1/'+appPath+'/config',x=>x.projectId===project&&x.appId===app.appId&&x.messagingSenderId===number&&x.authDomain===project+'.firebaseapp.com'&&/^AIza[A-Za-z0-9_-]{35}$/.test(x.apiKey)&&(!env.NEXT_PUBLIC_FIREBASE_API_KEY||env.NEXT_PUBLIC_FIREBASE_API_KEY===x.apiKey)&&(!env.NEXT_PUBLIC_FIREBASE_APP_ID||env.NEXT_PUBLIC_FIREBASE_APP_ID===x.appId)&&(!env.DOGSTAR_WEB_APP_ID||env.DOGSTAR_WEB_APP_ID===x.appId)&&(!env.DOGSTAR_PROJECT_NUMBER||env.DOGSTAR_PROJECT_NUMBER===number));
+  webConfig=await get('webConfig','https://firebase.googleapis.com/v1beta1/'+appPath+'/config',x=>x.projectId===project&&x.appId===app.appId&&x.messagingSenderId===number&&x.authDomain===project+'.firebaseapp.com'&&/^AIza[A-Za-z0-9_-]{35}$/.test(x.apiKey)&&(!env.NEXT_PUBLIC_FIREBASE_API_KEY||env.NEXT_PUBLIC_FIREBASE_API_KEY===x.apiKey)&&(!env.DOGSTAR_WEB_API_KEY||env.DOGSTAR_WEB_API_KEY===x.apiKey)&&(!env.NEXT_PUBLIC_FIREBASE_APP_ID||env.NEXT_PUBLIC_FIREBASE_APP_ID===x.appId)&&(!env.DOGSTAR_WEB_APP_ID||env.DOGSTAR_WEB_APP_ID===x.appId)&&(!env.DOGSTAR_PROJECT_NUMBER||env.DOGSTAR_PROJECT_NUMBER===number));
   await get('appCheckRegistration','https://firebaseappcheck.googleapis.com/v1/projects/'+number+'/apps/'+encodeURIComponent(app.appId)+'/recaptchaV3Config',x=>x.name==='projects/'+number+'/apps/'+app.appId+'/recaptchaV3Config');
  }else{mark('webConfig','NOT_RUN','Web app not verified');mark('appCheckRegistration','NOT_RUN','Web app not verified');}
  await get('authentication','https://identitytoolkit.googleapis.com/admin/v2/'+p+'/config',x=>Array.isArray(x.authorizedDomains)&&x.authorizedDomains.includes(sharedHost)&&x.signIn?.email?.enabled===true);
  const firestore=await get('firestore','https://firestore.googleapis.com/v1/'+db,x=>x.name===db&&x.type==='FIRESTORE_NATIVE');
  const release=await get('firestoreRelease','https://firebaserules.googleapis.com/v1/'+p+'/releases/cloud.firestore',x=>x.name===p+'/releases/cloud.firestore'&&typeof x.rulesetName==='string'&&new RegExp('^projects/'+project+'/rulesets/[A-Za-z0-9_-]{1,128}$').test(x.rulesetName));
- if(release)await get('firestoreRules','https://firebaserules.googleapis.com/v1/'+release.rulesetName,x=>Array.isArray(x.source?.files)&&x.source.files.length===1&&normalizeText(x.source.files[0].content)===normalizeText(firestoreRules));
+ if(release)await get('firestoreRules','https://firebaserules.googleapis.com/v1/'+release.rulesetName,x=>Array.isArray(x.source?.files)&&x.source.files.length===1&&Boolean(normalizeText(firestoreRules))&&normalizeText(x.source.files[0].content)===normalizeText(firestoreRules));
  else mark('firestoreRules','NOT_RUN','Rules release unavailable');
  if(firestore&&Array.isArray(indexes)&&indexes.length){
   for(const group of [...new Set(indexes.map(x=>x.collectionGroup))]){
@@ -65,12 +66,13 @@ export async function inspectDogstarProvider({getToken,fetcher=fetch,env={},inde
  }else mark('indexes','NOT_RUN','Firestore or index manifest unavailable');
  let instance=null;
  if(number){
-  const instances=await get('rtdbInstance','https://firebasedatabase.googleapis.com/v1beta/projects/'+number+'/locations/-/instances?pageSize=100',x=>Array.isArray(x.instances)&&!x.nextPageToken&&x.instances.filter(i=>i.state==='ACTIVE'&&rtdbPattern.test(String(i.databaseUrl??'').replace(/\/$/,''))&&i.name?.startsWith('projects/'+number+'/locations/')&&i.name?.endsWith('/instances/cosmaker-7c53c-default-rtdb')).length===1);
-  instance=instances?.instances.find(i=>i.state==='ACTIVE'&&rtdbPattern.test(String(i.databaseUrl??'').replace(/\/$/,''))&&i.name?.endsWith('/instances/cosmaker-7c53c-default-rtdb'));
+  const matchesInstance=i=>i.state==='ACTIVE'&&rtdbPattern.test(String(i.databaseUrl??'').replace(/\/$/,''))&&i.name?.startsWith('projects/'+number+'/locations/')&&i.name?.endsWith('/instances/cosmaker-7c53c-default-rtdb');
+  const instances=await get('rtdbInstance','https://firebasedatabase.googleapis.com/v1beta/projects/'+number+'/locations/-/instances?pageSize=100',x=>Array.isArray(x.instances)&&!x.nextPageToken&&x.instances.filter(matchesInstance).length===1);
+  instance=instances?.instances.find(matchesInstance);
  }else mark('rtdbInstance','NOT_RUN','Project number unavailable');
  if(instance){
   const origin=instance.databaseUrl.replace(/\/$/,'');
-  await get('rtdbRules',origin+'/.settings/rules.json',x=>x?.rules?.['.read']===false&&x?.rules?.['.write']===false&&Object.keys(x.rules).length===2&&rtdbRules?.rules?.['.read']===false&&rtdbRules?.rules?.['.write']===false&&(!env.DOGSTAR_RTDB_ORIGIN||env.DOGSTAR_RTDB_ORIGIN===origin));
+  await get('rtdbRules',origin+'/.settings/rules.json',x=>denyOnlyRules(x)&&denyOnlyRules(rtdbRules)&&(!env.DOGSTAR_RTDB_ORIGIN||env.DOGSTAR_RTDB_ORIGIN===origin));
  }else mark('rtdbRules','NOT_RUN','RTDB instance unavailable');
  // Only metadata, never enumerate users, customers or orders. The fixed tenant
  // pin can be read after confirming billing disabled and Firestore exists.
@@ -79,7 +81,7 @@ export async function inspectDogstarProvider({getToken,fetcher=fetch,env={},inde
   const mapping=await get('tenantMapping','https://firestore.googleapis.com/v1/'+db+'/documents/publicAtelierSlugs/dogstar-cap'+fields,x=>x.fields?.slug?.stringValue==='dogstar-cap'&&/^[A-Za-z0-9_-]{1,128}$/.test(x.fields?.atelierId?.stringValue??'')&&!/^(__|demo-|synthetic-|proof-|atelier-dogstar-preview$)/.test(x.fields.atelierId.stringValue));
   if(mapping){
    const id=mapping.fields.atelierId.stringValue;
-   await get('tenantPublic','https://firestore.googleapis.com/v1/'+db+'/documents/publicAteliers/'+id+'?mask.fieldPaths=slug&mask.fieldPaths=businessType&mask.fieldPaths=demoWorkspace',x=>x.fields?.slug?.stringValue==='dogstar-cap'&&x.fields?.businessType?.stringValue==='caps'&&x.fields?.demoWorkspace?.booleanValue!==true&&(!env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID||env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID===id));
+   await get('tenantPublic','https://firestore.googleapis.com/v1/'+db+'/documents/publicAteliers/'+id+'?mask.fieldPaths=slug&mask.fieldPaths=businessType&mask.fieldPaths=demoWorkspace',x=>x.fields?.slug?.stringValue==='dogstar-cap'&&x.fields?.businessType?.stringValue==='caps'&&x.fields?.demoWorkspace?.booleanValue!==true&&(!env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID||env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID===id)&&(!env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID||env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID===id));
    await get('tenantActive','https://firestore.googleapis.com/v1/'+db+'/documents/ateliers/'+id+'?mask.fieldPaths=active&mask.fieldPaths=demoWorkspace',x=>x.fields?.active?.booleanValue===true&&x.fields?.demoWorkspace?.booleanValue!==true);
   }else{mark('tenantPublic','NOT_RUN','Tenant mapping unavailable');mark('tenantActive','NOT_RUN','Tenant mapping unavailable');}
  }else mark('tenantMapping','NOT_RUN','Billing disabled and Firestore must be verified first');
