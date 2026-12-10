@@ -1,6 +1,7 @@
 /** Fixed Dogstar list operations only; no caller-provided paths, field names or limits. */
 import {authorizeDogstarManager,authorizeDogstarClient,id,invalid,deny,closed} from './order-access.mjs';
 import {pick,projectQuote,approvedSnapshot} from './order-projection.mjs';
+import {directoryClient} from './management-directory.mjs';
 const policies=Object.freeze({
  listManagementClients:{collection:'clients',scope:'clients:read',orderBy:'updatedAt'},
  listManagementFinanceOrders:{collection:'orders',scope:'finance:read',orderBy:'updatedAt',finance:true},
@@ -18,10 +19,6 @@ function projectClientBriefing({id:rowId,data:r}){
  // Public intake may precede account linking. Keep this verified-recipient
  // projection deliberately minimal, even after binding to a client UID.
  return {id:rowId,status:r.status,createdAt:r.createdAt,desiredDeliveryDate:r.desiredDeliveryDate};
-}
-function projectDirectoryClient({id:rowId,data:c}){
- if(!id(rowId)||typeof c.name!=='string'||c.name.length>200||typeof c.email!=='string'||c.email.length>320||!c.email.includes('@')||!(c.updatedAt instanceof Date)||!Number.isFinite(c.updatedAt.getTime()))closed();
- return {id:rowId,name:c.name,email:c.email,updatedAt:c.updatedAt};
 }
 function projectFinanceOrder({id:rowId,data:o}){
  if(!id(rowId)||o.quoteId!==rowId||!id(o.requestId)||typeof o.character!=='string'||!(o.updatedAt instanceof Date)||!Number.isFinite(o.updatedAt.getTime()))closed();
@@ -69,7 +66,7 @@ export async function dogstarList({firestore,identity,data,op,briefingProjection
   const page=rows.slice(0,PAGE);await checkClient(page);
   const result=page.map(row=>{
    if(policy.collection==='quoteRequests')return policy.client?projectClientBriefing(row):briefingProjection(row.data,row.id);
-   if(policy.collection==='clients')return projectDirectoryClient(row);
+   if(policy.collection==='clients')return directoryClient(row.id,row.data);
    if(policy.finance)return projectFinanceOrder(row);
    if(policy.collection==='orders')return projectOrderRow(row,g.target);
    if(row.data.atelierId!==g.target||!id(row.data.requestId))closed();

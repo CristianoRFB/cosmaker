@@ -1120,6 +1120,29 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'listClientOrders',{atelierId:other},clientAuth)).status,403);
   const customer=await gatewaySend(mode,'listClientQuotes',scope,clientAuth);assert.equal(customer.status,200,JSON.stringify(customer));assert.deepEqual(customer.body.result.rows.map(q=>q.id),[orderId]);
   const directory=await gatewaySend(mode,'listManagementClients',scope,managerAuth);assert.equal(directory.status,200,JSON.stringify(directory));assert.equal(directory.body.result.rows[0].email,'test@example.invalid');assert.deepEqual(Object.keys(directory.body.result.rows[0]).sort(),['email','id','name','updatedAt']);
+  const clientId=directory.body.result.rows[0].id;
+  const detail=await gatewaySend(mode,'getManagementClient',{...scope,clientId},managerAuth);assert.equal(detail.status,200);assert.equal(detail.body.result.client.email,'test@example.invalid');
+  assert.equal((await gatewaySend(mode,'getManagementClient',{...scope,clientId},clientAuth)).status,403);
+  const edit={...scope,clientId,expectedName:detail.body.result.client.name,name:'Synthetic service name'};
+  assert.equal((await gatewaySend(mode,'updateManagementClientName',edit,writerAuth)).status,403);
+  const edited=await gatewaySend(mode,'updateManagementClientName',edit,managerAuth);assert.equal(edited.status,200,JSON.stringify(edited));assert.equal(edited.body.result.changed,true);
+  assert.equal((await gatewaySend(mode,'updateManagementClientName',edit,managerAuth)).body.result.changed,false);
+  assert.equal((await gatewaySend(mode,'updateManagementClientName',{...edit,name:'Stale different name'},managerAuth)).status,409);
+  const storedClient=await read(f.root+'/clients/'+clientId);assert.equal(storedClient.managementName,'Synthetic service name');assert.equal(storedClient.name,detail.body.result.client.originalName);assert.equal(storedClient.email,'test@example.invalid');
+  const team=await gatewaySend(mode,'listManagementTeam',scope,managerAuth);assert.equal(team.status,200,JSON.stringify(team));assert.ok(!team.body.result.rows.some(x=>['synthetic-outsider','synthetic-client'].includes(x.id)));
+  assert.equal((await gatewaySend(mode,'listManagementTeam',scope,writerAuth)).status,403);
+  const grant={...scope,memberId:'synthetic-reader',expectedPermissions:['quotes:read'],permissions:['clients:read','orders:read']};
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',{...grant,memberId:'synthetic-owner'},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',{...grant,memberId:'synthetic-outsider'},managerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',{...grant,permissions:['team:manage']},managerAuth)).status,400);
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',grant,writerAuth)).status,403);
+  const updated=await gatewaySend(mode,'updateManagementMemberPermissions',grant,managerAuth);assert.equal(updated.status,200,JSON.stringify(updated));assert.equal(updated.body.result.changed,true);
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',grant,managerAuth)).body.result.changed,false);
+  assert.equal((await gatewaySend(mode,'updateManagementMemberPermissions',{...grant,permissions:['quotes:write']},managerAuth)).status,409);
+  assert.deepEqual((await read(f.root+'/members/synthetic-reader')).permissions,['clients:read','orders:read']);
+  assert.equal((await gatewaySend(mode,'listManagementClients',scope,{token:bearer('synthetic-reader')})).status,200);
+  // Restore fixture role for the independent insufficient-finance assertions.
+  await put(f.root+'/members/synthetic-reader',{permissions:['quotes:read']});
   const finances=await gatewaySend(mode,'listManagementFinanceOrders',scope,managerAuth);assert.equal(finances.status,200,JSON.stringify(finances));assert.equal(finances.body.result.rows[0].id,orderId);assert.deepEqual(Object.keys(finances.body.result.rows[0]).sort(),['amountPaid','amountRemaining','character','id','status','total','updatedAt']);
   for(const op of ['listManagementClients','listManagementFinanceOrders']){
    for(const auth of [clientAuth,{token:bearer('synthetic-no-scope')},{token:bearer('synthetic-reader')}])assert.equal((await gatewaySend(mode,op,scope,auth)).status,403);

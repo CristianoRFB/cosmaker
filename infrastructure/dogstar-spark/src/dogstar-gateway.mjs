@@ -14,6 +14,7 @@ import {confirmDogstarDeposit,confirmDogstarFinalPayment,updateDogstarProduction
 import {createDogstarFileHandler,createDogstarProductionPhoto,listDogstarPendingFiles,listDogstarPrivateRetention} from './private-files.mjs';
 import {dogstarMessaging} from './messaging.mjs';
 import {dogstarList,listOperations,dogstarProductionBoard} from './private-lists.mjs';
+import {getManagementClient,updateManagementClientName,listManagementTeam,updateManagementMemberPermissions} from './management-directory.mjs';
 import {listLegacyClientPortal} from './legacy-client-portal.mjs';
 const legacyPortalOperations=new Set(['listLegacyClientQuotes','listLegacyClientOrders']);
 const messagingOperations=new Set(['getClientOrderConversation','sendClientOrderMessage','getManagementOrderConversation','sendManagementOrderMessage','getClientOrderNotifications','getManagementOrderNotifications','readClientOrderNotification','readManagementOrderNotification']);
@@ -21,7 +22,8 @@ const SLUG='dogstar-cap';
 const BASE='/api/callable/';
 const operations=new Set(['resolvePublicTenant','createPublicQuoteRequest','getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','confirmOrderFinalPayment','updateProductionStage','getProductionAssignees','planProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','listPrivateRetentionCandidates','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
 const privateOperations=new Set(['getManagementBriefing','getManagementBriefingRecord','getTenantCommercialContext','getTenantFeatureAccess','updatePlatformTenantCommercialState','createQuoteDraft','publishQuote','getManagementQuoteRecord','getClientQuote','getClientQuoteRecord','respondToQuote','recoverApprovedOrder','expireQuote','confirmOrderDeposit','confirmOrderFinalPayment','updateProductionStage','getProductionAssignees','planProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard','listPendingPrivateFiles','listPrivateRetentionCandidates','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload']);
-for(const op of [...messagingOperations,...listOperations,...legacyPortalOperations]){operations.add(op);privateOperations.add(op);}
+const directoryOperations=new Set(['getManagementClient','updateManagementClientName','listManagementTeam','updateManagementMemberPermissions']);
+for(const op of [...messagingOperations,...listOperations,...legacyPortalOperations,...directoryOperations]){operations.add(op);privateOperations.add(op);}
 const plain=x=>x!==null&&typeof x==='object'&&!Array.isArray(x)&&Object.getPrototypeOf(x)===Object.prototype;
 const id=x=>typeof x==='string'&&/^[A-Za-z0-9_-]{1,128}$/.test(x)&&!/^__.*__$/.test(x);
 const fail=(code,status)=>{throw new IntakeFault(code,status);};
@@ -155,6 +157,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    }
    const op=url.pathname.startsWith(BASE)?url.pathname.slice(BASE.length):'';
    if(url.search||!operations.has(op))fail('NOT_FOUND',404);
+   if(directoryOperations.has(op)&&quotesEnabled!==true)fail('NOT_FOUND',404);
    if(legacyPortalOperations.has(op)&&legacyPortalEnabled!==true)fail('NOT_FOUND',404);
    if(messagingOperations.has(op)&&messagingEnabled!==true)fail('NOT_FOUND',404);
    if(op==='preparePrivateProductionApproval'&&privateApprovalRequired!==true)fail('NOT_FOUND',404);
@@ -203,6 +206,10 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
     const attestation=await appCheck.verifyRequest(request);if(typeof attestation?.appId!=='string'||!attestation.appId)deny();
     if(legacyPortalOperations.has(op))return result(await listLegacyClientPortal({firestore,identity:user,data,kind:op==='listLegacyClientQuotes'?'quotes':'orders'}));
     if(op==='listProductionBoard')return result(await dogstarProductionBoard({firestore,identity:user,data}));
+    if(op==='getManagementClient')return result(await getManagementClient({firestore,identity:user,data}));
+    if(op==='updateManagementClientName')return result(await updateManagementClientName({firestore,identity:user,data,clock}));
+    if(op==='listManagementTeam')return result(await listManagementTeam({firestore,identity:user,data}));
+    if(op==='updateManagementMemberPermissions')return result(await updateManagementMemberPermissions({firestore,identity:user,data,clock}));
     if(listOperations.has(op))return result(await dogstarList({firestore,identity:user,data,op,briefingProjection:managementProjection}));
     if(messagingOperations.has(op))return result(await dogstarMessaging({firestore,identity:user,data,op,clock}));
     if(op==='listPendingPrivateFiles')return result(await listDogstarPendingFiles({firestore,identity:user,data,limits:fileLimits,clock:fileClock??clock}));

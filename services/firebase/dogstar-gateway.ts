@@ -135,6 +135,10 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const managementOrderRecord=call<OrderScope>('getManagementOrderRecord');
   type ListScope={atelierId:string;afterId?:string};
   const productionBoard=call<ListScope>('listProductionBoard');
+  const directoryClient=call<{atelierId:string;clientId:string}>('getManagementClient');
+  const clientNameUpdate=call<{atelierId:string;clientId:string;expectedName:string;name:string}>('updateManagementClientName');
+  const teamList=call<{atelierId:string}>('listManagementTeam');
+  const teamUpdate=call<{atelierId:string;memberId:string;expectedPermissions:string[];permissions:string[]}>('updateManagementMemberPermissions');
   const managementBriefings=call<ListScope>('listManagementBriefings'),managementQuotes=call<ListScope>('listManagementQuotes'),managementOrders=call<ListScope>('listManagementOrders'),clientQuotes=call<ListScope>('listClientQuotes'),clientOrders=call<ListScope>('listClientOrders'),clientBriefings=call<ListScope>('listClientBriefings'),managementClients=call<ListScope>('listManagementClients'),financeOrders=call<ListScope>('listManagementFinanceOrders');
   async function listPage<T>(atelierId:string,afterId:string|undefined,fetchPage:(data:ListScope)=>Promise<{data:unknown}>,parse:(value:unknown)=>T&{id:string}){
    const scope={atelierId:trackingId.parse(atelierId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
@@ -300,6 +304,25 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
       const schema=z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId.nullish().transform(v=>v??null),clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority:z.enum(['low','normal','high','urgent']),progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate});
       return legacyPage<Order>(email,afterCursor,legacyOrders,value=>{const r=parseCandidate(schema,value);if(r.approvedQuoteSnapshot.depositAmount>r.approvedQuoteSnapshot.total)throw invalid();return r;});
+    },
+    async getManagementClient(atelierId:string,clientId:string){
+      const schema=z.object({atelierId:trackingId,client:z.object({id:trackingId,name:z.string().max(200),originalName:z.string().max(200),email:z.string().email().max(320),phone:z.string().max(40).nullable(),updatedAt:trackingDate}).strict()}).strict();
+      const r=parseCandidate(schema,(await directoryClient({atelierId:trackingId.parse(atelierId),clientId:trackingId.parse(clientId)})).data);
+      if(r.atelierId!==atelierId||r.client.id!==clientId)throw invalid();return r.client;
+    },
+    async updateManagementClientName(atelierId:string,clientId:string,expectedName:string,name:string){
+      const r=parseCandidate(z.object({clientId:trackingId,name:z.string().min(1).max(120),changed:z.boolean()}).strict(),(await clientNameUpdate({atelierId:trackingId.parse(atelierId),clientId:trackingId.parse(clientId),expectedName,name:name.trim()})).data);
+      if(r.clientId!==clientId||r.name!==name.trim())throw invalid();return r;
+    },
+    async listManagementTeam(atelierId:string){
+      const permissions=z.array(z.string().regex(/^[a-z]+:[a-z]+$/)).max(40);
+      const schema=z.object({atelierId:trackingId,rows:z.array(z.object({id:trackingId,name:z.string().min(1).max(120),role:z.enum(['owner','admin','cosmaker','assistant','finance','member']),permissions,canEdit:z.boolean()}).strict()).max(50),excludedCount:z.number().int().min(0).max(50)}).strict();
+      const r=parseCandidate(schema,(await teamList({atelierId:trackingId.parse(atelierId)})).data);
+      if(r.atelierId!==atelierId||r.rows.length+r.excludedCount>50||new Set(r.rows.map(x=>x.id)).size!==r.rows.length||r.rows.some(x=>new Set(x.permissions).size!==x.permissions.length||x.canEdit&&['owner','admin'].includes(x.role)))throw invalid();return r;
+    },
+    async updateManagementMemberPermissions(atelierId:string,memberId:string,expectedPermissions:string[],permissions:string[]){
+      const r=parseCandidate(z.object({memberId:trackingId,permissions:z.array(z.string().regex(/^[a-z]+:[a-z]+$/)).max(40),changed:z.boolean()}).strict(),(await teamUpdate({atelierId:trackingId.parse(atelierId),memberId:trackingId.parse(memberId),expectedPermissions,permissions})).data);
+      if(r.memberId!==memberId||new Set(r.permissions).size!==r.permissions.length||permissions.some(x=>!r.permissions.includes(x)))throw invalid();return r;
     },
     async listManagementClients(atelierId:string,afterId?:string){
       const schema=z.object({id:trackingId,name:z.string().max(200),email:z.string().email().max(320),updatedAt:trackingDate}).strict();
