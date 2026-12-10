@@ -155,9 +155,22 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'sent');
   await visit(client,'/cliente/orcamentos?atelierId='+tenant,'listClientQuotes',p=>p.locator('a[href="/cliente/orcamentos/'+quoteId+'?atelierId='+tenant+'"]'),'client-quotes');
   await visit(client,'/cliente/orcamentos/'+quoteId+'?atelierId='+tenant,'getClientQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'client-quote-detail');
+  await client.getByRole('heading',{name:'Proposta Dogstar Cap'}).waitFor({timeout:45000});
+  const quoteUrl=origin+'/api/callable/getClientQuoteRecord';
+  const quoteDisconnect=route=>route.abort('failed');
+  await client.route(quoteUrl,quoteDisconnect);
+  await client.reload();
+  await client.getByText('Não foi possível abrir este orçamento. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await client.getByText('Synthetic cap browser item',{exact:true}).count(),0);
+  await client.unroute(quoteUrl,quoteDisconnect);
+  const quoteRetry=client.waitForResponse(r=>r.url()===quoteUrl&&r.status()===200,{timeout:45000});
+  await client.getByRole('button',{name:'Tentar consultar novamente'}).click();await quoteRetry;
+  await client.getByText('Synthetic cap browser item',{exact:true}).waitFor({timeout:45000});
   await client.getByRole('button',{name:'Aprovar proposta'}).click();const approval=client.waitForResponse(r=>r.url()===origin+'/api/callable/respondToQuote'&&r.status()===200);
   await client.getByRole('button',{name:'Aprovar orçamento',exact:true}).click();await approval;
   assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'approved');assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
+  await client.getByRole('link',{name:'Consultar pedido'}).waitFor({timeout:45000});
+  assert.equal(await client.getByRole('link',{name:'Consultar pedido'}).getAttribute('href'),'/cliente/pedidos/'+quoteId+'?atelierId='+tenant);
   await visit(client,'/cliente/pedidos?atelierId='+tenant,'listClientOrders',p=>p.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]'),'client-orders');
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
@@ -276,7 +289,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

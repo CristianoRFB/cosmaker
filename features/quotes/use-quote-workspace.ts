@@ -1,6 +1,7 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 import {useScopedPagedList,useDogstarClientListScope} from '@/features/shared/use-scoped-paged-list';
 import { getQuote, getQuoteRequest, listClientQuotePage, listManagementBriefingPage,listManagementQuotePage } from '@/repositories/quotes.repository';
 import { useAuth } from '@/providers/auth-provider';
@@ -46,21 +47,29 @@ export function useClientQuotes(){
  return {...page,quotes:page.rows,loading:!scope.ready||page.loading,privateAtelierId:scope.atelierId,availablePrivateAtelierId:scope.available};
 }
 
+type QuoteDetailRecord = {quote:Quote;items:QuoteItem[];responses:QuoteResponse[]};
+type QuoteDetailView = {key:string;record:QuoteDetailRecord|null;loading:boolean;error:string};
 export function useQuoteDetail(atelierId: string, quoteId: string,viewer:'atelier'|'client'='atelier') {
-  const [record, setRecord] = useState<{ quote: Quote; items: QuoteItem[]; responses: QuoteResponse[] } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
   const {firebaseUser}=useAuth();
-  const [revision,setRevision]=useState(0);
-  useEffect(() => {
-    let active = true;
-    setRecord(null);
-    if (!atelierId || !quoteId) { setRecord(null); setError('O ateliê deste orçamento não foi informado.'); setLoading(false); return; }
-    setLoading(true); setError('');
-    getQuote(atelierId, quoteId,viewer).then((result) => { if (active) setRecord(result); })
-      .catch((loadError) => { if (active) setError(loadError instanceof Error ? loadError.message : 'Não foi possível abrir o orçamento.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [atelierId, quoteId,viewer,firebaseUser?.uid,revision]);
-  return { record, loading, error,reload:()=>setRevision(n=>n+1) };
+  const privateMode=dogstarWorkflowEnabled(atelierId);
+  const uid=firebaseUser?.uid??null,verified=firebaseUser?.emailVerified===true;
+  const key=JSON.stringify([atelierId,quoteId,viewer,uid,verified,privateMode]);
+  const [view,setView]=useState<QuoteDetailView|null>(null);
+  const revision=useRef(0),activeKey=useRef<string|null>(null);
+  const reload=useCallback(async()=>{
+    if(activeKey.current!==key)return;
+    const current=++revision.current;
+    const valid=()=>current===revision.current&&activeKey.current===key;
+    setView({key,record:null,loading:true,error:''});
+    if(!atelierId||!quoteId){setView({key,record:null,loading:false,error:'O ateliê deste orçamento não foi informado.'});return;}
+    if(privateMode&&(!uid||!verified)){setView({key,record:null,loading:false,error:'Não foi possível verificar seu acesso ao orçamento.'});return;}
+    try{
+      const record=await getQuote(atelierId,quoteId,viewer);
+      if(valid())setView({key,record,loading:false,error:''});
+    }catch(reason){
+      if(valid())setView({key,record:null,loading:false,error:privateMode?'Não foi possível abrir este orçamento. Verifique sua conexão e seu acesso.':reason instanceof Error?reason.message:'Não foi possível abrir o orçamento.'});
+    }
+  },[key,atelierId,quoteId,viewer,uid,verified,privateMode]);
+  useEffect(()=>{activeKey.current=key;void reload();return()=>{if(activeKey.current===key){activeKey.current=null;revision.current++;}};},[key,reload]);
+  return {record:view?.key===key?view.record:null,loading:view?.key!==key||view.loading,error:view?.key===key?view.error:'',reload};
 }
