@@ -2,14 +2,14 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D3_E6_APP_CHECK_EGRESS",
+  "phase": "D3_E6_IDENTITY_EGRESS",
   "source_local_sha": "7190595",
   "source_remote_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D3-E6-A",
-  "baseline_sha": "bd9df523c0cb2030da315ca45289ee84af61a2e7",
+  "slice": "D3-E6-B",
+  "baseline_sha": "d066048b6ade295ff6077d5f8e2c01570063143a",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "authorizations": {
@@ -802,6 +802,14 @@
     "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
     "release": "BLOCKED",
     "primary": "no writes",
-    "cost": "no new contracted services"
+    "cost": "no new contracted services",
+    "identity": {
+      "baseline": "d066048b6ade295ff6077d5f8e2c01570063143a",
+      "priorCheckpoint": 7604289013,
+      "beforeRemoteWrite": 7604318034,
+      "result": "2 FAIL/1 PASS baseline; 3/3 new and 5/5 existing PASS; combined 17/17 PASS",
+      "ci": "PENDING_EXACT_HEAD",
+      "release": "BLOCKED"
+    }
   }
 }

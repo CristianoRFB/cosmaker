@@ -91,3 +91,6 @@ O preflight bloqueia fontes vazias de regras Firestore, compara a política RTDB
 
 ## D3-E6-A — App Check: rejeição antecipada de assinatura impossível
 O intervalo RSA já aceito (2048–4096 bits) é preservado. Assinatura fora dos limites de comprimento é negada antes de JWKS; após selecionar a chave, comprimento deve corresponder ao módulo e a verificação criptográfica continua obrigatória. Testes locais sintéticos: 2 falhas reproduzidas, 3 novos testes e 6 existentes aprovados após patch. Não significa atestado real ou medição CPU faturável. Referências: https://firebase.google.com/docs/app-check/custom-resource-backend e https://www.rfc-editor.org/rfc/rfc7518.html .
+
+## D3-E6-B — identidade: assinatura e cache de certificados
+Rejeitar assinatura RS256 menor que 256 bytes antes de I/O; respeitar no-store/no-cache mesmo quando houver max-age, sem reaproveitar certificado após falha. Cache permitido continua reutilizando chaves, mas não decisões de autorização. Conta verificada a cada autenticação válida. Testes sintéticos locais: 2 falhas reproduzidas, 3 novos e 5 anteriores aprovados; combined App Check/Identity 17/17. Nenhuma homologação real de Auth ou IAM implícita. Referência https://firebase.google.com/docs/auth/admin/verify-id-tokens .

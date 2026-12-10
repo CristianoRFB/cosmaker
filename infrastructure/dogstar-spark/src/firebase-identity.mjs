@@ -32,7 +32,8 @@ function parse(token, now) {
   // Cosmaker uses application-level tenants, not Identity Platform tenants.
   if (!record(p.firebase) || p.firebase.tenant !== undefined) invalid();
   const signature = Buffer.from(parts[2], 'base64url');
-  if (signature.toString('base64url') !== parts[2]) invalid();
+  // RS256 requires an RSA key of at least 2048 bits (RFC 7518).
+  if (signature.length < 256 || signature.toString('base64url') !== parts[2]) invalid();
   return {header:h, claims:p, signature, signed:parts[0]+'.'+parts[1]};
 }
 async function boundedJson(response, max) {
@@ -72,10 +73,11 @@ export function createFirebaseIdentity({apiKey, fetcher=fetch, clock=seconds} = 
         try { const key = createPublicKey(pem); if (key.asymmetricKeyType !== 'rsa') unavailable(); next.set(kid,key); } catch { unavailable(); }
       }
       if (!next.size || next.size > 32) unavailable();
-      const ttl = Number(response.headers.get('cache-control')?.match(/(?:^|,)\s*max-age=(\d+)/i)?.[1] ?? 0);
+      const cacheControl = response.headers.get('cache-control') || '';
+      const ttl = Number(cacheControl.match(/(?:^|,)\s*max-age=(\d+)/i)?.[1] ?? 0);
       const age = Number(response.headers.get('age') || 0);
       certs = next;
-      expires = clock() + (Number.isSafeInteger(ttl) && Number.isFinite(age) ? Math.max(0,Math.min(3600,ttl-Math.max(0,age))) : 0);
+      expires = clock() + (!/no-store|no-cache/i.test(cacheControl) && Number.isSafeInteger(ttl) && Number.isFinite(age) ? Math.max(0,Math.min(3600,ttl-Math.max(0,age))) : 0);
       return next;
     })().finally(()=>{inFlight=undefined;});
     return inFlight;
