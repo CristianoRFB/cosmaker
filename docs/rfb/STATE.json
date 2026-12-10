@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D2_E5_FINANCE_CAS_TYPE_FIX",
+  "phase": "D2_E5_CANCELLATION_BROWSER",
   "source_local_sha": "7190595",
-  "source_remote_sha": "64998e5264f7867c20b320cd6345c65e716eb10c",
+  "source_remote_sha": "a31d810b7a488c4aab685675840d7bcccb1e3d11",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D2-E5-C",
+  "slice": "D2-E5-D",
   "baseline_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -130,7 +130,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile exact A/B/C CI and add browser lifecycle coverage. Verify providers independently.",
+  "next_action": "Reconcile C/D CI; verify actual browser cancellation and prior regressions; provider live preflight requires authorized ADC.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48619504810,
   "ci_conclusion": "success",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "64998e5264f7867c20b320cd6345c65e716eb10c",
+  "last_commit_sha": "a31d810b7a488c4aab685675840d7bcccb1e3d11",
   "verified_slice_sha": "bba05ee1e4fe6f46b5cf33d5a5ba54d9ddd8d766",
   "acceptance": {
     "criteria": 419,
@@ -598,7 +598,7 @@
   "intensive": {
     "day": 2,
     "stage": 5,
-    "slice": "C",
+    "slice": "D",
     "status": "CANDIDATE",
     "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
     "entryMode": "HOMOLOGATION_ONLY",
@@ -697,6 +697,10 @@
     "retentionCommit": "64998e5264f7867c20b320cd6345c65e716eb10c",
     "retentionCI": 48622942808,
     "typeFix": "A verify TS2345 captured at order-lifecycle-controls line23: status narrowing lost inside nested function; capture narrowed const expectedStatus",
-    "finance": "Deposit uses cents, checks snapshot identity, manual receipt exact replay, rejects ambiguous/foreign gateway records; race with cancellation and started zero deposit case."
+    "finance": "Deposit uses cents, checks snapshot identity, manual receipt exact replay, rejects ambiguous/foreign gateway records; race with cancellation and started zero deposit case.",
+    "financeCommit": "a31d810b7a488c4aab685675840d7bcccb1e3d11",
+    "financeCI": 48623190122,
+    "lifecycleRuntime": "A CI 48622526338 Spark 57/57 + 109/109 passed; TypeScript narrowing failure corrected in C",
+    "cancellationBrowser": "Actual emulator public request/draft/publish/client approval for separate unpaid order, owner browser cancellation and separate client reload, finance state, private reason excluded."
   }
 }

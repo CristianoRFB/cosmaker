@@ -355,8 +355,33 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().progress,11);
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
+  // Separate real persisted order; keep the previous production restart proof intact.
+  const cancelBrief=await call('createPublicQuoteRequest',{tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{name:'Synthetic private customer',email:'test@example.invalid',category:'custom_cap',urgency:'normal',desiredDeliveryDate:'2027-12-15',capCustomization:{model:'Épica',capColor:'Jeans',frontArtwork:'Synthetic cancellation fixture',quantity:2}},references:[]});
+  const cancelQuote=await call('createQuoteDraft',{atelierId:tenant,requestId:cancelBrief.requestId,items:[{description:'Synthetic cancellation item',category:'material',quantity:2,unitPrice:100}],urgencyFee:0,shipping:0,discount:0,validUntil:'2028-01-01',depositPercentage:20,attemptId:randomUUID(),expectedPreviousQuoteId:null},'synthetic-owner');
+  const cancelId=cancelQuote.quoteId,cancelPath=root+'/orders/'+cancelId;
+  await call('publishQuote',{atelierId:tenant,quoteId:cancelId},'synthetic-owner');
+  await call('respondToQuote',{atelierId:tenant,quoteId:cancelId,decision:'approved',comment:''},'synthetic-client');
+  const uncancelled=(await db.doc(cancelPath).get()).data();assert.equal(uncancelled.status,'waiting_deposit');assert.equal(uncancelled.amountPaid,0);
+  await visit(restartedTeam,'/atelier/pedidos/'+cancelId,'getManagementOrderRecord',p=>p.getByRole('button',{name:'Cancelar pedido sem recebimento',exact:true}),'management-unpaid-cancellation');
+  await restartedTeam.getByLabel('Motivo interno do cancelamento').fill('Synthetic browser cancellation reason');
+  await restartedTeam.getByRole('button',{name:'Cancelar pedido sem recebimento',exact:true}).click();
+  const cancelReply=restartedTeam.waitForResponse(r=>r.url()===origin+'/api/callable/transitionOrderLifecycle',{timeout:45000});
+  await restartedTeam.getByRole('button',{name:'Confirmar registro',exact:true}).click();assert.equal((await cancelReply).status(),200);
+  await restartedTeam.getByText('Cancelado',{exact:true}).first().waitFor({timeout:45000});
+  const cancelled=(await db.doc(cancelPath).get()).data();
+  assert.equal(cancelled.status,'cancelled');assert.equal(cancelled.amountPaid,0);assert.equal(cancelled.amountRemaining,0);
+  assert.equal((await db.doc(cancelPath+'/payments/deposit').get()).data().status,'cancelled');
+  assert.deepEqual(cancelled.approvedQuoteSnapshot,uncancelled.approvedQuoteSnapshot);
+  assert.equal((await db.doc(cancelPath+'/statusHistory/lifecycle-cancelled').get()).data().reference,'Synthetic browser cancellation reason');
+  await visit(restartedClient,'/cliente/pedidos/'+cancelId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Cancelado',{exact:true}),'client-cancelled-order');
+  assert.equal(await restartedClient.getByText('Synthetic browser cancellation reason',{exact:true}).count(),0);
+  assert.equal(await restartedClient.getByRole('button',{name:'Cancelar pedido sem recebimento'}).count(),0);
+  await restartedClient.reload();await restartedClient.getByText('Cancelado',{exact:true}).first().waitFor({timeout:45000});
+  await visit(restartedTeam,'/atelier/financeiro','listManagementFinanceOrders',p=>p.getByRole('heading',{name:'Financeiro Dogstar Cap'}),'management-finance-after-cancellation');
+  await restartedTeam.getByText('Cancelado',{exact:true}).waitFor({timeout:45000});
+  assert.equal((await db.doc(cancelPath).get()).data().status,'cancelled');
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
