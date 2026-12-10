@@ -605,9 +605,15 @@ for(const mode of ['node','workerd']){
   assert.equal((await stage('stage-finishing','start')).status,200);
   assert.equal((await stage('stage-finishing','complete')).body.result.status,'waiting_final_payment');
   assert.equal((await stage('stage-shipping','start')).status,400);
-  // Synthetic fixture represents externally reconciled final balance. No actual payment or gateway call.
-  await put(root,{amountRemaining:0});
-  await put(root,{status:'ready_to_ship'});
+  // Real manual recording in the emulator, no bank/payment provider call.
+  const beforeFinal=await read(root),finalInput={atelierId:tenant,orderId,method:'pix',reference:'Synthetic verified receipt',expectedAmount:beforeFinal.amountRemaining};
+  assert.equal((await gatewaySend(mode,'confirmOrderFinalPayment',finalInput,writerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'confirmOrderFinalPayment',{...finalInput,expectedAmount:finalInput.expectedAmount+1},managerAuth)).status,400);
+  const final=await gatewaySend(mode,'confirmOrderFinalPayment',finalInput,managerAuth);assert.equal(final.status,200,JSON.stringify(final));assert.equal(final.body.result.alreadyConfirmed,false);
+  const replay=await gatewaySend(mode,'confirmOrderFinalPayment',finalInput,managerAuth);assert.equal(replay.status,200);assert.equal(replay.body.result.alreadyConfirmed,true);
+  assert.equal((await read(root)).amountRemaining,0);
+  assert.equal((await read(root+'/payments/final')).amount,beforeFinal.amountRemaining);
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='payment.final_confirmed_manually').length,1);
   assert.equal((await stage('stage-shipping','start')).status,200);
   assert.equal((await stage('stage-shipping','complete')).body.result.status,'shipped');
   const detail=await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},clientAuth);

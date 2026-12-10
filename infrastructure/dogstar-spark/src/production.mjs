@@ -45,6 +45,40 @@ export async function confirmDogstarDeposit({firestore,identity,data,clock}){
   return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:false};
  }})).result;
 }
+// Only a manually reconciled receipt. Never calls a bank, Pix or payment provider.
+const cents=v=>{if(typeof v!=='number'||!Number.isFinite(v)||v<0||!Number.isSafeInteger(Math.round(v*100))||Math.abs(v*100-Math.round(v*100))>0.00001)closed();return Math.round(v*100);};
+export async function confirmDogstarFinalPayment({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','method','reference','expectedAmount']);
+ if(!id(data.orderId)||!['pix','bank_transfer','cash','other'].includes(data.method)||typeof data.reference!=='string'||data.reference.trim().length<4||data.reference.trim().length>120||typeof data.expectedAmount!=='number'||!Number.isFinite(data.expectedAmount)||data.expectedAmount<=0||!Number.isSafeInteger(Math.round(data.expectedAmount*100))||Math.abs(data.expectedAmount*100-Math.round(data.expectedAmount*100))>0.00001)invalid();
+ const reference=data.reference.trim(),expected=cents(data.expectedAmount);
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'payments:write'),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+data.orderId,pp=path+'/payments/final',order=await tx.read(path);
+  orderCheck(order,data.orderId);
+  const snapshot=approvedSnapshot(order.approvedQuoteSnapshot);
+  if(snapshot.requestId!==order.requestId)closed();
+  const total=cents(snapshot.total),paid=cents(order.amountPaid),remaining=cents(order.amountRemaining);
+  const records=await tx.queryCollection(path+'/payments',{limit:3});
+  const final=records.find(r=>r.id==='final')?.data,deposit=records.find(r=>r.id==='deposit')?.data;
+  if(records.some(r=>!['deposit','final'].includes(r.id)))closed();
+  const depositCents=cents(snapshot.depositAmount);
+  if(depositCents>0?(deposit?.type!=='deposit'||deposit.status!=='paid'||cents(deposit.amount)!==depositCents):Boolean(deposit))closed();
+  if(final?.status==='paid'){
+   if(final.type!=='final'||cents(final.amount)!==expected||final.method!==data.method||final.reference!==reference||paid!==total||remaining!==0||expected+depositCents!==total||!['ready_to_ship','shipped','delivered','completed'].includes(order.status))closed();
+   return {orderId:data.orderId,status:order.status,alreadyConfirmed:true};
+  }
+  if(order.status!=='waiting_final_payment'||remaining<=0||expected!==remaining||paid!==depositCents||paid+remaining!==total||final&& (final.type!=='final'||final.status!=='pending'||cents(final.amount)!==remaining))closed();
+  const stages=await stagesOf(tx,path,g.target,data.orderId),shipping=stages.find(s=>s.id==='stage-shipping');
+  if(!shipping||shipping.status!=='pending'||shipping.progress!==0||stages.length!==defaultProductionStages.length||defaultProductionStages.some(s=>!stages.some(x=>x.id===s.id&&x.order===s.order))||stages.some(s=>s.order<shipping.order&&(!['completed','approved'].includes(s.status)||s.progress!==100)))closed();
+  const history=path+'/statusHistory/'+uuid(),audit='auditLogs/'+uuid(),now=stamp(clock);
+  await tx.readMany([pp,history,audit]);
+  const values={type:'final',amount:remaining/100,status:'paid',method:data.method,reference,confirmedBy:identity.uid,paidAt:now,updatedAt:now,gateway:null,gatewayPaymentId:null};
+  if(final)tx.update(pp,values);else tx.create(pp,values,['createdAt']);
+  tx.update(path,{status:'ready_to_ship',amountPaid:total/100,amountRemaining:0,updatedAt:now});
+  tx.create(history,{status:'ready_to_ship',actorId:identity.uid,source:'manual_final_payment_confirmation'},['createdAt']);
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'payment.final_confirmed_manually',entity:'order',entityId:data.orderId,before:{orderStatus:order.status,amountRemaining:remaining/100},after:{orderStatus:'ready_to_ship',amountRemaining:0,amount:remaining/100,method:data.method}},['timestamp']);
+  return {orderId:data.orderId,status:'ready_to_ship',alreadyConfirmed:false};
+ }})).result;
+}
 const validDeadline=v=>v===null||(typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v);
 const assigneeEligible=(m,p,target)=>m?.active===true&&p?.active===true&&p.accountType==='atelier_member'&&p.atelierId===target&&(['owner','admin'].includes(m.role)||(Array.isArray(m.permissions)&&m.permissions.includes('orders:manage')));
 export async function getDogstarProductionAssignees({firestore,identity,data}){

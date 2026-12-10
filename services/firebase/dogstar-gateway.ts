@@ -158,6 +158,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const publish=call<{atelierId:string;quoteId:string}>('publishQuote');
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
+  const finalPayment=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string;expectedAmount:number}>('confirmOrderFinalPayment');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
   const assignees=call<{atelierId:string}>('getProductionAssignees');
   type StagePlan=OrderScope&{stageId:string;assignedTo:string|null;deadline:string|null;expectedAssignedTo:string|null;expectedDeadline:string|null};
@@ -214,6 +215,10 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     },
     async confirmOrderDeposit(atelierId:string,orderId:string,method:'pix'|'bank_transfer'|'cash'|'other',reference:string){
       const r=parseCandidate(z.object({orderId:trackingId,status:z.literal('confirmed'),alreadyConfirmed:z.boolean()}),(await deposit({...orderScope(atelierId,orderId),method,reference})).data);
+      if(r.orderId!==orderId)throw invalid();return r;
+    },
+    async confirmOrderFinalPayment(atelierId:string,orderId:string,method:'pix'|'bank_transfer'|'cash'|'other',reference:string,expectedAmount:number){
+      const r=parseCandidate(z.object({orderId:trackingId,status:z.enum(['ready_to_ship','shipped','delivered','completed']),alreadyConfirmed:z.boolean()}).strict(),(await finalPayment({...orderScope(atelierId,orderId),method,reference,expectedAmount})).data);
       if(r.orderId!==orderId)throw invalid();return r;
     },
     async getProductionAssignees(atelierId:string){
