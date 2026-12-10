@@ -28,7 +28,7 @@ function Field({ name, label, children, error, optional }: {
   </label>{children}{error ? <p id={name + '-error'} className="text-sm text-red-700">{error}</p> : null}</div>;
 }
 
-export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarBriefing } = {}) {
+export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { initialBriefing?: DogstarBriefing; onSubmissionLockChange?: (locked: boolean) => void } = {}) {
   const router = useRouter();
   const { tenant, tenantSlug, status, loading } = usePublicTenant();
   const [error, setError] = useState('');
@@ -36,6 +36,7 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
   const [capColor, setCapColor] = useState(initialBriefing?.capColor ?? '');
   const dogstar = tenant?.businessType === 'caps' && isDogstarCapSlug(tenantSlug);
   const [files, setFiles] = useState<File[]>([]);
+  const fileInput = useRef<HTMLInputElement>(null);
   const inFlight = useRef(false);
   const attempt = useRef<{fingerprint:string;key:string} | null>(null);
   const [registered, setRegistered] = useState('');
@@ -65,6 +66,7 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
     const issues = validateReferenceFiles(selectedFiles);
     if (issues.length) { setError(issues.map(x => x.message).join(' ')); return; }
     inFlight.current = true;
+    onSubmissionLockChange?.(true);
     setSubmitting(true);
     try {
       const signatures = await validateReferenceFileSignatures(selectedFiles);
@@ -88,7 +90,13 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
       form.reset(); setFiles([]); setCapColor('');
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Falha ao enviar. Tente novamente.');
-    } finally { inFlight.current = false; setSubmitting(false); }
+    } finally {
+      inFlight.current = false;
+      setSubmitting(false);
+      // An ambiguous private attempt must stay mounted so its key and original
+      // file selection can be reused. Do not abandon it through Studio navigation.
+      onSubmissionLockChange?.(privateIntake && attempt.current !== null);
+    }
   }
 
   return <main className="min-h-[75vh] bg-[#f8f6f3] px-4 py-10 sm:px-8 sm:py-14">
@@ -112,6 +120,7 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
       {error ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p> : null}
       {success ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">{success}</p> : null}
       <form onSubmit={submit} noValidate className="mt-8 grid gap-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+        <fieldset disabled={submitting} className="grid min-w-0 gap-7">
         <section className="grid gap-5" aria-labelledby="cap-details">
           <h2 id="cap-details" className="text-xl font-bold text-slate-900">01 · Seu boné</h2>
           <div className="grid gap-5 sm:grid-cols-2">
@@ -146,16 +155,16 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
             <p className="text-sm font-semibold text-slate-800">{initialBriefing.observations}</p>
             <input type="hidden" name="observations" value={initialBriefing.observations} />
           </> : null}
-          {!isDemo && !initialBriefing ? <Field name="referenceFiles" label="Imagens de referência" optional>
+          {!isDemo ? <Field name="referenceFiles" label="Imagens de referência" optional>
             <label htmlFor="referenceFiles" className="flex min-h-24 cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-slate-400 bg-slate-50 px-3 text-sm text-slate-700"><ImagePlus size={20}/>Selecionar até cinco imagens (10 MB por arquivo)</label>
-            <input className="sr-only" id="referenceFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => {
+            <input ref={fileInput} className="sr-only" id="referenceFiles" type="file" accept="image/png,image/jpeg,image/webp" multiple onChange={(event) => {
               const selected = Array.from(event.target.files || []);
               setFiles(selected);
               const issues = validateReferenceFiles(selected);
               setError(issues.map(x => x.message).join(' '));
             }}/>
             {files.length > 0 ? <ul className="grid gap-2 text-sm">{files.map((file,index)=><li className="flex justify-between gap-2 rounded-lg bg-slate-50 p-2" key={index}>
-              <span className="truncate">{file.name}</span><button type="button" aria-label={'Remover ' + file.name} onClick={()=>setFiles(value=>value.filter((_,i)=>i!==index))}><X size={16}/></button>
+              <span className="truncate">{file.name}</span><button type="button" aria-label={'Remover ' + file.name} onClick={()=>{setFiles(value=>value.filter((_,i)=>i!==index));if(fileInput.current)fileInput.current.value='';}}><X size={16}/></button>
             </li>)}</ul> : null}
           </Field> : null}
         </section>
@@ -165,6 +174,7 @@ export function CapRequestForm({ initialBriefing }: { initialBriefing?: DogstarB
           <Field name="email" label="Seu e-mail" error={fields.email}><input className={baseInput} id="email" name="email" type="email" autoComplete="email" required/></Field>
           <Field name="phone" label="Telefone ou WhatsApp" optional error={fields.phone}><input className={baseInput} id="phone" name="phone" type="tel" autoComplete="tel" maxLength={30}/></Field>
         </section>
+        </fieldset>
         <div className="border-t border-slate-200 pt-6">
           <button disabled={!enabled || submitting} style={{ backgroundColor: accent }} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto" type="submit">
             {submitting ? 'Enviando…' : 'Enviar solicitação de orçamento'}<ArrowRight size={17}/>

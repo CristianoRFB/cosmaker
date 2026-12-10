@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8",
+  "target_sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -3414,13 +3414,37 @@
           "id": "R013-C03",
           "description": "Pedido persiste após reinicialização.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-09T15:06:35Z",
+            "procedure": "Restart Next and Chromium processes, recreate gateway, authenticate in new contexts and read persisted order/message without reseeding.",
+            "expected": "The previously stored order and production progress remain readable after application process restart.",
+            "observed": "applicationProcessRestart=true; persisted progress and message assertions passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48331228078/job/148399961789",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Synthetic identities and App Check fixture; application restart only, database process retained; no independent visual or production certification.",
+            "next_action": "Preserve these cases in subsequent exact-head CI; verify real provider readiness separately."
+          }
         },
         {
           "id": "R013-C04",
           "description": "Produção consistente em outra sessão.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-09T15:06:35Z",
+            "procedure": "Management starts and completes initial production stage, starts modeling and records 40%; fresh client/team contexts read persisted stage.",
+            "expected": "Separate sessions agree with persisted production state.",
+            "observed": "productionSynchronized=true; modeling 40%, weighted progress 11 persisted, restart checks passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48331228078/job/148399961789",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Synthetic identities and App Check fixture; application restart only, database process retained; no independent visual or production certification.",
+            "next_action": "Preserve these cases in subsequent exact-head CI; verify real provider readiness separately."
+          }
         },
         {
           "id": "R013-C05",
@@ -3511,7 +3535,19 @@
           "id": "R014-C04",
           "description": "Atualização da gestão aparece na próxima sincronização.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-09T15:06:35Z",
+            "procedure": "Manager updates production through real UI; client opens and manually refreshes order.",
+            "expected": "Next synchronization shows management's persisted progress.",
+            "observed": "productionSynchronized=true; getClientOrderRecord refresh and Modelagem: 40% assertions passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48331228078/job/148399961789",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Synthetic identities and App Check fixture; application restart only, database process retained; no independent visual or production certification.",
+            "next_action": "Preserve these cases in subsequent exact-head CI; verify real provider readiness separately."
+          }
         },
         {
           "id": "R014-C05",
@@ -3553,7 +3589,19 @@
           "id": "R014-C09",
           "description": "Mobile e desktop funcionam.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-09T15:06:35Z",
+            "procedure": "Visit private client pages at 390 and 1440 pixels and assert no horizontal overflow; client order reload and fresh login.",
+            "expected": "Client tracking works on mobile and desktop.",
+            "observed": "21 private page cases, viewports [390,1440], applicationProcessRestart and productionSynchronized true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48331228078/job/148399961789",
+            "responsible": "QA-BROWSER (same executor)",
+            "limitations": "Synthetic identities and App Check fixture; application restart only, database process retained; no independent visual or production certification.",
+            "next_action": "Preserve these cases in subsequent exact-head CI; verify real provider readiness separately."
+          }
         },
         {
           "id": "R014-C10",
@@ -5123,5 +5171,5 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-09T02:39:37Z"
+  "updated_at": "2026-12-09T15:06:35Z"
 }

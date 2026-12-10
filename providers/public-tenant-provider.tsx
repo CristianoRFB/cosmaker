@@ -22,8 +22,15 @@ export function PublicTenantProvider({ tenantSlug, children }: { tenantSlug: str
     setLoading(true);
     void resolvePublicTenant(tenantSlug).then((result) => {
       if (!active) return;
+      if (result.tenant && result.tenant.slug !== tenantSlug.trim()) {
+        setTenant(null);
+        setStatus('error');
+        return;
+      }
       setTenant(result.tenant ?? null);
       setStatus(result.status);
+    }).catch(() => {
+      if (active) { setTenant(null); setStatus('error'); }
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
   }, [tenantSlug]);

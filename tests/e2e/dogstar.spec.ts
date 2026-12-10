@@ -48,6 +48,7 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
   await studio.getByRole('button',{name:'Continuar para o briefing'}).click();
   await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toBeVisible();
   await expect(page.locator('#capColor')).toHaveValue('Jeans');
+  await expect(page.locator('#referenceFiles')).toHaveCount(0);
   await page.locator('#name').fill('Cliente sintético QA');await page.locator('#email').fill('dogstar-qa@example.invalid');
   await page.locator('#desiredDeliveryDate').fill(new Date(Date.now()+60*86400000).toISOString().slice(0,10));
   await page.getByRole('button',{name:'Enviar solicitação de orçamento'}).dblclick();
@@ -81,4 +82,44 @@ test('private navigation requires login and closed intake never creates a reques
   await frame.getByRole('button',{name:'Gestão — acesso da equipe'}).click();await expect(page).toHaveURL(/\/login\?next=/);
   await db.doc('publicAteliers/atelier-dogstar-preview').update({quoteRequestsEnabled:false});
   try{await page.goto('/dogstar-cap-preview');await frame.locator('[data-action="custom"]').first().click();await frame.locator('#note').fill('Teste de recebimento fechado');await frame.getByRole('button',{name:'Continuar para o briefing'}).click();await expect(page.getByRole('status')).toContainText('fechado');await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toHaveCount(0);}finally{await db.doc('publicAteliers/atelier-dogstar-preview').update({quoteRequestsEnabled:true});}
+});
+
+test('official-shaped synthetic Studio allows reference selection without submitting; closed demo stays isolated',async({page})=>{
+  test.setTimeout(90000);
+  const id='synthetic-dogstar-public-form',slug='dogstar-cap';
+  const refs=[db.doc('ateliers/'+id),db.doc('publicAteliers/'+id),db.doc('publicAtelierSlugs/'+slug)];
+  const batch=db.batch();
+  batch.create(refs[0],{active:true,demoWorkspace:false,name:'Synthetic public form'});
+  batch.create(refs[1],{slug,name:'Synthetic public form',businessType:'caps',published:true,quoteRequestsEnabled:true});
+  batch.create(refs[2],{slug,atelierId:id});
+  await batch.commit();
+  try{
+    await page.goto('/'+slug);
+    const studio=page.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
+    await studio.locator('[data-action="custom"]').first().click();
+    await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
+    await studio.locator('#note').fill('Referência sintética para briefing');
+    await studio.getByRole('button',{name:'Continuar para o briefing'}).click();
+    await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toBeVisible();
+    await expect(page.locator('#capColor')).toHaveValue('Jeans');
+    const input=page.locator('#referenceFiles');
+    await expect(input).toBeAttached();
+    await input.setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jI1sAAAAASUVORK5CYII=','base64')});
+    await expect(page.getByText('synthetic.png',{exact:true})).toBeVisible();
+    await page.getByRole('button',{name:'Remover synthetic.png',exact:true}).click();
+    await expect(page.getByText('synthetic.png',{exact:true})).toHaveCount(0);
+    await input.setInputFiles({name:'synthetic.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jI1sAAAAASUVORK5CYII=','base64')});
+    await expect(page.getByText('synthetic.png',{exact:true})).toBeVisible();
+    expect((await refs[0].collection('quoteRequests').get()).empty).toBe(true);
+    await page.getByRole('button',{name:'Voltar ao Studio'}).click();
+    await expect(studio.locator('#previewColor')).toHaveText('Jeans');
+    await page.goto('/dogstar-cap-preview');
+    const demo=page.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
+    await demo.locator('[data-action="custom"]').first().click();
+    await demo.getByRole('button',{name:'Continuar para o briefing'}).click();
+    await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toBeVisible();
+    await expect(page.locator('#referenceFiles')).toHaveCount(0);
+  }finally{
+    const cleanup=db.batch();for(const ref of refs)cleanup.delete(ref);await cleanup.commit();
+  }
 });

@@ -1,6 +1,6 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Source be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8; CI 48214382913; 130/130 application + 48/48 Spark unit + 105/105 runtime; Chromium 18 page cases / 79 calls. {"PASS":129,"NOT_RUN":290}. Zero rounds accepted. PASS scoped lab only.
+Source 2a46adfa01b05f99656389fc7e40a00e6612fd30; CI 48331228078; 132/132 application + 49/49 Spark unit + 105/105 runtime; Chromium 21 page cases / 115 calls. {"PASS":133,"NOT_RUN":286}. Zero rounds accepted. PASS scoped lab only.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
@@ -16,8 +16,8 @@ Source be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8; CI 48214382913; 130/130 applica
 | R010 — PEDIDOS E PRODUÇÃO | VALIDATING | 11/13 |
 | R011 — ARMAZENAMENTO PRIVADO | VALIDATING | 16/19 |
 | R012 — INTEGRAÇÃO FRONTEND | NOT_STARTED | 0/14 |
-| R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 2/12 |
-| R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 1/11 |
+| R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 4/12 |
+| R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 3/11 |
 | R015 — AUDITORIA DE SEGURANÇA | NOT_STARTED | 0/17 |
 | R016 — QA FUNCIONAL INTEGRAL | NOT_STARTED | 0/15 |
 | R017 — QA ADVERSARIAL | NOT_STARTED | 0/13 |
