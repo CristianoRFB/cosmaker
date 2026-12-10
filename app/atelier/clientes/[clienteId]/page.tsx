@@ -25,7 +25,7 @@ function Editor({row,atelierId,reload}:{row:Row;atelierId:string;reload:()=>Prom
 export default function ClienteDetalhe(){
  const {clienteId}=useParams<{clienteId:string}>(),{atelierId,hasPermission}=useTenant();
  const read=useCallback(async(g:Gateway,id:string)=>({rows:[await g.getManagementClient(id,clienteId)],nextCursor:null}),[clienteId]);
- const page=useDogstarManagementList('clients:read',read);
+ const page=useDogstarManagementList('clients:read',read,clienteId);
  if(page.checking)return <p role="status">Consultando cadastro…</p>;
  if(!page.available)return <p>Cadastro individual ainda indisponível para este ateliê.</p>;
  if(!page.allowed)return <p role="alert">Acesso não permitido.</p>;

@@ -32,6 +32,7 @@ if(!process.argv.includes('--inside')){
  const identities={
   'synthetic-owner':{email:'other@example.invalid',accountType:'atelier_member',atelierId:tenant,role:'owner'},
   'synthetic-client':{email:'test@example.invalid',accountType:'client',role:'client'},
+  'synthetic-assistant':{email:'assistant@example.invalid',accountType:'atelier_member',atelierId:tenant,role:'assistant'},
   'synthetic-outsider':{email:'outsider@example.invalid',accountType:'atelier_member',atelierId:other,role:'owner'},
  };
  // The existing Google lookup fixture reports other@example.invalid for non-client UIDs.
@@ -70,7 +71,7 @@ if(!process.argv.includes('--inside')){
   batch.create(db.doc('dogstarPrivatePortalCutover/active'),{enabled:true,atelierId:tenant});
   for(const [uid,identity] of Object.entries(identities)){
    batch.create(db.doc('users/'+uid),{...identity,id:uid,name:uid,active:true,permissions:[]});
-   if(identity.atelierId)batch.create(db.doc('ateliers/'+identity.atelierId+'/members/'+uid),{active:true,role:'owner',permissions:[]});
+   if(identity.atelierId)batch.create(db.doc('ateliers/'+identity.atelierId+'/members/'+uid),{active:true,role:identity.role,permissions:[]});
   }
   await batch.commit();
   const brief=await call('createPublicQuoteRequest',{tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{name:'Synthetic private customer',email:'test@example.invalid',category:'custom_cap',urgency:'normal',desiredDeliveryDate:'2027-12-15',capCustomization:{model:'Épica',capColor:'Jeans',frontArtwork:'Synthetic browser embroidery',quantity:2}},references:[]});
@@ -275,6 +276,35 @@ if(!process.argv.includes('--inside')){
   await team.getByText('Nenhum cliente encontrado nos registros carregados.',{exact:true}).waitFor();
   await team.getByRole('searchbox',{name:'Pesquisar clientes'}).fill('Synthetic');
   await team.getByText('Synthetic private customer',{exact:true}).waitFor();
+  const clientId=(await db.doc(root+'/orders/'+quoteId).get()).data().clientId;
+  await visit(team,'/atelier/clientes/'+clientId,'getManagementClient',p=>p.getByRole('heading',{name:'Synthetic private customer',exact:true}),'management-client-detail');
+  await team.getByLabel('Nome de atendimento').fill('Synthetic updated service name');
+  const editReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/updateManagementClientName'&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Salvar nome de atendimento'}).click();await editReply;
+  await team.getByRole('heading',{name:'Synthetic updated service name',exact:true}).waitFor({timeout:45000});
+  const savedClient=(await db.doc(root+'/clients/'+clientId).get()).data();
+  assert.equal(savedClient.managementName,'Synthetic updated service name');assert.equal(savedClient.name,'Synthetic private customer');assert.equal(savedClient.email,'test@example.invalid');assert.equal(savedClient.userId,'synthetic-client');
+  await visit(team,'/atelier/clientes','listManagementClients',p=>p.getByRole('heading',{name:'Synthetic updated service name',exact:true}),'management-client-directory-updated');
+  await visit(team,'/atelier/equipe','listManagementTeam',p=>p.getByRole('heading',{name:'synthetic-assistant',exact:true}),'management-team');
+  const assistantCard=team.getByRole('heading',{name:'synthetic-assistant',exact:true}).locator('..');
+  await assistantCard.getByText('Editar permissões operacionais',{exact:true}).click();
+  await assistantCard.getByLabel('Consultar clientes',{exact:true}).check();
+  const grantReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/updateManagementMemberPermissions'&&r.status()===200,{timeout:45000});
+  await assistantCard.getByRole('button',{name:'Salvar permissões'}).click();await grantReply;
+  await assistantCard.getByText('Permissões registradas: clients:read',{exact:true}).waitFor({timeout:45000});
+  const assistantRef=db.doc(root+'/members/synthetic-assistant');assert.deepEqual((await assistantRef.get()).data().permissions,['clients:read']);
+  const assistant=await createPage('synthetic-assistant',390);
+  await visit(assistant,'/atelier/clientes/'+clientId,'getManagementClient',p=>p.getByRole('heading',{name:'Synthetic updated service name',exact:true}),'assistant-client-read-only');
+  assert.equal(await assistant.getByRole('button',{name:'Salvar nome de atendimento'}).count(),0);
+  await assistant.goto(origin+'/atelier/equipe');await assistant.getByText('Sua conta não pode consultar a equipe.',{exact:true}).waitFor({timeout:45000});
+  await assistantCard.getByText('Editar permissões operacionais',{exact:true}).click();
+  await assistantCard.getByLabel('Consultar clientes',{exact:true}).uncheck();
+  const revokeReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/updateManagementMemberPermissions'&&r.status()===200,{timeout:45000});
+  await assistantCard.getByRole('button',{name:'Salvar permissões'}).click();await revokeReply;
+  await assistantCard.getByText('Permissões registradas: Nenhuma específica',{exact:true}).waitFor({timeout:45000});
+  assert.deepEqual((await assistantRef.get()).data().permissions,[]);
+  await assistant.goto(origin+'/atelier/clientes/'+clientId);await assistant.getByText('Acesso não permitido.',{exact:true}).waitFor({timeout:45000});
+  await assistant.context().close();
   await visit(team,'/atelier/financeiro','listManagementFinanceOrders',p=>p.getByRole('heading',{name:'Financeiro Dogstar Cap'}),'management-finance');
   await team.getByText('Recebimentos registrados',{exact:true}).waitFor();
   await visit(team,'/atelier/producao/kanban','listProductionBoard',p=>p.getByRole('heading',{name:'Etapas ativas por pedido'}),'management-kanban');
@@ -326,7 +356,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

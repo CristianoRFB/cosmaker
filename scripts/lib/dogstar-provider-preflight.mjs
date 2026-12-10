@@ -44,7 +44,7 @@ export async function inspectDogstarProvider({getToken,fetcher=fetch,env={},inde
  const meta=await get('project','https://firebase.googleapis.com/v1beta1/'+p,x=>x.projectId===project&&x.state==='ACTIVE'&&/^[1-9]\d{5,19}$/.test(String(x.projectNumber)));
  const number=meta?String(meta.projectNumber):null;
  const apps=await get('webApp','https://firebase.googleapis.com/v1beta1/'+p+'/webApps?pageSize=100',x=>Array.isArray(x.apps)&&!x.nextPageToken&&x.apps.filter(a=>a.displayName==='cosmaker'&&appPattern.test(a.appId)&&a.projectId===project&&a.appId.split(':')[1]===number&&a.state==='ACTIVE').length===1);
- const app=apps?.apps.find(a=>a.displayName==='cosmaker'&&a.projectId===project&&a.state==='ACTIVE'&&a.appId.split(':')[1]===number);
+ const app=apps?.apps.find(a=>a.displayName==='cosmaker'&&a.projectId===project&&a.state==='ACTIVE'&&appPattern.test(a.appId)&&a.appId.split(':')[1]===number);
  let webConfig=null;
  if(app){
   const appPath=p+'/webApps/'+encodeURIComponent(app.appId);
