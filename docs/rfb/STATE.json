@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D2_E4_TRANSPORT_PROVIDER_GUARDS",
+  "phase": "D2_E4_DOGSTAR_RULES_GUARD",
   "source_local_sha": "7190595",
-  "source_remote_sha": "8e46d4148c2953b3d84bcee3319ac74e2bd20cb1",
+  "source_remote_sha": "daf3a1748f8685b60b2112521d3fd5fec2aac4fd",
   "verified_source_tree": "4d282c4432be306c04ae0e248e8d7b677de20674",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D2-E4-A",
+  "slice": "D2-E4-B",
   "baseline_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -130,7 +130,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile A exact CI, add read-only provider readiness CLI; verify live ADC availability without secrets.",
+  "next_action": "Verify official Dogstar rule isolation, implement server team/client management and provider readiness.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48613360641,
   "ci_conclusion": "success",
@@ -165,7 +165,7 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "8e46d4148c2953b3d84bcee3319ac74e2bd20cb1",
+  "last_commit_sha": "daf3a1748f8685b60b2112521d3fd5fec2aac4fd",
   "verified_slice_sha": "8d779416c5e096128a0d548a1864e82380295fa3",
   "acceptance": {
     "criteria": 419,
@@ -598,7 +598,7 @@
   "intensive": {
     "day": 2,
     "stage": 4,
-    "slice": "A",
+    "slice": "B",
     "status": "CANDIDATE",
     "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
     "entryMode": "HOMOLOGATION_ONLY",
@@ -651,6 +651,9 @@
     "membershipCI": 48613360641,
     "previousMembership": "LAB_VERIFIED_48613360641",
     "previousCheckpoint": "48614161254 5/6; workerd test GET immediately after oversized 413 transport fetch failed",
-    "providerGuard": "Distinct service account emails, real-form Web API key, strict independent flags. Not IAM proof."
+    "providerGuard": "Distinct service account emails, real-form Web API key, strict independent flags. Not IAM proof.",
+    "guardCommit": "daf3a1748f8685b60b2112521d3fd5fec2aac4fd",
+    "guardCI": 48616187075,
+    "rules": "Official Dogstar members direct read self only; client directory and membership writes server-only; other tenants unchanged. No rules deployed."
   }
 }

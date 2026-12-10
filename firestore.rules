@@ -188,17 +188,22 @@ service cloud.firestore {
       }
 
       match /members/{memberId} {
-        allow get: if signedIn() && request.auth.uid == memberId || hasAtelierPermission(atelierId, 'team:read');
-        allow list: if hasAtelierPermission(atelierId, 'team:read');
-        allow create, update, delete: if hasAtelierPermission(atelierId, 'team:manage');
+        // Keep the authenticated own-membership bootstrap, but only trusted
+        // server operations may grant or mutate official Dogstar memberships.
+        allow get: if (signedIn() && request.auth.uid == memberId)
+          || (!dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'team:read'));
+        allow list: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'team:read');
+        allow create, update, delete: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'team:manage');
       }
 
       match /clients/{clientId} {
-        allow get: if isAtelierMember(atelierId) || (signedIn() && resource.data.userId == request.auth.uid);
-        allow list: if hasAtelierPermission(atelierId, 'clients:read');
-        allow create: if hasAtelierPermission(atelierId, 'clients:write');
-        allow update: if hasAtelierPermission(atelierId, 'clients:write');
-        allow delete: if hasAtelierPermission(atelierId, 'clients:delete');
+        // Dogstar directory uses its scoped, projected server API. A browser
+        // must never rebind client identity or bypass the directory scope.
+        allow get: if !dogstarServerOnly(atelierId) && (isAtelierMember(atelierId) || (signedIn() && resource.data.userId == request.auth.uid));
+        allow list: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'clients:read');
+        allow create: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'clients:write');
+        allow update: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'clients:write');
+        allow delete: if !dogstarServerOnly(atelierId) && hasAtelierPermission(atelierId, 'clients:delete');
       }
 
       match /quoteRequests/{requestId} {
