@@ -163,6 +163,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
   const finalPayment=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string;expectedAmount:number}>('confirmOrderFinalPayment');
+  const lifecycle=call<OrderScope&{action:'cancel_unpaid'|'confirm_delivery'|'complete';expectedStatus:'waiting_deposit'|'confirmed'|'shipped'|'delivered';reference:string}>('transitionOrderLifecycle');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
   const assignees=call<{atelierId:string}>('getProductionAssignees');
   type StagePlan=OrderScope&{stageId:string;assignedTo:string|null;deadline:string|null;expectedAssignedTo:string|null;expectedDeadline:string|null};
@@ -216,6 +217,10 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     async respondToQuote(atelierId:string,quoteId:string,decision:'approved'|'rejected'|'request_changes',comment:string){
       const r=parseCandidate(z.object({quoteId:trackingId,decision:z.enum(['approved','rejected','request_changes'])}),(await quoteResponse({atelierId:trackingId.parse(atelierId),quoteId:trackingId.parse(quoteId),decision,comment})).data);
       if(r.quoteId!==quoteId||r.decision!==decision)throw invalid();return r;
+    },
+    async transitionOrderLifecycle(atelierId:string,orderId:string,action:'cancel_unpaid'|'confirm_delivery'|'complete',expectedStatus:'waiting_deposit'|'confirmed'|'shipped'|'delivered',reference:string){
+      const r=parseCandidate(z.object({orderId:trackingId,status:z.enum(['cancelled','delivered','completed']),alreadyApplied:z.boolean()}).strict(),(await lifecycle({...orderScope(atelierId,orderId),action,expectedStatus,reference:reference.trim()})).data);
+      if(r.orderId!==orderId||!(action==='cancel_unpaid'?r.status==='cancelled':action==='complete'?r.status==='completed':r.status==='delivered'||(r.alreadyApplied&&r.status==='completed')))throw invalid();return r;
     },
     async confirmOrderDeposit(atelierId:string,orderId:string,method:'pix'|'bank_transfer'|'cash'|'other',reference:string){
       const r=parseCandidate(z.object({orderId:trackingId,status:z.literal('confirmed'),alreadyConfirmed:z.boolean()}),(await deposit({...orderScope(atelierId,orderId),method,reference})).data);

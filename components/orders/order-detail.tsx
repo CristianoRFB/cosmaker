@@ -6,6 +6,7 @@ import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 import {DogstarOrderPanel,dogstarOrderPanelEnabled} from '@/components/orders/dogstar-order-panel';
 import { ClientProductionApprovals } from '@/components/production/client-production-approvals';
 import { OrderDepositConfirmation } from '@/components/production/order-deposit-confirmation';
+import {OrderLifecycleControls} from '@/components/production/order-lifecycle-controls';
 import {OrderFinalPaymentConfirmation} from '@/components/production/order-final-payment-confirmation';
 import { ProductionTimeline } from '@/components/production/production-timeline';
 import { EmptyState } from '@/components/common/empty-state';
@@ -31,12 +32,13 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
     </div><div className="grid content-start gap-3 rounded-2xl bg-violet-50 p-4 sm:min-w-56">
       <div><p className="text-xs text-violet-700">Total aprovado</p><p className="mt-1 text-xl font-bold text-slate-950">{formatOrderMoney(order.approvedQuoteSnapshot.total)}</p></div>
       <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">Entrada prevista</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.approvedQuoteSnapshot.depositAmount)}</p></div>
-      <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">Saldo registrado</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.amountRemaining ?? order.approvedQuoteSnapshot.total)}</p></div>
+      <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">{order.status==='cancelled'?'Saldo registrado após cancelamento':'Saldo registrado'}</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.amountRemaining ?? order.approvedQuoteSnapshot.total)}</p></div>
     </div></CardContent></Card>
 
     {!clientView&&record.paymentsRestricted?<p className="rounded-xl border border-slate-200 p-3 text-sm text-slate-600">Os registros de pagamento exigem permissão financeira.</p>:null}
     {!clientView && onRefresh && !record.paymentsRestricted ? <><OrderDepositConfirmation record={record} reload={onRefresh} /><OrderFinalPaymentConfirmation record={record} reload={onRefresh}/></> : null}
 
+    {!clientView&&onRefresh?<OrderLifecycleControls record={record} reload={onRefresh}/>:null}
     <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="text-violet-700" size={18} />Prazo do projeto</CardTitle></CardHeader><CardContent>
       <p className="text-sm text-slate-600">Entrega desejada</p><p className="mt-1 font-semibold text-slate-900">{formatOrderDate(order.expectedDeliveryDate)}</p>
       <p className="mt-3 text-sm text-slate-600">Início previsto: {formatOrderDate(order.approvedQuoteSnapshot.expectedStartDate ?? undefined)}</p>

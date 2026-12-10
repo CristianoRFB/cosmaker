@@ -623,6 +623,19 @@ for(const mode of ['node','workerd']){
   const detail=await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},clientAuth);
   assert.equal(detail.status,200,JSON.stringify(detail));assert.equal(detail.body.result.order.progress,100);assert.equal(detail.body.result.order.status,'shipped');assert.ok(detail.body.result.history.length>5);assert.equal(detail.body.result.approvals.length,2);
   assert.equal((await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},wrongClient)).status,403);
+  const transition=(action,expectedStatus,reference='Synthetic delivery evidence',auth=managerAuth)=>gatewaySend(mode,'transitionOrderLifecycle',{atelierId:tenant,orderId,action,expectedStatus,reference},auth);
+  assert.equal((await transition('complete','delivered')).status,409);
+  assert.equal((await transition('confirm_delivery','shipped','Synthetic delivery evidence',writerAuth)).status,403);
+  assert.equal((await transition('confirm_delivery','shipped')).body.result.status,'delivered');
+  assert.equal((await transition('confirm_delivery','shipped')).body.result.alreadyApplied,true);
+  assert.equal((await transition('confirm_delivery','shipped','Changed evidence')).status,400);
+  assert.equal((await transition('complete','delivered','Synthetic closure evidence')).body.result.status,'completed');
+  assert.equal((await transition('confirm_delivery','shipped')).body.result.status,'completed');
+  const completeTracking=await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId},clientAuth);
+  assert.equal(completeTracking.body.result.order.status,'completed');assert.ok(!JSON.stringify(completeTracking).includes('Synthetic delivery evidence'));
+  assert.equal((await read(root+'/statusHistory/lifecycle-delivered')).source,'manual_order_confirm_delivery');
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='order.confirm_delivery').length,1);
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='order.complete').length,1);
   const stored=await read(root+'/productionStages/stage-fitting');assert.ok(stored.completedAt instanceof Date);assert.equal(stored.status,'completed');
   const logs=await audits(tenant);assert.ok(logs.some(x=>x.action?.stringValue==='production.client_approved_stage'&&x.actorId?.stringValue==='synthetic-client'&&x.timestamp?.timestampValue));
   assert.ok(logs.some(x=>x.action?.stringValue==='production.stage_complete'&&x.actorId?.stringValue==='synthetic-owner'&&x.timestamp?.timestampValue));
@@ -641,6 +654,30 @@ for(const mode of ['node','workerd']){
  });
 }
 
+for(const mode of ['node','workerd']){
+ test(mode+': unpaid order cancellation preserves snapshot and closes pending receipt with replay',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,20);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  const path=f.root+'/orders/'+quoteId,before=await read(path);
+  const input={atelierId:tenant,orderId:quoteId,action:'cancel_unpaid',expectedStatus:'waiting_deposit',reference:'Synthetic cancellation before work'};
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',input,writerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',{...input,atelierId:other},managerAuth)).status,403);
+  const first=await gatewaySend(mode,'transitionOrderLifecycle',input,managerAuth);assert.equal(first.status,200,JSON.stringify(first));assert.equal(first.body.result.status,'cancelled');
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',input,managerAuth)).body.result.alreadyApplied,true);
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',{...input,reference:'Different reason'},managerAuth)).status,400);
+  const saved=await read(path);assert.equal(saved.amountRemaining,0);assert.equal(saved.amountPaid,0);assert.deepEqual(saved.approvedQuoteSnapshot,before.approvedQuoteSnapshot);assert.equal((await read(path+'/payments/deposit')).status,'cancelled');
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{atelierId:tenant,orderId:quoteId,method:'pix'},managerAuth)).status,400);
+  assert.equal((await audits(tenant)).filter(x=>x.action?.stringValue==='order.cancel_unpaid').length,1);
+  assert.equal((await gatewaySend(mode,'getClientOrderTracking',{atelierId:tenant,orderId:quoteId},clientAuth)).body.result.order.status,'cancelled');
+ });
+ test(mode+': cancellation refuses paid or already-started order',async()=>{
+  now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,20);
+  assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{atelierId:tenant,orderId:quoteId,method:'pix'},managerAuth)).status,200);
+  assert.equal((await gatewaySend(mode,'transitionOrderLifecycle',{atelierId:tenant,orderId:quoteId,action:'cancel_unpaid',expectedStatus:'confirmed',reference:'Synthetic denied cancellation'},managerAuth)).status,400);
+  assert.equal((await read(f.root+'/orders/'+quoteId)).status,'confirmed');
+ });
+}
 // S016 — actual Firestore + RTDB + pinned workerd. All bytes and identities synthetic.
 const MB=1024*1024;
 const crcTable=new Uint32Array(256);for(let i=0;i<256;i++){let c=i;for(let n=0;n<8;n++)c=c&1?0xedb88320^(c>>>1):c>>>1;crcTable[i]=c>>>0;}

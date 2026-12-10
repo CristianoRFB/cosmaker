@@ -79,6 +79,64 @@ export async function confirmDogstarFinalPayment({firestore,identity,data,clock}
   return {orderId:data.orderId,status:'ready_to_ship',alreadyConfirmed:false};
  }})).result;
 }
+/** Manual lifecycle confirmation, not a carrier, bank or refund integration.
+ * Unpaid, not-started cancellations only; paid cancellations need approved policy.
+ * Fixed history receipt supports replay after a lost response. */
+export async function transitionDogstarOrderLifecycle({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','action','expectedStatus','reference']);
+ const {orderId,action,expectedStatus}=data;
+ const next={cancel_unpaid:'cancelled',confirm_delivery:'delivered',complete:'completed'}[action];
+ if(!id(orderId)||!['cancel_unpaid','confirm_delivery','complete'].includes(action)||typeof data.reference!=='string'||data.reference.trim().length<4||data.reference.trim().length>200||/[\u0000-\u001f\u007f]/.test(data.reference)||!(action==='cancel_unpaid'?['waiting_deposit','confirmed'].includes(expectedStatus):expectedStatus===(action==='confirm_delivery'?'shipped':'delivered')))invalid();
+ const reference=data.reference.trim(),source='manual_order_'+action;
+ return (await firestore().transaction({authorize:async tx=>{
+  const g=await authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage');
+  if(action==='cancel_unpaid')await authorizeDogstarManager(tx,identity,data.atelierId,'payments:write');
+  return g;
+ },execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+orderId,history=path+'/statusHistory/lifecycle-'+next;
+  const [order,prior]=await tx.readMany([path,history]);orderCheck(order,orderId);
+  const snapshot=approvedSnapshot(order.approvedQuoteSnapshot);
+  if(snapshot.requestId!==order.requestId)closed();
+  const total=cents(snapshot.total),paid=cents(order.amountPaid),remaining=cents(order.amountRemaining);
+  if(prior){
+   if(prior.status!==next||prior.source!==source||prior.previousStatus!==expectedStatus||prior.reference!==reference||!(prior.createdAt instanceof Date)||!(order.status===next||(next==='delivered'&&order.status==='completed'))||remaining!==0||(next==='cancelled'?paid!==0:paid!==total))closed();
+   return {orderId,status:order.status,alreadyApplied:true};
+  }
+  if(order.status!==expectedStatus)fail('CONFLICT',409);
+  const records=await tx.queryCollection(path+'/payments',{limit:3});
+  if(records.some(r=>!['deposit','final'].includes(r.id)))closed();
+  const deposit=records.find(r=>r.id==='deposit')?.data,final=records.find(r=>r.id==='final')?.data,depositCents=cents(snapshot.depositAmount);
+  if(action==='cancel_unpaid'){
+   if(paid!==0||remaining!==total||order.progress!==0||final)closed();
+   if(expectedStatus==='waiting_deposit'){
+    if(depositCents<=0||deposit?.type!=='deposit'||deposit.status!=='pending'||cents(deposit.amount)!==depositCents||deposit.gateway!=null||deposit.gatewayPaymentId!=null||deposit.paidAt!=null)closed();
+    if((await tx.queryCollection(path+'/productionStages',{limit:1,truncate:true})).length)closed();
+   }else{
+    if(depositCents!==0||deposit)closed();
+    const stages=await stagesOf(tx,path,g.target,orderId);
+    if(stages.length!==defaultProductionStages.length||defaultProductionStages.some(s=>!stages.some(x=>x.id===s.id&&x.order===s.order))||stages.some(s=>s.status!=='pending'||s.progress!==0||s.startedAt!=null||s.pendingApprovalId!=null))closed();
+   }
+   if((await tx.queryCollection(path+'/approvals',{limit:1,truncate:true})).length||(await tx.queryCollection(path+'/photos',{limit:1,truncate:true})).length)closed();
+  }else{
+   if(paid!==total||remaining!==0||order.progress!==100)closed();
+   if(depositCents>0?(deposit?.type!=='deposit'||deposit.status!=='paid'||cents(deposit.amount)!==depositCents):Boolean(deposit))closed();
+   const balance=total-depositCents;
+   if(balance>0?(final?.type!=='final'||final.status!=='paid'||cents(final.amount)!==balance):Boolean(final))closed();
+   const stages=await stagesOf(tx,path,g.target,orderId);
+   if(stages.length!==defaultProductionStages.length||defaultProductionStages.some(s=>!stages.some(x=>x.id===s.id&&x.order===s.order))||stages.some(s=>!['completed','approved'].includes(s.status)||s.progress!==100||s.pendingApprovalId!=null))closed();
+   if(action==='complete'){
+    const delivered=await tx.read(path+'/statusHistory/lifecycle-delivered');
+    if(delivered?.status!=='delivered'||delivered.source!=='manual_order_confirm_delivery'||!(delivered.createdAt instanceof Date))closed();
+   }
+  }
+  const now=stamp(clock),audit='auditLogs/'+uuid();await tx.read(audit);
+  if(action==='cancel_unpaid'&&deposit)tx.update(path+'/payments/deposit',{status:'cancelled',updatedAt:now,cancelledAt:now,cancelledBy:identity.uid});
+  tx.update(path,{status:next,updatedAt:now,...(action==='cancel_unpaid'?{amountRemaining:0,cancelledAt:now}:action==='confirm_delivery'?{deliveredAt:now}:{completedAt:now})});
+  tx.create(history,{status:next,previousStatus:expectedStatus,actorId:identity.uid,source,reference,createdAt:now});
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'order.'+action,entity:'order',entityId:orderId,before:{status:order.status,amountRemaining:remaining/100},after:{status:next,amountRemaining:action==='cancel_unpaid'?0:remaining/100}},['timestamp']);
+  return {orderId,status:next,alreadyApplied:false};
+ }})).result;
+}
 const validDeadline=v=>v===null||(typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v);
 const assigneeEligible=(m,p,target)=>m?.active===true&&p?.active===true&&p.accountType==='atelier_member'&&p.atelierId===target&&(['owner','admin'].includes(m.role)||(Array.isArray(m.permissions)&&m.permissions.includes('orders:manage')));
 export async function getDogstarProductionAssignees({firestore,identity,data}){
