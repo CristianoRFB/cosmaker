@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+  "target_sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -3293,13 +3293,25 @@
     {
       "id": "R012",
       "title": "INTEGRAÇÃO FRONTEND",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R012-C01",
           "description": "Vitrine usa dados autorizados do tenant.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Public browser loads synthetic non-demo Dogstar tenant by canonical slug and demo separately, verifies 15 image hashes and correct form/closed intake.",
+            "expected": "Storefront only presents resolved tenant and honors intake status.",
+            "observed": "Three public browser journeys passed; official-shaped tenant fixture and demo isolation, hash checks and closed intake passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R012-C02",
@@ -3311,19 +3323,55 @@
           "id": "R012-C03",
           "description": "Gestão consulta registros reais.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Management opens real persisted intake and quote lists/details and creates/publishes a draft through gateway; read Firestore Emulator.",
+            "expected": "Management consumes durable, tenant-scoped records.",
+            "observed": "PRIVATE_NEXT_PAGES_PASS actualPersistedQuoteOrderMessage=true; management briefings, quote and detail cases passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R012-C04",
           "description": "Produção consulta/altera registros reais.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Use management UI to start/complete stage, start modeling and set 40% progress; verify persisted stage and weighted order progress; restart app.",
+            "expected": "Production reads and updates durable authorized state.",
+            "observed": "productionSynchronized=true; modeling 40%, weighted 11 persisted; applicationProcessRestart=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R012-C05",
           "description": "Acompanhamento usa dados autorizados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Use client account to read own intake, quote, order, messages and production projection; foreign access denied.",
+            "expected": "Tracking consumes authorized durable records.",
+            "observed": "23 page cases, 121 calls; clientIntakeTracking=true, clientQuoteReadRecovery=true, productionSynchronized=true, foreignDenied=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R012-C06",
@@ -3365,7 +3413,19 @@
           "id": "R012-C12",
           "description": "Rotas privadas verificam autorização.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Unauthenticated team route redirects login; signed synthetic identities and live Auth Emulator account verification on gateway; foreign order denied.",
+            "expected": "Private routes enforce authentication and authorization.",
+            "observed": "3 public and 23 private Chromium cases passed; foreignDenied=true and scoped private read assertions.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R012-C13",
@@ -3390,7 +3450,19 @@
           "id": "R013-C01",
           "description": "Solicitação persiste após reload.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Submit public briefing, check saved protocol document, reload success page and verify protocol remains a reference without false confirmation; re-query Firestore and check one persisted row.",
+            "expected": "Submitted request survives reload without duplication.",
+            "observed": "Public browser journey passed exact persisted protocol and database count assertions after reload and forged URL checks.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R013-C02",
@@ -3517,19 +3589,55 @@
           "id": "R014-C01",
           "description": "Cliente consulta somente suas solicitações/pedidos.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NODE_WORKERD_FIRESTORE_EMULATOR",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Exercise listClientBriefings and listClientOrders with current verified identity, different email, same-email different linked UID and foreign tenant.",
+            "expected": "Only own scoped requests/orders are listed.",
+            "observed": "Node/workerd private list cases 79/80 passed; unrelated email empty, linked UID and tenant denied, own statuses returned.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212271",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R014-C02",
           "description": "Manipulação de IDs não concede acesso.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NODE_WORKERD_FIRESTORE_EMULATOR",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Alter atelier scope and foreign cursor for request list/order list; verify authorization independently of supplied ID.",
+            "expected": "ID manipulation does not confer access.",
+            "observed": "Node/workerd cases 79/80 passed explicit foreign scope, cursor and same-email UID denials.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212271",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R014-C03",
           "description": "Status igual ao persistido.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "Open persisted intake before quote (new), approve actual quote, reopen client intake list (approved) and sync production state.",
+            "expected": "Client status reflects backend record.",
+            "observed": "clientIntakeTracking=true, actualPersistedQuoteOrderMessage=true, productionSynchronized=true; status assertions passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212061",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R014-C04",
@@ -3607,7 +3715,19 @@
           "id": "R014-C10",
           "description": "Dados da equipe não expostos indevidamente.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+            "environment": "NODE_WORKERD_FIRESTORE_EMULATOR",
+            "utc": "2026-12-10T16:46:40Z",
+            "procedure": "List receipt-only fields with strict schema, inspect client projection and ensure internal production note absent.",
+            "expected": "No staff-only notes/contact/artwork exposed by tested client projections.",
+            "observed": "Node/workerd minimal field exact keys assertions and Chromium no synthetic embroidery/internal note in client lists/projection passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48595870145/job/149328212271",
+            "responsible": "QA (same executor)",
+            "limitations": "Lab scope only; synthetic identities and signed App Check fixture, not actual productive provider/visual approval. Unbound intake references rely on verified recipient email; linked records check UID. No live customer data.",
+            "next_action": "Keep regression and verify exact production release separately."
+          }
         },
         {
           "id": "R014-C11",
@@ -5171,5 +5291,5 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-09T15:06:35Z"
+  "updated_at": "2026-12-10T16:46:40Z"
 }
