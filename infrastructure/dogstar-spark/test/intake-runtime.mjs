@@ -1424,7 +1424,7 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,op,data,{token:bearer('synthetic-reader')})).status,403);
   assert.equal((await gatewaySend(mode,op,{...data,atelierId:other},managerAuth)).status,403);
   assert.equal((await gatewaySend(mode,op,{...data,status:'invalid'},managerAuth)).status,400);
-  const emptyDiscarded=await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth);assert.equal(emptyDiscarded.status,200);assert.deepEqual(emptyDiscarded.body.result.files,[]);
+  const emptyDiscarded=await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth);assert.equal(emptyDiscarded.status,200,JSON.stringify(emptyDiscarded));assert.deepEqual(emptyDiscarded.body.result.files,[]);
   assert.equal((await gatewaySend(mode,op,{...data,afterId:ready.file},managerAuth)).status,409);
   const a=await gatewaySend(mode,op,data,managerAuth);assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.body.result.files.length,10);
   const b=await gatewaySend(mode,op,{...data,afterId:a.body.result.nextCursor},managerAuth);assert.equal(b.status,200,JSON.stringify(b));assert.equal(b.body.result.nextCursor,null);
