@@ -52,7 +52,7 @@ const orderStatus: Record<OrderStatus, State> = {
 };
 const unknown: State = {stage: 'exception',statusText: 'Etapa não reconhecida'};
 
-export function createDogstarBoard(requests: readonly QuoteRequest[], orders: readonly Order[], atelierId: string, canOpenOrderDetails = false): DogstarBoardRow[] {
+export function createDogstarBoard(requests: readonly QuoteRequest[], orders: readonly Order[], atelierId: string, canOpenOrderDetails = false, partialOrders=false): DogstarBoardRow[] {
   const capRequests = requests.filter(r => r.category === 'custom_cap');
   const requestById = new Map(capRequests.map(r => [r.id, r]));
   const selectedOrders = orders.filter(o => o.atelierId === atelierId && o.category === 'custom_cap');
@@ -74,6 +74,7 @@ export function createDogstarBoard(requests: readonly QuoteRequest[], orders: re
     id: 'request:' + r.id,
     title: r.character || 'Boné personalizado',
     ...stateFor(requestStatus, r.status),
+    ...(partialOrders&&r.status==='approved'?{statusText:'Proposta aprovada · consulte os pedidos'}:{}),
     href: '/atelier/solicitacoes/' + encodeURIComponent(r.id),
     ...colorFor(r),
   }));

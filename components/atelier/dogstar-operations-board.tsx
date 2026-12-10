@@ -43,8 +43,8 @@ function StageLane({ id, title, rows, headingId }: {
   );
 }
 
-export function DogstarOperationsBoard({ rows, loading, onReload, retention }: {
-  rows: DogstarBoardRow[]; loading: boolean; onReload: () => void; retention?: ReactNode;
+export function DogstarOperationsBoard({ rows, loading, onReload, retention, pagination, privateMode=false }: {
+  rows: DogstarBoardRow[]; loading: boolean; onReload: () => void; retention?: ReactNode; pagination?:ReactNode;privateMode?:boolean;
 }) {
   const [view, setView] = useState<View>(() => typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'management' ? 'management' : 'production');
   const [search, setSearch] = useState('');
@@ -107,7 +107,7 @@ export function DogstarOperationsBoard({ rows, loading, onReload, retention }: {
         </>}
       </div>
 
-      <p className={styles.scope}>Últimos registros disponíveis: até 100 solicitações e 100 pedidos. As contagens não representam o histórico completo.</p>
+      <p className={styles.scope}>{privateMode?'Consultas paginadas de solicitações e pedidos. Contagens e filtros consideram somente os registros carregados.':'Últimos registros disponíveis: até 100 solicitações e 100 pedidos. As contagens não representam o histórico completo.'}</p>
       <div className={styles.filters}>
         <label>Pesquisar nos registros carregados<input type="search" value={search} onChange={event => setSearch(event.target.value)} placeholder="Modelo, cor, protocolo ou etapa" /></label>
         <label>Etapa<select value={selectedStage} onChange={event => setSelectedStage(event.target.value)}>
@@ -153,6 +153,7 @@ export function DogstarOperationsBoard({ rows, loading, onReload, retention }: {
           {retention}
         </>}
       </div>
+      {pagination}
       <footer className={styles.footer}><Link href="/atelier">Painel Cosmaker</Link><Link href="/logout">Sair da conta</Link></footer>
       </div>
     </section>

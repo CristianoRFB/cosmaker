@@ -135,6 +135,10 @@ if(!process.argv.includes('--inside')){
   await visit(client,'/cliente/solicitacoes','listClientBriefings',p=>p.getByText(requestId,{exact:true}),'client-intake-before-quote');
   await client.getByText('Nova',{exact:true}).waitFor({timeout:45000});
   assert.equal(await client.getByText('Synthetic browser embroidery',{exact:true}).count(),0);
+  await visit(team,'/atelier/dogstar','listManagementBriefings',p=>p.getByRole('heading',{name:'Recebido',exact:true}),'management-dogstar-board');
+  await team.getByRole('button',{name:'03 · Gestão',exact:true}).click();
+  await team.getByText('Consultas paginadas de solicitações e pedidos.',{exact:false}).waitFor({timeout:45000});
+  await team.getByRole('button',{name:'02 · Produção',exact:true}).click();
   await visit(team,'/atelier/solicitacoes','listManagementBriefings',p=>p.locator('a[href="/atelier/solicitacoes/'+requestId+'"]'),'management-briefings');
   await visit(team,'/atelier/solicitacoes/'+requestId,'getManagementBriefingRecord',p=>p.getByText('Synthetic browser embroidery',{exact:false}),'management-briefing-detail');
   await visit(team,'/atelier/orcamentos/novo?solicitacaoId='+requestId,'getManagementBriefingRecord',p=>p.getByLabel('Descrição do item 1'),'management-new-quote');
