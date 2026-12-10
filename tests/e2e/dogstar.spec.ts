@@ -98,6 +98,7 @@ test('private navigation requires login and closed intake never creates a reques
 
 test('official-shaped synthetic Studio allows reference selection without submitting; closed demo stays isolated',async({page})=>{
   test.setTimeout(90000);
+  await page.setViewportSize({width:390,height:900});
   const id='synthetic-dogstar-public-form',slug='dogstar-cap';
   const refs=[db.doc('ateliers/'+id),db.doc('publicAteliers/'+id),db.doc('publicAtelierSlugs/'+slug)];
   const batch=db.batch();
@@ -108,7 +109,7 @@ test('official-shaped synthetic Studio allows reference selection without submit
   try{
     await page.goto('/'+slug);
     const studio=page.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
-    await studio.locator('[data-action="custom"]').first().click();
+    await studio.locator('[data-action="custom"]:visible').first().click();
     await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
     await studio.locator('#note').fill('Referência sintética para briefing');
     await studio.getByRole('button',{name:'Continuar para o briefing'}).click();
@@ -127,7 +128,7 @@ test('official-shaped synthetic Studio allows reference selection without submit
     await expect(studio.locator('#previewColor')).toHaveText('Jeans');
     await page.goto('/dogstar-cap-preview');
     const demo=page.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
-    await demo.locator('[data-action="custom"]').first().click();
+    await demo.locator('[data-action="custom"]:visible').first().click();
     await demo.getByRole('button',{name:'Continuar para o briefing'}).click();
     await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toBeVisible();
     await expect(page.locator('#referenceFiles')).toHaveCount(0);
