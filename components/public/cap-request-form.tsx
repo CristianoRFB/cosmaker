@@ -30,7 +30,7 @@ function Field({ name, label, children, error, optional }: {
 
 export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { initialBriefing?: DogstarBriefing; onSubmissionLockChange?: (locked: boolean) => void } = {}) {
   const router = useRouter();
-  const { tenant, tenantSlug, status, loading } = usePublicTenant();
+  const { tenant, tenantSlug, status, loading, confirmProtocol } = usePublicTenant();
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
   const [capColor, setCapColor] = useState(initialBriefing?.capColor ?? '');
@@ -82,6 +82,7 @@ export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { in
         ? await submitDogstarPrivateBriefing(payload,selectedFiles,attempt.current.key,setRegistered)
         : await createPublicQuoteRequest(tenantSlug, payload, selectedFiles, attempt.current.key);
       if (!result.failedFiles.length) {
+        if (dogstar) confirmProtocol(result.requestId);
         router.push('/' + encodeURIComponent(tenantSlug) + '/orcamento/sucesso?protocolo=' + encodeURIComponent(result.requestId));
         return;
       }

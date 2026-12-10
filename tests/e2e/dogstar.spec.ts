@@ -53,8 +53,20 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
   await page.locator('#desiredDeliveryDate').fill(new Date(Date.now()+60*86400000).toISOString().slice(0,10));
   await page.getByRole('button',{name:'Enviar solicitação de orçamento'}).dblclick();
   await expect(page).toHaveURL(/orcamento\/sucesso\?protocolo=/);
+  await expect(page.getByText('Solicitação registrada',{exact:true})).toBeVisible();
   const protocol=new URL(page.url()).searchParams.get('protocolo')!;
   const saved=await db.doc(root+'/quoteRequests/'+protocol).get();expect(saved.exists).toBe(true);expect(saved.data().capCustomization.capColor).toBe('Jeans');
+  expect((await db.collection(root+'/quoteRequests').where('email','==','dogstar-qa@example.invalid').get()).size).toBe(1);
+  // Reload retains the reference, but cannot certify the URL value without a server response.
+  await page.reload();
+  await expect(page.getByText('Protocolo informado',{exact:true})).toBeVisible();
+  await expect(page.getByText(protocol,{exact:true})).toBeVisible();
+  await expect(page.getByText('Solicitação registrada',{exact:true})).toHaveCount(0);
+  await page.goto('/dogstar-cap-preview/orcamento/sucesso?protocolo=synthetic-not-a-receipt');
+  await expect(page.getByText('Protocolo informado',{exact:true})).toBeVisible();
+  await expect(page.getByText('Solicitação registrada',{exact:true})).toHaveCount(0);
+  await page.goto('/dogstar-cap-preview/orcamento/sucesso?protocolo=invalid%2Fscope');
+  await expect(page.getByText('Confirmação indisponível',{exact:true})).toBeVisible();
   expect((await db.collection(root+'/quoteRequests').where('email','==','dogstar-qa@example.invalid').get()).size).toBe(1);
 
   const staff=await browser.newContext({viewport:{width:1440,height:900}});const team=await staff.newPage();
