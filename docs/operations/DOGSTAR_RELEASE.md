@@ -21,9 +21,9 @@ A ausência de bindings e a falta de confirmação atual de IAM/attestation/capa
 ## Destinos confirmados pelo usuário
 
 - Firebase compartilhado: `cosmaker-7c53c`, aplicativo web `cosmaker`.
-- Aplicação compartilhada: `https://cosmaker.crisf-bueno10.workers.dev` (destino autorizado, ainda não provisionado na nova conta).
+- Aplicação compartilhada: `https://cosmaker.on10.workers.dev` (destino autorizado, ainda não provisionado na nova conta).
 - Tenant: `dogstar-cap`.
-- Entrada exclusiva autorizada: `https://dogstar-cap-oficial.crisf-bueno10.workers.dev`, ainda não provisionada nesta rodada. O módulo `cloudflare/dogstar-entry.mjs` roteia ao tenant compartilhado; não contém backend ou banco paralelo.
+- Entrada exclusiva autorizada: `https://dogstar-cap-oficial.on10.workers.dev`, ainda não provisionada nesta rodada. O módulo `cloudflare/dogstar-entry.mjs` roteia ao tenant compartilhado; não contém backend ou banco paralelo.
 - A demo `77-dogstar-cap-conceito` permanece intacta.
 
 ## Impedimentos comprovados antes de publicar
@@ -78,3 +78,10 @@ Execute from an authorized checkout with existing ADC and functions dependencies
 - Auth: preservar Firebase `cosmaker-7c53c`, app web e authDomain Firebase existente; autorizar o host exato `cosmaker.crisf-bueno10.workers.dev` em Authentication / Authorized domains, sem remover outros domínios autorizados. Configurar a chave reCAPTCHA v3 existente para o host real, verificar restrições de HTTP referrer da API key se aplicáveis e provar atestado App Check real no navegador nessa origem; não trocar para debug, não relaxar enforcement. O alias redireciona e não precisa servir autenticação. Não habilitar cobrança/novo produto para esse ajuste. Preflight GET valida novo host, mas não prova IAM efetivo nem attestation.
 - Bindings do runtime: DOGSTAR_APP_ORIGIN exatamente `https://cosmaker.crisf-bueno10.workers.dev`, DOGSTAR_PROJECT_ID `cosmaker-7c53c`; restantes obtidos por executor autorizado e verificados, secrets somente no ambiente isolado. COSMAKER_ORIGIN do alias igual à origem compartilhada. Não copiar credenciais ou bindings de VOF/Primary. A conta retorna HTTP 403 para subscriptions; plano Free não comprovado. Antes de qualquer upload: confirmar plano Free no painel, Spark sem billing, ADC, regras/índices READY, RTDB, IAM least privilege, App Check, CI exato, CPU/quotas e QA de isolamento. Nunca ativar serviço pago. Rollback de código por revert na branch candidata, sem alterar Primary nem dados.
 - Documentação oficial consultada: https://developers.cloudflare.com/workers/platform/limits/ ; https://firebase.google.com/docs/auth/faq-and-troubleshooting ; https://firebase.google.com/docs/app-check/web/recaptcha-provider .
+
+
+## D3-E4 — renomeação do subdomínio da conta (2026-12-10)
+O usuário renomeou a conta isolada para `on10.workers.dev`, confirmado por GET do subdomínio da conta autorizada 5fd47b2cd33c3e822b4db96354bd5f8f. Este bloco substitui as origens do D3-E2, preservado como histórico. Os Workers preexistentes permanecem com os mesmos timestamps de modificação; nenhuma escrita feita neles ou em Primary. A renomeação feita pelo usuário altera os endereços workers.dev desses Workers; disponibilidade HTTP não verificada.
+- Origem exata: `https://cosmaker.on10.workers.dev`; alias: `https://dogstar-cap-oficial.on10.workers.dev`. Bindings DOGSTAR_APP_ORIGIN e COSMAKER_ORIGIN devem usar somente a nova origem; os dois hosts antigos são rejeitados pela candidata. Não há fallback.
+- Firebase `cosmaker-7c53c`: adicionar somente `cosmaker.on10.workers.dev` aos domínios autorizados do Auth e configurar a chave reCAPTCHA v3 para o novo host; verificar restrições da chave Web e App Check real. Preservar outros domínios, regras e configurações compartilhadas. Nenhuma alteração Firebase realizada.
+- Continuam obrigatórios plano Free/Spark comprovados, ADC, CI do novo HEAD, efetividade IAM, regras/índices/RTDB, bindings, CPU e quotas, QA e release. Alias flag false; nenhuma publicação ou cobrança ativada. Não alterar conta Primary nem os Workers existentes.

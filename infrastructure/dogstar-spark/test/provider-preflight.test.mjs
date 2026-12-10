@@ -14,7 +14,7 @@ test('preflight target is fixed, rejects emulators and requires READY exact inde
 });
 test('read-only preflight sanitizes provider responses and never certifies release',async()=>{
  const calls=[];const token='synthetic-oauth-value-not-real';
- let authorizedDomains=['cosmaker.crisf-bueno10.workers.dev'];
+ let authorizedDomains=['cosmaker.on10.workers.dev'];
  const fetcher=async(url,init)=>{
   calls.push(url);assert.equal(init.method,'GET');assert.equal(init.redirect,'error');assert.equal(init.headers.Authorization,'Bearer '+token);
   let data;
@@ -41,9 +41,12 @@ test('read-only preflight sanitizes provider responses and never certifies relea
  for(const k of ['billing','webConfig','authentication','appCheckRegistration','firestoreRules','indexes:orders','rtdbRules','tenantActive'])assert.equal(result.gates[k].status,'PASS',k);
  assert.equal(result.gates.effectiveIam.status,'NOT_RUN');assert.equal(result.gates.appCheckAttestation.status,'NOT_RUN');
  assert.ok(!JSON.stringify(result).includes('secret-must-not-appear'));assert.ok(!JSON.stringify(result).includes(token));assert.ok(!JSON.stringify(result).includes('official-tenant'));assert.ok(calls.length>10);
- authorizedDomains=['cosmaker.on7.workers.dev'];
+ authorizedDomains=['cosmaker.on7.workers.dev','cosmaker.crisf-bueno10.workers.dev'];
  const legacy=await inspectDogstarProvider({getToken:async()=>token,fetcher,indexes:[index],firestoreRules:rules,rtdbRules});
  assert.equal(legacy.gates.authentication.status,'BLOCKED');assert.equal(legacy.productionReady,false);
+ authorizedDomains.push('cosmaker.on10.workers.dev');
+ const migrated=await inspectDogstarProvider({getToken:async()=>token,fetcher,indexes:[index],firestoreRules:rules,rtdbRules});
+ assert.equal(migrated.gates.authentication.status,'PASS');assert.equal(migrated.productionReady,false);
 });
 test('credential failure, forbidden reads and billing uncertainty fail closed without customer data',async()=>{
  const absent=await inspectDogstarProvider({getToken:async()=>{throw Error('private-secret');},fetcher:()=>assert.fail()});

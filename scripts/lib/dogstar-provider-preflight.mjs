@@ -1,5 +1,5 @@
 /** Fixed-target, read-only provider verification. No deploy, no mutation, no PII output. */
-const project='cosmaker-7c53c', sharedHost='cosmaker.crisf-bueno10.workers.dev';
+const project='cosmaker-7c53c', sharedHost='cosmaker.on10.workers.dev';
 const p='projects/'+project, db=p+'/databases/(default)';
 const appPattern=/^1:([1-9]\d{5,19}):web:[a-f0-9]{8,64}$/;
 const rtdbPattern=/^https:\/\/cosmaker-7c53c-default-rtdb(?:\.firebaseio\.com|\.[a-z0-9-]{1,40}\.firebasedatabase\.app)$/;

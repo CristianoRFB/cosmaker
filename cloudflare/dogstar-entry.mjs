@@ -2,7 +2,7 @@
 const dogstarEntry = {
   async fetch(request,env) {
     if (!['GET','HEAD'].includes(request.method)) return new Response('Method not allowed',{status:405,headers:{Allow:'GET, HEAD'}});
-    if (env.DOGSTAR_RELEASE_ENABLED !== 'true' || env.COSMAKER_ORIGIN !== 'https://cosmaker.crisf-bueno10.workers.dev') {
+    if (env.DOGSTAR_RELEASE_ENABLED !== 'true' || env.COSMAKER_ORIGIN !== 'https://cosmaker.on10.workers.dev') {
       return new Response('Dogstar Cap: publicação em preparação. O recebimento de solicitações está fechado.',{
         status:503,headers:{'Content-Type':'text/plain; charset=utf-8','Cache-Control':'no-store','Retry-After':'3600'},
       });

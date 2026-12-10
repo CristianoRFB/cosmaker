@@ -70,3 +70,5 @@ Este documento prepara uma migração, não certifica o experimento anterior nem
 
 
 D3-E2 (2026-12-10): a decisão de hospedagem acima foi sucedida pela conta isolada Cosmaker/outros e origem `https://cosmaker.crisf-bueno10.workers.dev`. Projeto Firebase e tenant permanecem; veja o runbook de release. Sem deploy ou cobrança.
+
+D3-E4 (2026-12-10): a conta isolada permanece a mesma, com novo subdomínio confirmado `on10`; origem candidata `https://cosmaker.on10.workers.dev`. Substitui o endereço D3-E2; projeto Firebase e tenant mantidos. Sem deploy.

@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 import {generateKeyPairSync} from 'node:crypto';
 const built=await build({entryPoints:[fileURLToPath(new URL('../src/production-runtime.mjs',import.meta.url))],bundle:true,write:false,format:'esm',platform:'node'});
 const {createProductionDogstarHandler,boundedProviderFetch,isDogstarGatewayPath}=await import('data:text/javascript;base64,'+Buffer.from(built.outputFiles[0].text).toString('base64'));
-const origin='https://cosmaker.crisf-bueno10.workers.dev',rtdb='https://cosmaker-7c53c-default-rtdb.firebaseio.com';
+const origin='https://cosmaker.on10.workers.dev',rtdb='https://cosmaker-7c53c-default-rtdb.firebaseio.com';
 const request=(path='/api/callable/resolvePublicTenant',data={tenantSlug:'other'})=>new Request(origin+path,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({data})});
 const {privateKey}=generateKeyPairSync('rsa',{modulusLength:2048});
 const secret=JSON.stringify({type:'service_account',project_id:'cosmaker-7c53c',client_email:'synthetic-gateway@cosmaker-7c53c.iam.gserviceaccount.com',private_key_id:'0'.repeat(40),private_key:privateKey.export({type:'pkcs8',format:'pem'}),token_uri:'https://oauth2.googleapis.com/token'});
@@ -14,13 +14,15 @@ test('route dispatch is exact; disabled, incomplete and foreign configuration fa
  for(const p of ['/api/callable','/api/callable/resolvePublicTenant','/api/files','/api/files/reference/x'])assert.equal(isDogstarGatewayPath(p),true);
  for(const p of ['/','/dogstar-cap','/api/callable-else','/api/files-extra'])assert.equal(isDogstarGatewayPath(p),false);
  const handler=createProductionDogstarHandler({fetcher:()=>assert.fail('unexpected provider egress')});
- for(const bad of [{},{...env,DOGSTAR_GATEWAY_ENABLED:'false'},{...env,DOGSTAR_PROVIDER_READY:undefined},{...env,DOGSTAR_PROJECT_ID:'other'},{...env,DOGSTAR_APP_ORIGIN:'https://other.invalid'},{...env,DOGSTAR_APP_ORIGIN:'https://cosmaker.on7.workers.dev'},{...env,DOGSTAR_RTDB_ORIGIN:'https://other.invalid'},{...env,DOGSTAR_FIRESTORE_SERVICE_ACCOUNT:'invalid'},{...env,DOGSTAR_WEB_APP_ID:'invalid'},{...env,DOGSTAR_WEB_API_KEY:'demo-key'},{...env,DOGSTAR_RTDB_SERVICE_ACCOUNT:secret},{...env,DOGSTAR_ADMIN_ENABLED:'yes'}]){
+ for(const bad of [{},{...env,DOGSTAR_GATEWAY_ENABLED:'false'},{...env,DOGSTAR_PROVIDER_READY:undefined},{...env,DOGSTAR_PROJECT_ID:'other'},{...env,DOGSTAR_APP_ORIGIN:'https://other.invalid'},{...env,DOGSTAR_APP_ORIGIN:'https://cosmaker.on7.workers.dev'},{...env,DOGSTAR_APP_ORIGIN:'https://cosmaker.crisf-bueno10.workers.dev'},{...env,DOGSTAR_RTDB_ORIGIN:'https://other.invalid'},{...env,DOGSTAR_FIRESTORE_SERVICE_ACCOUNT:'invalid'},{...env,DOGSTAR_WEB_APP_ID:'invalid'},{...env,DOGSTAR_WEB_API_KEY:'demo-key'},{...env,DOGSTAR_RTDB_SERVICE_ACCOUNT:secret},{...env,DOGSTAR_ADMIN_ENABLED:'yes'}]){
   const r=await handler.fetch(request(),bad);assert.equal(r.status,503);assert.equal(r.headers.get('cache-control'),'no-store');assert.equal((await r.json()).error.status,'UNAVAILABLE');
  }
- const foreign=await handler.fetch(new Request('https://dogstar-cap-oficial.crisf-bueno10.workers.dev/api/callable/resolvePublicTenant'),env);
+ const foreign=await handler.fetch(new Request('https://dogstar-cap-oficial.on10.workers.dev/api/callable/resolvePublicTenant'),env);
  assert.equal(foreign.status,503);
  const legacy=await handler.fetch(new Request('https://cosmaker.on7.workers.dev/api/callable/resolvePublicTenant'),env);
  assert.equal(legacy.status,503);
+ const retired=await handler.fetch(new Request('https://cosmaker.crisf-bueno10.workers.dev/api/callable/resolvePublicTenant'),env);
+ assert.equal(retired.status,503);
 });
 test('synthetic configuration reaches actual gateway but denies other slug and closed intake before provider access',async()=>{
  const handler=createProductionDogstarHandler({fetcher:()=>assert.fail('unexpected provider egress')});
