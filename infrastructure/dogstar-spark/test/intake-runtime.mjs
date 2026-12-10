@@ -189,8 +189,10 @@ const gatewayNode=labGateway(jwk,cert,{clock:()=>now});
 const bearer=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email_verified:true,firebase:{sign_in_provider:'password'}});
 async function gatewaySend(mode,op,data,{token=null,app=tok,origin='http://localhost',raw,method='POST',gateway=gatewayNode,loseCommit=false,submissionKey=null,privateApprovalRequired=false,legacyPortalEnabled=false,intakeQuotaMode=''}={}){
  const url='http://localhost/api/callable/'+op;
- const init={method,headers:{'content-type':'application/json',...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(legacyPortalEnabled?{'x-lab-legacy-portal':'1'}:{}),...(intakeQuotaMode?{'x-lab-intake-quota':intakeQuotaMode}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
- const r=mode==='node'?await (loseCommit||privateApprovalRequired||legacyPortalEnabled||intakeQuotaMode?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,legacyPortalEnabled,intakeQuotaMode,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);
+ const init={method,headers:{'content-type':'application/json',...(mode==='workerd'&&typeof raw==='string'&&Buffer.byteLength(raw)>65536?{connection:'close'}:{}),...(token?{authorization:'Bearer '+token}:{}),...(app?{'X-Firebase-AppCheck':app}:{}),...(origin?{origin}:{}),...(loseCommit?{'x-lab-lose-commit':'1'}:{}),...(privateApprovalRequired?{'x-lab-private-approval':'1'}:{}),...(legacyPortalEnabled?{'x-lab-legacy-portal':'1'}:{}),...(intakeQuotaMode?{'x-lab-intake-quota':intakeQuotaMode}:{}),...(submissionKey?{'x-submission-key':submissionKey}:{})},...(method==='POST'?{body:raw??JSON.stringify({data})}:{})};
+ let r;
+ try{r=mode==='node'?await (loseCommit||privateApprovalRequired||legacyPortalEnabled||intakeQuotaMode?labGateway(jwk,cert,{loseCommit,privateApprovalRequired,legacyPortalEnabled,intakeQuotaMode,clock:()=>now}):gateway).fetch(new Request(url,init)):await mf.dispatchFetch(url,init);}
+ catch(e){const code=typeof e?.cause?.code==='string'&&/^[A-Z0-9_]{1,64}$/.test(e.cause.code)?e.cause.code:'UNKNOWN';throw new Error('Gateway test transport failed: '+mode+' '+method+' '+op+' '+code);}
  return {status:r.status,body:await r.json(),cache:r.headers.get('cache-control')};
 }
 async function seedManagers(f){
@@ -259,6 +261,8 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'arbitraryFirestoreRead',{path:'users/synthetic-owner'})).status,404);
   assert.equal((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'},{origin:'https://foreign.invalid'})).status,403);
   assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {raw:'{"data":{},"extra":1}'})).status,400);
+  // An early 413 may close a socket with an unread body. Explicitly retire
+  // that test connection; subsequent GET and invalid-token assertions still run.
   assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {raw:'x'.repeat(65537)})).status,413);
   assert.equal((await gatewaySend(mode,'resolvePublicTenant',{}, {method:'GET'})).status,405);
   assert.equal((await gatewaySend(mode,'resolvePublicTenant',{tenantSlug:'dogstar-cap'},{token:'invalid'})).status,401);

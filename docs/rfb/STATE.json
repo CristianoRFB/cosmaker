@@ -2,13 +2,13 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D1_E3_EVIDENCE_CHECKPOINT",
+  "phase": "D2_E4_TRANSPORT_PROVIDER_GUARDS",
   "source_local_sha": "7190595",
-  "source_remote_sha": "8d779416c5e096128a0d548a1864e82380295fa3",
+  "source_remote_sha": "8e46d4148c2953b3d84bcee3319ac74e2bd20cb1",
   "verified_source_tree": "4d282c4432be306c04ae0e248e8d7b677de20674",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D1-E3-F",
+  "slice": "D2-E4-A",
   "baseline_sha": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
@@ -130,9 +130,9 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile CIs 48612678913, 48613047604, 48613360641 and checkpoint CI; finish remaining management access/detail, cancellation/delivery policy; advance D2 provider readiness without cost.",
+  "next_action": "Reconcile A exact CI, add read-only provider readiness CLI; verify live ADC availability without secrets.",
   "updated_at": "2026-12-08T17:16:00Z",
-  "ci_run": 48612224973,
+  "ci_run": 48613360641,
   "ci_conclusion": "success",
   "previous_spark_ci": {
     "run": 47555513654,
@@ -149,7 +149,7 @@
     ],
     "cause": "workerd supports 2026-10-26; requested 2026-12-05"
   },
-  "last_verified_sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+  "last_verified_sha": "8d779416c5e096128a0d548a1864e82380295fa3",
   "last_failure": {
     "run": 47992000069,
     "job": 147226225669,
@@ -165,8 +165,8 @@
       "billingCpu": "NOT_MEASURED"
     }
   },
-  "last_commit_sha": "8d779416c5e096128a0d548a1864e82380295fa3",
-  "verified_slice_sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+  "last_commit_sha": "8e46d4148c2953b3d84bcee3319ac74e2bd20cb1",
+  "verified_slice_sha": "8d779416c5e096128a0d548a1864e82380295fa3",
   "acceptance": {
     "criteria": 419,
     "counts": {
@@ -596,10 +596,10 @@
     }
   },
   "intensive": {
-    "day": 1,
-    "stage": 3,
-    "slice": "F",
-    "status": "PARTIAL_LAB_VERIFIED",
+    "day": 2,
+    "stage": 4,
+    "slice": "A",
+    "status": "CANDIDATE",
     "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
     "entryMode": "HOMOLOGATION_ONLY",
     "next": "Reconcile exact CIs, complete remaining management functions, live Firebase/Cloudflare gates.",
@@ -648,6 +648,9 @@
     "planningStatus": "NODE_WORKERD_PASS_48612678913_BROWSER_PENDING",
     "finalReceiptStatus": "NODE_WORKERD_PASS_48613047604_BROWSER_PENDING",
     "membershipCommit": "8d779416c5e096128a0d548a1864e82380295fa3",
-    "membershipCI": 48613360641
+    "membershipCI": 48613360641,
+    "previousMembership": "LAB_VERIFIED_48613360641",
+    "previousCheckpoint": "48614161254 5/6; workerd test GET immediately after oversized 413 transport fetch failed",
+    "providerGuard": "Distinct service account emails, real-form Web API key, strict independent flags. Not IAM proof."
   }
 }

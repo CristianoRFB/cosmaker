@@ -30,6 +30,12 @@ export function boundedProviderFetch(fetcher,rtdbOrigin,limit=46){
   return fetcher(url,init);
  };
 }
+function serviceIdentity(raw){
+ if(typeof raw!=='string'||raw.length>16384)throw Error('Invalid service account');
+ const a=JSON.parse(raw);
+ if(a?.type!=='service_account'||a.project_id!==project||typeof a.client_email!=='string'||! /^[a-z][a-z0-9-]{2,62}@cosmaker-7c53c\.iam\.gserviceaccount\.com$/.test(a.client_email))throw Error('Invalid service identity');
+ return a.client_email;
+}
 function trustedIngressAddress(request){
  // Only the Cloudflare edge request is eligible. Reject indicated Worker
  // subrequests; never accept X-Forwarded-For or a value in the JSON payload.
@@ -45,6 +51,9 @@ export function createProductionDogstarHandler({fetcher=fetch}={}){
    if(typeof env.DOGSTAR_RATE_SALT!=='string'||env.DOGSTAR_RATE_SALT.length<32||env.DOGSTAR_RATE_SALT.length>512)return unavailable();
    const rtdb=env.DOGSTAR_RTDB_ORIGIN;
    if(typeof rtdb!=='string'||!/^https:\/\/cosmaker-7c53c-default-rtdb(?:\.firebaseio\.com|\.[a-z0-9-]{1,40}\.firebasedatabase\.app)$/.test(rtdb))return unavailable();
+   if(!/^AIza[A-Za-z0-9_-]{35}$/.test(env.DOGSTAR_WEB_API_KEY??''))return unavailable();
+   if(serviceIdentity(env.DOGSTAR_FIRESTORE_SERVICE_ACCOUNT)===serviceIdentity(env.DOGSTAR_RTDB_SERVICE_ACCOUNT))return unavailable();
+   if(['DOGSTAR_INTAKE_ENABLED','DOGSTAR_ADMIN_ENABLED','DOGSTAR_LEGACY_PORTAL_ENABLED'].some(k=>env[k]!==undefined&&!['true','false'].includes(env[k])))return unavailable();
    // Per-invocation dependencies avoid cross-request pending I/O in workerd.
    // Warm-cache/retry coalescing across invocations is not claimed here.
    const egress=boundedProviderFetch(fetcher,rtdb);
