@@ -1088,8 +1088,19 @@ for(const mode of ['node','workerd']){
 
 for(const mode of ['node','workerd']){
  test(mode+': private lists verify tenant, role, client UID and cursor before projection',async()=>{
-  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant};
+  now=epoch*1000;const f=await seed(),{tenant,other}=await seedManagers(f),{quoteId:orderId,requestId}=await sentQuote(mode,f,tenant,0),scope={atelierId:tenant};
+  const initialBriefings=await gatewaySend(mode,'listClientBriefings',scope,clientAuth);
+  assert.equal(initialBriefings.status,200,JSON.stringify(initialBriefings));
+  assert.equal(initialBriefings.body.result.rows[0].id,requestId);
+  assert.deepEqual(Object.keys(initialBriefings.body.result.rows[0]).sort(),['createdAt','desiredDeliveryDate','id','status']);
+  assert.equal(initialBriefings.body.result.rows[0].status,'quoted');
+  assert.equal((await gatewaySend(mode,'listClientBriefings',scope,wrongClient)).body.result.rows.length,0);
+  assert.equal((await gatewaySend(mode,'listClientBriefings',{...scope,afterId:requestId},wrongClient)).status,403);
+  assert.equal((await gatewaySend(mode,'listClientBriefings',{atelierId:other},clientAuth)).status,403);
   assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId:orderId,decision:'approved'},clientAuth)).status,200);
+  const confirmedBriefings=await gatewaySend(mode,'listClientBriefings',scope,clientAuth);
+  assert.equal(confirmedBriefings.body.result.rows[0].status,'approved');
+  assert.equal((await gatewaySend(mode,'listClientBriefings',scope,{token:quoteClientToken('synthetic-same-email','test@example.invalid')})).status,403);
   const root=f.root+'/orders/'+orderId;await put(root,{internalSecret:'not projected'});
   const clientOrders=await gatewaySend(mode,'listClientOrders',scope,clientAuth);assert.equal(clientOrders.status,200,JSON.stringify(clientOrders));assert.deepEqual(clientOrders.body.result.rows.map(r=>r.id),[orderId]);assert.ok(!JSON.stringify(clientOrders).includes('internalSecret'));
   const sameEmail={token:quoteClientToken('synthetic-same-email','test@example.invalid')};

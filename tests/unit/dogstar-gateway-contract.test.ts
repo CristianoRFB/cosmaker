@@ -61,3 +61,12 @@ describe('Dogstar tenant retention inventory contract',()=>{
   }
  });
 });
+
+describe('Dogstar client intake status projection',()=>{
+ it('accepts only minimal client receipt fields and exact tenant',async()=>{
+  const base={atelierId:'synthetic',rows:[{id,status:'new',createdAt:'2026-12-08T03:00:00.000Z',desiredDeliveryDate:'2027-12-15'}],nextCursor:null};
+  const consumer=(value:unknown)=>createDogstarGatewayConsumer(<Input>(operation:string)=>async(data:Input)=>{expect(operation).toBe('listClientBriefings');expect(data).toEqual({atelierId:'synthetic'});return {data:value};});
+  expect((await consumer(base).listClientBriefings('synthetic')).rows[0].createdAt).toEqual(new Date(base.rows[0].createdAt));
+  for(const bad of [{...base,atelierId:'foreign'},{...base,rows:[{...base.rows[0],notes:'private'}]},{...base,rows:[{...base.rows[0],status:'unknown'}]},{...base,rows:[...base.rows,...base.rows]}])await expect(consumer(bad).listClientBriefings('synthetic')).rejects.toThrow();
+ });
+});

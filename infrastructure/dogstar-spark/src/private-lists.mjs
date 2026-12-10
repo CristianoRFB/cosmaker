@@ -5,10 +5,18 @@ const policies=Object.freeze({
  listManagementBriefings:{collection:'quoteRequests',scope:'quotes:read',orderBy:'createdAt'},
  listManagementQuotes:{collection:'quotes',scope:'quotes:read',orderBy:'createdAt'},
  listManagementOrders:{collection:'orders',scope:'orders:read',orderBy:'updatedAt'},
+ listClientBriefings:{collection:'quoteRequests',client:true,orderBy:'createdAt'},
  listClientQuotes:{collection:'quotes',client:true,orderBy:'createdAt'},
  listClientOrders:{collection:'orders',client:true,orderBy:'createdAt'},
 });
 const visible=['sent','approved','rejected','expired'];
+const briefingStatuses=['new','under_review','quoted','adjustment_requested','approved','rejected','expired'];
+function projectClientBriefing({id:rowId,data:r}){
+ if(!id(rowId)||r.category!=='custom_cap'||!briefingStatuses.includes(r.status)||!(r.createdAt instanceof Date)||!Number.isFinite(r.createdAt.getTime())||typeof r.desiredDeliveryDate!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(r.desiredDeliveryDate))closed();
+ // Public intake may precede account linking. Keep this verified-recipient
+ // projection deliberately minimal, even after binding to a client UID.
+ return {id:rowId,status:r.status,createdAt:r.createdAt,desiredDeliveryDate:r.desiredDeliveryDate};
+}
 const PAGE=25;
 const orderFields=['quoteId','requestId','clientId','clientName','email','character','franchise','category','description','status','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','createdAt','updatedAt'];
 export function projectOrderRow(row,target){
@@ -22,7 +30,7 @@ export const listOperations=new Set(Object.keys(policies));
 export async function dogstarList({firestore,identity,data,op,briefingProjection}){
  const policy=policies[op];if(!policy||!id(data.atelierId)||Object.keys(data).some(k=>!['atelierId','afterId'].includes(k))||(data.afterId!==undefined&&!id(data.afterId)))invalid();
  return (await firestore().transaction({authorize:tx=>policy.client?authorizeDogstarClient(tx,identity,data.atelierId):authorizeDogstarManager(tx,identity,data.atelierId,policy.scope),execute:async(tx,g)=>{
-  const path=g.root+'/'+policy.collection,filters=policy.client?(policy.collection==='quotes'?[{fieldPath:'email',value:identity.email},{fieldPath:'status',op:'IN',value:visible}]:[{fieldPath:'clientUserId',value:identity.uid},{fieldPath:'email',value:identity.email}]):[];
+  const path=g.root+'/'+policy.collection,filters=policy.client?(policy.collection==='quotes'?[{fieldPath:'email',value:identity.email},{fieldPath:'status',op:'IN',value:visible}]:policy.collection==='quoteRequests'?[{fieldPath:'email',value:identity.email}]:[{fieldPath:'clientUserId',value:identity.uid},{fieldPath:'email',value:identity.email}]):[];
   const checkClient=async rows=>{
    if(!policy.client)return;
    const clientIds=new Set();
@@ -45,7 +53,7 @@ export async function dogstarList({firestore,identity,data,op,briefingProjection
   const rows=await tx.queryCollection(path,{filters,orderBy:policy.orderBy,limit:PAGE+1,truncate:true,...(data.afterId?{afterId:data.afterId}:{})});
   const page=rows.slice(0,PAGE);await checkClient(page);
   const result=page.map(row=>{
-   if(policy.collection==='quoteRequests')return briefingProjection(row.data,row.id);
+   if(policy.collection==='quoteRequests')return policy.client?projectClientBriefing(row):briefingProjection(row.data,row.id);
    if(policy.collection==='orders')return projectOrderRow(row,g.target);
    if(row.data.atelierId!==g.target||!id(row.data.requestId))closed();
    return {...projectQuote(row.data),id:row.id};

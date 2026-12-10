@@ -32,6 +32,7 @@ function ClientQuoteDetail({atelierId,quoteId}:{atelierId:string;quoteId:string}
   const privateMode=dogstarWorkflowEnabled(atelierId);
   const inFlight=useRef(false);
   const [uncertain,setUncertain]=useState(false);
+  const [reconciled,setReconciled]=useState(false);
   const [comment, setComment] = useState('');
   const [decision, setDecision] = useState<'approved' | 'rejected' | null>(null);
   const [pending, setPending] = useState(false);
@@ -59,7 +60,7 @@ function ClientQuoteDetail({atelierId,quoteId}:{atelierId:string;quoteId:string}
       }
     } catch (replyError) {
       if(privateMode){
-        setDecision(null);setUncertain(true);
+        setDecision(null);setUncertain(true);setReconciled(false);
         setError('Resposta não confirmada. Atualize a proposta e confira o histórico antes de repetir.');
       }else setError(replyError instanceof Error ? replyError.message : 'Não foi possível registrar sua resposta.');
     } finally { inFlight.current=false;setPending(false); }
@@ -89,8 +90,8 @@ function ClientQuoteDetail({atelierId,quoteId}:{atelierId:string;quoteId:string}
       <Card className="p-5"><h2 className="text-sm font-semibold text-slate-700">Investimento</h2><dl className="mt-4 grid gap-3 text-sm"><Row label="Materiais" value={formatMoney(quote.materialsCost)} /><Row label="Mão de obra" value={formatMoney(quote.laborCost)} />{quote.otherCost ? <Row label="Outros itens" value={formatMoney(quote.otherCost)} /> : null}<Row label="Urgência" value={formatMoney(quote.urgencyFee)} /><Row label="Frete" value={formatMoney(quote.shipping)} /><Row label="Desconto" value={`− ${formatMoney(quote.discount)}`} /><div className="border-t border-slate-100 pt-3"><Row bold label="Total" value={formatMoney(quote.total)} /></div><Row label={`Entrada (${quote.depositPercentage}%)`} value={formatMoney(quote.depositAmount)} /></dl></Card>
       {quote.status === 'approved' ? <Card className="bg-emerald-50 p-5"><h2 className="font-semibold text-emerald-950">Aprovação registrada</h2><p className="mt-2 text-sm leading-6 text-emerald-900">O ateliê está preparando o pedido usando os valores e itens preservados na aprovação.</p>{privateMode?<Link className="mt-3 inline-flex min-h-11 items-center font-semibold text-emerald-900 underline" href={'/cliente/pedidos/'+encodeURIComponent(quote.id)+'?atelierId='+encodeURIComponent(atelierId)}>Consultar pedido</Link>:null}</Card> : null}
       {canRespond ? <Card className="p-5"><h2 className="font-semibold">O que você acha da proposta?</h2><p className="mt-2 text-sm leading-6 text-slate-600">Sua resposta ficará registrada no histórico. Se quiser mudar valores ou detalhes, peça um ajuste antes de aprovar.</p><div className="mt-4 grid gap-2"><Button disabled={pending} onClick={() => setDecision('approved')}><Check size={16} />Aprovar proposta</Button><Button disabled={pending} onClick={() => setDecision('rejected')} variant="secondary"><X size={16} />Recusar proposta</Button></div><form className="mt-5 grid gap-3 border-t border-slate-100 pt-4" onSubmit={requestChanges}><label className="grid gap-1.5 text-sm font-semibold text-slate-700" htmlFor="clientComment">Pedir um ajuste<Textarea id="clientComment" disabled={pending} maxLength={1000} onChange={(event) => setComment(event.target.value)} placeholder="Conte o que gostaria de ajustar…" value={comment} /></label><Button disabled={pending || comment.trim().length < 5} type="submit" variant="secondary"><MessageSquareText size={16} />Enviar pedido de ajuste</Button></form></Card> : null}
-      {error ? <div className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800" role="alert"><p>{error}</p>{uncertain?<Button className="mt-3" variant="secondary" onClick={()=>{void reload();}}>Conferir estado da proposta</Button>:null}</div> : null}
-      {uncertain&&quote.status==='sent'?<Card className="p-4 text-sm"><p>Confira as respostas registradas acima. Se a ação não aparecer no histórico, você pode decidir novamente.</p><Button className="mt-3" variant="secondary" onClick={()=>{setUncertain(false);setError('');}}>Voltar às opções de resposta</Button></Card>:null}
+      {error ? <div className="rounded-xl bg-rose-50 p-3 text-sm text-rose-800" role="alert"><p>{error}</p>{uncertain?<Button className="mt-3" variant="secondary" onClick={()=>{void reload().then(()=>setReconciled(true));}}>Conferir estado da proposta</Button>:null}</div> : null}
+      {uncertain&&reconciled&&quote.status==='sent'?<Card className="p-4 text-sm"><p>Confira as respostas registradas acima. Se a ação não aparecer no histórico, você pode decidir novamente.</p><Button className="mt-3" variant="secondary" onClick={()=>{setUncertain(false);setError('');}}>Voltar às opções de resposta</Button></Card>:null}
       {success ? <p className="rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800" role="status">{success}</p> : null}
       <ConfirmDialog confirmDisabled={pending} confirmLabel={pending ? 'Registrando…' : decision === 'approved' ? 'Aprovar orçamento' : 'Recusar orçamento'} description={decision === 'approved' ? `Ao aprovar, você confirma o valor total de ${formatMoney(quote.total)} e o ateliê iniciará a preparação do pedido.` : 'A recusa será registrada no histórico e não poderá ser desfeita nesta versão do orçamento.'} onClose={() => {if(!inFlight.current)setDecision(null);}} onConfirm={() => decision && void respond(decision)} open={decision !== null} title={decision === 'approved' ? 'Confirmar aprovação?' : 'Confirmar recusa?'} />
     </aside>

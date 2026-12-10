@@ -132,6 +132,9 @@ if(!process.argv.includes('--inside')){
    report.pages.push({label,operation,viewports:[390,1440],status:'PASS'});
   };
   const team=await createPage('synthetic-owner',1440),client=await createPage('synthetic-client',390),foreign=await createPage('synthetic-outsider',390);
+  await visit(client,'/cliente/solicitacoes','listClientBriefings',p=>p.getByText(requestId,{exact:true}),'client-intake-before-quote');
+  await client.getByText('Nova',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await client.getByText('Synthetic browser embroidery',{exact:true}).count(),0);
   await visit(team,'/atelier/solicitacoes','listManagementBriefings',p=>p.locator('a[href="/atelier/solicitacoes/'+requestId+'"]'),'management-briefings');
   await visit(team,'/atelier/solicitacoes/'+requestId,'getManagementBriefingRecord',p=>p.getByText('Synthetic browser embroidery',{exact:false}),'management-briefing-detail');
   await visit(team,'/atelier/orcamentos/novo?solicitacaoId='+requestId,'getManagementBriefingRecord',p=>p.getByLabel('Descrição do item 1'),'management-new-quote');
@@ -171,6 +174,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'approved');assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
   await client.getByRole('link',{name:'Consultar pedido'}).waitFor({timeout:45000});
   assert.equal(await client.getByRole('link',{name:'Consultar pedido'}).getAttribute('href'),'/cliente/pedidos/'+quoteId+'?atelierId='+tenant);
+  await visit(client,'/cliente/solicitacoes','listClientBriefings',p=>p.getByText('Aprovada',{exact:true}),'client-intake-after-approval');
   await visit(client,'/cliente/pedidos?atelierId='+tenant,'listClientOrders',p=>p.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]'),'client-orders');
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
@@ -289,7 +293,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
