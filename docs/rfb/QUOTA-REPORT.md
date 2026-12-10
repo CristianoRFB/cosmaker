@@ -17,3 +17,6 @@ D1-E2: Cloudflare official limits rechecked 2026-12-10: 64 MiB uncompressed (gzi
 
 ## D2-E4 — 2026-12-10 official plan references
 Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/ ; free 10ms CPU, 100000 requests/day, 50 external subrequests, 64MiB uncompressed. Firebase https://firebase.google.com/pricing/ and https://firebase.google.com/docs/database/usage/billing : Spark Firestore 1GiB, 50000 reads/day, 20000 writes/day, 20000 deletes/day, 10GiB/month outbound; RTDB 1GB storage, 10GB/month download, 100 simultaneous connections. Account usage, actual billing and CPU remain BLOCKED/NOT_RUN; no paid service enabled. Cloudflare account default standard does not certify Free, subscription API 403. No new production calls. No capacity promise.
+
+## D2-E5 — retained reservation policy
+Terminal orders cannot complete pending photos; expired pending/discarding cleanup remains explicitly authorized. Discarded rows are read-only evidence, byte reservation reduced only after tombstones verified; object/tombstone counts remain reserved. Ready/orphan deletion and automatic release not approved. No quota increases. Actual provider-wide usage/CPU, cost capacity and live account billing remain BLOCKED; Cloudflare subscriptions HTTP 403. No deployment or paid service.

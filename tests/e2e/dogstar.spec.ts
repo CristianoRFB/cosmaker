@@ -32,7 +32,7 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
     expect(await studio.locator('html').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
     await page.screenshot({path:info.outputPath('loja-'+width+'.png'),fullPage:true});
   }
-  await studio.locator('[data-action="custom"]').first().click();
+  await studio.locator('[data-action="custom"]:visible').first().click();
   await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
   await expect(studio.locator('#previewColor')).toHaveText('Jeans');
   for(const [side,label] of [['front','Frente'],['back','Parte de trás'],['top','Cima e aba']]){
@@ -93,7 +93,7 @@ test('private navigation requires login and closed intake never creates a reques
   await page.goto('/dogstar-cap-preview');const frame=page.frameLocator('iframe');
   await frame.getByRole('button',{name:'Gestão — acesso da equipe'}).click();await expect(page).toHaveURL(/\/login\?next=/);
   await db.doc('publicAteliers/atelier-dogstar-preview').update({quoteRequestsEnabled:false});
-  try{await page.goto('/dogstar-cap-preview');await frame.locator('[data-action="custom"]').first().click();await frame.locator('#note').fill('Teste de recebimento fechado');await frame.getByRole('button',{name:'Continuar para o briefing'}).click();await expect(page.getByRole('status')).toContainText('fechado');await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toHaveCount(0);}finally{await db.doc('publicAteliers/atelier-dogstar-preview').update({quoteRequestsEnabled:true});}
+  try{await page.goto('/dogstar-cap-preview');await frame.locator('[data-action="custom"]:visible').first().click();await frame.locator('#note').fill('Teste de recebimento fechado');await frame.getByRole('button',{name:'Continuar para o briefing'}).click();await expect(page.getByRole('status')).toContainText('fechado');await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toHaveCount(0);}finally{await db.doc('publicAteliers/atelier-dogstar-preview').update({quoteRequestsEnabled:true});}
 });
 
 test('official-shaped synthetic Studio allows reference selection without submitting; closed demo stays isolated',async({page})=>{
