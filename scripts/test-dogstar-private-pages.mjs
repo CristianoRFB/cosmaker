@@ -258,6 +258,13 @@ if(!process.argv.includes('--inside')){
   const sync=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await client.getByRole('button',{name:'Atualizar acompanhamento'}).click();await sync;
   await client.getByLabel('Modelagem: 40%').waitFor({timeout:45000});
+  await visit(team,'/atelier/clientes','listManagementClients',p=>p.getByText('Synthetic private customer',{exact:true}),'management-client-directory');
+  await team.getByRole('searchbox',{name:'Pesquisar clientes'}).fill('no-match-synthetic');
+  await team.getByText('Nenhum cliente encontrado nos registros carregados.',{exact:true}).waitFor();
+  await team.getByRole('searchbox',{name:'Pesquisar clientes'}).fill('Synthetic');
+  await team.getByText('Synthetic private customer',{exact:true}).waitFor();
+  await visit(team,'/atelier/financeiro','listManagementFinanceOrders',p=>p.getByRole('heading',{name:'Financeiro Dogstar Cap'}),'management-finance');
+  await team.getByText('Recebimentos registrados',{exact:true}).waitFor();
   await visit(team,'/atelier/producao/kanban','listProductionBoard',p=>p.getByRole('heading',{name:'Etapas ativas por pedido'}),'management-kanban');
   await visit(team,'/atelier/dogstar','listManagementBriefings',p=>p.getByLabel('Cor: Jeans'),'management-dogstar-board');
   await team.getByRole('button',{name:'03 · Gestão'}).click();
@@ -297,7 +304,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

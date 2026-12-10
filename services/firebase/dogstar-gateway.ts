@@ -135,7 +135,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const managementOrderRecord=call<OrderScope>('getManagementOrderRecord');
   type ListScope={atelierId:string;afterId?:string};
   const productionBoard=call<ListScope>('listProductionBoard');
-  const managementBriefings=call<ListScope>('listManagementBriefings'),managementQuotes=call<ListScope>('listManagementQuotes'),managementOrders=call<ListScope>('listManagementOrders'),clientQuotes=call<ListScope>('listClientQuotes'),clientOrders=call<ListScope>('listClientOrders'),clientBriefings=call<ListScope>('listClientBriefings');
+  const managementBriefings=call<ListScope>('listManagementBriefings'),managementQuotes=call<ListScope>('listManagementQuotes'),managementOrders=call<ListScope>('listManagementOrders'),clientQuotes=call<ListScope>('listClientQuotes'),clientOrders=call<ListScope>('listClientOrders'),clientBriefings=call<ListScope>('listClientBriefings'),managementClients=call<ListScope>('listManagementClients'),financeOrders=call<ListScope>('listManagementFinanceOrders');
   async function listPage<T>(atelierId:string,afterId:string|undefined,fetchPage:(data:ListScope)=>Promise<{data:unknown}>,parse:(value:unknown)=>T&{id:string}){
    const scope={atelierId:trackingId.parse(atelierId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
    const r=parseCandidate(z.object({atelierId:trackingId,rows:z.array(z.unknown()).max(25),nextCursor:trackingId.nullable()}),(await fetchPage(scope)).data);
@@ -282,6 +282,15 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
       const schema=z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId.nullish().transform(v=>v??null),clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority:z.enum(['low','normal','high','urgent']),progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate});
       return legacyPage<Order>(email,afterCursor,legacyOrders,value=>{const r=parseCandidate(schema,value);if(r.approvedQuoteSnapshot.depositAmount>r.approvedQuoteSnapshot.total)throw invalid();return r;});
+    },
+    async listManagementClients(atelierId:string,afterId?:string){
+      const schema=z.object({id:trackingId,name:z.string().max(200),email:z.string().email().max(320),updatedAt:trackingDate}).strict();
+      return listPage<z.infer<typeof schema>>(atelierId,afterId,managementClients,value=>parseCandidate(schema,value));
+    },
+    async listManagementFinanceOrders(atelierId:string,afterId?:string){
+      const money=z.number().finite().nonnegative().max(Number.MAX_SAFE_INTEGER/100);
+      const schema=z.object({id:trackingId,character:z.string(),status:orderStatus,total:money,amountPaid:money,amountRemaining:money,updatedAt:trackingDate}).strict();
+      return listPage<z.infer<typeof schema>>(atelierId,afterId,financeOrders,value=>parseCandidate(schema,value));
     },
     async listClientBriefings(atelierId:string,afterId?:string){
       const schema=z.object({id:trackingId,status:z.enum(['new','under_review','quoted','adjustment_requested','approved','rejected','expired']),createdAt:trackingDate,desiredDeliveryDate:z.string().regex(/^\d{4}-\d{2}-\d{2}$/)}).strict();

@@ -70,3 +70,18 @@ describe('Dogstar client intake status projection',()=>{
   for(const bad of [{...base,atelierId:'foreign'},{...base,rows:[{...base.rows[0],notes:'private'}]},{...base,rows:[{...base.rows[0],status:'unknown'}]},{...base,rows:[...base.rows,...base.rows]}])await expect(consumer(bad).listClientBriefings('synthetic')).rejects.toThrow();
  });
 });
+
+describe('Dogstar management directory and financial projections',()=>{
+ const updatedAt='2026-12-08T03:00:00.000Z';
+ const make=(op:string,row:unknown)=>createDogstarGatewayConsumer(<Input>(operation:string)=>async(data:Input)=>{expect(operation).toBe(op);expect(data).toEqual({atelierId:'synthetic'});return {data:{atelierId:'synthetic',rows:[row],nextCursor:null}};});
+ it('accepts minimal directory data and rejects internal fields',async()=>{
+  const row={id,name:'Synthetic',email:'test@example.invalid',updatedAt};
+  expect((await make('listManagementClients',row).listManagementClients('synthetic')).rows[0].email).toBe(row.email);
+  await expect(make('listManagementClients',{...row,userId:'internal'}).listManagementClients('synthetic')).rejects.toThrow();
+ });
+ it('accepts recorded order values only and rejects private contact and negative money',async()=>{
+  const row={id,character:'Épica',status:'confirmed',total:200,amountPaid:0,amountRemaining:200,updatedAt};
+  expect((await make('listManagementFinanceOrders',row).listManagementFinanceOrders('synthetic')).rows[0].total).toBe(200);
+  for(const bad of [{...row,email:'private@example.invalid'},{...row,amountPaid:-1}])await expect(make('listManagementFinanceOrders',bad).listManagementFinanceOrders('synthetic')).rejects.toThrow();
+ });
+});

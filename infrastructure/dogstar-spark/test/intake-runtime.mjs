@@ -1109,6 +1109,12 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,'listClientQuotes',scope,sameEmail)).status,403);
   assert.equal((await gatewaySend(mode,'listClientOrders',{atelierId:other},clientAuth)).status,403);
   const customer=await gatewaySend(mode,'listClientQuotes',scope,clientAuth);assert.equal(customer.status,200,JSON.stringify(customer));assert.deepEqual(customer.body.result.rows.map(q=>q.id),[orderId]);
+  const directory=await gatewaySend(mode,'listManagementClients',scope,managerAuth);assert.equal(directory.status,200,JSON.stringify(directory));assert.equal(directory.body.result.rows[0].email,'test@example.invalid');assert.deepEqual(Object.keys(directory.body.result.rows[0]).sort(),['email','id','name','updatedAt']);
+  const finances=await gatewaySend(mode,'listManagementFinanceOrders',scope,managerAuth);assert.equal(finances.status,200,JSON.stringify(finances));assert.equal(finances.body.result.rows[0].id,orderId);assert.deepEqual(Object.keys(finances.body.result.rows[0]).sort(),['amountPaid','amountRemaining','character','id','status','total','updatedAt']);
+  for(const op of ['listManagementClients','listManagementFinanceOrders']){
+   for(const auth of [clientAuth,{token:bearer('synthetic-no-scope')},{token:bearer('synthetic-reader')}])assert.equal((await gatewaySend(mode,op,scope,auth)).status,403);
+   assert.equal((await gatewaySend(mode,op,{atelierId:other},managerAuth)).status,403);
+  }
   const management=await gatewaySend(mode,'listManagementOrders',scope,managerAuth);assert.equal(management.status,200);assert.deepEqual(management.body.result.rows.map(r=>r.id),[orderId]);
   assert.equal((await gatewaySend(mode,'listManagementOrders',scope,clientAuth)).status,403);
   assert.equal((await gatewaySend(mode,'listManagementQuotes',scope,{token:bearer('synthetic-no-scope')})).status,403);

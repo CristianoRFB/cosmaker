@@ -158,7 +158,7 @@ export function createDogstarGateway({enabled=false,intakeEnabled=false,adminEna
    if(legacyPortalOperations.has(op)&&legacyPortalEnabled!==true)fail('NOT_FOUND',404);
    if(messagingOperations.has(op)&&messagingEnabled!==true)fail('NOT_FOUND',404);
    if(op==='preparePrivateProductionApproval'&&privateApprovalRequired!==true)fail('NOT_FOUND',404);
-   if(listOperations.has(op)&&((['listClientQuotes','listClientBriefings'].includes(op)&&approvalEnabled!==true)||(op==='listManagementQuotes'&&quotesEnabled!==true)||(/Orders$/.test(op)&&productionEnabled!==true)))fail('NOT_FOUND',404);
+   if(listOperations.has(op)&&((['listClientQuotes','listClientBriefings'].includes(op)&&approvalEnabled!==true)||(['listManagementQuotes','listManagementClients'].includes(op)&&quotesEnabled!==true)||(/Orders$/.test(op)&&productionEnabled!==true)))fail('NOT_FOUND',404);
    if(['listPendingPrivateFiles','listPrivateRetentionCandidates','createProductionPhotoUpload','completeProductionPhotoUpload','completePublicQuoteReferenceUpload','discardPublicQuoteReferenceUpload'].includes(op)&&filesEnabled!==true)fail('NOT_FOUND',404);
    if(['confirmOrderDeposit','updateProductionStage','preparePrivateProductionApproval','respondToProductionApproval','getClientOrderTracking','getClientOrderRecord','getManagementOrderRecord','listProductionBoard'].includes(op)&&productionEnabled!==true)fail('NOT_FOUND',404);
    if(['recoverApprovedOrder','expireQuote'].includes(op)&&recoveryEnabled!==true)fail('NOT_FOUND',404);

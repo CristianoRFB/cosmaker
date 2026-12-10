@@ -2,6 +2,8 @@
 import {authorizeDogstarManager,authorizeDogstarClient,id,invalid,deny,closed} from './order-access.mjs';
 import {pick,projectQuote,approvedSnapshot} from './order-projection.mjs';
 const policies=Object.freeze({
+ listManagementClients:{collection:'clients',scope:'clients:read',orderBy:'updatedAt'},
+ listManagementFinanceOrders:{collection:'orders',scope:'finance:read',orderBy:'updatedAt',finance:true},
  listManagementBriefings:{collection:'quoteRequests',scope:'quotes:read',orderBy:'createdAt'},
  listManagementQuotes:{collection:'quotes',scope:'quotes:read',orderBy:'createdAt'},
  listManagementOrders:{collection:'orders',scope:'orders:read',orderBy:'updatedAt'},
@@ -16,6 +18,19 @@ function projectClientBriefing({id:rowId,data:r}){
  // Public intake may precede account linking. Keep this verified-recipient
  // projection deliberately minimal, even after binding to a client UID.
  return {id:rowId,status:r.status,createdAt:r.createdAt,desiredDeliveryDate:r.desiredDeliveryDate};
+}
+function projectDirectoryClient({id:rowId,data:c}){
+ if(!id(rowId)||typeof c.name!=='string'||c.name.length>200||typeof c.email!=='string'||c.email.length>320||!c.email.includes('@')||!(c.updatedAt instanceof Date)||!Number.isFinite(c.updatedAt.getTime()))closed();
+ return {id:rowId,name:c.name,email:c.email,updatedAt:c.updatedAt};
+}
+function projectFinanceOrder({id:rowId,data:o}){
+ if(!id(rowId)||o.quoteId!==rowId||!id(o.requestId)||typeof o.character!=='string'||!(o.updatedAt instanceof Date)||!Number.isFinite(o.updatedAt.getTime()))closed();
+ const snapshot=approvedSnapshot(o.approvedQuoteSnapshot);
+ if(snapshot.requestId!==o.requestId)closed();
+ for(const v of [o.amountPaid,o.amountRemaining])if(typeof v!=='number'||!Number.isFinite(v)||v<0||v>Number.MAX_SAFE_INTEGER/100)closed();
+ const statuses=['requested','quoted','waiting_deposit','confirmed','waiting_materials','scheduled','modeling','in_production','fitting','adjustments','finishing','waiting_final_payment','ready_to_ship','shipped','delivered','completed','paused','cancelled','refunded'];
+ if(!statuses.includes(o.status))closed();
+ return {id:rowId,character:o.character,status:o.status,total:snapshot.total,amountPaid:o.amountPaid,amountRemaining:o.amountRemaining,updatedAt:o.updatedAt};
 }
 const PAGE=25;
 const orderFields=['quoteId','requestId','clientId','clientName','email','character','franchise','category','description','status','priority','progress','amountPaid','amountRemaining','expectedDeliveryDate','createdAt','updatedAt'];
@@ -54,6 +69,8 @@ export async function dogstarList({firestore,identity,data,op,briefingProjection
   const page=rows.slice(0,PAGE);await checkClient(page);
   const result=page.map(row=>{
    if(policy.collection==='quoteRequests')return policy.client?projectClientBriefing(row):briefingProjection(row.data,row.id);
+   if(policy.collection==='clients')return projectDirectoryClient(row);
+   if(policy.finance)return projectFinanceOrder(row);
    if(policy.collection==='orders')return projectOrderRow(row,g.target);
    if(row.data.atelierId!==g.target||!id(row.data.requestId))closed();
    return {...projectQuote(row.data),id:row.id};
