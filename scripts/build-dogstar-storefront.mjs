@@ -25,7 +25,7 @@ function replace(search, next) {
 }
 
 replace(/<meta name="description".*?<\/title>/, '<meta name="description" content="Catálogo autoral e estúdio de bonés personalizados Dogstar Cap."><meta name="robots" content="noindex"><title>Dogstar Cap — Loja</title>');
-replace('</head>', '<style>#mobileCTA[hidden]{display:none!important}@media(max-width:550px){.banner{min-height:47px;display:flex;align-items:center;justify-content:center}}</style></head>');
+replace('</head>', '<style>#mobileCTA[hidden]{display:none!important}@media(max-width:550px){.banner{min-height:47px;display:flex;align-items:center;justify-content:center}html[data-dogstar-view="custom"]{scroll-behavior:auto!important}html[data-dogstar-view="custom"] .header{position:relative!important;top:auto!important}html[data-dogstar-view="custom"] #dogstarBriefingContinue{scroll-margin-block:24px}}</style></head>');
 replace('Conceito independente • não oficial • todos os pedidos são fictícios', 'Bonés autorais • personalização sob consulta');
 replace('Ir para vitrine Dogstar conceito', 'Ir para a loja Dogstar');
 replace('CUSTOM CAPS / CONCEITO 77', 'CUSTOM CAPS / ESTÚDIO 77');
@@ -41,6 +41,7 @@ replace(/^function nav\(\).*\nfunction render\(\).*\n/m, `function render(){
  var mobile=document.getElementById('mobileCTA'),root=document.getElementById('app');
  mobile.hidden=mode!=='home';
  mobile.classList.toggle('is-visible',mode==='home');
+ document.documentElement.dataset.dogstarView=mode;
  root.innerHTML=mode==='custom'?custom():store();
  document.title=mode==='custom'?'Studio — Dogstar Cap':'Loja — Dogstar Cap';
  window.scrollTo({top:0,behavior:'instant'});

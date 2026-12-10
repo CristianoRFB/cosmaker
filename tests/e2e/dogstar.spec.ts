@@ -112,7 +112,13 @@ test('official-shaped synthetic Studio allows reference selection without submit
     await studio.locator('[data-action="custom"]:visible').first().click();
     await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
     await studio.locator('#note').fill('Referência sintética para briefing');
-    await studio.getByRole('button',{name:'Continuar para o briefing'}).click();
+    // The sticky mobile header previously intercepted the real pointer.
+    const next=studio.getByRole('button',{name:'Continuar para o briefing'});
+    await expect(studio.locator('html')).toHaveAttribute('data-dogstar-view','custom');
+    await expect(studio.locator('.header')).toHaveCSS('position','relative');
+    await next.scrollIntoViewIfNeeded();
+    expect(await next.evaluate(el=>{const r=el.getBoundingClientRect();const hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return Boolean(hit&&el.contains(hit));})).toBe(true);
+    await next.click();
     await expect(page.getByRole('heading',{name:'Finalize sua solicitação'})).toBeVisible();
     await expect(page.locator('#capColor')).toHaveValue('Jeans');
     const input=page.locator('#referenceFiles');
