@@ -31,3 +31,6 @@ D2-E4-F: initial E3 CI 48613360641 6/6 (27 private cases/134 gateway calls, perm
 | COMMERCIAL_STRICT | Partial: no charges, live R$0 not demonstrated |
 
 N/A this slice: DEMOS, HUMAN, MYOWN, PORTFOLIO, STARTER, CODEX_PC, INITIAL_DEVELOPMENT, PAYMENTS (no payment provider or banking integration). No acceptance or publication claim.
+
+
+D2-E4-G: E 48618140352 5/6, public journey progressed; private Chromium reached client label persistence and owner grant assertions, then assistant client read at line 297 timed out waiting for successful getManagementClient. Exact fixture gateway-fixture.mjs accounts lacked synthetic-assistant, returning users:[] regardless of valid emulator login. Add only this synthetic identity and matching email; visit waits for the actual named response and still asserts 200, making denial diagnostic immediate. No assertion removal, production security changes, live data, cost or deployment. New exact CI pending. D earlier public Studio timeout remains not conclusively diagnosed. F checkpoint 08f385bcbaa48cfa02cd31e7171061e1629649b0 CI 48619206667 pending at observation.

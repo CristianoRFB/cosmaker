@@ -123,8 +123,8 @@ if(!process.argv.includes('--inside')){
    return page;
   };
   const visit=async(page,path,operation,locator,label)=>{
-   const reply=operation?page.waitForResponse(r=>r.url()===origin+'/api/callable/'+operation&&r.status()===200,{timeout:45000}):null;
-   await page.goto(origin+path);if(reply)await reply;await locator(page).first().waitFor({timeout:45000});
+   const reply=operation?page.waitForResponse(r=>r.url()===origin+'/api/callable/'+operation,{timeout:45000}):null;
+   await page.goto(origin+path);if(reply){const response=await reply;assert.equal(response.status(),200,label+' gateway '+operation+' returned '+response.status());}await locator(page).first().waitFor({timeout:45000});
    for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.locator('html').evaluate(e=>e.scrollWidth<=innerWidth+1),label+' overflow at '+width);
