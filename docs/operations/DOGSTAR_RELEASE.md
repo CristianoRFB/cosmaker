@@ -88,3 +88,6 @@ O usuário renomeou a conta isolada para `on10.workers.dev`, confirmado por GET 
 
 ## D3-E5-A — integridade de metadados
 O preflight bloqueia fontes vazias de regras Firestore, compara a política RTDB deny-only integralmente em ambos os lados e seleciona a instância com o mesmo predicado usado na validação (projeto numérico, estado e origem). Se fornecidos, DOGSTAR_WEB_API_KEY e os dois IDs públicos de ateliê precisam coincidir com os metadados. Testes sintéticos não provam configuração produtiva; productionReady permanece false. Não substituir regras compartilhadas, não gerar chaves ou ativar recursos. Regressões reproduzidas e corrigidas localmente em Node 22.16.0 (4/4).
+
+## D3-E6-A — App Check: rejeição antecipada de assinatura impossível
+O intervalo RSA já aceito (2048–4096 bits) é preservado. Assinatura fora dos limites de comprimento é negada antes de JWKS; após selecionar a chave, comprimento deve corresponder ao módulo e a verificação criptográfica continua obrigatória. Testes locais sintéticos: 2 falhas reproduzidas, 3 novos testes e 6 existentes aprovados após patch. Não significa atestado real ou medição CPU faturável. Referências: https://firebase.google.com/docs/app-check/custom-resource-backend e https://www.rfc-editor.org/rfc/rfc7518.html .

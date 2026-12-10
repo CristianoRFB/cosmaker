@@ -85,8 +85,10 @@ export function createAppCheckVerifier({projectId,projectNumber,allowedAppIds,fe
     if(p.iss!==ORIGIN+'/'+projectNumber||!Array.isArray(p.aud)||!p.aud.every(x=>typeof x==='string')||!p.aud.includes('projects/'+projectNumber)||!apps.has(p.sub))deny();
     if(!Number.isSafeInteger(p.exp)||!Number.isSafeInteger(p.iat)||p.exp<=now||p.iat>now+30||p.iat>=p.exp||p.exp-p.iat>604800||(p.nbf!==undefined&&(!Number.isSafeInteger(p.nbf)||p.nbf>now)))deny();
     const signature=decode64(parts[2]);
+    // Reject impossible lengths before JWKS I/O; accepted RSA keys are 2048–4096 bits.
+    if(signature.byteLength<256||signature.byteLength>512)deny();
     const key=await getKey(h.kid,now);
-    if(!key)deny();
+    if(!key||signature.byteLength!==Math.ceil(key.algorithm.modulusLength/8))deny();
     try{if(!await crypto.subtle.verify('RSASSA-PKCS1-v1_5',key,signature,enc.encode(parts[0]+'.'+parts[1])))deny();}catch{deny();}
     if(p.exp<=clock())deny();
     return Object.freeze({appId:p.sub});
