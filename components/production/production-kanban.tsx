@@ -47,6 +47,7 @@ export function ProductionKanban() {
               <p className="mt-1 text-sm text-slate-600">{stage.clientName}</p><p className="mt-3 rounded-lg bg-violet-50 px-2.5 py-2 text-xs font-semibold text-violet-800">{stage.name}</p>
               <div className="mt-3 flex items-center justify-between text-xs text-slate-500"><span>Progresso do pedido</span><strong className="text-slate-800">{stage.orderProgress}%</strong></div><div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-violet-100"><div className="h-full rounded-full bg-violet-600" style={{ width: `${stage.orderProgress}%` }} /></div>
               <p className="mt-3 flex items-center gap-1.5 text-xs text-slate-600"><CalendarDays size={14} />Entrega desejada: {formatOrderDate(stage.expectedDeliveryDate)}</p>
+              {stage.assignedTo||stage.deadline?<p className="mt-2 text-xs text-slate-600">Responsável: {stage.assignedTo?'Definido':'Não atribuído'} · Prazo interno: {formatOrderDate(stage.deadline??undefined)}</p>:null}
               {stage.status === 'waiting_approval' ? <p className="mt-2 flex items-center gap-1.5 text-xs font-medium text-amber-800"><CircleAlert size={14} />Aguardando retorno do cliente</p> : null}
               <Link className="mt-4 flex min-h-10 items-center justify-center rounded-xl border border-violet-200 px-3 text-sm font-semibold text-violet-800 hover:bg-violet-50" href={`/atelier/pedidos/${encodeURIComponent(stage.orderId)}/producao`}>Abrir etapa e atualizar</Link>
             </CardContent></Card>)}

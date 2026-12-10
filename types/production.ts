@@ -55,7 +55,7 @@ export type ProductionStageAction = 'start' | 'progress' | 'complete' | 'block';
 
 export interface ProductionBoardStage {
  id:string;atelierId:string;orderId:string;name:string;order:number;status:string;
- progress:number;progressWeight:number;requiresClientApproval:boolean;pendingApprovalId:string|null;notes:string|null;
+ progress:number;progressWeight:number;requiresClientApproval:boolean;pendingApprovalId:string|null;notes:string|null;assignedTo?:string|null;deadline?:string|null;
  character:string;clientName:string;expectedDeliveryDate:string;priority:import('./order').Order['priority'];
  orderStatus:import('./order').Order['status'];orderProgress:number;
 }

@@ -258,6 +258,18 @@ if(!process.argv.includes('--inside')){
   const sync=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await client.getByRole('button',{name:'Atualizar acompanhamento'}).click();await sync;
   await client.getByLabel('Modelagem: 40%').waitFor({timeout:45000});
+  // The active modeling stage is persisted; plan the same stage through the UI.
+  await team.goto(origin+'/atelier/pedidos/'+quoteId+'/producao');
+  // Select by the card containing the actual stage, not by an unrelated button.
+  const planButton=team.getByRole('button',{name:'Planejar etapa',exact:true}).first();
+  const planReply=team.waitForResponse(r=>r.url()===origin+'/api/callable/getProductionAssignees'&&r.status()===200,{timeout:45000});
+  await planButton.click();await planReply;
+  await team.getByLabel('Responsável da etapa').selectOption('synthetic-owner');
+  await team.getByLabel('Prazo interno da etapa').fill('2027-12-15');
+  const planned=team.waitForResponse(r=>r.url()===origin+'/api/callable/planProductionStage'&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Salvar planejamento'}).click();const plannedResult=(await (await planned).json()).result;
+  const plannedStage=(await db.doc(root+'/orders/'+quoteId+'/productionStages/'+plannedResult.stageId).get()).data();
+  assert.equal(plannedStage.assignedTo,'synthetic-owner');assert.equal(plannedStage.deadline,'2027-12-15');
   await visit(team,'/atelier/clientes','listManagementClients',p=>p.getByText('Synthetic private customer',{exact:true}),'management-client-directory');
   await team.getByRole('searchbox',{name:'Pesquisar clientes'}).fill('no-match-synthetic');
   await team.getByText('Nenhum cliente encontrado nos registros carregados.',{exact:true}).waitFor();
@@ -304,7 +316,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
   report.restart={nextProcess:true,browserProcess:true,gatewayRecreated:true,emulatorsRetained:true,seedReused:false};
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

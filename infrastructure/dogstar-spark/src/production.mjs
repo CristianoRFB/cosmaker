@@ -45,6 +45,44 @@ export async function confirmDogstarDeposit({firestore,identity,data,clock}){
   return {orderId:data.orderId,status:'confirmed',alreadyConfirmed:false};
  }})).result;
 }
+const validDeadline=v=>v===null||(typeof v==='string'&&/^20\d\d-\d\d-\d\d$/.test(v)&&Number.isFinite(Date.parse(v+'T00:00:00Z'))&&new Date(v+'T00:00:00Z').toISOString().slice(0,10)===v);
+const assigneeEligible=(m,p,target)=>m?.active===true&&p?.active===true&&p.accountType==='atelier_member'&&p.atelierId===target&&(['owner','admin'].includes(m.role)||(Array.isArray(m.permissions)&&m.permissions.includes('orders:manage')));
+export async function getDogstarProductionAssignees({firestore,identity,data}){
+ exact(data,['atelierId']);
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
+  // No unbounded scan or silently truncated selector.
+  const members=await tx.queryCollection(g.root+'/members',{filters:[{fieldPath:'active',value:true}],limit:51,truncate:true});
+  if(members.length>50||members.some(x=>!id(x.id)))closed();
+  const profiles=await tx.readMany(members.map(x=>'users/'+x.id));
+  return {atelierId:g.target,assignees:members.flatMap((m,i)=>assigneeEligible(m.data,profiles[i],g.target)?[{id:m.id,name:typeof profiles[i].name==='string'&&profiles[i].name.trim()?profiles[i].name.trim().slice(0,120):m.id}]:[]).sort((a,b)=>a.name.localeCompare(b.name)||a.id.localeCompare(b.id))};
+ }})).result;
+}
+export async function planDogstarProductionStage({firestore,identity,data,clock}){
+ exact(data,['atelierId','orderId','stageId','assignedTo','deadline','expectedAssignedTo','expectedDeadline']);
+ const {orderId,stageId,assignedTo,deadline,expectedAssignedTo,expectedDeadline}=data;
+ if(!id(orderId)||!id(stageId)||!(assignedTo===null||id(assignedTo))||!(expectedAssignedTo===null||id(expectedAssignedTo))||!validDeadline(deadline)||!validDeadline(expectedDeadline))invalid();
+ return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,data.atelierId,'orders:manage'),execute:async(tx,g)=>{
+  const path=g.root+'/orders/'+orderId,sp=path+'/productionStages/'+stageId;
+  const [order,stage]=await tx.readMany([path,sp]);orderCheck(order,orderId);
+  if(!activeOrderStatuses.has(order.status)||!stage||stage.atelierId!==g.target||stage.orderId!==orderId||!['pending','in_progress','blocked'].includes(stage.status))closed();
+  if(assignedTo!==null){
+   const [member,profile]=await tx.readMany([g.root+'/members/'+assignedTo,'users/'+assignedTo]);
+   if(!assigneeEligible(member,profile,g.target))deny();
+  }
+  const oldAssigned=stage.assignedTo??null,oldDeadline=stage.deadline??null;
+  if(!(oldAssigned===null||id(oldAssigned))||!validDeadline(oldDeadline))closed();
+  if(oldAssigned===assignedTo&&oldDeadline===deadline)return {orderId,stageId,assignedTo,deadline,changed:false};
+  if(oldAssigned!==expectedAssignedTo||oldDeadline!==expectedDeadline)fail('CONFLICT',409);
+  const now=stamp(clock),update=sp+'/updates/'+uuid(),audit='auditLogs/'+uuid();
+  await tx.readMany([update,audit]);
+  const before={assignedTo:oldAssigned,deadline:oldDeadline},after={assignedTo,deadline};
+  tx.update(sp,{...after,updatedAt:now});tx.update(path,{updatedAt:now});
+  tx.create(update,{actorId:identity.uid,action:'plan',before,after,createdAt:now});
+  tx.create(audit,{actorId:identity.uid,atelierId:g.target,action:'production.stage_plan',entity:'order',entityId:orderId,before:{stageId,...before},after:{stageId,...after}},['timestamp']);
+  return {orderId,stageId,...after,changed:true};
+ }})).result;
+}
+
 export async function updateDogstarProductionStage({firestore,identity,data,clock,privateApprovalRequired=false}){
  exact(data,['atelierId','orderId','stageId','action','progress','note']);const {orderId,stageId,action}=data;
  if(!id(orderId)||!id(stageId)||!['start','progress','complete','block'].includes(action))invalid();

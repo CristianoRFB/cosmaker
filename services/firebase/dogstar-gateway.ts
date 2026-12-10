@@ -159,6 +159,9 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   const quoteResponse=call<{atelierId:string;quoteId:string;decision:'approved'|'rejected'|'request_changes';comment:string}>('respondToQuote');
   const deposit=call<OrderScope&{method:'pix'|'bank_transfer'|'cash'|'other';reference:string}>('confirmOrderDeposit');
   const stage=call<OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}>('updateProductionStage');
+  const assignees=call<{atelierId:string}>('getProductionAssignees');
+  type StagePlan=OrderScope&{stageId:string;assignedTo:string|null;deadline:string|null;expectedAssignedTo:string|null;expectedDeadline:string|null};
+  const planStage=call<StagePlan>('planProductionStage');
   const pendingFiles=call<{atelierId:string;kind:'reference'|'photo';parentId:string;afterId?:string}>('listPendingPrivateFiles');
   const retention=call<{atelierId:string;kind:'reference'|'photo';status:'pending'|'discarding'|'ready';afterId?:string}>('listPrivateRetentionCandidates');
   const prepareApproval=call<OrderScope&{approvalId:string}>('preparePrivateProductionApproval');
@@ -212,6 +215,16 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
     async confirmOrderDeposit(atelierId:string,orderId:string,method:'pix'|'bank_transfer'|'cash'|'other',reference:string){
       const r=parseCandidate(z.object({orderId:trackingId,status:z.literal('confirmed'),alreadyConfirmed:z.boolean()}),(await deposit({...orderScope(atelierId,orderId),method,reference})).data);
       if(r.orderId!==orderId)throw invalid();return r;
+    },
+    async getProductionAssignees(atelierId:string){
+      const r=parseCandidate(z.object({atelierId:trackingId,assignees:z.array(z.object({id:trackingId,name:z.string().min(1).max(120)}).strict()).max(50)}),(await assignees({atelierId:trackingId.parse(atelierId)})).data);
+      if(r.atelierId!==atelierId||new Set(r.assignees.map(x=>x.id)).size!==r.assignees.length)throw invalid();return r.assignees;
+    },
+    async planProductionStage(input:StagePlan){
+      const date=z.string().regex(/^20\d\d-\d\d-\d\d$/).nullable();
+      const data={...orderScope(input.atelierId,input.orderId),stageId:trackingId.parse(input.stageId),assignedTo:trackingId.nullable().parse(input.assignedTo),deadline:date.parse(input.deadline),expectedAssignedTo:trackingId.nullable().parse(input.expectedAssignedTo),expectedDeadline:date.parse(input.expectedDeadline)};
+      const r=parseCandidate(z.object({orderId:trackingId,stageId:trackingId,assignedTo:trackingId.nullable(),deadline:date,changed:z.boolean()}).strict(),(await planStage(data)).data);
+      if(r.orderId!==input.orderId||r.stageId!==input.stageId||r.assignedTo!==input.assignedTo||r.deadline!==input.deadline)throw invalid();return r;
     },
     async updateProductionStage(input:OrderScope&{stageId:string;action:'start'|'progress'|'complete'|'block';progress?:number;note?:string}){
       const data={...orderScope(input.atelierId,input.orderId),stageId:trackingId.parse(input.stageId),action:input.action,...(input.progress!==undefined?{progress:input.progress}:{}),...(input.note!==undefined?{note:input.note}:{})};
@@ -319,7 +332,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const money=z.number().finite().nonnegative(),plainDate=z.string().nullish().transform(v=>v??undefined);
       const priority=z.enum(['low','normal','high','urgent']);
       const order=z.object({id:trackingId,atelierId:trackingId,quoteId:trackingId,requestId:trackingId,clientId:trackingId,clientName:z.string(),email:z.string().email(),character:z.string(),franchise:z.string(),category:z.string(),description:z.string(),status:orderStatus,priority,progress:percent,amountPaid:money,amountRemaining:money,expectedDeliveryDate:z.string(),approvedQuoteSnapshot:z.object({total:money,depositAmount:money,depositPercentage:percent,expectedStartDate:plainDate,expectedCompletionDate:plainDate}),createdAt:trackingDate,updatedAt:trackingDate});
-      const stage=z.object({id:trackingId,atelierId:trackingId,orderId:trackingId,name:z.string(),order:z.number().int().nonnegative(),status:z.enum(['pending','in_progress','waiting_approval','approved','completed','blocked']),progress:percent,progressWeight:percent,requiresClientApproval:z.boolean(),pendingApprovalId:trackingId.nullable(),notes:z.string().nullable(),character:z.string(),clientName:z.string(),expectedDeliveryDate:z.string(),priority,orderStatus,orderProgress:percent});
+      const stage=z.object({id:trackingId,atelierId:trackingId,orderId:trackingId,name:z.string(),order:z.number().int().nonnegative(),status:z.enum(['pending','in_progress','waiting_approval','approved','completed','blocked']),progress:percent,progressWeight:percent,requiresClientApproval:z.boolean(),pendingApprovalId:trackingId.nullable(),notes:z.string().nullable(),assignedTo:trackingId.nullish(),deadline:z.string().nullish(),character:z.string(),clientName:z.string(),expectedDeliveryDate:z.string(),priority,orderStatus,orderProgress:percent});
       const scope={atelierId:trackingId.parse(atelierId),...(afterId?{afterId:trackingId.parse(afterId)}:{})};
       const schema=z.object({atelierId:trackingId,rows:z.array(z.object({id:trackingId,order,stages:z.array(stage).max(20)})).max(10),nextCursor:trackingId.nullable()});
       const r=parseCandidate(schema,(await productionBoard(scope)).data);

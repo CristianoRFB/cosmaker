@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef,useState } from 'react';
+import {DogstarStagePlan} from './dogstar-stage-plan';
 import { Camera, Check, CirclePlay, LockKeyhole, RefreshCw } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -110,6 +111,7 @@ export function ProductionStageControls({ record, reload }: { record: OrderRecor
         <CardHeader className="flex flex-row items-start justify-between gap-3"><div><p className="text-xs font-semibold uppercase tracking-wide text-violet-700">Etapa {index + 1} · peso {stage.progressWeight}%</p><CardTitle className="mt-1">{stage.name}</CardTitle><p className="text-sm text-slate-600">{stage.requiresClientApproval ? 'Aprovação do cliente obrigatória' : 'Aprovação do cliente não exigida'}</p></div><Badge tone={stage.status === 'completed' ? 'green' : stage.status === 'blocked' ? 'red' : waiting ? 'amber' : active ? 'violet' : 'neutral'}>{labels[stage.status]}</Badge></CardHeader>
         <CardContent>
           <div className="flex items-center justify-between text-sm"><span className="text-slate-600">Progresso desta etapa</span><strong>{stage.progress}%</strong></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-violet-100"><div className="h-full rounded-full bg-violet-600" style={{ width: `${stage.progress}%` }} /></div>
+          {dogstarWorkflowEnabled(record.order.atelierId)&&orderLive&&['pending','in_progress','blocked'].includes(stage.status)?<DogstarStagePlan key={JSON.stringify([record.order.id,stage.id,stage.assignedTo,stage.deadline])} stage={stage} reload={reload} disabled={Boolean(busy)}/>:null}
           {stage.notes ? <p className="mt-3 rounded-xl bg-slate-50 p-3 text-sm text-slate-600">Última observação: {stage.notes}</p> : null}
           {waiting ? <p className="mt-4 text-sm leading-6 text-amber-800">A equipe aguarda a resposta do cliente. O avanço das próximas etapas fica bloqueado até a decisão.</p> : null}
           {legacyApproval&&isCurrent&&orderLive?<div className="mt-4 grid gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950"><p>Esta aprovação antiga precisa de uma foto privada validada. Envie a foto abaixo e vincule-a à aprovação. A resposta permanece com o cliente.</p><Button disabled={Boolean(busy)} onClick={()=>void prepareReview(legacyApproval.id)} variant="secondary">Vincular fotos à aprovação</Button></div>:null}

@@ -95,7 +95,7 @@ export async function dogstarProductionBoard({firestore,identity,data}){
    const projected=stages.map(({id:stageId,data:s})=>{
     if(!id(stageId)||s.atelierId!==g.target||s.orderId!==row.id||!Number.isSafeInteger(s.order)||s.order<0||ordinals.has(s.order)||!['pending','in_progress','waiting_approval','approved','completed','blocked'].includes(s.status))closed();
     ordinals.add(s.order);
-    return {id:stageId,atelierId:g.target,orderId:row.id,...pick(s,['name','order','status','progress','progressWeight','requiresClientApproval']),pendingApprovalId:s.pendingApprovalId??null,notes:s.notes??null,character:order.character,clientName:order.clientName,expectedDeliveryDate:order.expectedDeliveryDate,priority:order.priority,orderStatus:order.status,orderProgress:order.progress};
+    return {id:stageId,atelierId:g.target,orderId:row.id,...pick(s,['name','order','status','progress','progressWeight','requiresClientApproval']),pendingApprovalId:s.pendingApprovalId??null,notes:s.notes??null,assignedTo:s.assignedTo??null,deadline:s.deadline??null,character:order.character,clientName:order.clientName,expectedDeliveryDate:order.expectedDeliveryDate,priority:order.priority,orderStatus:order.status,orderProgress:order.progress};
    }).sort((a,b)=>a.order-b.order);
    return {id:row.id,order,stages:projected};
   }));
