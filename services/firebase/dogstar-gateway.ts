@@ -169,7 +169,7 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
   type StagePlan=OrderScope&{stageId:string;assignedTo:string|null;deadline:string|null;expectedAssignedTo:string|null;expectedDeadline:string|null};
   const planStage=call<StagePlan>('planProductionStage');
   const pendingFiles=call<{atelierId:string;kind:'reference'|'photo';parentId:string;afterId?:string}>('listPendingPrivateFiles');
-  const retention=call<{atelierId:string;kind:'reference'|'photo';status:'pending'|'discarding'|'ready';afterId?:string}>('listPrivateRetentionCandidates');
+  const retention=call<{atelierId:string;kind:'reference'|'photo';status:'pending'|'discarding'|'ready'|'discarded';afterId?:string}>('listPrivateRetentionCandidates');
   const prepareApproval=call<OrderScope&{approvalId:string}>('preparePrivateProductionApproval');
   const approval=call<OrderScope&{approvalId:string;decision:'approved'|'changes_requested';comment:string;photoId?:string;photoSha256?:string}>('respondToProductionApproval');
   const messaging=(role:'Client'|'Management')=>{
@@ -251,14 +251,14 @@ export function createDogstarGatewayConsumer(call:DogstarCallFactory){
       const r=parseCandidate(z.object({atelierId:trackingId,kind:z.enum(['reference','photo']),parentId:trackingId,files:z.array(z.object({id:trackingId,state:z.enum(['blocked','pending','cleanup_eligible']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:tenantFileQuota}),(await pendingFiles(scope)).data);
       if(r.atelierId!==atelierId||r.parentId!==parentId||r.kind!==kind||new Set(r.files.map(f=>f.id)).size!==r.files.length||r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.expiresMs!==null:!uuid.test(f.id)||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs)))||(r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();return r;
     },
-    async listPrivateRetentionCandidates(atelierId:string,kind:'reference'|'photo',status:'pending'|'discarding'|'ready',afterId?:string){
-      const kindSchema=z.enum(['reference','photo']),statusSchema=z.enum(['pending','discarding','ready']);
+    async listPrivateRetentionCandidates(atelierId:string,kind:'reference'|'photo',status:'pending'|'discarding'|'ready'|'discarded',afterId?:string){
+      const kindSchema=z.enum(['reference','photo']),statusSchema=z.enum(['pending','discarding','ready','discarded']);
       const scope={atelierId:trackingId.parse(atelierId),kind:kindSchema.parse(kind),status:statusSchema.parse(status),...(afterId!==undefined?{afterId:trackingId.parse(afterId)}:{})};
       const n=z.number().int().nonnegative().safe();
-      const r=parseCandidate(z.object({atelierId:trackingId,kind:kindSchema,status:statusSchema,files:z.array(z.object({id:trackingId,parentId:trackingId.nullable(),state:z.enum(['blocked','pending','cleanup_eligible','protected']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:tenantFileQuota}),(await retention(scope)).data);
+      const r=parseCandidate(z.object({atelierId:trackingId,kind:kindSchema,status:statusSchema,files:z.array(z.object({id:trackingId,parentId:trackingId.nullable(),state:z.enum(['blocked','pending','cleanup_eligible','protected','discarded']),expiresMs:n.nullable()})).max(10),nextCursor:trackingId.nullable(),asOfMs:n,quota:tenantFileQuota}),(await retention(scope)).data);
       if(r.atelierId!==atelierId||r.kind!==kind||r.status!==status||new Set(r.files.map(f=>f.id)).size!==r.files.length||
         r.files.some(f=>f.id===afterId||(f.state==='blocked'?f.parentId!==null||f.expiresMs!==null:!uuid.test(f.id)||f.parentId===null||
-          (status==='ready'?f.state!=='protected'||f.expiresMs!==null:f.state==='protected'||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs))))||
+          (status==='ready'?f.state!=='protected'||f.expiresMs!==null:status==='discarded'?f.state!=='discarded'||f.expiresMs!==null:['protected','discarded'].includes(f.state)||f.expiresMs===null||(f.state==='cleanup_eligible')!==(f.expiresMs<=r.asOfMs))))||
         (r.nextCursor!==null&&(r.files.length!==10||r.nextCursor!==r.files.at(-1)?.id)))throw invalid();
       return r;
     },

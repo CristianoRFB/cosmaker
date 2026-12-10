@@ -822,6 +822,21 @@ for(const mode of ['node','workerd']){
   assert.equal((await fileJson(mode,s,'client-download',fileClient)).status,403);
   await put(s.metadata,{visibleToClient:true});
   const download=await fileRequest(mode,s,'client-download',fileClient);assert.equal(download.status,200);assert.equal(fileHash(Buffer.from(await download.arrayBuffer())),fileHash(bytes));
+  // Start another photo and then move the order to a terminal state as a
+  // synthetic fixture. The server must reject bytes and completion, not cleanup.
+  const pendingReply=await gatewaySend(mode,'createProductionPhotoUpload',{...photoInput,uploadId:key()},managerAuth);assert.equal(pendingReply.status,200);
+  const pendingId=pendingReply.body.result.photoId,pending={...s,file:pendingId,metadata:parent+'/photos/'+pendingId,manifest:f.root+'/privateFileManifests/'+pendingId};
+  assert.equal((await beginFile(mode,pending,bytes,fileManager)).status,200);
+  assert.equal((await uploadChunk(mode,pending,bytes,0,fileManager)).status,200);
+  await put(parent,{status:'completed'});
+  assert.equal((await beginFile(mode,pending,bytes,fileManager)).status,409);
+  assert.equal((await uploadChunk(mode,pending,bytes,0,fileManager)).status,409);
+  assert.equal((await fileJson(mode,pending,'complete',fileManager)).status,409);
+  assert.equal((await read(pending.metadata)).uploadStatus,'pending');
+  const retained=await fileRequest(mode,s,'client-download',fileClient);assert.equal(retained.status,200);await retained.arrayBuffer();
+  await put(pending.manifest,{createdMs:1,expiresMs:2});
+  assert.equal((await fileJson(mode,pending,'cleanup',fileManager)).status,200);
+  assert.equal((await read(pending.manifest)).status,'discarded');
   await fileRaw(s,0,'DELETE');assert.equal((await fileJson(mode,s,'download',fileManager)).status,409);
  });
 }
@@ -1390,7 +1405,8 @@ for(const mode of ['node','workerd']){
   assert.equal((await gatewaySend(mode,op,data,clientAuth)).status,403);
   assert.equal((await gatewaySend(mode,op,data,{token:bearer('synthetic-reader')})).status,403);
   assert.equal((await gatewaySend(mode,op,{...data,atelierId:other},managerAuth)).status,403);
-  assert.equal((await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth)).status,400);
+  assert.equal((await gatewaySend(mode,op,{...data,status:'invalid'},managerAuth)).status,400);
+  const emptyDiscarded=await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth);assert.equal(emptyDiscarded.status,200);assert.deepEqual(emptyDiscarded.body.result.files,[]);
   assert.equal((await gatewaySend(mode,op,{...data,afterId:ready.file},managerAuth)).status,409);
   const a=await gatewaySend(mode,op,data,managerAuth);assert.equal(a.status,200,JSON.stringify(a));assert.equal(a.body.result.files.length,10);
   const b=await gatewaySend(mode,op,{...data,afterId:a.body.result.nextCursor},managerAuth);assert.equal(b.status,200,JSON.stringify(b));assert.equal(b.body.result.nextCursor,null);
@@ -1414,6 +1430,8 @@ for(const mode of ['node','workerd']){
   assert.equal(refreshed.body.result.quota.reservedBytes,after.reservedBytes);
   assert.equal(refreshed.body.result.quota.objects,after.objects);
   assert.equal(refreshed.body.result.quota.monthlyBytes,after.monthTrafficBytes);
-  assert.equal((await read(ready.manifest)).status,'ready');
+  const discarded=await gatewaySend(mode,op,{...data,status:'discarded'},managerAuth);
+  assert.equal(discarded.status,200,JSON.stringify(discarded));assert.deepEqual(discarded.body.result.files,[{id:pending.file,parentId:pending.parent,state:'discarded',expiresMs:null}]);assert.deepEqual(discarded.body.result.quota,refreshed.body.result.quota);
+  assert.ok(!JSON.stringify(discarded).includes('sha256'));assert.equal((await read(ready.manifest)).status,'ready');
  });
 }

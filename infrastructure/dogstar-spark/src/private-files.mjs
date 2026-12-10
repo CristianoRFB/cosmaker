@@ -97,6 +97,9 @@ async function load(tx,s,p,g,user){
   if(['begin','chunk','complete'].includes(s.action)&&metadata.uploadStatus==='pending'&&parent.status!=='new')conflict();
  }else{
   if(metadata.atelierId!==s.tenant||metadata.orderId!==s.parent||!id(metadata.stageId)||!id(metadata.uploadedBy))conflict();
+  // Recheck within every transaction, including the final commit after bytes
+  // have been read. Never finish a pending upload after a terminal transition.
+  if(metadata.uploadStatus==='pending'&&['begin','chunk','complete'].includes(s.action)&&['shipped','delivered','completed','cancelled','refunded'].includes(parent.status))conflict();
   if(!['download','client-download','cleanup'].includes(s.action)&&metadata.uploadedBy!==user?.uid)deny();
  }
  if(g.mode==='client'){
@@ -150,7 +153,7 @@ export async function listDogstarPendingFiles({firestore,identity,data,limits,cl
 export async function listDogstarPrivateRetention({firestore,identity,data,limits,clock}){
  limits=validateLimits(limits);exact(data,['atelierId','kind','status','afterId']);
  const {atelierId,kind,status,afterId}=data;
- if(!id(atelierId)||!['reference','photo'].includes(kind)||!['pending','discarding','ready'].includes(status)||(afterId!==undefined&&!id(afterId)))invalid();
+ if(!id(atelierId)||!['reference','photo'].includes(kind)||!['pending','discarding','ready','discarded'].includes(status)||(afterId!==undefined&&!id(afterId)))invalid();
  const now=clock();if(!integer(now,0,Number.MAX_SAFE_INTEGER-604800000))unavailable();
  return (await firestore().transaction({authorize:tx=>authorizeDogstarManager(tx,identity,atelierId,kind==='reference'?'quotes:write':'orders:manage'),execute:async(tx,g)=>{
   const collection=g.root+'/privateFileManifests';
@@ -172,6 +175,10 @@ export async function listDogstarPrivateRetention({firestore,identity,data,limit
     if(status==='ready'){
      if(metadata.uploadStatus!=='ready'||metadata.transport!=='private-rtdb-v1'||metadata.sha256!==m.sha256||metadata.size!==m.size)return blocked;
      return {id:row.id,parentId:s.parent,state:'protected',expiresMs:null};
+    }
+    if(status==='discarded'){
+     if(metadata.uploadStatus!=='rejected')return blocked;
+     return {id:row.id,parentId:s.parent,state:'discarded',expiresMs:null};
     }
     if(metadata.uploadStatus!=='pending')return blocked;
     return {id:row.id,parentId:s.parent,state:now>=m.expiresMs?'cleanup_eligible':'pending',expiresMs:m.expiresMs};

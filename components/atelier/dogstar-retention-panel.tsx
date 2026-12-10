@@ -8,7 +8,7 @@ import { withDogstarWorkflow } from '@/services/firebase/dogstar-workflow';
 import styles from './dogstar-operations-board.module.css';
 
 type Kind = 'reference' | 'photo';
-type Status = 'pending' | 'discarding' | 'ready';
+type Status = 'pending' | 'discarding' | 'ready' | 'discarded';
 type Page = Awaited<ReturnType<ReturnType<typeof createDogstarGatewayClient>['listPrivateRetentionCandidates']>>;
 type Row = Page['files'][number];
 function quotaBytes(bytes: number) {
@@ -33,7 +33,7 @@ function RetentionQuota({ quota }: { quota: Page['quota'] }) {
 }
 const labels: Record<Row['state'], string> = {
   blocked: 'Arquivo bloqueado', pending: 'Envio dentro do prazo',
-  cleanup_eligible: 'Upload expirado', protected: 'Arquivo concluído e protegido',
+  cleanup_eligible: 'Upload expirado', protected: 'Arquivo concluído e protegido', discarded: 'Upload descartado — histórico preservado',
 };
 
 /** The parent keys this component by tenant, UID and live permission scope.
@@ -84,7 +84,7 @@ export function DogstarRetentionPanel({ atelierId, uid, canReference, canPhoto }
     } finally { finish(controller); }
   }
   async function cleanup(row: Row) {
-    if (row.id !== confirmId || row.state !== 'cleanup_eligible' || !row.parentId || status === 'ready' ||
+    if (row.id !== confirmId || row.state !== 'cleanup_eligible' || !row.parentId || status === 'ready' || status === 'discarded' ||
       !auth?.currentUser || !appCheck || !page?.files.some(file => file.id === row.id)) return;
     const client = auth, user = client.currentUser;
     const controller = start(); if (!controller || !user) return;
@@ -115,7 +115,7 @@ export function DogstarRetentionPanel({ atelierId, uid, canReference, canPhoto }
           {canPhoto ? <option value="photo">Fotos de produção</option> : null}
         </select></label>
         <label>Situação<select disabled={busy} value={status} onChange={event => { reset(); setStatus(event.target.value as Status); }}>
-          <option value="pending">Pendentes</option><option value="discarding">Descarte interrompido</option><option value="ready">Concluídos</option>
+          <option value="pending">Pendentes</option><option value="discarding">Descarte interrompido</option><option value="ready">Concluídos</option><option value="discarded">Descartados (histórico)</option>
         </select></label>
         <button type="button" className={styles.reload} disabled={busy} onClick={() => void load()}>{busy ? 'Consultando…' : 'Consultar arquivos'}</button>
       </div>
