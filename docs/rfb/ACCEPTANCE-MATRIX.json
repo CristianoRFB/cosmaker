@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+  "target_sha": "f0a42306706dbde747287f1545157bb795e087fb",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4078,7 +4078,7 @@
     {
       "id": "R017",
       "title": "QA ADVERSARIAL",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R017-C01",
@@ -4096,13 +4096,37 @@
           "id": "R017-C03",
           "description": "Tokens inválidos recusados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f0a42306706dbde747287f1545157bb795e087fb",
+            "environment": "Node/workerd actual Firebase emulators; signed synthetic tokens",
+            "utc": "2026-12-10T18:38:03Z",
+            "procedure": "Runtime invalid/expired credential and provider guard denial cases",
+            "expected": "Tokens inválidos recusados.",
+            "observed": "Invalid token refused; 105/105 runtime and 57/57 Spark unit passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48616908130/job/149404232127",
+            "responsible": "DEV/QA — ChatGPT and GitHub Actions",
+            "limitations": "Scoped evidence only; no production certification, actual IAM, App Check attestation or capacity proof.",
+            "next_action": "Revalidate affected contracts and live gates before release."
+          }
         },
         {
           "id": "R017-C04",
           "description": "Permissões insuficientes recusadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f0a42306706dbde747287f1545157bb795e087fb",
+            "environment": "Firestore Rules emulator and Node/workerd",
+            "utc": "2026-12-10T18:38:03Z",
+            "procedure": "Official Dogstar direct member/client reads and writes denied; own member read and unrelated tenant writes preserved",
+            "expected": "Permissões insuficientes recusadas.",
+            "observed": "15/15 rules tests and 105/105 runtime passed; insufficient permission denied.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48616508422/job/149402772057",
+            "responsible": "DEV/QA — ChatGPT and GitHub Actions",
+            "limitations": "Scoped evidence only; no production certification, actual IAM, App Check attestation or capacity proof.",
+            "next_action": "Revalidate affected contracts and live gates before release."
+          }
         },
         {
           "id": "R017-C05",
@@ -4363,19 +4387,43 @@
     {
       "id": "R020",
       "title": "PERFORMANCE E QUOTAS GRATUITAS",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R020-C01",
           "description": "Limites Cloudflare atuais verificados em fonte oficial.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f0a42306706dbde747287f1545157bb795e087fb",
+            "environment": "Official provider documentation, reviewed 2026-12-10",
+            "utc": "2026-12-10T18:38:03Z",
+            "procedure": "Check Cloudflare Workers limits",
+            "expected": "Limites Cloudflare atuais verificados em fonte oficial.",
+            "observed": "Free 10ms CPU, 100000 requests/day, 50 external subrequests, 64MiB uncompressed worker limit; live usage not established.",
+            "reference": "https://developers.cloudflare.com/workers/platform/limits/",
+            "responsible": "DEV/QA — ChatGPT and GitHub Actions",
+            "limitations": "Scoped evidence only; no production certification, actual IAM, App Check attestation or capacity proof.",
+            "next_action": "Revalidate affected contracts and live gates before release."
+          }
         },
         {
           "id": "R020-C02",
           "description": "Limites Firebase atuais verificados em fonte oficial.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f0a42306706dbde747287f1545157bb795e087fb",
+            "environment": "Official provider documentation, reviewed 2026-12-10",
+            "utc": "2026-12-10T18:38:03Z",
+            "procedure": "Check Firebase Spark Firestore/RTDB pricing and limits",
+            "expected": "Limites Firebase atuais verificados em fonte oficial.",
+            "observed": "Firestore 1GiB, 50k reads/day, 20k writes/day, 20k deletes/day and 10GiB/month outbound; RTDB 1GB storage, 10GB/month download, 100 simultaneous connections. Actual account consumption not established.",
+            "reference": "https://firebase.google.com/pricing/",
+            "responsible": "DEV/QA — ChatGPT and GitHub Actions",
+            "limitations": "Scoped evidence only; no production certification, actual IAM, App Check attestation or capacity proof.",
+            "next_action": "Revalidate affected contracts and live gates before release."
+          }
         },
         {
           "id": "R020-C03",
@@ -5423,5 +5471,5 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
   ],
-  "updated_at": "2026-12-10T18:11:22Z"
+  "updated_at": "2026-12-10T18:38:03Z"
 }

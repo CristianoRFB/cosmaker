@@ -13,3 +13,7 @@ The same authorized tenant-wide retention snapshot now includes tenant file ledg
 S023-C2: App Check JWKS outage cooldown 30 seconds per verifier instance, fail closed (no stale key fallback). This bounds retries per warm instance only, not total provider account traffic. Browser ambiguous committed message response regression checks same UUID replay and no extra reservation. Tests pending new CI. No quota increase, plan change or production writes.
 
 D1-E2: Cloudflare official limits rechecked 2026-12-10: 64 MiB uncompressed (gzip limit removed), 10 ms free CPU, 50 external subrequests. Added Wrangler local dry-run bundle size gate and metric; current candidate CI pending. No upload or billed CPU measurement. https://developers.cloudflare.com/workers/platform/limits/ .
+
+
+## D2-E4 — 2026-12-10 official plan references
+Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/ ; free 10ms CPU, 100000 requests/day, 50 external subrequests, 64MiB uncompressed. Firebase https://firebase.google.com/pricing/ and https://firebase.google.com/docs/database/usage/billing : Spark Firestore 1GiB, 50000 reads/day, 20000 writes/day, 20000 deletes/day, 10GiB/month outbound; RTDB 1GB storage, 10GB/month download, 100 simultaneous connections. Account usage, actual billing and CPU remain BLOCKED/NOT_RUN; no paid service enabled. Cloudflare account default standard does not certify Free, subscription API 403. No new production calls. No capacity promise.

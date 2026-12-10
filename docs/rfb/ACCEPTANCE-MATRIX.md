@@ -1,6 +1,6 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Source f6853be9118cf19caa674ff0a6d40faa46e3771c; CI 48612224973; 137/137 application + 54/54 Spark unit + 105/105 runtime; Chromium 3 public journeys + 26 private page cases / 129 calls. {"PASS":154,"NOT_RUN":265}. Zero rounds accepted. PASS scoped lab only.
+Source f0a42306706dbde747287f1545157bb795e087fb; CI 48616908130 6/6, 57/57 Spark unit + 105/105 runtime; rules 15/15 in CI 48616508422. {"PASS":158,"NOT_RUN":261}. Zero rounds accepted. PASS scoped lab/documentation only. Later D browser timeout, E pending or separately tracked.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
@@ -20,10 +20,10 @@ Source f6853be9118cf19caa674ff0a6d40faa46e3771c; CI 48612224973; 137/137 applica
 | R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 7/11 |
 | R015 — AUDITORIA DE SEGURANÇA | NOT_STARTED | 0/17 |
 | R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 10/15 |
-| R017 — QA ADVERSARIAL | NOT_STARTED | 0/13 |
+| R017 — QA ADVERSARIAL | VALIDATING | 2/13 |
 | R018 — QA VISUAL E ACESSIBILIDADE | NOT_STARTED | 0/19 |
 | R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |
-| R020 — PERFORMANCE E QUOTAS GRATUITAS | NOT_STARTED | 0/16 |
+| R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 2/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |
 | R023 — ONBOARDING DOGSTAR | NOT_STARTED | 0/14 |

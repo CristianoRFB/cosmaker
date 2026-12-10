@@ -7,3 +7,6 @@ Direct REST /pulls?state=open&per_page=100 and /issues?state=open&per_page=100: 
 
 ## 2026-12-10 D1-E3-F
 Direct REST open pulls/issues: 22 PRs, zero standalone open issues; relevant draft #38 at 8d779416c5e096128a0d548a1864e82380295fa3, #33 readiness, #1 demo. No closures or merge. A/B 6/6; C/D runtime passed, browser pending; E pending. Other tenants' PRs unchanged.
+
+## 2026-12-10 D2-E4-F
+Direct REST: 22 open PRs, 0 standalone issues; PR #38 draft d4844a20ae15113247db992e34dd5e0754af7eeb, #33 readiness, #1 demo preserved. No merge/closure. A/B/C green; D 5/6 public timeout; E status {"dogstar-browser":"in_progress","dogstar-spark-hosting":"success","integration":"success","verify":"success","dogstar-spark-feasibility":"success","usability":"success"}. No other PR edits.
