@@ -2,14 +2,14 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D3_E8_OAUTH_VALIDATED_KEY_CACHE",
+  "phase": "D3_E9_FIRESTORE_RESPONSE_INTEGRITY",
   "source_local_sha": "7190595",
   "source_remote_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D3-E8-A",
-  "baseline_sha": "dca186d49fd38667f7ebd205d9fa7755dd1fac12",
+  "slice": "D3-E9-A",
+  "baseline_sha": "79fb5c43be880f40f4acb6c6ec30c858d8014258",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "authorizations": {
@@ -131,7 +131,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile latest exact CI; positive Free and authorized ADC are required for live IAM, Auth, App Check, provider rules/bindings/quotas and release.",
+  "next_action": "Reconcile exact CI; use authorized ADC/Free proof for live operational gates. No release until gates pass.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48619504810,
   "ci_conclusion": "success",
@@ -834,6 +834,21 @@
     "result": "2 FAIL / 2 PASS baseline, 4/4 PASS patched; exact source, synthetic RSA keys and provider",
     "release": "BLOCKED",
     "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
+    "primary": "no writes",
+    "cost": "no new contracted services"
+  },
+  "d3e9": {
+    "baseline": "79fb5c43be880f40f4acb6c6ec30c858d8014258",
+    "baselineCIs": [
+      48683279298,
+      48683854311
+    ],
+    "priorCheckpoint": 7605608746,
+    "beforeRemoteWrite": 7605709036,
+    "local": "5 FAIL/2 PASS baseline; 7/7 PASS patched, isolated JavaScript and synthetic I/O shims; Node suite pending",
+    "release": "BLOCKED",
+    "ci": "PENDING_EXACT_HEAD",
+    "matrix": "419 unchanged; 158 PASS / 261 NOT_RUN",
     "primary": "no writes",
     "cost": "no new contracted services"
   }

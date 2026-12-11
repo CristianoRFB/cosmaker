@@ -114,7 +114,7 @@ test('REQUEST_TIME transforms preserve creation precondition and reject unknown 
   const body=JSON.parse(init.body);seen.push({url,body});
   if(url.endsWith(':beginTransaction'))return Response.json({transaction:'dGVzdA=='});
   if(url.endsWith(':batchGet'))return Response.json([{missing:body.documents[0]}]);
-  if(url.endsWith(':commit'))return Response.json({commitTime:'2026-12-08T00:00:00Z',writeResults:[{transformResults:[{timestampValue:'2026-12-08T00:00:00Z'},{timestampValue:'2026-12-08T00:00:00Z'}]}]});
+  if(url.endsWith(':commit'))return Response.json({commitTime:'2026-12-08T00:00:00Z',writeResults:[{updateTime:'2026-12-08T00:00:00Z',transformResults:[{timestampValue:'2026-12-08T00:00:00Z'},{timestampValue:'2026-12-08T00:00:00Z'}]}]});
   if(url.endsWith(':rollback'))return Response.json({});
   throw Error('unexpected');
  };

@@ -179,6 +179,7 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
             const id=d.name.slice(prefix.length),key=path+'/'+id;
             if(documentName(key,root)!==d.name||id.includes('/')||ids.has(id))fail('INVALID_RESPONSE');
             ids.add(id);const data=decodeFields(d.fields??{});
+            if(filters.some(f=>!matches(data,f))||(orderBy&&!(data[orderBy] instanceof Date)))fail('INVALID_RESPONSE');
             seen.set(key,{version:d.updateTime,data,rawFields:d.fields??{}});out.push({id,data:structuredClone(data)});
           }
           if(out.length>limit)fail('QUERY_LIMIT',503);
@@ -255,8 +256,11 @@ function createInternalRest({project,origin,fetcher,maxRequests,maxAttempts,getT
         const commit=await rpc(':commit',{transaction:token,writes:[...writes.values()]});
         if(!plain(commit)||!Array.isArray(commit.writeResults)||commit.writeResults.length!==writes.size||typeof commit.commitTime!=='string'||!Number.isFinite(Date.parse(commit.commitTime)))fail('COMMIT_UNKNOWN');
         for(const [i,w] of [...writes.values()].entries()){
+          const receipt=commit.writeResults[i];
+          // All writes in this adapter are updates, never deletes.
+          if(!plain(receipt)||typeof receipt.updateTime!=='string'||!Number.isFinite(Date.parse(receipt.updateTime)))fail('COMMIT_UNKNOWN');
           if(w.updateTransforms?.length){
-            const values=commit.writeResults[i]?.transformResults;
+            const values=receipt.transformResults;
             if(!Array.isArray(values)||values.length!==w.updateTransforms.length||values.some(v=>typeof v?.timestampValue!=='string'||!Number.isFinite(Date.parse(v.timestampValue))))fail('COMMIT_UNKNOWN');
           }
         }
