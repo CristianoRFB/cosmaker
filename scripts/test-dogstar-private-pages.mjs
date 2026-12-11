@@ -98,7 +98,7 @@ if(!process.argv.includes('--inside')){
   };
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-  let loseMessageReply=false, lostMessageId=null;
+  let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false;
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.route('**/api/callable/**',async route=>{
@@ -113,6 +113,9 @@ if(!process.argv.includes('--inside')){
      if(loseMessageReply&&uid==='synthetic-client'&&operation==='sendClientOrderMessage'&&response.status===200){
       loseMessageReply=false;lostMessageId=JSON.parse(request.postData()).data.messageId;
       await response.text();await route.abort('failed');return;
+     }
+     if(loseDeliveryReply&&uid==='synthetic-owner'&&operation==='transitionOrderLifecycle'&&response.status===200&&JSON.parse(request.postData()).data.action==='confirm_delivery'){
+      loseDeliveryReply=false;await response.text();await route.abort('failed');return;
      }
      await route.fulfill({status:response.status,contentType:'application/json',headers:{'cache-control':'no-store'},body:await response.text()});
     }catch{report.errors.push('Bridge denied '+operation);await route.fulfill({status:401,contentType:'application/json',body:JSON.stringify({error:{status:'UNAUTHENTICATED',message:'Synthetic bridge authentication denied'}})});}
@@ -236,6 +239,18 @@ if(!process.argv.includes('--inside')){
   await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
+  await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  const managerRecordUrl=origin+'/api/callable/getManagementOrderRecord';
+  const managerDisconnect=route=>route.abort('failed');
+  await team.route(managerRecordUrl,managerDisconnect);await team.reload();
+  await team.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await team.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await team.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await team.getByRole('link',{name:'Voltar para pedidos',exact:true}).getAttribute('href'),'/atelier/pedidos');
+  await team.unroute(managerRecordUrl,managerDisconnect);
+  const managerRetry=team.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Tentar consultar novamente'}).click();await managerRetry;
+  await team.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
   // Mutate production through real management UI, then sync a separately authenticated client.
@@ -380,8 +395,67 @@ if(!process.argv.includes('--inside')){
   await visit(restartedTeam,'/atelier/financeiro','listManagementFinanceOrders',p=>p.getByRole('heading',{name:'Financeiro Dogstar Cap'}),'management-finance-after-cancellation');
   await restartedTeam.getByText('Cancelado',{exact:true}).waitFor({timeout:45000});
   assert.equal((await db.doc(cancelPath).get()).data().status,'cancelled');
+  // Finish the original persisted order, not a replacement record. The setup of
+  // the remaining stages uses real gateway transitions. A synthetic legacy photo
+  // metadata fixture exercises approval setup only; strict private-byte review
+  // remains covered by the separate RTDB/workerd suite, not by this browser test.
+  const originalPath=root+'/orders/'+quoteId;
+  const originalSnapshot=(await db.doc(originalPath).get()).data().approvedQuoteSnapshot;
+  const stageApi=(stageId,action)=>call('updateProductionStage',{atelierId:tenant,orderId:quoteId,stageId,action},'synthetic-owner');
+  await stageApi('stage-modeling','complete');
+  await stageApi('stage-production','start');await stageApi('stage-production','complete');
+  await stageApi('stage-fitting','start');
+  const syntheticPhotoId=randomUUID();
+  await db.doc(originalPath+'/photos/'+syntheticPhotoId).create({atelierId:tenant,orderId:quoteId,stageId:'stage-fitting',storagePath:originalPath+'/production/'+syntheticPhotoId,caption:'Synthetic legacy approval fixture (no bytes)',originalName:'synthetic.png',contentType:'image/png',size:0,visibleToClient:true,uploadStatus:'ready',createdAt:new Date(),uploadedBy:'synthetic-owner'});
+  await stageApi('stage-fitting','complete');
+  const fitting=(await db.doc(originalPath+'/productionStages/stage-fitting').get()).data();
+  assert.equal(fitting.status,'waiting_approval');assert.ok(fitting.pendingApprovalId);
+  await call('respondToProductionApproval',{atelierId:tenant,orderId:quoteId,approvalId:fitting.pendingApprovalId,decision:'approved',comment:'Synthetic legacy approval'},'synthetic-client');
+  await stageApi('stage-finishing','start');await stageApi('stage-finishing','complete');
+  const awaitingFinal=(await db.doc(originalPath).get()).data();
+  assert.equal(awaitingFinal.status,'waiting_final_payment');assert.ok(awaitingFinal.amountRemaining>0);
+  await visit(restartedTeam,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Saldo final aguardando conferência'}),'management-final-payment');
+  await restartedTeam.getByLabel('Referência da conferência',{exact:true}).fill('Synthetic final payment evidence');
+  await restartedTeam.getByRole('button',{name:'Registrar saldo recebido',exact:true}).click();
+  const finalPaymentReply=restartedTeam.waitForResponse(r=>r.url()===origin+'/api/callable/confirmOrderFinalPayment',{timeout:45000});
+  await restartedTeam.getByRole('button',{name:'Confirmar saldo',exact:true}).click();assert.equal((await finalPaymentReply).status(),200);
+  await restartedTeam.getByText('Pronto para envio',{exact:true}).first().waitFor({timeout:45000});
+  const finalPaid=(await db.doc(originalPath).get()).data(),finalReceipt=(await db.doc(originalPath+'/payments/final').get()).data();
+  assert.equal(finalPaid.amountRemaining,0);assert.equal(finalPaid.amountPaid,originalSnapshot.total);assert.equal(finalReceipt.amount,awaitingFinal.amountRemaining);
+  await stageApi('stage-shipping','start');await stageApi('stage-shipping','complete');
+  assert.equal((await db.doc(originalPath).get()).data().status,'shipped');
+  await visit(restartedTeam,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('button',{name:'Registrar entrega confirmada',exact:true}),'management-delivery');
+  await restartedTeam.getByLabel('Referência interna da conferência').fill('Synthetic verified delivery');
+  await restartedTeam.getByRole('button',{name:'Registrar entrega confirmada',exact:true}).click();
+  loseDeliveryReply=true;await restartedTeam.getByRole('button',{name:'Confirmar registro',exact:true}).click();
+  await restartedTeam.getByText('Alteração não confirmada. Atualize o pedido e confira o estado registrado antes de repetir.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(loseDeliveryReply,false);assert.equal((await db.doc(originalPath).get()).data().status,'delivered');
+  assert.equal(await restartedTeam.getByRole('button',{name:'Registrar entrega confirmada',exact:true}).isDisabled(),true);
+  const deliveryRefresh=restartedTeam.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});
+  await restartedTeam.getByRole('button',{name:'Atualizar pedido',exact:true}).click();await deliveryRefresh;
+  await restartedTeam.getByRole('button',{name:'Concluir pedido',exact:true}).waitFor({timeout:45000});
+  await restartedTeam.getByLabel('Referência interna da conferência').fill('Synthetic verified closure');
+  await restartedTeam.getByRole('button',{name:'Concluir pedido',exact:true}).click();
+  const closureReply=restartedTeam.waitForResponse(r=>r.url()===origin+'/api/callable/transitionOrderLifecycle',{timeout:45000});
+  await restartedTeam.getByRole('button',{name:'Confirmar registro',exact:true}).click();assert.equal((await closureReply).status(),200);
+  await restartedTeam.getByText('Concluído',{exact:true}).first().waitFor({timeout:45000});
+  const completed=(await db.doc(originalPath).get()).data();assert.equal(completed.status,'completed');assert.equal(completed.progress,100);assert.deepEqual(completed.approvedQuoteSnapshot,originalSnapshot);
+  const deliveredHistory=(await db.doc(originalPath+'/statusHistory/lifecycle-delivered').get()).data(),completedHistory=(await db.doc(originalPath+'/statusHistory/lifecycle-completed').get()).data();
+  assert.equal(deliveredHistory.reference,'Synthetic verified delivery');assert.equal(completedHistory.reference,'Synthetic verified closure');
+  await visit(restartedClient,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Concluído',{exact:true}),'client-completed-order');
+  assert.equal(await restartedClient.getByText('Synthetic verified delivery',{exact:true}).count(),0);
+  assert.equal(await restartedClient.getByText('Synthetic verified closure',{exact:true}).count(),0);
+  assert.equal(await restartedClient.getByText('Synthetic final payment evidence',{exact:true}).count(),0);
+  const finalRecord=await call('getClientOrderRecord',{atelierId:tenant,orderId:quoteId},'synthetic-client');
+  assert.equal(finalRecord.order.status,'completed');assert.equal(finalRecord.order.progress,100);
+  assert.ok(finalRecord.history.some(h=>h.id==='lifecycle-delivered'&&h.status==='delivered'));
+  assert.ok(finalRecord.history.some(h=>h.id==='lifecycle-completed'&&h.status==='completed'));
+  assert.deepEqual(finalRecord.history,[...finalRecord.history].sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.id.localeCompare(b.id)));
+  const completedFresh=await createPage('synthetic-client',390);
+  await visit(completedFresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Concluído',{exact:true}),'client-completed-order-fresh-session');
+  await completedFresh.context().close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
