@@ -474,7 +474,13 @@ if(!process.argv.includes('--inside')){
   await restartedTeam.getByLabel('Referência interna da conferência').fill('Synthetic verified delivery');
   await restartedTeam.getByRole('button',{name:'Registrar entrega confirmada',exact:true}).click();
   loseDeliveryReply=true;await restartedTeam.getByRole('button',{name:'Confirmar registro',exact:true}).click();
-  await restartedTeam.getByText('Alteração não confirmada. Atualize o pedido e confira o estado registrado antes de repetir.',{exact:true}).waitFor({timeout:45000});
+  const deliveryWarning='Alteração não confirmada. Atualize o pedido e confira o estado registrado antes de repetir.';
+  try{
+   await restartedTeam.getByText(deliveryWarning,{exact:true}).waitFor({timeout:45000});
+   assert.equal(await restartedTeam.getByRole('alert').filter({hasText:deliveryWarning}).count(),1);
+  }catch(error){
+   console.error('DELIVERY_READBACK_FAILURE '+JSON.stringify({replyLossInjected:!loseDeliveryReply,storedStatus:(await db.doc(originalPath).get()).data()?.status,alertCount:await restartedTeam.getByRole('alert').count(),refreshActionPresent:await restartedTeam.getByRole('button',{name:'Atualizar pedido',exact:true}).count()>0}));throw error;
+  }
   assert.equal(loseDeliveryReply,false);assert.equal((await db.doc(originalPath).get()).data().status,'delivered');
   assert.equal(await restartedTeam.getByRole('button',{name:'Registrar entrega confirmada',exact:true}).isDisabled(),true);
   const deliveryRefresh=restartedTeam.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});

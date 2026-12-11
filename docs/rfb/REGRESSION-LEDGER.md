@@ -4,3 +4,5 @@ Source 5609f791b39c51e6d3a79364298dba282f66a6f7, branch feat/dogstar-official-20
 
 
 D3-E11-A: CI 48689560967 / 149661126881, browser locator timeout final payment heading line 417; five other jobs green. Source-supported hypothesis: synthetic ready photo size 0 violates unchanged typed getClientOrderRecord validator (ready size >=1). Fix test metadata only, keep transport unavailable/no bytes, assert gateway projection and add safe diagnostics. Retest pending; not a confirmed causal repair until exact CI succeeds.
+
+D3-E11-E: 48788123479/149993692886 fails at line 436 exact delivery ambiguity warning, after final payment heading fix and shipping assertions. Local Chromium DOM reproduction: old alert paragraph contains button text and exact locator returns 0; new alert paragraph with sibling button returns 1. Semantic split and stronger alert assertion; new full browser retest required. No weakened lifecycle checks. Prior failure fingerprint differs.
