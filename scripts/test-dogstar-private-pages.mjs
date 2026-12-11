@@ -11,19 +11,36 @@ import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
 import {WARM_SAMPLES,summarizeLabSamples} from './lib/dogstar-lab-metrics.mjs';
+import {verifyReplayEvidence} from './lib/dogstar-replay-evidence.mjs';
 const tenant='synthetic-dogstar-full-pages',other='synthetic-other-full-pages',root='ateliers/'+tenant,port=3101,origin='http://127.0.0.1:'+port;
 const env={...process.env,GCLOUD_PROJECT:'demo-cosmaker',GOOGLE_CLOUD_PROJECT:'demo-cosmaker',FIREBASE_ADMIN_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_API_KEY:'demo-api-key',NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-cosmaker.firebaseapp.com',NEXT_PUBLIC_FIREBASE_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_APP_ID:'1:000000000000:web:cosmaker-demo',NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:'demo-cosmaker.appspot.com',NEXT_PUBLIC_USE_FIREBASE_EMULATORS:'true',NEXT_PUBLIC_FIREBASE_EMULATOR_HOST:'127.0.0.1',NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT:'19099',NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT:'18080',NEXT_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_PORT:'15001',NEXT_PUBLIC_DOGSTAR_WORKFLOW:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID:tenant,NEXT_PUBLIC_COSMAKER_LEGACY_PORTAL_GATEWAY:'true',NEXT_TELEMETRY_DISABLED:'1',METADATA_SERVER_DETECTION:'none'};
 if(process.env.FIREBASE_ADMIN_PROJECT_ID&&process.env.FIREBASE_ADMIN_PROJECT_ID!=='demo-cosmaker')throw Error('Synthetic QA only');
+const replayArg=process.argv.find(arg=>arg.startsWith('--replay='));
+const replay=replayArg?Number(replayArg.slice(9)):null;
+assert.ok(replay===null||[1,2,3].includes(replay),'Invalid synthetic replay index');
 if(!process.argv.includes('--inside')){
- const child=spawn(process.execPath,['node_modules/firebase-tools/lib/bin/firebase.js','emulators:exec','--config','firebase.commercial-test.json','--project','demo-cosmaker','--only','auth,firestore,functions,pubsub','node scripts/test-dogstar-private-pages.mjs --inside'],{env,stdio:'inherit'});
- process.exitCode=await new Promise((r,j)=>{child.once('error',j);child.once('exit',c=>r(c??1));});
+ const triple=process.env.GITHUB_ACTIONS==='true'||process.argv.includes('--replays=3');
+ const reports=[],nonces=[];
+ if(triple)execFileSync(process.execPath,['--test','scripts/tests/dogstar-replay-evidence.test.mjs'],{stdio:'inherit'});
+ for(let i=1;i<=(triple?3:1);i++){
+  const nonce=randomUUID(),index=triple?i:null;
+  const command='node scripts/test-dogstar-private-pages.mjs --inside'+(index?' --replay='+index:'');
+  const child=spawn(process.execPath,['node_modules/firebase-tools/lib/bin/firebase.js','emulators:exec','--config','firebase.commercial-test.json','--project','demo-cosmaker','--only','auth,firestore,functions,pubsub',command],{env:{...env,DOGSTAR_QA_REPLAY_NONCE:nonce},stdio:'inherit'});
+  const code=await new Promise((r,j)=>{child.once('error',j);child.once('exit',c=>r(c??1));});
+  if(code!==0){process.exitCode=code;break;}
+  if(triple){
+   nonces.push(nonce);
+   reports.push(JSON.parse(await readFile(resolve('.local/dogstar-private-qa','replay-'+index,'report.json'),'utf8')));
+  }
+ }
+ if(triple&&!process.exitCode)console.log('PRIVATE_NEXT_INDEPENDENT_REPLAYS_PASS '+JSON.stringify(verifyReplayEvidence(reports,nonces)));
 }else{
  assert.equal(process.env.FIRESTORE_EMULATOR_HOST,'127.0.0.1:18080');assert.equal(process.env.FIREBASE_AUTH_EMULATOR_HOST,'127.0.0.1:19099');
  const require=createRequire(import.meta.url),requireAdmin=createRequire(resolve('functions/package.json'));
  const {initializeApp,deleteApp}=requireAdmin('firebase-admin/app'),{getFirestore}=requireAdmin('firebase-admin/firestore'),{getAuth}=requireAdmin('firebase-admin/auth');
  const {build}=require('esbuild');
  const app=initializeApp({projectId:'demo-cosmaker'},'private-page-qa'),db=getFirestore(app),auth=getAuth(app);
- const temp=await mkdtemp(join(tmpdir(),'dogstar-private-qa-')),out=resolve('.local/dogstar-private-qa');await mkdir(out,{recursive:true});
+ const temp=await mkdtemp(join(tmpdir(),'dogstar-private-qa-')),out=resolve('.local/dogstar-private-qa',replay?'replay-'+replay:'.');await mkdir(out,{recursive:true});
  const report={environment:'NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY',appCheck:'SYNTHETIC_SIGNED_FIXTURE',provider:'NOT_PRODUCTION',pages:[],calls:[],errors:[],outstanding:['Visual screenshots not independently inspected','RTDB uploads tested in separate Spark suite','Placeholder-only pages not accepted']};
  let proxy,server,browser,labFirestoreRpcs=0;
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048}),jwk=publicKey.export({format:'jwk'}),epoch=1800000000;
@@ -578,6 +595,7 @@ if(!process.argv.includes('--inside')){
   }
   assert.equal(report.performance.length,7);
   assert.deepEqual((await db.doc(originalPath).get()).data(),beforeBenchmark);
+  report.commercialCompletion={replay,nonce:process.env.DOGSTAR_QA_REPLAY_NONCE??null,orderId:quoteId,requestId,status:'completed',freshClientSession:true,persistedOrderUnchanged:true};
   console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,reactiveOrderScope:true,reactiveOrderListScope:true,reactiveQuoteListScope:true,expiredSignedIdentityRecovery:true,controlledReadMetrics:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));

@@ -1019,6 +1019,14 @@
     ],
     "matrix": "187 PASS/232 NOT_RUN",
     "release": "BLOCKED",
-    "next": "Three fresh emulator commercial replays; AVT-14 evidence separate."
+    "next": "Three fresh emulator commercial replays; AVT-14 evidence separate.",
+    "replay": {
+      "baseline": "75723c3909b1ac084e0f82dfe36bd81581f2d17c",
+      "beforeWrite": 7626336037,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "local": "Node 22.16.0 evidence validator tests 5/5 PASS; integrated three emulators NOT_RUN",
+      "ci": "PENDING_EXACT_HEAD",
+      "limitations": "Same-executor synthetic replay, no production, no pixel inspection, some setup via gateway; 25-minute existing CI budget."
+    }
   }
 }
