@@ -15,10 +15,10 @@ import { categoryLabel, formatDate, formatMoney, formatTimestamp, requestStatusL
 
 export default function QuoteRequestDetailPage() {
   const params = useParams<{ solicitacaoId: string }>();
-  const { atelierId, record, loading, error } = useAtelierQuoteRequest(params.solicitacaoId);
+  const { atelierId, record, loading, error,reload } = useAtelierQuoteRequest(params.solicitacaoId);
 
   if (loading) return <div className="grid gap-4"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-64 rounded-2xl" /></div>;
-  if (error) return <EmptyState description={error} title="Não foi possível abrir a solicitação" action={<Link className="font-semibold text-violet-700" href="/atelier/solicitacoes">Voltar às solicitações</Link>} />;
+  if (error) return <EmptyState description={error} title="Não foi possível abrir a solicitação" action={<div className="flex flex-wrap justify-center gap-3">{dogstarWorkflowEnabled(atelierId??'')?<button type="button" className="min-h-11 font-semibold text-violet-700 underline" onClick={()=>void reload()}>Tentar consultar novamente</button>:null}<Link className="inline-flex min-h-11 items-center font-semibold text-violet-700" href="/atelier/solicitacoes">Voltar às solicitações</Link></div>} />;
   if (!record) return <EmptyState description="A solicitação pode ter sido removida ou você não tem permissão para consultá-la." title="Solicitação não encontrada" action={<Link className="font-semibold text-violet-700" href="/atelier/solicitacoes">Voltar às solicitações</Link>} />;
 
   const { request, references } = record;

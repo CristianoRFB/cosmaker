@@ -2,14 +2,14 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D3_E11_RESPONSIVE_QA",
+  "phase": "D3_E11_MANAGEMENT_RECOVERY",
   "source_local_sha": "7190595",
   "source_remote_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D3-E11-B",
-  "baseline_sha": "b7916620b08516962c324097d7692b6550476ede",
+  "slice": "D3-E11-C",
+  "baseline_sha": "04162605469780da7bfbc5c0888a53937e53f6d3",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "authorizations": {
@@ -131,7 +131,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile exact closure and responsive CIs; address proven failures, inspect pixels only in authorized environment, advance R018 criteria only on evidence.",
+  "next_action": "Reconcile closure, responsive and management recovery CIs. Correct only proven failures and promote only individually verified criteria.",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48686388419,
   "ci_conclusion": "success",
@@ -935,6 +935,14 @@
       "pixelReview": "NOT_RUN",
       "status": "IMPLEMENTED_UNVERIFIED",
       "ci": "PENDING_EXACT_HEAD"
+    },
+    "managementRecovery": {
+      "baseline": "04162605469780da7bfbc5c0888a53937e53f6d3",
+      "beforeWrite": 7621409552,
+      "scope": "R012/R013: scoped briefing view, publication ambiguity, production retry",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD",
+      "release": "BLOCKED"
     }
   }
 }

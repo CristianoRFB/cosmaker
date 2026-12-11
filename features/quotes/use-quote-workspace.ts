@@ -16,21 +16,30 @@ export function useAtelierQuoteRequests(){
  return {...page,requests:page.rows};
 }
 
+type BriefingView={key:string;record:{request:QuoteRequest;references:QuoteRequestReference[]}|null;loading:boolean;error:string};
 export function useAtelierQuoteRequest(requestId: string) {
-  const { atelierId, membershipValid } = useTenant();
-  const [record, setRecord] = useState<{ request: QuoteRequest; references: QuoteRequestReference[] } | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState('');
-  useEffect(() => {
-    let active = true;
-    if (!atelierId || !membershipValid || !requestId) { setRecord(null); setLoading(false); return; }
-    setLoading(true); setError('');
-    getQuoteRequest(atelierId, requestId).then((result) => { if (active) setRecord(result); })
-      .catch((loadError) => { if (active) setError(loadError instanceof Error ? loadError.message : 'Não foi possível abrir a solicitação.'); })
-      .finally(() => { if (active) setLoading(false); });
-    return () => { active = false; };
-  }, [atelierId, membershipValid, requestId]);
-  return { atelierId, record, loading, error };
+  const {atelierId,membershipValid}=useTenant(),{firebaseUser}=useAuth();
+  const privateMode=dogstarWorkflowEnabled(atelierId??'');
+  const uid=firebaseUser?.uid??null,verified=firebaseUser?.emailVerified===true;
+  const key=JSON.stringify([atelierId,requestId,membershipValid,uid,verified,privateMode]);
+  const [view,setView]=useState<BriefingView|null>(null);
+  const revision=useRef(0),activeKey=useRef<string|null>(null);
+  const reload=useCallback(async()=>{
+    if(activeKey.current!==key)return;
+    const current=++revision.current;
+    const valid=()=>current===revision.current&&activeKey.current===key;
+    setView({key,record:null,loading:true,error:''});
+    if(!atelierId||!membershipValid||!requestId){setView({key,record:null,loading:false,error:''});return;}
+    if(privateMode&&(!uid||!verified)){setView({key,record:null,loading:false,error:'Não foi possível verificar seu acesso à solicitação.'});return;}
+    try{
+      const record=await getQuoteRequest(atelierId,requestId);
+      if(valid())setView({key,record,loading:false,error:''});
+    }catch(reason){
+      if(valid())setView({key,record:null,loading:false,error:privateMode?'Não foi possível abrir esta solicitação. Verifique sua conexão e seu acesso.':reason instanceof Error?reason.message:'Não foi possível abrir a solicitação.'});
+    }
+  },[key,atelierId,membershipValid,requestId,uid,verified,privateMode]);
+  useEffect(()=>{activeKey.current=key;void reload();return()=>{if(activeKey.current===key){activeKey.current=null;revision.current++;}};},[key,reload]);
+  return {atelierId,record:view?.key===key?view.record:null,loading:view?.key!==key||view.loading,error:view?.key===key?view.error:'',reload};
 }
 
 export function useAtelierQuotes(){

@@ -98,7 +98,7 @@ if(!process.argv.includes('--inside')){
   };
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-  let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false;
+  let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false,losePublishReply=false;
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.route('**/api/callable/**',async route=>{
@@ -113,6 +113,9 @@ if(!process.argv.includes('--inside')){
      if(loseMessageReply&&uid==='synthetic-client'&&operation==='sendClientOrderMessage'&&response.status===200){
       loseMessageReply=false;lostMessageId=JSON.parse(request.postData()).data.messageId;
       await response.text();await route.abort('failed');return;
+     }
+     if(losePublishReply&&uid==='synthetic-owner'&&operation==='publishQuote'&&response.status===200){
+      losePublishReply=false;await response.text();await route.abort('failed');return;
      }
      if(loseDeliveryReply&&uid==='synthetic-owner'&&operation==='transitionOrderLifecycle'&&response.status===200&&JSON.parse(request.postData()).data.action==='confirm_delivery'){
       loseDeliveryReply=false;await response.text();await route.abort('failed');return;
@@ -157,6 +160,14 @@ if(!process.argv.includes('--inside')){
   await team.getByRole('button',{name:'02 · Produção',exact:true}).click();
   await visit(team,'/atelier/solicitacoes','listManagementBriefings',p=>p.locator('a[href="/atelier/solicitacoes/'+requestId+'"]'),'management-briefings');
   await visit(team,'/atelier/solicitacoes/'+requestId,'getManagementBriefingRecord',p=>p.getByText('Synthetic browser embroidery',{exact:false}),'management-briefing-detail');
+  const briefingUrl=origin+'/api/callable/getManagementBriefingRecord',briefingDisconnect=route=>route.abort('failed');
+  await team.route(briefingUrl,briefingDisconnect);await team.reload();
+  await team.getByText('Não foi possível abrir esta solicitação. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await team.getByText('Synthetic browser embroidery',{exact:false}).count(),0);
+  await team.unroute(briefingUrl,briefingDisconnect);
+  const briefingRetry=team.waitForResponse(r=>r.url()===briefingUrl&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Tentar consultar novamente'}).click();await briefingRetry;
+  await team.getByText('Synthetic browser embroidery',{exact:false}).waitFor({timeout:45000});
   await visit(team,'/atelier/orcamentos/novo?solicitacaoId='+requestId,'getManagementBriefingRecord',p=>p.getByLabel('Descrição do item 1'),'management-new-quote');
   await team.getByLabel('Descrição do item 1').fill('Synthetic cap browser item');
   await team.getByLabel('Quantidade do item 1').fill('2');await team.getByLabel('Preço unitário do item 1').fill('100');
@@ -173,9 +184,18 @@ if(!process.argv.includes('--inside')){
   await visit(team,'/atelier/orcamentos/'+quoteId,'getManagementQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'management-quote-after-relogin');
   assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'draft');
   await team.getByRole('button',{name:'Disponibilizar ao cliente'}).click();
-  const publish=team.waitForResponse(r=>r.url()===origin+'/api/callable/publishQuote'&&r.status()===200);
-  await team.getByRole('button',{name:'Disponibilizar',exact:true}).click();await publish;
+  const priorPublishCalls=report.calls.filter(c=>c.operation==='publishQuote').length;
+  losePublishReply=true;
+  await team.getByRole('button',{name:'Disponibilizar',exact:true}).click();
+  await team.getByText('Disponibilização não confirmada. Confira o estado registrado antes de repetir.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(losePublishReply,false);
   assert.equal((await db.doc(root+'/quotes/'+quoteId).get()).data().status,'sent');
+  assert.equal(await team.getByRole('button',{name:'Disponibilizar ao cliente',exact:true}).isDisabled(),true);
+  const publishReadback=team.waitForResponse(r=>r.url()===origin+'/api/callable/getManagementQuoteRecord'&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Conferir estado registrado',exact:true}).click();await publishReadback;
+  await team.getByRole('heading',{name:'Aguardando resposta',exact:true}).waitFor({timeout:45000});
+  assert.equal(await team.getByRole('button',{name:'Disponibilizar ao cliente',exact:true}).count(),0);
+  assert.equal(report.calls.filter(c=>c.operation==='publishQuote').length,priorPublishCalls+1);
   await visit(client,'/cliente/orcamentos?atelierId='+tenant,'listClientQuotes',p=>p.locator('a[href="/cliente/orcamentos/'+quoteId+'?atelierId='+tenant+'"]'),'client-quotes');
   await visit(client,'/cliente/orcamentos/'+quoteId+'?atelierId='+tenant,'getClientQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'client-quote-detail');
   await client.getByRole('heading',{name:'Proposta Dogstar Cap'}).waitFor({timeout:45000});
@@ -267,6 +287,13 @@ if(!process.argv.includes('--inside')){
   await team.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
+  await team.route(managerRecordUrl,managerDisconnect);await team.reload();
+  await team.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await team.getByRole('heading',{name:'Atualizar etapa'}).count(),0);
+  await team.unroute(managerRecordUrl,managerDisconnect);
+  const productionRetry=team.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});
+  await team.getByRole('button',{name:'Tentar consultar novamente'}).click();await productionRetry;
+  await team.getByRole('heading',{name:'Atualizar etapa'}).waitFor({timeout:45000});
   // Mutate production through real management UI, then sync a separately authenticated client.
   const stageChange=async(name)=>{
    const response=team.waitForResponse(r=>r.url()===origin+'/api/callable/updateProductionStage'&&r.status()===200,{timeout:45000});
@@ -474,7 +501,7 @@ if(!process.argv.includes('--inside')){
   await visit(completedFresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Concluído',{exact:true}),'client-completed-order-fresh-session');
   await completedFresh.context().close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
