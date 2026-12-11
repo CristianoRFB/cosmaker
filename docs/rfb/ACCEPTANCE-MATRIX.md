@@ -1,6 +1,6 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Source 5b8cf86b432db63bb85ff24105917a168a2925cc; CI 48686388419 6/6, 92/92 Spark unit + 111/111 runtime, Chromium 34 private pages / 176 gateway calls + 3 public journeys. {"PASS":171,"NOT_RUN":248}. Zero rounds accepted. D3-E10-A reconciles 13 laboratory criteria with exact named subtests; not production acceptance.
+Evidence source 5b8cf86b432db63bb85ff24105917a168a2925cc; CI 48686388419 6/6, 92/92 unit +111/111 runtime, 34 private pages/176 calls. {"PASS":177,"NOT_RUN":242}. Zero rounds accepted; D3-E11-D adds six scoped security/asset proofs. Current candidate CI pending; no production acceptance.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
@@ -18,10 +18,10 @@ Source 5b8cf86b432db63bb85ff24105917a168a2925cc; CI 48686388419 6/6, 92/92 Spark
 | R012 — INTEGRAÇÃO FRONTEND | VALIDATING | 5/14 |
 | R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 9/12 |
 | R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 8/11 |
-| R015 — AUDITORIA DE SEGURANÇA | NOT_STARTED | 0/17 |
+| R015 — AUDITORIA DE SEGURANÇA | VALIDATING | 5/17 |
 | R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 10/15 |
 | R017 — QA ADVERSARIAL | VALIDATING | 9/13 |
-| R018 — QA VISUAL E ACESSIBILIDADE | NOT_STARTED | 0/19 |
+| R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 1/19 |
 | R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |
 | R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 2/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |

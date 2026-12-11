@@ -3824,7 +3824,7 @@
     {
       "id": "R015",
       "title": "AUDITORIA DE SEGURANÇA",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R015-C01",
@@ -3836,19 +3836,55 @@
           "id": "R015-C02",
           "description": "IDOR testado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Manipulate quote/order IDs and tenant scope; use a wrong client and a different linked UID with same email.",
+            "expected": "Unauthorized object access fails, missing order is handled safely.",
+            "observed": "Node/workerd subtests 79–82 passed: draft inaccessible to client; wrong linked identity and wrong tenant 403; nonexistent order 404.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R015-C03",
           "description": "Cross-tenant testado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Exercise cross-tenant management, client and workspace authorization; try private reference and order scope substitutions.",
+            "expected": "No cross-tenant reads or writes in tested operations.",
+            "observed": "Unit 91 and Node/workerd 20/23,79–82 passed; browser foreignDenied=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R015-C04",
           "description": "Escalada de privilégios testada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Attempt platform admin mutation with tenant owner, stale claim, missing claim and forged actor; verify no writes and persisted suspension.",
+            "expected": "Only active authorized platform admin can mutate commercial state.",
+            "observed": "Node/workerd global-admin test passed; invalid actor/claim/profile rejected, exact audit count and state preserved.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R015-C05",
@@ -3878,7 +3914,19 @@
           "id": "R015-C09",
           "description": "Replay e race conditions avaliados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Exercise concurrent same-key intake, distinct quota contenders, monotonic stage updates, cancellation/payment races, and quote revision replay.",
+            "expected": "Replay and races preserve scoped invariants and do not duplicate durable effects.",
+            "observed": "Node/workerd 7/10,49/51,55/58,75/76 passed; one ledger winner and no silent overwrite.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R015-C10",
@@ -3908,7 +3956,19 @@
           "id": "R015-C14",
           "description": "Rules testadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Load candidate Firestore Rules into isolated emulator and exercise unauthorized access, direct bypass, nested/wildcard queries, revocation, and unrelated tenant regression.",
+            "expected": "Restricted Dogstar direct access denied while unrelated existing access stays available.",
+            "observed": "Three direct rules regression cases passed in browser job at 01:01:11Z. Runtime RTDB deny access tests separately passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R015-C15",
@@ -4343,7 +4403,7 @@
     {
       "id": "R018",
       "title": "QA VISUAL E ACESSIBILIDADE",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R018-C01",
@@ -4391,7 +4451,19 @@
           "id": "R018-C08",
           "description": "Quinze fotos autorizadas preservadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Fetch each of the 15 approved reference images from rendered storefront route; compare SHA-256 with frozen asset manifest.",
+            "expected": "All 15 reference files retain exact approved bytes.",
+            "observed": "Public Chromium test passed; 15 unique manifest entries checked with HTTP success and matching SHA-256. No aesthetic or pixel review claimed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; historical CI evidence reconciled)",
+            "limitations": "Bounded laboratory test evidence on cited SHA; no productive provider certification, exhaustive penetration test, independent audit, or visual inspection. Current candidate changes require regression.",
+            "next_action": "Reconcile exact candidate CI; retain coverage and complete remaining gates."
+          }
         },
         {
           "id": "R018-C09",
@@ -5626,7 +5698,8 @@
     "S014 exact final CI 47987089080 6/6. S015 recovery and production transitions.",
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round.",
-    "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding."
+    "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding.",
+    "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection."
   ],
   "updated_at": "2026-12-11T01:03:44Z"
 }
