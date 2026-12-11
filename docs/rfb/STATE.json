@@ -1027,6 +1027,14 @@
       "local": "Node 22.16.0 evidence validator tests 5/5 PASS; integrated three emulators NOT_RUN",
       "ci": "PENDING_EXACT_HEAD",
       "limitations": "Same-executor synthetic replay, no production, no pixel inspection, some setup via gateway; 25-minute existing CI budget."
+    },
+    "onboarding": {
+      "baseline": "90ae820d4b91999cdf544440e4a3c349a44e0580",
+      "beforeWrite": 7626404406,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Wire real onboarding CLI test into dynamic loopback integration CI, caps/closed by default, replay, unauthorized and collision apply, existing other tenant preservation.",
+      "ci": "PENDING_EXACT_HEAD",
+      "production": "NOT_RUN"
     }
   }
 }
