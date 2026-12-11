@@ -1063,6 +1063,16 @@
       "status": "IMPLEMENTED_UNVERIFIED"
     },
     "release": "BLOCKED",
-    "next": "Reconcile triple replay and new exact CI; AVT-14 scoped evidence inventory, R019 and R018 remain incomplete."
+    "next": "Reconcile triple replay and new exact CI; AVT-14 scoped evidence inventory, R019 and R018 remain incomplete.",
+    "replayFix": {
+      "baseline": "a401f9bd4856d4319c6cc54886d501f7cf57b224",
+      "beforeWrite": 7626737936,
+      "failedCI": 48819800533,
+      "job": 150105270362,
+      "observed": "Three private commercial journeys completed; final aggregate index {} !== 1, message replay Promise shadows outer index",
+      "local": "Node 22.16.0 4/4 tests PASS; helper 636f3a8d98fdce1d82eab41c9afdc970d2641e39, tests 4c8ba18053dbb5d033092dbd92181f84bbf3c1f6",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
+    }
   }
 }
