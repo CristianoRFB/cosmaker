@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {Suspense} from 'react';
 import {PrivateListPagination} from '@/components/common/private-list-pagination';
 import { Package } from 'lucide-react';
 import { OrderList } from '@/components/orders/order-list';
@@ -10,6 +11,9 @@ import { useClientOrders } from '@/features/orders/use-orders';
 import { useAuth } from '@/providers/auth-provider';
 
 export default function ClientOrdersPage() {
+  return <Suspense fallback={<Skeleton className="h-64 rounded-2xl"/>}><ClientOrdersScope/></Suspense>;
+}
+function ClientOrdersScope() {
   const { firebaseUser } = useAuth();
   const { orders, loading, error,nextCursor,loadMore,reload,privateAtelierId,availablePrivateAtelierId } = useClientOrders();
   return <section className="grid gap-5">

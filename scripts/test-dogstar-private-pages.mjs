@@ -37,7 +37,7 @@ if(!process.argv.includes('--inside')){
  };
  // The existing Google lookup fixture reports other@example.invalid for non-client UIDs.
  // Outsider only exercises management identity (not quote-client email authority).
- const tokenFor=uid=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:epoch-10,auth_time:epoch-60,exp:epoch+300,email:identities[uid].email,email_verified:true,firebase:{sign_in_provider:'password'}});
+ const tokenFor=(uid,expired=false)=>jwt({iss:'https://securetoken.google.com/cosmaker-7c53c',aud:'cosmaker-7c53c',sub:uid,iat:expired?epoch-120:epoch-10,auth_time:expired?epoch-180:epoch-60,exp:expired?epoch-1:epoch+300,email:identities[uid].email,email_verified:true,firebase:{sign_in_provider:'password'}});
  const password=randomUUID()+'Qa!123';
  try{
   await writeFile(join(temp,'key.pem'),privateKey.export({type:'pkcs8',format:'pem'}),{mode:0o600});
@@ -98,7 +98,7 @@ if(!process.argv.includes('--inside')){
   };
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
-  let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false,losePublishReply=false;
+  let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false,losePublishReply=false,expireNextClientRead=false;
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
    await ctx.route('**/api/callable/**',async route=>{
@@ -108,7 +108,9 @@ if(!process.argv.includes('--inside')){
     try{
      assert.ok(bearer);const verified=await auth.verifyIdToken(bearer,true),live=await auth.getUser(verified.uid);
      assert.equal(verified.uid,uid);assert.equal(live.email,identities[uid].email);assert.equal(live.emailVerified,true);assert.equal(live.disabled,false);
-     const response=await gateway.fetch(new Request('http://localhost'+url.pathname,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,authorization:'Bearer '+tokenFor(uid)},body:request.postData()}));
+     const expired=expireNextClientRead&&uid==='synthetic-client'&&operation==='getClientOrderRecord';
+     if(expired)expireNextClientRead=false;
+     const response=await gateway.fetch(new Request('http://localhost'+url.pathname,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,authorization:'Bearer '+tokenFor(uid,expired)},body:request.postData()}));
      report.calls.push({operation,role:identities[uid].accountType,status:response.status});
      if(loseMessageReply&&uid==='synthetic-client'&&operation==='sendClientOrderMessage'&&response.status===200){
       loseMessageReply=false;lostMessageId=JSON.parse(request.postData()).data.messageId;
@@ -197,6 +199,14 @@ if(!process.argv.includes('--inside')){
   assert.equal(await team.getByRole('button',{name:'Disponibilizar ao cliente',exact:true}).count(),0);
   assert.equal(report.calls.filter(c=>c.operation==='publishQuote').length,priorPublishCalls+1);
   await visit(client,'/cliente/orcamentos?atelierId='+tenant,'listClientQuotes',p=>p.locator('a[href="/cliente/orcamentos/'+quoteId+'?atelierId='+tenant+'"]'),'client-quotes');
+  const quoteLink=client.locator('a[href="/cliente/orcamentos/'+quoteId+'?atelierId='+tenant+'"]');
+  const sharedQuotes=client.waitForResponse(r=>r.url()===origin+'/api/callable/listLegacyClientQuotes'&&r.status()===200,{timeout:45000});
+  await client.evaluate(()=>window.history.pushState(null,'','/cliente/orcamentos'));await sharedQuotes;
+  await client.getByText('Nenhum orçamento disponível',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await quoteLink.count(),0);
+  const privateQuotes=client.waitForResponse(r=>r.url()===origin+'/api/callable/listClientQuotes'&&r.status()===200,{timeout:45000});
+  await client.evaluate(t=>window.history.pushState(null,'','/cliente/orcamentos?atelierId='+t),tenant);await privateQuotes;
+  await quoteLink.waitFor({timeout:45000});
   await visit(client,'/cliente/orcamentos/'+quoteId+'?atelierId='+tenant,'getClientQuoteRecord',p=>p.getByText('Synthetic cap browser item',{exact:true}),'client-quote-detail');
   await client.getByRole('heading',{name:'Proposta Dogstar Cap'}).waitFor({timeout:45000});
   const quoteUrl=origin+'/api/callable/getClientQuoteRecord';
@@ -216,6 +226,14 @@ if(!process.argv.includes('--inside')){
   assert.equal(await client.getByRole('link',{name:'Consultar pedido'}).getAttribute('href'),'/cliente/pedidos/'+quoteId+'?atelierId='+tenant);
   await visit(client,'/cliente/solicitacoes','listClientBriefings',p=>p.getByText('Aprovada',{exact:true}),'client-intake-after-approval');
   await visit(client,'/cliente/pedidos?atelierId='+tenant,'listClientOrders',p=>p.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]'),'client-orders');
+  const privateOrderLink=client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]');
+  const sharedOrders=client.waitForResponse(r=>r.url()===origin+'/api/callable/listLegacyClientOrders'&&r.status()===200,{timeout:45000});
+  await client.evaluate(()=>window.history.pushState(null,'','/cliente/pedidos'));await sharedOrders;
+  await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await privateOrderLink.count(),0);
+  const privateOrders=client.waitForResponse(r=>r.url()===origin+'/api/callable/listClientOrders'&&r.status()===200,{timeout:45000});
+  await client.evaluate(t=>window.history.pushState(null,'','/cliente/pedidos?atelierId='+t),tenant);await privateOrders;
+  await privateOrderLink.waitFor({timeout:45000});
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
   await capturePrivateResponsive(client,'client-order-detail-responsive');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
@@ -505,9 +523,28 @@ if(!process.argv.includes('--inside')){
   assert.deepEqual(finalRecord.history,[...finalRecord.history].sort((a,b)=>Date.parse(a.createdAt)-Date.parse(b.createdAt)||a.id.localeCompare(b.id)));
   const completedFresh=await createPage('synthetic-client',390);
   await visit(completedFresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Concluído',{exact:true}),'client-completed-order-fresh-session');
+  const completedPath='/cliente/pedidos/'+quoteId;
+  await completedFresh.evaluate(p=>window.history.pushState(null,'',p),completedPath);
+  await completedFresh.getByText('O pedido não existe ou não está vinculado à sua conta.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await completedFresh.getByText('Concluído',{exact:true}).count(),0);
+  assert.equal(await completedFresh.getByText('Synthetic full page message',{exact:true}).count(),0);
+  const restoredScope=completedFresh.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
+  await completedFresh.evaluate(p=>window.history.pushState(null,'',p),completedPath+'?atelierId='+tenant);await restoredScope;
+  await completedFresh.getByText('Concluído',{exact:true}).first().waitFor({timeout:45000});
+  expireNextClientRead=true;
+  const deniedExpired=completedFresh.waitForResponse(r=>r.url()===recordUrl&&r.status()===401,{timeout:45000});
+  await completedFresh.getByRole('button',{name:'Atualizar acompanhamento',exact:true}).click();await deniedExpired;
+  assert.equal(expireNextClientRead,false);
+  await completedFresh.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
+  assert.equal(await completedFresh.getByText('Concluído',{exact:true}).count(),0);
+  assert.equal(await completedFresh.getByText('Synthetic full page message',{exact:true}).count(),0);
+  const renewed=completedFresh.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
+  await completedFresh.getByRole('button',{name:'Tentar consultar novamente',exact:true}).click();await renewed;
+  await completedFresh.getByText('Concluído',{exact:true}).first().waitFor({timeout:45000});
+  assert.equal((await db.doc(originalPath).get()).data().status,'completed');
   await completedFresh.context().close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,foreignDenied:true}));
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,reactiveOrderScope:true,reactiveOrderListScope:true,reactiveQuoteListScope:true,expiredSignedIdentityRecovery:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}

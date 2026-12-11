@@ -1,5 +1,6 @@
 'use client';
 import {useCallback,useEffect,useRef,useState} from 'react';
+import {useSearchParams} from 'next/navigation';
 import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
 export type PrivatePage<T>={rows:T[];nextCursor:string|null};
 const rowKey=(row:{id:string})=>JSON.stringify(['atelierId' in row?row.atelierId:null,row.id]);
@@ -37,7 +38,6 @@ export function useScopedPagedList<T extends {id:string}>(scopeKey:string,enable
 export function useDogstarClientListScope(){
  const configured=process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID??'';
  const available=dogstarWorkflowEnabled(configured)?configured:'';
- const [requested,setRequested]=useState<string|undefined>(undefined);
- useEffect(()=>{setRequested(new URLSearchParams(window.location.search).get('atelierId')??'');},[]);
- return {ready:requested!==undefined,atelierId:requested===configured&&configured?configured:'',available};
+ const params=useSearchParams(),requested=params?.get('atelierId')??'';
+ return {ready:params!==null,atelierId:requested===configured&&configured?configured:'',available};
 }

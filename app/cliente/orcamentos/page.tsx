@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import {Suspense} from 'react';
 import {PrivateListPagination} from '@/components/common/private-list-pagination';
 import { ArrowRight, FileText } from 'lucide-react';
 import { EmptyState } from '@/components/common/empty-state';
@@ -12,6 +13,9 @@ import { useClientQuotes } from '@/features/quotes/use-quote-workspace';
 import { formatDate, formatMoney, quoteStatusLabel } from '@/features/quotes/quote-format';
 
 export default function ClientQuotesPage() {
+  return <Suspense fallback={<Skeleton className="h-64 rounded-2xl"/>}><ClientQuotesScope/></Suspense>;
+}
+function ClientQuotesScope() {
   const { firebaseUser } = useAuth();
   const { quotes, loading, error,nextCursor,loadMore,reload,privateAtelierId,availablePrivateAtelierId } = useClientQuotes();
   const needsAnswer = quotes.filter((quote) => quote.status === 'sent').length;
