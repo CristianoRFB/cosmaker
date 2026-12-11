@@ -129,6 +129,21 @@ describe('Cap intake multi-tenant via callable real', () => {
     const capAfter=await db.collection('ateliers/'+capId+'/quoteRequests').get();
     expect(capAfter.docs.map((doc: {id:string;data:()=>unknown})=>({id:doc.id,data:doc.data()}))).toEqual(capRecords);
   },60000);
+  it('rejects ambiguous budgets and reversed event dates without mutating either tenant', async () => {
+    const legacy={category:'full_cosplay',name:'Synthetic legacy customer',email:'budget@example.invalid',
+      character:'Synthetic character',franchise:'Synthetic franchise',description:'Synthetic legacy budget and calendar regression.',
+      desiredDeliveryDate:'2027-12-15',urgency:'normal'};
+    const before=await Promise.all([capId,cosplayId].map(id=>db.collection('ateliers/'+id+'/quoteRequests').get()));
+    for(const [tenantSlug,input] of [[capSlug,normalCap],[cosplaySlug,legacy]] as const){
+      for(const patch of [{budgetMin:true},{budgetMax:[20]},{budgetMin:null},{budgetMax:'0x10'},{eventDate:'2027-12-14'}]){
+        await expect(invoke('createPublicQuoteRequest',{tenantSlug,input:{...input,...patch},references:[],submissionKey:randomUUID()})).rejects.toMatchObject({code:'functions/invalid-argument'});
+      }
+    }
+    const after=await Promise.all([capId,cosplayId].map(id=>db.collection('ateliers/'+id+'/quoteRequests').get()));
+    for(let i=0;i<2;i++)expect(after[i].docs.map((doc: {id:string;data:()=>unknown})=>({id:doc.id,data:doc.data()}))).toEqual(before[i].docs.map((doc: {id:string;data:()=>unknown})=>({id:doc.id,data:doc.data()})));
+    const accepted=await invoke<{requestId:string}>('createPublicQuoteRequest',{tenantSlug:cosplaySlug,input:{...legacy,budgetMin:'12.50',budgetMax:20,eventDate:'2027-12-15'},references:[],submissionKey:randomUUID()});
+    expect((await db.doc('ateliers/'+cosplayId+'/quoteRequests/'+accepted.requestId).get()).data()).toMatchObject({budgetMin:12.5,budgetMax:20,eventDate:'2027-12-15'});
+  },30000);
   it('rejeita cap em tenant cosplay e alteração maliciosa de atelierId', async () => {
     await expect(invoke('createPublicQuoteRequest', {
       tenantSlug:cosplaySlug, input:normalCap, references:[],

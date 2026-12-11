@@ -133,6 +133,12 @@ for(const mode of ['node','workerd']){
   for(const patch of [{name:''},{email:'bad'},{desiredDeliveryDate:'2027-02-30'},{category:'other'},{atelierId:'elsewhere'},{capCustomization:{...p.input.capCustomization,model:'Fake'}},{capCustomization:{...p.input.capCustomization,capColor:'Fake'}}]){
    assert.equal((await domainSend(mode,{...p,input:{...p.input,...patch}})).status,400);
   }
+  for(const patch of [{budgetMin:null},{budgetMin:false},{budgetMax:[20]},{budgetMin:'0x10'},{eventDate:'2027-12-14'}]){
+   const submissionKey=key();
+   const invalid=await domainSend(mode,{...p,submissionKey,input:{...p.input,...patch}});
+   assert.equal(invalid.status,400);
+   assert.equal(await read(submissionPath(f.root,submissionKey)),null);
+  }
   // AVT-05: the public cap count is strictly an integer, unlike material units in a quote.
   for(const quantity of [-1,0,0.5,null,'2',51,Number.MAX_SAFE_INTEGER]){
    const submissionKey=key();

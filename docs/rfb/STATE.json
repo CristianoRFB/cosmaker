@@ -1156,6 +1156,17 @@
       "writes": 0
     },
     "next": "Verify A/B browser and AVT12 stored message CI; complete defect gate and provider readiness.",
-    "release": "BLOCKED"
+    "release": "BLOCKED",
+    "fieldPolicy": {
+      "baseline": "2cd3aed4c8164a822e2360b490884a57ac40c557",
+      "beforeWrite": 7630651912,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "local": "Node 22.16.0 3/3 helper tests PASS; extracted old Number expression accepted 7/7 malformed synthetic values",
+      "blobs": [
+        "3da41f9f763758010abc1d93a0e722c096838e6f",
+        "bc7d14bfe90ab72a57494b017aeb737f98c3d7cf"
+      ],
+      "scope": "Shared server budget scalar validation and event-before-delivery, preserve legitimate numbers/decimal strings and JSON key order; real legacy callable and Node/workerd negative tests pending"
+    }
   }
 }

@@ -1,5 +1,6 @@
 /** Transport-neutral public intake contract, extracted from tenant.ts. Property order is fingerprint-sensitive. */
 import {categoryMatchesBusinessType, describeCapCustomization, parseCapCustomization} from './cap-policy';
+import { normalizeOptionalBudget, requireDeliveryBeforeEvent } from './intake-fields';
 
 export class PublicIntakeValidationError extends Error {}
 export const allowedImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp']);
@@ -49,14 +50,18 @@ export function validateQuoteInput(value: unknown, businessType: 'cosmaker' | 'c
   const urgency = data.urgency;
   if (urgency !== 'normal' && urgency !== 'urgent') throw new PublicIntakeValidationError('A urgência informada é inválida.');
 
-  const budgetMin = data.budgetMin === undefined || data.budgetMin === '' ? undefined : Number(data.budgetMin);
-  const budgetMax = data.budgetMax === undefined || data.budgetMax === '' ? undefined : Number(data.budgetMax);
-  if (budgetMin !== undefined && (!Number.isFinite(budgetMin) || budgetMin < 0)) throw new PublicIntakeValidationError('O investimento mínimo é inválido.');
-  if (budgetMax !== undefined && (!Number.isFinite(budgetMax) || budgetMax < 0)) throw new PublicIntakeValidationError('O investimento máximo é inválido.');
+  let budgetMin: number | undefined, budgetMax: number | undefined;
+  try { budgetMin = normalizeOptionalBudget(data.budgetMin); }
+  catch { throw new PublicIntakeValidationError('O investimento mínimo é inválido.'); }
+  try { budgetMax = normalizeOptionalBudget(data.budgetMax); }
+  catch { throw new PublicIntakeValidationError('O investimento máximo é inválido.'); }
   if (budgetMin !== undefined && budgetMax !== undefined && budgetMin > budgetMax) throw new PublicIntakeValidationError('O investimento mínimo não pode superar o máximo.');
 
   const phone = readText(data, 'phone', 1, 30, true);
   const eventDate = readDate(data, 'eventDate', true);
+  const desiredDeliveryDate = readDate(data, 'desiredDeliveryDate')!;
+  try { requireDeliveryBeforeEvent(desiredDeliveryDate, eventDate); }
+  catch { throw new PublicIntakeValidationError('A data do evento precisa ser igual ou posterior à data de entrega.'); }
   const observations = readText(data, 'observations', 1, 1000, true);
 
   return {
@@ -70,7 +75,7 @@ export function validateQuoteInput(value: unknown, businessType: 'cosmaker' | 'c
     description: cap ? describeCapCustomization(cap) : readText(data, 'description', 20, 2000),
     ...(cap ? { capCustomization: cap } : {}),
     ...(eventDate ? { eventDate } : {}),
-    desiredDeliveryDate: readDate(data, 'desiredDeliveryDate'),
+    desiredDeliveryDate,
     ...(budgetMin !== undefined ? { budgetMin } : {}),
     ...(budgetMax !== undefined ? { budgetMax } : {}),
     urgency,

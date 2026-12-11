@@ -22,6 +22,10 @@ test('required fields, malformed dates, forged catalog selection and reference d
  }
  for(const references of [[{...descriptor,size:10485761}],[{...descriptor,contentType:'image/svg+xml'}],Array(6).fill(descriptor)])assert.throws(()=>prepareDogstarBriefing({tenant,input,references}),{code:'INVALID_INPUT'});
 });
+test('shared intake rejects ambiguous budget and reversed event dates without altering valid fingerprint',()=>{
+ for(const patch of [{budgetMin:true},{budgetMin:null},{budgetMax:[]},{budgetMax:'0x10'},{eventDate:'2027-12-14'}])assert.throws(()=>prepareDogstarBriefing({tenant,input:{...input,...patch},references:[]}),{code:'INVALID_INPUT'});
+ assert.deepEqual(prepareDogstarBriefing({tenant,input,references:[descriptor]}).input,expected);
+});
 test('stage creates quote and pending references with matching opaque paths, never upload-ready',async()=>{
  const normalized=prepareDogstarBriefing({tenant,input,references:[descriptor]});
  const root='ateliers/synthetic',requestId='abcdefghijklmnopqrst',reads=[],writes=new Map();
