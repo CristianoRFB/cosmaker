@@ -10,6 +10,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import assert from 'node:assert/strict';
 import {chromium} from '@playwright/test';
+import {WARM_SAMPLES,summarizeLabSamples} from './lib/dogstar-lab-metrics.mjs';
 const tenant='synthetic-dogstar-full-pages',other='synthetic-other-full-pages',root='ateliers/'+tenant,port=3101,origin='http://127.0.0.1:'+port;
 const env={...process.env,GCLOUD_PROJECT:'demo-cosmaker',GOOGLE_CLOUD_PROJECT:'demo-cosmaker',FIREBASE_ADMIN_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_API_KEY:'demo-api-key',NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-cosmaker.firebaseapp.com',NEXT_PUBLIC_FIREBASE_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_APP_ID:'1:000000000000:web:cosmaker-demo',NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:'demo-cosmaker.appspot.com',NEXT_PUBLIC_USE_FIREBASE_EMULATORS:'true',NEXT_PUBLIC_FIREBASE_EMULATOR_HOST:'127.0.0.1',NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT:'19099',NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT:'18080',NEXT_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_PORT:'15001',NEXT_PUBLIC_DOGSTAR_WORKFLOW:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID:tenant,NEXT_PUBLIC_COSMAKER_LEGACY_PORTAL_GATEWAY:'true',NEXT_TELEMETRY_DISABLED:'1',METADATA_SERVER_DETECTION:'none'};
 if(process.env.FIREBASE_ADMIN_PROJECT_ID&&process.env.FIREBASE_ADMIN_PROJECT_ID!=='demo-cosmaker')throw Error('Synthetic QA only');
@@ -24,7 +25,7 @@ if(!process.argv.includes('--inside')){
  const app=initializeApp({projectId:'demo-cosmaker'},'private-page-qa'),db=getFirestore(app),auth=getAuth(app);
  const temp=await mkdtemp(join(tmpdir(),'dogstar-private-qa-')),out=resolve('.local/dogstar-private-qa');await mkdir(out,{recursive:true});
  const report={environment:'NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY',appCheck:'SYNTHETIC_SIGNED_FIXTURE',provider:'NOT_PRODUCTION',pages:[],calls:[],errors:[],outstanding:['Visual screenshots not independently inspected','RTDB uploads tested in separate Spark suite','Placeholder-only pages not accepted']};
- let proxy,server,browser;
+ let proxy,server,browser,labFirestoreRpcs=0;
  const {privateKey,publicKey}=generateKeyPairSync('rsa',{modulusLength:2048}),jwk=publicKey.export({format:'jwk'}),epoch=1800000000;
  const enc=x=>Buffer.from(JSON.stringify(x)).toString('base64url');
  const jwt=claims=>{const p=enc({alg:'RS256',typ:'JWT',kid:'synthetic-intake'})+'.'+enc(claims);return p+'.'+sign('RSA-SHA256',Buffer.from(p),privateKey).toString('base64url');};
@@ -51,14 +52,15 @@ if(!process.argv.includes('--inside')){
    try{
     if(req.method!=='POST'||req.headers.authorization!=='Bearer owner'||!req.url?.startsWith('/v1/projects/demo-cosmaker/databases/(default)/documents')){res.writeHead(403).end();return;}
     const chunks=[];let bytes=0;for await(const chunk of req){bytes+=chunk.length;if(bytes>1024*1024){res.writeHead(413).end();return;}chunks.push(chunk);}
+    labFirestoreRpcs++;
     const target=await fetch('http://127.0.0.1:18080'+req.url,{method:'POST',headers:{Authorization:'Bearer owner','Content-Type':'application/json'},body:Buffer.concat(chunks),redirect:'error'});
     res.writeHead(target.status,{'content-type':'application/json'}).end(Buffer.from(await target.arrayBuffer()));
    }catch{if(!res.headersSent)res.writeHead(503);res.end();}
   });
   await new Promise((r,j)=>{proxy.once('error',j);proxy.listen(18085,'127.0.0.1',r);});
   let gateway=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
-  const call=async(op,data,uid)=>{
-   const response=await gateway.fetch(new Request('http://localhost/api/callable/'+op,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,...(uid?{authorization:'Bearer '+tokenFor(uid)}:{})},body:JSON.stringify({data})}));
+  const call=async(op,data,uid,targetGateway=gateway)=>{
+   const response=await targetGateway.fetch(new Request('http://localhost/api/callable/'+op,{method:'POST',headers:{'content-type':'application/json','X-Firebase-AppCheck':appToken,...(uid?{authorization:'Bearer '+tokenFor(uid)}:{})},body:JSON.stringify({data})}));
    const result=await response.json();assert.equal(response.status,200,op+' '+JSON.stringify(result));return result.result;
   };
   for(const [uid,identity] of Object.entries(identities))await auth.createUser({uid,email:identity.email,emailVerified:true,password});
@@ -544,7 +546,39 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc(originalPath).get()).data().status,'completed');
   await completedFresh.context().close();
   assert.equal(report.errors.length,0,JSON.stringify(report.errors));
-  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,reactiveOrderScope:true,reactiveOrderListScope:true,reactiveQuoteListScope:true,expiredSignedIdentityRecovery:true,foreignDenied:true}));
+  // Controlled read-only benchmark. Close browser contexts and Next first to
+  // exclude their requests from the loopback Firestore RPC counter. No paid
+  // provider, mutation repetition, real Cloudflare isolate or billed CPU.
+  await browser.close();browser=undefined;await stopNext();
+  const beforeBenchmark=(await db.doc(originalPath).get()).data();
+  const readCases=[
+   ['listManagementBriefings',{atelierId:tenant},'synthetic-owner',r=>r.rows.some(x=>x.id===requestId)],
+   ['listManagementQuotes',{atelierId:tenant},'synthetic-owner',r=>r.rows.some(x=>x.id===quoteId)],
+   ['getManagementQuoteRecord',{atelierId:tenant,quoteId},'synthetic-owner',r=>r.quote.id===quoteId&&r.quote.status==='approved'],
+   ['getManagementOrderRecord',{atelierId:tenant,orderId:quoteId},'synthetic-owner',r=>r.order.id===quoteId&&r.order.status==='completed'],
+   ['getClientOrderRecord',{atelierId:tenant,orderId:quoteId},'synthetic-client',r=>r.order.id===quoteId&&r.order.status==='completed'],
+   ['listClientOrders',{atelierId:tenant},'synthetic-client',r=>r.rows.some(x=>x.id===quoteId&&x.status==='completed')],
+   ['listManagementFinanceOrders',{atelierId:tenant},'synthetic-owner',r=>r.rows.some(x=>x.id===quoteId&&x.status==='completed')],
+  ];
+  report.performance=[];
+  for(const [operation,input,uid,validate] of readCases){
+   const instance=labGateway(jwk,cert,{legacyPortalEnabled:true,clock:()=>epoch*1000});
+   const sample=async()=>{
+    const rpcs=labFirestoreRpcs,start=performance.now();
+    const value=await call(operation,input,uid,instance);
+    const wallMs=performance.now()-start,firestoreRpcs=labFirestoreRpcs-rpcs;
+    assert.ok(validate(value),operation+' benchmark returned unexpected data');
+    assert.ok(firestoreRpcs>0,operation+' benchmark did not read emulator');
+    return {wallMs,firestoreRpcs};
+   };
+   const fresh=await sample(),warm=[];
+   for(let i=0;i<WARM_SAMPLES;i++)warm.push(await sample());
+   const metric={operation,environment:'NODE_GATEWAY_FIRESTORE_EMULATOR_SYNTHETIC_GOOGLE',freshInstance:{wallMs:Number(fresh.wallMs.toFixed(3)),firestoreRpcs:fresh.firestoreRpcs},warm:summarizeLabSamples(warm),billingCpu:'NOT_MEASURED',providerQuota:'NOT_MEASURED'};
+   report.performance.push(metric);console.log('DOGSTAR_LAB_PERFORMANCE '+JSON.stringify(metric));
+  }
+  assert.equal(report.performance.length,7);
+  assert.deepEqual((await db.doc(originalPath).get()).data(),beforeBenchmark);
+  console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,reactiveOrderScope:true,reactiveOrderListScope:true,reactiveQuoteListScope:true,expiredSignedIdentityRecovery:true,controlledReadMetrics:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
   await browser?.close();if(server&&server.exitCode===null&&server.signalCode===null){try{if(process.platform!=='win32')process.kill(-server.pid,'SIGTERM');else server.kill('SIGTERM');}catch{}}
