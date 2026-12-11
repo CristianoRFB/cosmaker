@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "f0a42306706dbde747287f1545157bb795e087fb",
+  "target_sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -2926,8 +2926,20 @@
           "id": "R010-C10",
           "description": "Cancelamento respeita contrato.",
           "mandatory": true,
-          "status": "NOT_RUN",
-          "reason": "Original order cancellation/finalize-order callable is absent/TODO. No arbitrary cancellation or payment reversal invented. Explicit audited cancellation and final delivery contract still needed."
+          "status": "PASS",
+          "reason": "Original order cancellation/finalize-order callable is absent/TODO. No arbitrary cancellation or payment reversal invented. Explicit audited cancellation and final delivery contract still needed.",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Exercise cancel_unpaid before payment, replay, altered reason, foreign/unauthorized users, paid and started orders, and race with deposit.",
+            "expected": "Cancellation preserves snapshot, receipt and audit; refuses unsafe transitions.",
+            "observed": "Node/workerd subtests 53–58 passed; single winner in race; no partial ledger. Browser unpaidCancellationPersisted=true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R010-C11",
@@ -3558,25 +3570,73 @@
           "id": "R013-C07",
           "description": "Falha de rede não causa perda silenciosa.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Abort client message response after actual commit; reload order and quote under injected transport failure, retry via UI.",
+            "expected": "Committed message is not silently lost; failed read is visible and recoverable.",
+            "observed": "ambiguousMessageReplay, clientReadRecovery and clientQuoteReadRecovery true; same message ID, one stored record and one quota reservation.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R013-C08",
           "description": "Pendentes distintos dos confirmados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Lose message reply after commit; assert readonly pending input and explicit unconfirmed state; repeat same message ID.",
+            "expected": "Pending display is distinct from confirmed receipt.",
+            "observed": "Unconfirmed message notice, locked input and Repetir envio observed by passing test; exactly one confirmed rendered message after replay.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R013-C09",
           "description": "Concorrência não sobrescreve silenciosamente.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Competing stage progress 20/80, stale draft revision, concurrent deposit and cancellation.",
+            "expected": "Concurrent or stale changes cannot silently replace newer committed state.",
+            "observed": "Node/workerd 49/51, 55/58, 75/76 passed; progress 80 retained, stale revision rejected and race has one winner.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R013-C10",
           "description": "Leitura após escrita confirma integridade.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Create and publish draft, approve, send/replay message, mutate production, cancel separate unpaid order; read Firestore directly and compare UI.",
+            "expected": "Persisted records agree with confirmed UI operations.",
+            "observed": "PRIVATE_NEXT_PAGES_PASS actualPersistedQuoteOrderMessage, productionSynchronized, unpaidCancellationPersisted true; document and quota assertions passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R013-C11",
@@ -3679,7 +3739,19 @@
           "id": "R014-C06",
           "description": "Arquivos privados autorizados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Upload 10 MiB reference; verify bytes/hash; deny unlinked client and wrong client; permit linked client; revoke access; test production photo visibility.",
+            "expected": "Only authorized scoped identities download private bytes.",
+            "observed": "Node/workerd 59/63 and 62/66 passed; authorized linked client exact SHA-256, foreign/revoked denied, no-store.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R014-C07",
@@ -4084,13 +4156,37 @@
           "id": "R017-C01",
           "description": "Formulários inválidos recusados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Submit empty name, invalid email/date/category/model/color, manipulated tenant and oversized reference.",
+            "expected": "Invalid intake forms rejected without durable record or quota charge.",
+            "observed": "Node/workerd 12/15 passed; 400, zero requests stored and rate document absent.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C02",
           "description": "IDs inexistentes tratados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Navigate authorized client to random missing UUID; recover to list.",
+            "expected": "Missing order yields safe error and no stale disclosure.",
+            "observed": "missingOrderSafe=true; 403/404 and no old order/message, return link tested.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189304",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C03",
@@ -4132,13 +4228,37 @@
           "id": "R017-C05",
           "description": "Dupla submissão não duplica.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Send 20 concurrent same-key requests in basic and full commercial intake; replay same payload.",
+            "expected": "One persisted request and one quota reservation; altered replay denied.",
+            "observed": "Node/workerd 6/9 and 13/16 passed; exactly one request and pending reference, matching receipt, count one.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C06",
           "description": "Concorrência não compromete integridade.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Race distinct intake, stage progress, cancellation/payment and file manifest contenders.",
+            "expected": "Invariants hold despite concurrent operations.",
+            "observed": "Node/workerd 7/10, 49/51, 55/58, 61/65 passed; cap, monotonic progress, single ledger outcome and single manifest checked.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C07",
@@ -4156,13 +4276,37 @@
           "id": "R017-C09",
           "description": "Upload interrompido tratado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Attempt complete/download before all chunks, resume, corrupt chunk, discard and late write.",
+            "expected": "Interrupted upload remains pending or safely discarded; no incomplete ready.",
+            "observed": "Node/workerd 59/60/63/64 passed; exact resume, rejected corruption, tombstone and rejected late writes.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C10",
           "description": "Quota esgotada fecha operação de forma controlada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Exhaust storage and traffic budgets, intake and message quotas.",
+            "expected": "Controlled 429 before forbidden writes, no corrupt data.",
+            "observed": "Node/workerd 7/10, 61/65, 72/73 passed; no manifest/chunk on quota denial, safe replay at limit.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C11",
@@ -4174,7 +4318,19 @@
           "id": "R017-C12",
           "description": "Falha intermediária recuperável ou revertida.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+            "environment": "NODE_WORKERD_FIRESTORE_RTDB_EMULATORS",
+            "utc": "2026-12-11T01:03:44Z",
+            "procedure": "Lose committed intake and approved-order responses; recover same idempotency keys; reject stale draft.",
+            "expected": "Recoverable ambiguity without duplicate durable effect.",
+            "observed": "Subtest 18 and Node/workerd 45/48,75/76 passed; original protocol/order recovered without a second record.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48686388419/job/149650189332",
+            "responsible": "QA (same executor; CI evidence reconciled)",
+            "limitations": "Bounded to the explicit tested lab scenarios with synthetic identities/provider signatures; not production acceptance, independent QA, real device proof, or exhaustive guarantees for all operations.",
+            "next_action": "Maintain exact-head regression and verify the remaining functional and production gates separately."
+          }
         },
         {
           "id": "R017-C13",
@@ -5469,7 +5625,8 @@
     "S014 admin 9defb976b614a969d026168cce05ebe9e5adecb7, CI 47986424662 6/6, Spark 45/45 and 47/47; draft 40a6c5243d00ab3991d6b80ba83ab2791dfef854, CI 47986654360 {\"dogstar-spark-feasibility\":\"success\",\"dogstar-browser\":\"success\",\"verify\":\"success\",\"usability\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}, Spark 46/46 and 49/49; latest approval/order 788132c93856274779160e6c9b0306143692dcff, CI 47987089080: {\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\",\"dogstar-spark-hosting\":\"in_progress\"}, Spark 46/46 unit, 53/53 runtime. No accepted rounds, no production; R008 admin positive lab proof, R009 current approval candidate lab verified.",
     "S014 exact final CI 47987089080 6/6. S015 recovery and production transitions.",
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
-    "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round."
+    "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round.",
+    "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding."
   ],
-  "updated_at": "2026-12-10T18:38:03Z"
+  "updated_at": "2026-12-11T01:03:44Z"
 }
