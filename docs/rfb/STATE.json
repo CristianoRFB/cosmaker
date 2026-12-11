@@ -1036,5 +1036,33 @@
       "ci": "PENDING_EXACT_HEAD",
       "production": "NOT_RUN"
     }
+  },
+  "d3e15": {
+    "baseline": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+    "priorCheckpoint": 7626453131,
+    "beforeWrite": 7626688137,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "matrix": "196 PASS/223 NOT_RUN",
+    "promoted": [
+      "R023-C02",
+      "R023-C03",
+      "R023-C05",
+      "R023-C07",
+      "R023-C08",
+      "R023-C10",
+      "R023-C11",
+      "R023-C12",
+      "R023-C13"
+    ],
+    "onboardingCI": 48819800533,
+    "onboardingJob": 150105270074,
+    "ciFailure": {
+      "job": 150105270203,
+      "reason": "APT Microsoft HTTP 403 before browser tests",
+      "fix": "Install lockfile Chromium and launch DOM smoke before optional OS dependency fallback; all four browser jobs use shared helper",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "release": "BLOCKED",
+    "next": "Reconcile triple replay and new exact CI; AVT-14 scoped evidence inventory, R019 and R018 remain incomplete."
   }
 }

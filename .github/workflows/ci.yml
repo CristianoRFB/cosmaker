@@ -36,7 +36,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm run functions:build
-      - run: npx playwright install --with-deps chromium
+      - run: node scripts/install-ci-chromium.mjs
       - run: npm run test:usability
       - uses: actions/upload-artifact@v4
         if: always()
@@ -80,7 +80,7 @@ jobs:
       - run: npm ci
       - run: npm --prefix functions ci
       - run: npm run functions:build
-      - run: npx playwright install --with-deps chromium
+      - run: node scripts/install-ci-chromium.mjs
       - run: node scripts/test-dogstar-browser.mjs
       - run: node scripts/test-dogstar-private-pages.mjs
       # Screenshots include authorized reference media. Keep them off public Git/artifacts.
@@ -107,7 +107,7 @@ jobs:
       - run: npm ci --prefix infrastructure/dogstar-spark
       - run: node --test infrastructure/dogstar-spark/test/*.test.mjs
       - run: node infrastructure/dogstar-spark/inventory.mjs > infrastructure/dogstar-spark/inventory-current.json
-      - run: npx playwright install --with-deps chromium
+      - run: node scripts/install-ci-chromium.mjs
       - run: node infrastructure/dogstar-spark/run.mjs
       - uses: actions/upload-artifact@v4
         if: always()
@@ -128,7 +128,7 @@ jobs:
       - run: npm ci
       - run: npm ci --prefix infrastructure/dogstar-spark/hosting
       - run: node scripts/prepare-dogstar-qa.mjs
-      - run: npx playwright install --with-deps chromium
+      - run: node scripts/install-ci-chromium.mjs
       - run: node infrastructure/dogstar-spark/hosting/run.mjs
       - uses: actions/upload-artifact@v4
         if: always()

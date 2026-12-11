@@ -4,6 +4,8 @@ Evidence source 499f59529eb7f172c03dbd78fb770ed548701ce6; CI 48789739712 6/6, 92
 
 D3-E14-A: exact CI [48800017234](https://github.com/CristianoRFB/cosmaker/actions/runs/48800017234), source 9bedc93db1111c52d97ce1e78dd4a7e78b643d6f, 187 PASS / 232 NOT_RUN; R020-C08/C09 scoped lab evidence only. Zero accepted rounds.
 
+D3-E15-A: exact source 3e755b743ef5dcd0a4fb12981e0fef848f68001c; [integration job 150105270074](https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074) PASS. 196 PASS / 223 NOT_RUN; R023 nine scoped emulator proofs. No accepted round, no production.
+
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
@@ -28,7 +30,7 @@ D3-E14-A: exact CI [48800017234](https://github.com/CristianoRFB/cosmaker/action
 | R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 4/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |
-| R023 — ONBOARDING DOGSTAR | NOT_STARTED | 0/14 |
+| R023 — ONBOARDING DOGSTAR | VALIDATING | 9/14 |
 | R024 — HOMOLOGAÇÃO DE ACESSO | NOT_STARTED | 0/13 |
 | R025 — IMPLANTAÇÃO OFICIAL | NOT_STARTED | 0/17 |
 | R026 — SMOKE TEST PRODUTIVO | NOT_STARTED | 0/13 |

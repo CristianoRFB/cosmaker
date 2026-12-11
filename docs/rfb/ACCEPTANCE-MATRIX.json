@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
+  "target_sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -5062,7 +5062,7 @@
     {
       "id": "R023",
       "title": "ONBOARDING DOGSTAR",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R023-C01",
@@ -5074,13 +5074,37 @@
           "id": "R023-C02",
           "description": "ID interno seguro.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "ID interno seguro.",
+            "observed": "Generated Firestore 20-character alphanumeric document ID; public slug mapping refers to same ID.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C03",
           "description": "businessType caps.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "businessType caps.",
+            "observed": "Persisted public businessType equals caps.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C04",
@@ -5092,7 +5116,19 @@
           "id": "R023-C05",
           "description": "Associação criada por fluxo autorizado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Associação criada por fluxo autorizado.",
+            "observed": "Verified synthetic owner and platform operator preflight and apply; unauthorized operator rejected; owner association persisted.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C06",
@@ -5104,13 +5140,37 @@
           "id": "R023-C07",
           "description": "Repetição não duplica tenant.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Repetição não duplica tenant.",
+            "observed": "Second apply succeeds without duplicate slug mapping or audit entry.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C08",
           "description": "Nenhum tenant anterior sobrescrito.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Nenhum tenant anterior sobrescrito.",
+            "observed": "Collision and unauthorized apply rejected; original and other tenant plus other profile unchanged; mapping and audit count unchanged.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C09",
@@ -5122,25 +5182,73 @@
           "id": "R023-C10",
           "description": "Publicação desabilitada antes do aceite.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Publicação desabilitada antes do aceite.",
+            "observed": "New public record published:false.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C11",
           "description": "Intake desabilitado antes do aceite.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Intake desabilitado antes do aceite.",
+            "observed": "New public record quoteRequestsEnabled:false.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C12",
           "description": "Revogação disponível.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Revogação disponível.",
+            "observed": "Authorized owner reads tenant; deactivation of profile and membership denies subsequent reads, including after sign-out.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C13",
           "description": "Auditoria das alterações.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore Emulator demo-cosmaker; synthetic caps tenant and existing second tenant",
+            "utc": "2026-12-11T16:01:43Z",
+            "procedure": "CI 48819800533 integration job 150105270074: scripts/tests/tenant-onboarding-emulator.test.mjs real CLI, persisted assertions, client SDK rules",
+            "expected": "Auditoria das alterações.",
+            "observed": "Exactly one persisted audit record after creation, replay and rejected operations.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory scope only; random synthetic slug, not dogstar-cap production mapping; no actual owner, plan, live IAM, or production publication verified. No round accepted.",
+            "next_action": "Verify actual authorized tenant, identity, plan, assets and provider gates before production."
+          }
         },
         {
           "id": "R023-C14",
@@ -5821,7 +5929,8 @@
     "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding.",
     "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection.",
     "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending.",
-    "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending."
+    "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending.",
+    "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests."
   ],
-  "updated_at": "2026-12-11T14:18:35Z"
+  "updated_at": "2026-12-11T16:07:00Z"
 }
