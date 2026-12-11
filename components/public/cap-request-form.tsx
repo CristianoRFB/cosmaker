@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, ImagePlus, ShieldCheck, X } from 'lucide-react';
@@ -10,6 +10,7 @@ import {dogstarPrivateIntakeEnabled,dogstarFileFingerprint,submitDogstarPrivateB
 import type { DogstarBriefing } from '@/lib/dogstar-briefing';
 import { DOGSTAR_CAP_COLORS, isDogstarCapSlug } from '@/lib/dogstar-cap-colors';
 import { publicSubmissionKey } from '@/lib/public-submission';
+import { publicFieldErrorProps, focusFirstPublicFieldError } from '@/lib/public-field-errors';
 import { capRequestSchema, toCapQuotePayload } from '@/schemas/cap-request.schema';
 import { createPublicQuoteRequest, validateReferenceFiles, validateReferenceFileSignatures } from '@/repositories/quote-requests.repository';
 
@@ -33,6 +34,8 @@ export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { in
   const { tenant, tenantSlug, status, loading, confirmProtocol } = usePublicTenant();
   const [error, setError] = useState('');
   const [fields, setFields] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (Object.keys(fields).length) focusFirstPublicFieldError(formRef.current); }, [fields]);
   const [capColor, setCapColor] = useState(initialBriefing?.capColor ?? '');
   const dogstar = tenant?.businessType === 'caps' && isDogstarCapSlug(tenantSlug);
   const [files, setFiles] = useState<File[]>([]);
@@ -120,15 +123,14 @@ export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { in
       {privateIntake&&registered ? <p role="status" className="mt-5 rounded-xl border border-slate-300 bg-white p-4 text-sm text-slate-700">Protocolo registrado: {registered}. Confirme os anexos antes de sair desta tela.</p> : null}
       {error ? <p role="alert" className="mt-5 rounded-xl bg-red-50 p-4 text-sm text-red-800">{error}</p> : null}
       {success ? <p role="status" className="mt-5 rounded-xl bg-green-50 p-4 text-sm text-green-800">{success}</p> : null}
-      <form onSubmit={submit} noValidate className="mt-8 grid gap-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
+      <form ref={formRef} onSubmit={submit} noValidate className="mt-8 grid gap-7 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm sm:p-8">
         <fieldset disabled={submitting} className="grid min-w-0 gap-7">
         <section className="grid gap-5" aria-labelledby="cap-details">
           <h2 id="cap-details" className="text-xl font-bold text-slate-900">01 · Seu boné</h2>
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field name="model" label="Modelo ou referência" error={fields.model}><input className={baseInput} id="model" name="model" defaultValue={initialBriefing?.model} readOnly={Boolean(initialBriefing)} placeholder="Ex.: modelo autoral de aba curva" required maxLength={100} aria-describedby={fields.model ? 'model-error' : undefined}/></Field>
+            <Field name="model" label="Modelo ou referência" error={fields.model}><input className={baseInput} id="model" name="model" {...publicFieldErrorProps('model', fields.model)} defaultValue={initialBriefing?.model} readOnly={Boolean(initialBriefing)} placeholder="Ex.: modelo autoral de aba curva" required maxLength={100}/></Field>
             <Field name="capColor" label="Cor do boné" error={fields.capColor}>
-              <input className={baseInput} id="capColor" name="capColor" readOnly={Boolean(initialBriefing)} placeholder="Ex.: vinho" required maxLength={60}
-                aria-describedby={fields.capColor ? 'capColor-error' : undefined}
+              <input className={baseInput} id="capColor" name="capColor" {...publicFieldErrorProps('capColor', fields.capColor)} readOnly={Boolean(initialBriefing)} placeholder="Ex.: vinho" required maxLength={60}
                 {...(dogstar ? { value: capColor, onChange: (event: ChangeEvent<HTMLInputElement>) => setCapColor(event.target.value) } : {})}/>
               {dogstar && !initialBriefing ? <div className="mt-2 flex flex-wrap gap-2" role="group" aria-label="Cores da Dogstar">
                 {DOGSTAR_CAP_COLORS.map(([hex, name]) => <button key={name} type="button"
@@ -139,20 +141,20 @@ export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { in
               </div> : null}
             </Field>
           </div>
-          <Field name="frontArtwork" label="Arte ou personalização da frente" error={fields.frontArtwork}><textarea className={baseInput} id="frontArtwork" name="frontArtwork" defaultValue={initialBriefing?.frontArtwork} rows={3} placeholder="Descreva o desenho, bordado, texto ou referência" required maxLength={400}/></Field>
-          <Field name="backArtwork" label="Arte do verso" error={fields.backArtwork} optional><textarea className={baseInput} id="backArtwork" name="backArtwork" defaultValue={initialBriefing?.backArtwork} rows={2} placeholder="Nome, frase, símbolo ou sem arte" maxLength={400}/></Field>
-          <Field name="quantity" label="Quantidade" error={fields.quantity}><input className={baseInput} id="quantity" name="quantity" type="number" defaultValue="1" min="1" max="50" step="1" required/></Field>
+          <Field name="frontArtwork" label="Arte ou personalização da frente" error={fields.frontArtwork}><textarea className={baseInput} id="frontArtwork" name="frontArtwork" {...publicFieldErrorProps('frontArtwork', fields.frontArtwork)} defaultValue={initialBriefing?.frontArtwork} rows={3} placeholder="Descreva o desenho, bordado, texto ou referência" required maxLength={400}/></Field>
+          <Field name="backArtwork" label="Arte do verso" error={fields.backArtwork} optional><textarea className={baseInput} id="backArtwork" name="backArtwork" {...publicFieldErrorProps('backArtwork', fields.backArtwork)} defaultValue={initialBriefing?.backArtwork} rows={2} placeholder="Nome, frase, símbolo ou sem arte" maxLength={400}/></Field>
+          <Field name="quantity" label="Quantidade" error={fields.quantity}><input className={baseInput} id="quantity" name="quantity" {...publicFieldErrorProps('quantity', fields.quantity)} type="number" defaultValue="1" min="1" max="50" step="1" required/></Field>
           <p className="text-xs text-slate-600">A descrição enviada serve para orçamento, não garante disponibilidade de modelo, cor ou técnica de personalização.</p>
         </section>
         <section aria-labelledby="cap-deadline" className="grid gap-5 border-t border-slate-200 pt-6">
           <h2 id="cap-deadline" className="text-xl font-bold">02 · Prazo e referência</h2>
-          <Field name="desiredDeliveryDate" label="Data desejada" error={fields.desiredDeliveryDate}><input className={baseInput} id="desiredDeliveryDate" name="desiredDeliveryDate" type="date" min={today()} required/></Field>
-          <Field name="urgency" label="Urgência" error={fields.urgency}><select className={baseInput} id="urgency" name="urgency" defaultValue="normal"><option value="normal">Prazo regular</option><option value="urgent">Prazo próximo</option></select></Field>
+          <Field name="desiredDeliveryDate" label="Data desejada" error={fields.desiredDeliveryDate}><input className={baseInput} id="desiredDeliveryDate" name="desiredDeliveryDate" {...publicFieldErrorProps('desiredDeliveryDate', fields.desiredDeliveryDate)} type="date" min={today()} required/></Field>
+          <Field name="urgency" label="Urgência" error={fields.urgency}><select className={baseInput} id="urgency" name="urgency" {...publicFieldErrorProps('urgency', fields.urgency)} defaultValue="normal"><option value="normal">Prazo regular</option><option value="urgent">Prazo próximo</option></select></Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field name="budgetMin" label="Orçamento mínimo (R$)" optional error={fields.budgetMin}><input className={baseInput} id="budgetMin" name="budgetMin" min="0" step="0.01" type="number"/></Field>
-            <Field name="budgetMax" label="Orçamento máximo (R$)" optional error={fields.budgetMax}><input className={baseInput} id="budgetMax" name="budgetMax" min="0" step="0.01" type="number"/></Field>
+            <Field name="budgetMin" label="Orçamento mínimo (R$)" optional error={fields.budgetMin}><input className={baseInput} id="budgetMin" name="budgetMin" {...publicFieldErrorProps('budgetMin', fields.budgetMin)} min="0" step="0.01" type="number"/></Field>
+            <Field name="budgetMax" label="Orçamento máximo (R$)" optional error={fields.budgetMax}><input className={baseInput} id="budgetMax" name="budgetMax" {...publicFieldErrorProps('budgetMax', fields.budgetMax)} min="0" step="0.01" type="number"/></Field>
           </div>
-          {!initialBriefing ? <Field name="observations" label="Outros detalhes" optional error={fields.observations}><textarea className={baseInput} id="observations" name="observations" rows={3} maxLength={1000} placeholder="Técnica desejada, materiais ou outras preferências"/></Field> : initialBriefing.observations ? <>
+          {!initialBriefing ? <Field name="observations" label="Outros detalhes" optional error={fields.observations}><textarea className={baseInput} id="observations" name="observations" {...publicFieldErrorProps('observations', fields.observations)} rows={3} maxLength={1000} placeholder="Técnica desejada, materiais ou outras preferências"/></Field> : initialBriefing.observations ? <>
             <p className="text-sm font-semibold text-slate-800">{initialBriefing.observations}</p>
             <input type="hidden" name="observations" value={initialBriefing.observations} />
           </> : null}
@@ -171,9 +173,9 @@ export function CapRequestForm({ initialBriefing, onSubmissionLockChange }: { in
         </section>
         <section aria-labelledby="cap-contact" className="grid gap-5 border-t border-slate-200 pt-6">
           <h2 id="cap-contact" className="text-xl font-bold">03 · Contato</h2>
-          <Field name="name" label="Seu nome" error={fields.name}><input className={baseInput} id="name" name="name" autoComplete="name" required maxLength={100}/></Field>
-          <Field name="email" label="Seu e-mail" error={fields.email}><input className={baseInput} id="email" name="email" type="email" autoComplete="email" required/></Field>
-          <Field name="phone" label="Telefone ou WhatsApp" optional error={fields.phone}><input className={baseInput} id="phone" name="phone" type="tel" autoComplete="tel" maxLength={30}/></Field>
+          <Field name="name" label="Seu nome" error={fields.name}><input className={baseInput} id="name" name="name" {...publicFieldErrorProps('name', fields.name)} autoComplete="name" required maxLength={100}/></Field>
+          <Field name="email" label="Seu e-mail" error={fields.email}><input className={baseInput} id="email" name="email" {...publicFieldErrorProps('email', fields.email)} type="email" autoComplete="email" required/></Field>
+          <Field name="phone" label="Telefone ou WhatsApp" optional error={fields.phone}><input className={baseInput} id="phone" name="phone" {...publicFieldErrorProps('phone', fields.phone)} type="tel" autoComplete="tel" maxLength={30}/></Field>
         </section>
         </fieldset>
         <div className="border-t border-slate-200 pt-6">

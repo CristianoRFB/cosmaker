@@ -1193,6 +1193,17 @@
       "status": "IMPLEMENTED_UNVERIFIED"
     },
     "fieldPolicy": "exact CI 95/95 Spark unit,111/111 runtime,141/141 app unit,20/20 commercial,15/15 rules,3/3 helper",
-    "release": "BLOCKED"
+    "release": "BLOCKED",
+    "accessibility": {
+      "baseline": "83fee9fb89bc8910e00bf07df66765fbe4982bd8",
+      "beforeWrite": 7631139474,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Accessible invalid field descriptions and focus in cap and legacy public forms; actual browser checks added",
+      "local": "3/3 actual Node 22.16.0 helper tests",
+      "blobs": [
+        "d92763eee245f1edb07087ace7aef327e6ace941",
+        "94aae737f757f7b83234e7a6be51b2a982213aae"
+      ]
+    }
   }
 }

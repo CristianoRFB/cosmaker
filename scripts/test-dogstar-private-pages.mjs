@@ -161,8 +161,16 @@ if(!process.argv.includes('--inside')){
   console.log('DOGSTAR_LINKED_BRIEFING_A11Y_PASS '+JSON.stringify({labels:8,keyboardTab:true,visibleFocus:true,scope:'BRIEFING_ONLY'}));
   await publicPage.locator('#quantity').fill('2');
   await publicPage.locator('#name').fill('Synthetic private customer');
-  await publicPage.locator('#email').fill('test@example.invalid');
+  await publicPage.locator('#email').fill('invalid-email');
   await publicPage.locator('#desiredDeliveryDate').fill('2027-12-15');
+  await publicPage.getByRole('button',{name:'Enviar solicitação de orçamento'}).click();
+  await publicPage.locator('#email-error').waitFor({timeout:10000});
+  await publicPage.waitForFunction(()=>document.activeElement?.id==='email');
+  assert.equal(await publicPage.locator('#email').getAttribute('aria-invalid'),'true');
+  assert.equal(await publicPage.locator('#email').getAttribute('aria-describedby'),'email-error');
+  assert.equal(submitted,0,'Invalid form must not call intake');
+  await publicPage.locator('#email').fill('test@example.invalid');
+  console.log('DOGSTAR_BRIEFING_VALIDATION_A11Y_PASS');
   const receipt=publicPage.waitForResponse(r=>r.url()===origin+'/api/callable/createPublicQuoteRequest'&&r.status()===200,{timeout:45000});
   await publicPage.getByRole('button',{name:'Enviar solicitação de orçamento'}).click();
   const requestId=(await (await receipt).json()).result.requestId;

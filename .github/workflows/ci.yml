@@ -18,7 +18,7 @@ jobs:
       - run: npx tsc --noEmit
       - run: npm test
       - run: npm run test:onboarding
-      - run: node --experimental-strip-types --test scripts/tests/public-intake-fields.test.mjs
+      - run: node --experimental-strip-types --test scripts/tests/public-intake-fields.test.mjs scripts/tests/public-field-errors.test.mjs
       - run: npm run test:usability:preflight
       - run: npm run build
   usability:

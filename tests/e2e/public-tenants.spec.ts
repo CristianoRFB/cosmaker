@@ -78,6 +78,12 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
     await page.locator('#description').fill('Solicitação de teste detalhada para validar o isolamento multi-tenant público.');
     await page.getByLabel('Data de entrega desejada').fill('2027-12-01');
     await page.getByLabel('Seu nome').fill(`Cliente ${label}`);
+    await page.getByLabel('E-mail').fill('invalid-email');
+    await submit.click();
+    await expect(page.locator('#email-error')).toBeVisible();
+    await expect(page.locator('#email')).toHaveAttribute('aria-invalid','true');
+    await expect(page.locator('#email')).toHaveAttribute('aria-describedby','email-error');
+    await expect(page.locator('#email')).toBeFocused();
     await page.getByLabel('E-mail').fill(`cliente-${unique}@example.com`);
     if (upload) {
       await page.locator('input[type="file"]').setInputFiles({ name: 'referencia.png', mimeType: 'image/png', buffer: fixture });
