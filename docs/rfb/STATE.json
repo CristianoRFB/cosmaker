@@ -1118,6 +1118,17 @@
       "local": "3 FAIL/1 PASS before, 4/4 PASS after actual Node TS strip-types; exact source hash",
       "scope": "AVT-04/05/06 server policy and bounded emulator assertions; briefing labels/keyboard/focus, NOT_RUN integrated",
       "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "sandboxFix": {
+      "baseline": "7dc4e2440b0967cf6b24fc2c6d253dc193674974",
+      "beforeWrite": 7629100021,
+      "failedCI": 48836637741,
+      "job": 150165083488,
+      "fingerprint": "sandbox denies navigator.serviceWorker; error gate at end of first linked replay",
+      "local": "Playwright 1.57.0 installed source confirms unguarded init script. srcdoc local probe no reproduction; HTTP loopback blocked by container browser policy.",
+      "scope": "Remove serviceWorkers:block only for fresh public context; preserve sandbox, pageerror and fail on service worker registration",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
     }
   }
 }

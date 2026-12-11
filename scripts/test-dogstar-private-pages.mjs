@@ -119,7 +119,11 @@ if(!process.argv.includes('--inside')){
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   // Start the same order in the approved public Studio, not a direct seeded briefing.
-  const publicContext=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
+  // Playwright's serviceWorkers:block init script reads navigator.serviceWorker
+  // in every frame, including the opaque-origin storefront sandbox. Keep the
+  // sandbox and fail on any worker registration instead of injecting that script.
+  const publicContext=await browser.newContext({viewport:{width:390,height:900}});
+  publicContext.on('serviceworker',()=>report.errors.push('Unexpected public QA service worker registration'));
   const publicPage=await publicContext.newPage();
   let submitted=0;
   await publicContext.route('**/api/callable/**',async route=>{
@@ -174,6 +178,7 @@ if(!process.argv.includes('--inside')){
   assert.equal((await db.doc('ateliers/'+other+'/quoteRequests/'+requestId).get()).exists,false);
   assert.equal(submitted,1);
   report.publicIntake={requestId,source:'STUDIO_BROWSER_GATEWAY',persisted:true,appCheck:'SYNTHETIC_SIGNED_SDK',status:'PASS'};
+  assert.equal(publicContext.serviceWorkers().length,0,'Unexpected public QA service worker');
   await publicContext.close();
   let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false,losePublishReply=false,expireNextClientRead=false;
   const createPage=async(uid,width)=>{
