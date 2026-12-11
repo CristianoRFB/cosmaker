@@ -2,6 +2,8 @@
 
 Evidence source 499f59529eb7f172c03dbd78fb770ed548701ce6; CI 48789739712 6/6, 92/92 unit +111/111 runtime, 38 private pages/226 calls, 3 public journeys, 56 responsive combinations. {"PASS":185,"NOT_RUN":234}. Zero rounds accepted; D3-E12-A adds eight scoped laboratory proofs. No production acceptance or pixel review.
 
+D3-E14-A: exact CI [48800017234](https://github.com/CristianoRFB/cosmaker/actions/runs/48800017234), source 9bedc93db1111c52d97ce1e78dd4a7e78b643d6f, 187 PASS / 232 NOT_RUN; R020-C08/C09 scoped lab evidence only. Zero accepted rounds.
+
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
@@ -23,7 +25,7 @@ Evidence source 499f59529eb7f172c03dbd78fb770ed548701ce6; CI 48789739712 6/6, 92
 | R017 — QA ADVERSARIAL | VALIDATING | 10/13 |
 | R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 3/19 |
 | R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |
-| R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 2/16 |
+| R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 4/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |
 | R023 — ONBOARDING DOGSTAR | NOT_STARTED | 0/14 |

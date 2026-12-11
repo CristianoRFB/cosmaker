@@ -25,3 +25,18 @@ D3-E7-A — receipt integrity: validate exact chunk size, digest and base64 echo
 
 ## D3-E12-C — R020 controlled evidence
 Exact verified CI [48789739712](https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999316960), source 499f59529eb7f172c03dbd78fb770ed548701ce6: 10MiB Node/workerd both 27 transport subrequests, 13,982,070 bytes JSON for download and complete; wall 3401/3192 ms, process RSS delta 35,196,928/262,144 bytes, Node process CPU 1,192,440/159,082 microseconds respectively. NOT billed Worker CPU, provider quota or isolate memory. Added controlled read-only Node gateway/emulator benchmark (seven operations x 30 warm + one fresh gateway instance, 217 reads, no production I/O), nearest-rank percentiles and observed Firestore loopback RPC counts. Fresh instance excludes actual Cloudflare startup; writes not repeated for measurement. Helper tests 2/2 actual local PASS, integrated metrics NOT_RUN until exact CI. R020-C03 real CPU explicitly NOT_RUN; actual account Free/billing, Firebase quota, production latency, cold isolate, sustainable daily capacity and cost remain BLOCKED/NOT_RUN. No change of quota limits or automatic paid services.
+
+## D3-E14-A — verified controlled benchmark
+CI [48800017234](https://github.com/CristianoRFB/cosmaker/actions/runs/48800017234/job/150035225751), exact source 9bedc93db1111c52d97ce1e78dd4a7e78b643d6f. Seven fresh gateway calls and 210 warm calls; all read assertions and persisted order deepEqual passed. Values in ms; RPCs per call.
+
+| Operation | Fresh | p50 | p95 | p99 | RPCs |
+|---|---:|---:|---:|---:|---:|
+| listManagementBriefings | 17.437 | 13.129 | 26.706 | 26.867 | 8 |
+| listManagementQuotes | 12.309 | 11.514 | 15.253 | 45.509 | 8 |
+| getManagementQuoteRecord | 16.643 | 14.642 | 26.951 | 30.098 | 10 |
+| getManagementOrderRecord | 17.236 | 19.575 | 26.809 | 54.769 | 16 |
+| getClientOrderRecord | 20.231 | 18.669 | 34.360 | 39.058 | 16 |
+| listClientOrders | 11.175 | 11.087 | 15.384 | 17.922 | 8 |
+| listManagementFinanceOrders | 14.668 | 11.301 | 20.836 | 28.942 | 8 |
+
+R020-C08/C09 PASS (laboratory). With 30 warm samples, nearest-rank p99 is maximum, not robust tail extrapolation. RPCs are not billed document reads; fresh gateway is not cold Worker isolate; no sustainable capacity, provider CPU, memory or billing claim. Real provider gates unchanged.

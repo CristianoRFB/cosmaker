@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+  "target_sha": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4783,13 +4783,37 @@
           "id": "R020-C08",
           "description": "Latência p50/p95/p99 das operações essenciais registrada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
+            "environment": "NODE_GATEWAY_FIRESTORE_EMULATOR_SYNTHETIC_GOOGLE",
+            "utc": "2026-12-11T14:18:35Z",
+            "procedure": "CI 48800017234: isolated read-only benchmark, 7 operations, 30 warm samples and one fresh gateway instance each; verify returned records and unchanged persisted order.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48800017234/job/150035225751",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory wall time and loopback RPCs only. Fresh gateway is not a cold Cloudflare isolate. p99 nearest-rank with n=30 is the maximum sample. No production CPU, quota, capacity or cost proof.",
+            "next_action": "Measure real provider runtime and quota only after authorization and release gates; retain C03-C07 and C10-C16 pending.",
+            "expected": "Latência p50/p95/p99 das operações essenciais registrada.",
+            "observed": "All seven operations emitted p50/p95/p99, fresh wall time and RPC counts; exact values recorded in QUOTA-REPORT.md."
+          }
         },
         {
           "id": "R020-C09",
           "description": "Pelo menos 30 amostras controladas por operação essencial quando viável; limitação explicitada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
+            "environment": "NODE_GATEWAY_FIRESTORE_EMULATOR_SYNTHETIC_GOOGLE",
+            "utc": "2026-12-11T14:18:35Z",
+            "procedure": "CI 48800017234: isolated read-only benchmark, 7 operations, 30 warm samples and one fresh gateway instance each; verify returned records and unchanged persisted order.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48800017234/job/150035225751",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Laboratory wall time and loopback RPCs only. Fresh gateway is not a cold Cloudflare isolate. p99 nearest-rank with n=30 is the maximum sample. No production CPU, quota, capacity or cost proof.",
+            "next_action": "Measure real provider runtime and quota only after authorization and release gates; retain C03-C07 and C10-C16 pending.",
+            "expected": "Pelo menos 30 amostras controladas por operação essencial quando viável; limitação explicitada.",
+            "observed": "210 warm and seven fresh samples (217 total); all record assertions and before/after order deepEqual passed."
+          }
         },
         {
           "id": "R020-C10",
@@ -5796,7 +5820,8 @@
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round.",
     "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding.",
     "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection.",
-    "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending."
+    "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending.",
+    "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending."
   ],
-  "updated_at": "2026-12-11T13:17:29Z"
+  "updated_at": "2026-12-11T14:18:35Z"
 }

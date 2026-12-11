@@ -1006,5 +1006,19 @@
       "billingCpu": "NOT_RUN",
       "providerQuota": "NOT_RUN"
     }
+  },
+  "d3e14": {
+    "baseline": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
+    "checkpoint": 7624687496,
+    "beforeWrite": 7626301662,
+    "ci": 48800017234,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "promoted": [
+      "R020-C08",
+      "R020-C09"
+    ],
+    "matrix": "187 PASS/232 NOT_RUN",
+    "release": "BLOCKED",
+    "next": "Three fresh emulator commercial replays; AVT-14 evidence separate."
   }
 }
