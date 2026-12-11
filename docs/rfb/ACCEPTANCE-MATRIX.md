@@ -1,6 +1,6 @@
 # Matriz de aceite Dogstar — 419 critérios
 
-Evidence source 5b8cf86b432db63bb85ff24105917a168a2925cc; CI 48686388419 6/6, 92/92 unit +111/111 runtime, 34 private pages/176 calls. {"PASS":177,"NOT_RUN":242}. Zero rounds accepted; D3-E11-D adds six scoped security/asset proofs. Current candidate CI pending; no production acceptance.
+Evidence source 499f59529eb7f172c03dbd78fb770ed548701ce6; CI 48789739712 6/6, 92/92 unit +111/111 runtime, 38 private pages/226 calls, 3 public journeys, 56 responsive combinations. {"PASS":185,"NOT_RUN":234}. Zero rounds accepted; D3-E12-A adds eight scoped laboratory proofs. No production acceptance or pixel review.
 
 | Rodada | Estado | PASS / total |
 |---|---|---:|
@@ -15,13 +15,13 @@ Evidence source 5b8cf86b432db63bb85ff24105917a168a2925cc; CI 48686388419 6/6, 92
 | R009 — ORÇAMENTOS E APROVAÇÕES | VALIDATING | 12/12 |
 | R010 — PEDIDOS E PRODUÇÃO | VALIDATING | 13/13 |
 | R011 — ARMAZENAMENTO PRIVADO | VALIDATING | 16/19 |
-| R012 — INTEGRAÇÃO FRONTEND | VALIDATING | 5/14 |
+| R012 — INTEGRAÇÃO FRONTEND | VALIDATING | 6/14 |
 | R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 9/12 |
-| R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 8/11 |
+| R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 9/11 |
 | R015 — AUDITORIA DE SEGURANÇA | VALIDATING | 5/17 |
-| R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 10/15 |
-| R017 — QA ADVERSARIAL | VALIDATING | 9/13 |
-| R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 1/19 |
+| R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 13/15 |
+| R017 — QA ADVERSARIAL | VALIDATING | 10/13 |
+| R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 3/19 |
 | R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |
 | R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 2/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |

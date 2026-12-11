@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+  "target_sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -3413,7 +3413,19 @@
           "id": "R012-C08",
           "description": "Erros compreensíveis.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Disconnect briefing, quote, management order and production record reads; lose post-commit publication and delivery replies.",
+            "expected": "Comprehensible errors and explicit fresh readback, old record hidden.",
+            "observed": "managementBriefingRecovery, managementReadRecovery, managementProductionRecovery, clientQuoteReadRecovery, ambiguousPublishRecovered and ambiguousDeliveryRecovered true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R012-C09",
@@ -3733,7 +3745,19 @@
           "id": "R014-C05",
           "description": "Histórico ordenado corretamente.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Retrieve final authorized client history and compare ordering by createdAt then ID.",
+            "expected": "History is chronological with stable tie-breaking.",
+            "observed": "completedHistoryOrdered true; exact array compared to sorted array, delivered/completed entries present.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R014-C06",
@@ -4161,13 +4185,37 @@
           "id": "R016-C10",
           "description": "Conclusão registrada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Confirm final balance, perform shipping, lose successful delivery reply, reload authoritative state, complete original order via UI.",
+            "expected": "Completed persisted order at 100%, no duplicate delivery, visible to authorized client.",
+            "observed": "finalPaymentPersisted, ambiguousDeliveryRecovered and completedOrderFreshSession true; original document status completed/progress 100 and original approved snapshot equal.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R016-C11",
           "description": "Histórico preservado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Complete original persisted order after application restart; inspect delivery and completion audit entries and preserved approved snapshot, retrieve client history.",
+            "expected": "Prior snapshot preserved and durable completion/delivery history visible only within projection scope.",
+            "observed": "Original approvedQuoteSnapshot equality, lifecycle-delivered and lifecycle-completed references checked, completedHistoryOrdered true; internal reference strings absent from client.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R016-C12",
@@ -4191,7 +4239,19 @@
           "id": "R016-C13",
           "description": "Erros tratados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Inject lost publication, message and delivery replies plus management/client read disconnections; retry reads and same-key message.",
+            "expected": "Errors visible, controls locked while uncertain, recovery through authoritative record without duplicate writes.",
+            "observed": "ambiguousPublishRecovered, ambiguousMessageReplay, ambiguousDeliveryRecovered, managementReadRecovery, managementBriefingRecovery, managementProductionRecovery and clientReadRecovery true.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R016-C14",
@@ -4330,7 +4390,19 @@
           "id": "R017-C08",
           "description": "Backend indisponível tratado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Abort network requests at browser boundary for private records then remove fault and explicitly retry.",
+            "expected": "No stale record shown and fresh gateway read restores authorized content.",
+            "observed": "Client/management order, quote, briefing and production recovery assertions passed. Simulated transport outage, not live provider outage.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R017-C09",
@@ -4409,7 +4481,19 @@
           "id": "R018-C01",
           "description": "Capturas reais em 320, 360, 390, 768, 1024, 1440 e 1920 px.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Capture viewport and full page for eight representative surfaces at 320/360/390/768/1024/1440/1920.",
+            "expected": "All 56 surface-width records have actual screenshot SHA256 hashes.",
+            "observed": "56 DOGSTAR_RESPONSIVE_CAPTURE records and 112 hashes, plus 38 private page pairs; pixelReview NOT_RUN.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R018-C02",
@@ -4421,7 +4505,19 @@
           "id": "R018-C03",
           "description": "Zero overflow horizontal não intencional.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
+            "utc": "2026-12-11T13:17:29Z",
+            "procedure": "Assert document/iframe scrollWidth <= viewport width + 1 for all 56 sampled surface-width pairs and representative 38 private visits.",
+            "expected": "No unintended horizontal overflow in tested states.",
+            "observed": "All logged geometry checks and full browser suite passed. Scope sampled states and widths; no claim about every possible state.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48789739712/job/149999317280",
+            "responsible": "QA (same executor; exact CI logs and source reviewed)",
+            "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
+            "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          }
         },
         {
           "id": "R018-C04",
@@ -5699,7 +5795,8 @@
     "S015 a4d7c3376f3f6a1920f84a0c45409f7c960be2e2: Spark 46/46 unit + 63/63 runtime; CI 47989146849 {\"dogstar-browser\":\"success\",\"usability\":\"success\",\"verify\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\"}. 11 R010 criteria scoped lab evidence; cancellation and true restart still pending. No production/round acceptance. Prior startup failure corrected.",
     "S016 5609f791b39c51e6d3a79364298dba282f66a6f7: CI 47993934538 {\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}, Spark 48/48 unit and 74/74 runtime; 16/19 R011 scoped lab proofs; C07 full decoder/malware, C16 actual retention/scheduler, C17 real CPU/memory pending. No production or accepted round.",
     "D3-E10-A: exact CI 48686388419 6/6 success; named runtime and browser subtests plus source reviewed. 13 previously NOT_RUN criteria advanced to scoped laboratory PASS (171/419). No accepted round, no production. Full completion browser and retention policy still outstanding.",
-    "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection."
+    "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection.",
+    "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending."
   ],
-  "updated_at": "2026-12-11T01:03:44Z"
+  "updated_at": "2026-12-11T13:17:29Z"
 }
