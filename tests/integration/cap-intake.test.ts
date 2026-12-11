@@ -106,6 +106,29 @@ describe('Cap intake multi-tenant via callable real', () => {
     expect(saved.data()?.character).toBe('Modelo sob encomenda');
     expect((await db.doc('ateliers/' + cosplayId + '/quoteRequests/' + result.requestId).get()).exists).toBe(false);
   });
+  it('preserves every legacy non-cap category, replay and tenant isolation', async () => {
+    const capBefore=await db.collection('ateliers/'+capId+'/quoteRequests').get();
+    const capRecords=capBefore.docs.map((doc: {id:string;data:()=>unknown})=>({id:doc.id,data:doc.data()}));
+    for(const category of ['full_cosplay','wig','armor','prop','accessory','other']){
+      const input={category,name:'Synthetic legacy customer',email:'legacy@example.invalid',
+        character:'Synthetic character',franchise:'Synthetic franchise',
+        description:'Synthetic legacy category request for isolation regression.',
+        desiredDeliveryDate:'2027-12-15',urgency:'normal'};
+      const submissionKey=randomUUID();
+      const payload={tenantSlug:cosplaySlug,input,references:[],submissionKey};
+      const created=await invoke<{requestId:string}>('createPublicQuoteRequest',payload);
+      const replay=await invoke<{requestId:string}>('createPublicQuoteRequest',payload);
+      expect(replay.requestId).toBe(created.requestId);
+      const persisted=await db.doc('ateliers/'+cosplayId+'/quoteRequests/'+created.requestId).get();
+      expect(persisted.exists).toBe(true);
+      expect(persisted.data()).toMatchObject({category,character:input.character,franchise:input.franchise,description:input.description,email:input.email});
+      expect(persisted.data()).not.toHaveProperty('capCustomization');
+      expect((await db.doc('ateliers/'+capId+'/quoteRequests/'+created.requestId).get()).exists).toBe(false);
+      await expect(invoke('createPublicQuoteRequest',{...payload,tenantSlug:capSlug})).rejects.toMatchObject({code:'functions/invalid-argument'});
+    }
+    const capAfter=await db.collection('ateliers/'+capId+'/quoteRequests').get();
+    expect(capAfter.docs.map((doc: {id:string;data:()=>unknown})=>({id:doc.id,data:doc.data()}))).toEqual(capRecords);
+  },60000);
   it('rejeita cap em tenant cosplay e alteração maliciosa de atelierId', async () => {
     await expect(invoke('createPublicQuoteRequest', {
       tenantSlug:cosplaySlug, input:normalCap, references:[],

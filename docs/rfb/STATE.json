@@ -1042,7 +1042,7 @@
     "priorCheckpoint": 7626453131,
     "beforeWrite": 7626688137,
     "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
-    "matrix": "196 PASS/223 NOT_RUN",
+    "matrix": "201 PASS/218 NOT_RUN",
     "promoted": [
       "R023-C02",
       "R023-C03",
@@ -1073,6 +1073,20 @@
       "local": "Node 22.16.0 4/4 tests PASS; helper 636f3a8d98fdce1d82eab41c9afdc970d2641e39, tests 4c8ba18053dbb5d033092dbd92181f84bbf3c1f6",
       "status": "IMPLEMENTED_UNVERIFIED",
       "ci": "PENDING_EXACT_HEAD"
+    },
+    "regression": {
+      "baseline": "e1e5851b803a9730e23f03e0868009170d7a30a5",
+      "beforeWrite": 7626788444,
+      "promoted": [
+        "R019-C06",
+        "R019-C07",
+        "R019-C08",
+        "R020-C05",
+        "R020-C13"
+      ],
+      "newTest": "Real callable all six legacy categories, per-category replay and no cap record mutation; pending CI",
+      "avt14": "docs/rfb/AVT14-D3-E15.md; full gate NOT_RUN",
+      "release": "BLOCKED"
     }
   }
 }

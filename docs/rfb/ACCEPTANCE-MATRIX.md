@@ -6,6 +6,8 @@ D3-E14-A: exact CI [48800017234](https://github.com/CristianoRFB/cosmaker/action
 
 D3-E15-A: exact source 3e755b743ef5dcd0a4fb12981e0fef848f68001c; [integration job 150105270074](https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074) PASS. 196 PASS / 223 NOT_RUN; R023 nine scoped emulator proofs. No accepted round, no production.
 
+D3-E15-C: 201 PASS / 218 NOT_RUN; 5 additional scoped laboratory proofs (R019-C06/C07/C08, R020-C05/C13) from exact source 3e755b743ef5dcd0a4fb12981e0fef848f68001c, CI 48819800533 integration/Spark jobs. No rounds accepted.
+
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
@@ -26,8 +28,8 @@ D3-E15-A: exact source 3e755b743ef5dcd0a4fb12981e0fef848f68001c; [integration jo
 | R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 13/15 |
 | R017 — QA ADVERSARIAL | VALIDATING | 10/13 |
 | R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 3/19 |
-| R019 — REGRESSÃO COSMAKER | NOT_STARTED | 0/12 |
-| R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 4/16 |
+| R019 — REGRESSÃO COSMAKER | VALIDATING | 3/12 |
+| R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 6/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |
 | R023 — ONBOARDING DOGSTAR | VALIDATING | 9/14 |

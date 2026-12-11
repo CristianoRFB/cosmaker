@@ -4632,7 +4632,7 @@
     {
       "id": "R019",
       "title": "REGRESSÃO COSMAKER",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R019-C01",
@@ -4668,19 +4668,55 @@
           "id": "R019-C06",
           "description": "Regras comerciais anteriores preservadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore/Storage/Functions emulators, demo-cosmaker",
+            "utc": "2026-12-11T16:02:41Z",
+            "procedure": "Commercial Functions real emulator, 10 passing tests",
+            "expected": "Regras comerciais anteriores preservadas.",
+            "observed": "Existing plan states, trial deadline, positive limits, downgrade/upgrade, TEST_ONLY isolation and idempotent commercial migration exercised.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped laboratory regression, not entire production estate or provider exhaustion; no release acceptance. R019-C01/C02/C03/C04/C05/C09/C10/C11/C12 and live quota/cost gates remain pending.",
+            "next_action": "Execute new category tests and complete cross-tenant browser regression; verify provider limits and release gates separately."
+          }
         },
         {
           "id": "R019-C07",
           "description": "Permissões anteriores preservadas.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore/Storage/Functions emulators, demo-cosmaker",
+            "utc": "2026-12-11T16:02:41Z",
+            "procedure": "Commercial Functions plus Firestore/Storage rules and direct cutover tests",
+            "expected": "Permissões anteriores preservadas.",
+            "observed": "Platform owner-only operations, inactive profile/member and cross-tenant reads denied; pre-existing authorized non-demo document/logistical writes and other tenant Storage allowed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped laboratory regression, not entire production estate or provider exhaustion; no release acceptance. R019-C01/C02/C03/C04/C05/C09/C10/C11/C12 and live quota/cost gates remain pending.",
+            "next_action": "Execute new category tests and complete cross-tenant browser regression; verify provider limits and release gates separately."
+          }
         },
         {
           "id": "R019-C08",
           "description": "Operações anteriores não perdem dados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Firebase Auth/Firestore/Storage/Functions emulators, demo-cosmaker",
+            "utc": "2026-12-11T16:02:41Z",
+            "procedure": "Commercial Functions downgrade/upgrade and onboarding collision",
+            "expected": "Operações anteriores não perdem dados.",
+            "observed": "Persisted sentinel business documents unchanged after downgrade/upgrade, tenant stays active; two tenant records and other profile unchanged after collision/unauthorized onboarding.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105270074",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped laboratory regression, not entire production estate or provider exhaustion; no release acceptance. R019-C01/C02/C03/C04/C05/C09/C10/C11/C12 and live quota/cost gates remain pending.",
+            "next_action": "Execute new category tests and complete cross-tenant browser regression; verify provider limits and release gates separately."
+          }
         },
         {
           "id": "R019-C09",
@@ -4765,7 +4801,19 @@
           "id": "R020-C05",
           "description": "Subrequests medidos.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Node/workerd with synthetic Google/Firestore/RTDB laboratory",
+            "utc": "2026-12-11T16:02:41Z",
+            "procedure": "Node/workerd transport benchmark, S016_PRIVATE_METRIC",
+            "expected": "Subrequests medidos.",
+            "observed": "10 MiB file transport 27 subrequests in Node and workerd; measured emulator transport scope, not full Cloudflare invocation subrequest count.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105269542",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped laboratory regression, not entire production estate or provider exhaustion; no release acceptance. R019-C01/C02/C03/C04/C05/C09/C10/C11/C12 and live quota/cost gates remain pending.",
+            "next_action": "Execute new category tests and complete cross-tenant browser regression; verify provider limits and release gates separately."
+          }
         },
         {
           "id": "R020-C06",
@@ -4837,7 +4885,19 @@
           "id": "R020-C13",
           "description": "Quota esgotada não causa corrupção/exposição.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+            "environment": "Node/workerd with synthetic Google/Firestore/RTDB laboratory",
+            "utc": "2026-12-11T16:02:41Z",
+            "procedure": "Node/workerd runtime quota tests 61/65,72/73,97/98",
+            "expected": "Quota esgotada não causa corrupção/exposição.",
+            "observed": "File quota denial precedes RTDB storage, message global/tenant quota denial precedes writes, aggregate intake/reference quotas atomic and replay-safe/tenant-scoped.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48819800533/job/150105269542",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped laboratory regression, not entire production estate or provider exhaustion; no release acceptance. R019-C01/C02/C03/C04/C05/C09/C10/C11/C12 and live quota/cost gates remain pending.",
+            "next_action": "Execute new category tests and complete cross-tenant browser regression; verify provider limits and release gates separately."
+          }
         },
         {
           "id": "R020-C14",
@@ -5930,7 +5990,8 @@
     "D3-E11-D: six individually evidenced lab criteria reconciled from verified exact historical CI 48686388419. Current candidate CIs pending; no production/round acceptance or image pixel inspection.",
     "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending.",
     "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending.",
-    "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests."
+    "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests.",
+    "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim."
   ],
-  "updated_at": "2026-12-11T16:07:00Z"
+  "updated_at": "2026-12-11T16:11:00Z"
 }

@@ -40,3 +40,5 @@ CI [48800017234](https://github.com/CristianoRFB/cosmaker/actions/runs/488000172
 | listManagementFinanceOrders | 14.668 | 11.301 | 20.836 | 28.942 | 8 |
 
 R020-C08/C09 PASS (laboratory). With 30 warm samples, nearest-rank p99 is maximum, not robust tail extrapolation. RPCs are not billed document reads; fresh gateway is not cold Worker isolate; no sustainable capacity, provider CPU, memory or billing claim. Real provider gates unchanged.
+
+D3-E15-C: exact 3e755b743ef5dcd0a4fb12981e0fef848f68001c, CI 48819800533 Spark job 150105269542: 10 MiB, Node/workerd both 27 transport subrequests and 13,982,070 JSON bytes download/complete; wall 3702/3316 ms, process CPU 1,464,401/216,103 microseconds, Node RSS delta 62,103,552/-29,839,360 bytes. These are process measurements, NOT isolate memory or billed CPU. R020-C05 scoped transport PASS; C13 bounded local quota guard PASS (runtime 61/65,72/73,97/98). Actual provider quota exhaustion, full invocation and sustainable capacity remain unverified.
