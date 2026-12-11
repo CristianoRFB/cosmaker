@@ -4,7 +4,7 @@
 import {spawn,execFileSync} from 'node:child_process';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
-import {generateKeyPairSync,randomUUID,sign} from 'node:crypto';
+import {createHash,generateKeyPairSync,randomUUID,sign} from 'node:crypto';
 import {mkdtemp,writeFile,readFile,rm,mkdir} from 'node:fs/promises';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -125,6 +125,18 @@ if(!process.argv.includes('--inside')){
    await page.waitForURL(url=>url.pathname===(identities[uid].accountType==='client'?'/cliente':'/atelier'),{timeout:45000});
    return page;
   };
+  const capturePrivateResponsive=async(page,label)=>{
+   for(const width of [320,360,390,768,1024,1440,1920]){
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(async()=>{await document.fonts.ready;});
+    const geometry=await page.locator('html').evaluate(el=>({width:innerWidth,scrollWidth:el.scrollWidth}));
+    assert.ok(geometry.scrollWidth<=geometry.width+1,label+' overflow at '+width);
+    const viewport=await page.screenshot({path:join(out,label+'-'+width+'-viewport.png'),animations:'disabled'});
+    const full=await page.screenshot({path:join(out,label+'-'+width+'-full.png'),fullPage:true,animations:'disabled'});
+    console.log('DOGSTAR_RESPONSIVE_CAPTURE '+JSON.stringify({label,width,height:900,pageGeometry:geometry,frameGeometry:null,viewportSha256:createHash('sha256').update(viewport).digest('hex'),fullSha256:createHash('sha256').update(full).digest('hex'),pixelReview:'NOT_RUN'}));
+   }
+   await page.setViewportSize({width:1440,height:900});
+  };
   const visit=async(page,path,operation,locator,label)=>{
    const reply=operation?page.waitForResponse(r=>r.url()===origin+'/api/callable/'+operation,{timeout:45000}):null;
    await page.goto(origin+path);if(reply){const response=await reply;assert.equal(response.status(),200,label+' gateway '+operation+' returned '+response.status());}try{await locator(page).first().waitFor({timeout:45000});}catch(error){console.error('PRIVATE_PAGE_LOCATOR_FAILURE '+JSON.stringify({label,operation,privateReadError:await page.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).count()>0,hasAlert:await page.getByRole('alert').count()>0}));throw error;}
@@ -185,6 +197,7 @@ if(!process.argv.includes('--inside')){
   await visit(client,'/cliente/solicitacoes','listClientBriefings',p=>p.getByText('Aprovada',{exact:true}),'client-intake-after-approval');
   await visit(client,'/cliente/pedidos?atelierId='+tenant,'listClientOrders',p=>p.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]'),'client-orders');
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
+  await capturePrivateResponsive(client,'client-order-detail-responsive');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
   await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
@@ -239,6 +252,7 @@ if(!process.argv.includes('--inside')){
   await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
+  await capturePrivateResponsive(team,'management-order-detail-responsive');
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   const managerRecordUrl=origin+'/api/callable/getManagementOrderRecord';
   const managerDisconnect=route=>route.abort('failed');

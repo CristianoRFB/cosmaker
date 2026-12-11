@@ -1,4 +1,4 @@
-import {test,expect} from '@playwright/test';
+import {test,expect,type Page,type FrameLocator,type TestInfo} from '@playwright/test';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {readFile} from 'node:fs/promises';
@@ -15,9 +15,24 @@ const db=getFirestore(admin);
 const root='ateliers/atelier-dogstar-preview';
 test.use({hasTouch:true,screenshot:'off',trace:'off'});
 test.afterAll(async()=>{await admin.delete();});
+const qaWidths=[320,360,390,768,1024,1440,1920] as const;
+async function captureResponsive(page:Page,info:TestInfo,label:string,width:number,frame?:FrameLocator){
+  await page.setViewportSize({width,height:900});
+  await page.evaluate(async()=>{await document.fonts.ready;});
+  if(frame)await frame.locator('html').evaluate(async el=>{await el.ownerDocument.fonts.ready;});
+  const pageGeometry=await page.locator('html').evaluate(el=>({width:innerWidth,scrollWidth:el.scrollWidth}));
+  const frameGeometry=frame?await frame.locator('html').evaluate(el=>({width:innerWidth,scrollWidth:el.scrollWidth})):null;
+  expect(pageGeometry.scrollWidth,label+' page overflow at '+width).toBeLessThanOrEqual(pageGeometry.width+1);
+  if(frameGeometry)expect(frameGeometry.scrollWidth,label+' frame overflow at '+width).toBeLessThanOrEqual(frameGeometry.width+1);
+  // Capture local only; never publish reference images. Hashes and dimensions are
+  // diagnostic evidence, not a claim that anyone inspected the pixels.
+  const viewport=await page.screenshot({path:info.outputPath(label+'-'+width+'-viewport.png'),animations:'disabled'});
+  const full=await page.screenshot({path:info.outputPath(label+'-'+width+'-full.png'),fullPage:true,animations:'disabled'});
+  console.log('DOGSTAR_RESPONSIVE_CAPTURE '+JSON.stringify({label,width,height:900,pageGeometry,frameGeometry,viewportSha256:createHash('sha256').update(viewport).digest('hex'),fullSha256:createHash('sha256').update(full).digest('hex'),pixelReview:'NOT_RUN'}));
+}
 
 test('Loja > Studio Jeans > confirmed protocol > separate authorized session > real workflow persists',async({page,browser},info)=>{
-  test.setTimeout(180000);
+  test.setTimeout(240000);
   await page.goto('/dogstar-cap-preview');
   const studio=page.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
   await expect(studio.getByRole('button',{name:'Produção — acesso da equipe'})).toBeVisible();
@@ -27,11 +42,8 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
     const response=await page.request.get('/dogstar-storefront/assets/'+filename);
     expect(response.ok()).toBe(true);expect(createHash('sha256').update(await response.body()).digest('hex')).toBe(hash);
   }
-  for(const width of [320,390,1440]){
-    await page.setViewportSize({width,height:900});
-    expect(await studio.locator('html').evaluate(el=>el.scrollWidth<=innerWidth)).toBe(true);
-    await page.screenshot({path:info.outputPath('loja-'+width+'.png'),fullPage:true});
-  }
+  for(const width of qaWidths)await captureResponsive(page,info,'loja',width,studio);
+  await page.setViewportSize({width:390,height:900});
   await studio.locator('[data-action="custom"]:visible').first().click();
   await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
   await expect(studio.locator('#previewColor')).toHaveText('Jeans');
@@ -39,9 +51,12 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
     await studio.getByRole('button',{name:label,exact:true}).click();
     await expect(studio.locator('#capPreview')).toHaveAttribute('data-side',side);
     await expect(studio.locator('#capPreview [fill="#56779A"]').first()).toBeAttached();
-    await page.screenshot({path:info.outputPath('studio-'+side+'.png'),fullPage:true});
+    for(const width of qaWidths)await captureResponsive(page,info,'studio-'+side,width,studio);
+    await page.setViewportSize({width:390,height:900});
   }
-  await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).focus();await page.keyboard.press('Space');
+  await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).focus();
+  await expect(studio.getByRole('button',{name:'Selecionar Jeans',exact:true})).toBeFocused();
+  await page.keyboard.press('Space');
   await expect(studio.getByRole('button',{name:'Selecionar Jeans',exact:true})).toHaveAttribute('aria-pressed','true');
   await studio.locator('#note').fill('Bordado sintético para teste automatizado');
   await studio.locator('#backNote').fill('Verso sintético sem dados pessoais');
@@ -74,9 +89,11 @@ test('Loja > Studio Jeans > confirmed protocol > separate authorized session > r
   await expect(team).toHaveURL(/\/atelier$/);await team.goto('/atelier/dogstar');
   await expect(team.getByRole('heading',{name:'Recebido',exact:true})).toBeVisible();await expect(team.getByLabel('Cor: Jeans')).toBeVisible();
   await team.getByRole('searchbox').fill('Jeans');await expect(team.getByLabel('Cor: Jeans')).toBeVisible();
-  for(const width of [320,390,1440]){await team.setViewportSize({width,height:900});expect(await team.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await team.screenshot({path:info.outputPath('production-'+width+'.png'),fullPage:true});}
+  for(const width of qaWidths)await captureResponsive(team,info,'production',width);
+  await team.setViewportSize({width:1440,height:900});
   await team.getByRole('button',{name:'03 · Gestão',exact:true}).click();await expect(team.getByRole('heading',{name:/Tudo sob/})).toBeVisible();
-  await team.screenshot({path:info.outputPath('management.png'),fullPage:true});
+  for(const width of qaWidths)await captureResponsive(team,info,'management',width);
+  await team.setViewportSize({width:1440,height:900});
 
   // Use the existing authorized callable, with an actual Auth Emulator token; no manual status rewrite.
   const client=initializeApp({apiKey:'demo-api-key',projectId:'demo-cosmaker'},'dogstar-workflow-'+randomUUID());
