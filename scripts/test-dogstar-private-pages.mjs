@@ -127,7 +127,7 @@ if(!process.argv.includes('--inside')){
   };
   const visit=async(page,path,operation,locator,label)=>{
    const reply=operation?page.waitForResponse(r=>r.url()===origin+'/api/callable/'+operation,{timeout:45000}):null;
-   await page.goto(origin+path);if(reply){const response=await reply;assert.equal(response.status(),200,label+' gateway '+operation+' returned '+response.status());}await locator(page).first().waitFor({timeout:45000});
+   await page.goto(origin+path);if(reply){const response=await reply;assert.equal(response.status(),200,label+' gateway '+operation+' returned '+response.status());}try{await locator(page).first().waitFor({timeout:45000});}catch(error){console.error('PRIVATE_PAGE_LOCATOR_FAILURE '+JSON.stringify({label,operation,privateReadError:await page.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).count()>0,hasAlert:await page.getByRole('alert').count()>0}));throw error;}
    for(const width of [390,1440]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.locator('html').evaluate(e=>e.scrollWidth<=innerWidth+1),label+' overflow at '+width);
@@ -406,7 +406,7 @@ if(!process.argv.includes('--inside')){
   await stageApi('stage-production','start');await stageApi('stage-production','complete');
   await stageApi('stage-fitting','start');
   const syntheticPhotoId=randomUUID();
-  await db.doc(originalPath+'/photos/'+syntheticPhotoId).create({atelierId:tenant,orderId:quoteId,stageId:'stage-fitting',storagePath:originalPath+'/production/'+syntheticPhotoId,caption:'Synthetic legacy approval fixture (no bytes)',originalName:'synthetic.png',contentType:'image/png',size:0,visibleToClient:true,uploadStatus:'ready',createdAt:new Date(),uploadedBy:'synthetic-owner'});
+  await db.doc(originalPath+'/photos/'+syntheticPhotoId).create({atelierId:tenant,orderId:quoteId,stageId:'stage-fitting',storagePath:originalPath+'/production/'+syntheticPhotoId,caption:'Synthetic legacy approval fixture (no bytes)',originalName:'synthetic.png',contentType:'image/png',size:67,visibleToClient:true,uploadStatus:'ready',createdAt:new Date(),uploadedBy:'synthetic-owner'});
   await stageApi('stage-fitting','complete');
   const fitting=(await db.doc(originalPath+'/productionStages/stage-fitting').get()).data();
   assert.equal(fitting.status,'waiting_approval');assert.ok(fitting.pendingApprovalId);
@@ -414,6 +414,11 @@ if(!process.argv.includes('--inside')){
   await stageApi('stage-finishing','start');await stageApi('stage-finishing','complete');
   const awaitingFinal=(await db.doc(originalPath).get()).data();
   assert.equal(awaitingFinal.status,'waiting_final_payment');assert.ok(awaitingFinal.amountRemaining>0);
+  const finalManagementRecord=await call('getManagementOrderRecord',{atelierId:tenant,orderId:quoteId},'synthetic-owner');
+  assert.equal(finalManagementRecord.order.status,'waiting_final_payment');
+  assert.equal(finalManagementRecord.paymentsRestricted,false);
+  const fixturePhoto=finalManagementRecord.productionPhotos.find(p=>p.id===syntheticPhotoId);
+  assert.equal(fixturePhoto.size,67);assert.equal(fixturePhoto.transport,'unavailable');
   await visit(restartedTeam,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Saldo final aguardando conferência'}),'management-final-payment');
   await restartedTeam.getByLabel('Referência da conferência',{exact:true}).fill('Synthetic final payment evidence');
   await restartedTeam.getByRole('button',{name:'Registrar saldo recebido',exact:true}).click();
