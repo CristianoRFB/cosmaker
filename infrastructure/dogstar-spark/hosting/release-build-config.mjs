@@ -20,7 +20,7 @@ export function selectDogstarBuild(env){
  if(!/^AIza[A-Za-z0-9_-]{35}$/.test(env.NEXT_PUBLIC_FIREBASE_API_KEY??'')||! /^[A-Za-z0-9_-]{20,150}$/.test(env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY??''))invalid();
  const tenant=env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID;
  if(!tenant||!idPattern.test(tenant)||/^(__|demo-|synthetic-|proof-)/.test(tenant)||env.NEXT_PUBLIC_DOGSTAR_ATELIER_ID!==tenant)invalid();
- if(releaseFlags.some(key=>env[key]!=='true')||secretNames.some(key=>Boolean(env[key])))invalid();
+ if(releaseFlags.some(key=>env[key]!=='true')||secretNames.some(key=>Boolean(env[key]))||env.NEXT_PUBLIC_DOGSTAR_QA_APP_CHECK_TOKEN!==undefined)invalid();
  return 'release-candidate';
 }
 export function parseWorkerUploadSize(output){

@@ -8,7 +8,7 @@ import { connectAuthEmulator } from 'firebase/auth';
 import { connectFirestoreEmulator } from 'firebase/firestore';
 import { connectStorageEmulator } from 'firebase/storage';
 import { connectFunctionsEmulator, getFunctions, type Functions } from 'firebase/functions';
-import { initializeAppCheck, ReCaptchaV3Provider } from 'firebase/app-check';
+import { initializeAppCheck, ReCaptchaV3Provider, CustomProvider } from 'firebase/app-check';
 
 const config = {
   apiKey: process.env.NEXT_PUBLIC_FIREBASE_API_KEY,
@@ -29,7 +29,22 @@ export const firebaseApp: FirebaseApp | null = firebaseConfigured
     : initializeApp(config)
   : null;
 
-export const appCheck = typeof window !== 'undefined' && firebaseApp && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS !== 'true' && process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
+// Only the isolated development QA harness supplies a short-lived synthetic attestation.
+ // Never use this fixture with a production project or a non-loopback page.
+const qaAttestation = process.env.NODE_ENV === 'development'
+  && typeof window !== 'undefined' && window.location.hostname === '127.0.0.1'
+  && config.projectId === 'demo-cosmaker'
+  && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true'
+  && process.env.NEXT_PUBLIC_FIREBASE_EMULATOR_HOST === '127.0.0.1'
+  ? process.env.NEXT_PUBLIC_DOGSTAR_QA_APP_CHECK_TOKEN : undefined;
+
+export const appCheck = firebaseApp && qaAttestation
+  ? initializeAppCheck(firebaseApp, {
+    provider: new CustomProvider({getToken: async () => ({
+      token: qaAttestation, expireTimeMillis: Date.now() + 120_000,
+    })}),
+    isTokenAutoRefreshEnabled: false,
+  }) : typeof window !== 'undefined' && firebaseApp && process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS !== 'true' && process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY
   ? initializeAppCheck(firebaseApp, {
     provider: new ReCaptchaV3Provider(process.env.NEXT_PUBLIC_FIREBASE_APP_CHECK_SITE_KEY),
     isTokenAutoRefreshEnabled: true,

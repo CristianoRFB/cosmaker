@@ -1088,5 +1088,20 @@
       "avt14": "docs/rfb/AVT14-D3-E15.md; full gate NOT_RUN",
       "release": "BLOCKED"
     }
+  },
+  "d3e16": {
+    "baseline": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+    "priorCheckpoint": 7626846101,
+    "beforeWrite": 7628850668,
+    "baselineCI": 48822634703,
+    "privateReplays": "PASS 3/3 distinct order/request, source baseline",
+    "legacyCategories": "PASS 6/6",
+    "linked": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Browser Studio -> actual gateway signed synthetic App Check -> same persisted briefing -> quote/order completed in three fresh emulators; strict report linkage",
+      "ci": "PENDING_EXACT_HEAD"
+    },
+    "release": "BLOCKED",
+    "matrix": "201 PASS/218 NOT_RUN pending reconciliation"
   }
 }

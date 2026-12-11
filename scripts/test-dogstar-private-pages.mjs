@@ -14,7 +14,7 @@ import {WARM_SAMPLES,summarizeLabSamples} from './lib/dogstar-lab-metrics.mjs';
 import {verifyReplayEvidence} from './lib/dogstar-replay-evidence.mjs';
 import {commercialCompletion} from './lib/dogstar-replay-completion.mjs';
 const tenant='synthetic-dogstar-full-pages',other='synthetic-other-full-pages',root='ateliers/'+tenant,port=3101,origin='http://127.0.0.1:'+port;
-const env={...process.env,GCLOUD_PROJECT:'demo-cosmaker',GOOGLE_CLOUD_PROJECT:'demo-cosmaker',FIREBASE_ADMIN_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_API_KEY:'demo-api-key',NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-cosmaker.firebaseapp.com',NEXT_PUBLIC_FIREBASE_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_APP_ID:'1:000000000000:web:cosmaker-demo',NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:'demo-cosmaker.appspot.com',NEXT_PUBLIC_USE_FIREBASE_EMULATORS:'true',NEXT_PUBLIC_FIREBASE_EMULATOR_HOST:'127.0.0.1',NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT:'19099',NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT:'18080',NEXT_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_PORT:'15001',NEXT_PUBLIC_DOGSTAR_WORKFLOW:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID:tenant,NEXT_PUBLIC_COSMAKER_LEGACY_PORTAL_GATEWAY:'true',NEXT_TELEMETRY_DISABLED:'1',METADATA_SERVER_DETECTION:'none'};
+const env={...process.env,GCLOUD_PROJECT:'demo-cosmaker',GOOGLE_CLOUD_PROJECT:'demo-cosmaker',FIREBASE_ADMIN_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_API_KEY:'demo-api-key',NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN:'demo-cosmaker.firebaseapp.com',NEXT_PUBLIC_FIREBASE_PROJECT_ID:'demo-cosmaker',NEXT_PUBLIC_FIREBASE_APP_ID:'1:000000000000:web:cosmaker-demo',NEXT_PUBLIC_FIREBASE_STORAGE_BUCKET:'demo-cosmaker.appspot.com',NEXT_PUBLIC_USE_FIREBASE_EMULATORS:'true',NEXT_PUBLIC_FIREBASE_EMULATOR_HOST:'127.0.0.1',NEXT_PUBLIC_FIREBASE_AUTH_EMULATOR_PORT:'19099',NEXT_PUBLIC_FIREBASE_FIRESTORE_EMULATOR_PORT:'18080',NEXT_PUBLIC_FIREBASE_FUNCTIONS_EMULATOR_PORT:'15001',NEXT_PUBLIC_DOGSTAR_STOREFRONT:'true',NEXT_PUBLIC_DOGSTAR_PRIVATE_INTAKE:'true',NEXT_PUBLIC_DOGSTAR_WORKFLOW:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL:'true',NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID:tenant,NEXT_PUBLIC_COSMAKER_LEGACY_PORTAL_GATEWAY:'true',NEXT_TELEMETRY_DISABLED:'1',METADATA_SERVER_DETECTION:'none'};
 if(process.env.FIREBASE_ADMIN_PROJECT_ID&&process.env.FIREBASE_ADMIN_PROJECT_ID!=='demo-cosmaker')throw Error('Synthetic QA only');
 const replayArg=process.argv.find(arg=>arg.startsWith('--replay='));
 const replayIndex=replayArg?Number(replayArg.slice(9)):null;
@@ -22,6 +22,7 @@ assert.ok(replayIndex===null||[1,2,3].includes(replayIndex),'Invalid synthetic r
 if(!process.argv.includes('--inside')){
  const triple=process.env.GITHUB_ACTIONS==='true'||process.argv.includes('--replays=3');
  const reports=[],nonces=[];
+ execFileSync(process.execPath,['scripts/prepare-dogstar-qa.mjs'],{env,stdio:'inherit'});
  if(triple)execFileSync(process.execPath,['--test','scripts/tests/dogstar-replay-evidence.test.mjs','scripts/tests/dogstar-replay-completion.test.mjs'],{stdio:'inherit'});
  for(let i=1;i<=(triple?3:1);i++){
   const nonce=randomUUID(),index=triple?i:null;
@@ -94,14 +95,13 @@ if(!process.argv.includes('--inside')){
    if(identity.atelierId)batch.create(db.doc('ateliers/'+identity.atelierId+'/members/'+uid),{active:true,role:identity.role,permissions:[]});
   }
   await batch.commit();
-  const brief=await call('createPublicQuoteRequest',{tenantSlug:'dogstar-cap',submissionKey:randomUUID(),input:{name:'Synthetic private customer',email:'test@example.invalid',category:'custom_cap',urgency:'normal',desiredDeliveryDate:'2027-12-15',capCustomization:{model:'Épica',capColor:'Jeans',frontArtwork:'Synthetic browser embroidery',quantity:2}},references:[]});
-  const requestId=brief.requestId;
+
   const orphanId=randomUUID();
   await db.doc(root+'/privateFileManifests/'+orphanId).create({kind:'reference',status:'pending',parent:'missing-parent',file:orphanId,createdAt:new Date('2020-01-01T00:00:00Z')});
   // Clean only generated Next cache before second isolated dev server.
   await rm(resolve('.next'),{recursive:true,force:true});
   const startNext=async()=>{
-   server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env,stdio:'inherit',detached:process.platform!=='win32'});
+   server=spawn(process.execPath,['node_modules/next/dist/bin/next','dev','--hostname','127.0.0.1','--port',String(port)],{env:{...env,NEXT_PUBLIC_DOGSTAR_QA_APP_CHECK_TOKEN:appToken},stdio:'inherit',detached:process.platform!=='win32'});
    let ready=false;const deadline=Date.now()+120000;
    while(Date.now()<deadline&&server.exitCode===null){try{if((await fetch(origin+'/login',{signal:AbortSignal.timeout(10000)})).ok){ready=true;break;}}catch{}await new Promise(r=>setTimeout(r,500));}
    assert.equal(ready,true,'Next server not ready');
@@ -118,6 +118,55 @@ if(!process.argv.includes('--inside')){
   };
   await startNext();
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+  // Start the same order in the approved public Studio, not a direct seeded briefing.
+  const publicContext=await browser.newContext({viewport:{width:390,height:900},serviceWorkers:'block'});
+  const publicPage=await publicContext.newPage();
+  let submitted=0;
+  await publicContext.route('**/api/callable/**',async route=>{
+   const req=route.request(),url=new URL(req.url()),op=url.pathname.split('/').at(-1);
+   if(url.origin!==origin||req.method()!=='POST'||!['resolvePublicTenant','createPublicQuoteRequest'].includes(op)){await route.abort();return;}
+   const headers={'content-type':'application/json'};
+   const attestation=req.headers()['x-firebase-appcheck'];
+   if(attestation)headers['X-Firebase-AppCheck']=attestation;
+   if(op==='createPublicQuoteRequest'){
+    assert.equal(attestation,appToken,'SDK must supply the synthetic signed App Check token');
+    submitted++;
+   }
+   const response=await gateway.fetch(new Request('http://localhost'+url.pathname,{method:'POST',headers,body:req.postData()}));
+   await route.fulfill({status:response.status,contentType:'application/json',headers:{'cache-control':'no-store'},body:await response.text()});
+  });
+  publicPage.on('pageerror',e=>report.errors.push(String(e.message).slice(0,300)));
+  await publicPage.goto(origin+'/dogstar-cap');
+  const studio=publicPage.frameLocator('iframe[title="Vitrine e personalizador Dogstar Cap"]');
+  await studio.getByRole('button',{name:'Produção — acesso da equipe'}).waitFor({timeout:45000});
+  await studio.locator('[data-action="custom"]:visible').first().click();
+  await studio.getByRole('button',{name:'Selecionar Jeans',exact:true}).click();
+  await studio.locator('#note').fill('Synthetic browser embroidery');
+  await studio.getByRole('button',{name:'Continuar para o briefing'}).click();
+  await publicPage.getByRole('heading',{name:'Finalize sua solicitação'}).waitFor({timeout:45000});
+  const selectedModel=await publicPage.locator('#model').inputValue();
+  assert.ok(['Épica','Lendária','Ultimate'].includes(selectedModel));
+  assert.equal(await publicPage.locator('#capColor').inputValue(),'Jeans');
+  await publicPage.locator('#quantity').fill('2');
+  await publicPage.locator('#name').fill('Synthetic private customer');
+  await publicPage.locator('#email').fill('test@example.invalid');
+  await publicPage.locator('#desiredDeliveryDate').fill('2027-12-15');
+  const receipt=publicPage.waitForResponse(r=>r.url()===origin+'/api/callable/createPublicQuoteRequest'&&r.status()===200,{timeout:45000});
+  await publicPage.getByRole('button',{name:'Enviar solicitação de orçamento'}).click();
+  const requestId=(await (await receipt).json()).result.requestId;
+  await publicPage.waitForURL(url=>url.pathname==='/dogstar-cap/orcamento/sucesso'&&url.searchParams.get('protocolo')===requestId,{timeout:45000});
+  await publicPage.getByText('Solicitação registrada',{exact:true}).waitFor({timeout:45000});
+  const savedBrief=(await db.doc(root+'/quoteRequests/'+requestId).get()).data();
+  assert.equal(savedBrief.email,'test@example.invalid');
+  assert.equal(savedBrief.capCustomization.model,selectedModel);
+  assert.equal(savedBrief.capCustomization.capColor,'Jeans');
+  assert.equal(savedBrief.capCustomization.quantity,2);
+  assert.equal(savedBrief.capCustomization.frontArtwork,'Synthetic browser embroidery');
+  assert.equal((await db.collection(root+'/quoteRequests').get()).size,1);
+  assert.equal((await db.doc('ateliers/'+other+'/quoteRequests/'+requestId).get()).exists,false);
+  assert.equal(submitted,1);
+  report.publicIntake={requestId,source:'STUDIO_BROWSER_GATEWAY',persisted:true,appCheck:'SYNTHETIC_SIGNED_SDK',status:'PASS'};
+  await publicContext.close();
   let loseMessageReply=false, lostMessageId=null, loseDeliveryReply=false,losePublishReply=false,expireNextClientRead=false;
   const createPage=async(uid,width)=>{
    const ctx=await browser.newContext({viewport:{width,height:900},serviceWorkers:'block'});
@@ -254,7 +303,7 @@ if(!process.argv.includes('--inside')){
   const privateOrders=client.waitForResponse(r=>r.url()===origin+'/api/callable/listClientOrders'&&r.status()===200,{timeout:45000});
   await client.evaluate(t=>window.history.pushState(null,'','/cliente/pedidos?atelierId='+t),tenant);await privateOrders;
   await privateOrderLink.waitFor({timeout:45000});
-  await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'client-order-detail');
+  await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:selectedModel,exact:true}),'client-order-detail');
   await capturePrivateResponsive(client,'client-order-detail-responsive');
   await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
@@ -282,7 +331,7 @@ if(!process.argv.includes('--inside')){
   assert.deepEqual((await db.doc(budgetPath).get()).data(),reserved);
   const reloaded=client.waitForResponse(r=>r.url()===origin+'/api/callable/getClientOrderRecord'&&r.status()===200,{timeout:45000});
   await client.reload();await reloaded;
-  await client.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
+  await client.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
   await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   const fresh=await createPage('synthetic-client',390);
   await visit(fresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Synthetic full page message',{exact:true}),'client-order-fresh-session');
@@ -294,35 +343,35 @@ if(!process.argv.includes('--inside')){
   await client.route(recordUrl,disconnect);
   await client.reload();
   await client.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
-  assert.equal(await client.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await client.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
   assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
   await client.unroute(recordUrl,disconnect);
   const recovered=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await client.getByRole('button',{name:'Tentar consultar novamente'}).click();await recovered;
-  await client.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
+  await client.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
   await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   const missing=client.waitForResponse(r=>r.url()===recordUrl&&[403,404].includes(r.status()),{timeout:45000});
   await client.goto(origin+'/cliente/pedidos/'+randomUUID()+'?atelierId='+tenant);await missing;
   await client.getByRole('button',{name:'Tentar consultar novamente'}).waitFor({timeout:45000});
-  assert.equal(await client.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await client.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
   assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
   await client.getByRole('link',{name:'Voltar para pedidos',exact:true}).click();
   await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
-  await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:'Épica',exact:true}),'management-order-detail');
+  await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:selectedModel,exact:true}),'management-order-detail');
   await capturePrivateResponsive(team,'management-order-detail-responsive');
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   const managerRecordUrl=origin+'/api/callable/getManagementOrderRecord';
   const managerDisconnect=route=>route.abort('failed');
   await team.route(managerRecordUrl,managerDisconnect);await team.reload();
   await team.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
-  assert.equal(await team.getByRole('heading',{name:'Épica',exact:true}).count(),0);
+  assert.equal(await team.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
   assert.equal(await team.getByText('Synthetic full page message',{exact:true}).count(),0);
   assert.equal(await team.getByRole('link',{name:'Voltar para pedidos',exact:true}).getAttribute('href'),'/atelier/pedidos');
   await team.unroute(managerRecordUrl,managerDisconnect);
   const managerRetry=team.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});
   await team.getByRole('button',{name:'Tentar consultar novamente'}).click();await managerRetry;
-  await team.getByRole('heading',{name:'Épica',exact:true}).waitFor({timeout:45000});
+  await team.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
   await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
   await team.route(managerRecordUrl,managerDisconnect);await team.reload();
@@ -596,7 +645,11 @@ if(!process.argv.includes('--inside')){
   }
   assert.equal(report.performance.length,7);
   assert.deepEqual((await db.doc(originalPath).get()).data(),beforeBenchmark);
-  report.commercialCompletion=commercialCompletion({replayIndex,nonce:process.env.DOGSTAR_QA_REPLAY_NONCE,orderId:quoteId,requestId});
+  const linkedOrder=(await db.doc(originalPath).get()).data();
+  const linkedQuote=(await db.doc(root+'/quotes/'+quoteId).get()).data();
+  assert.equal(linkedOrder.requestId,requestId);
+  assert.equal(linkedQuote.requestId,requestId);
+  report.commercialCompletion={...commercialCompletion({replayIndex,nonce:process.env.DOGSTAR_QA_REPLAY_NONCE,orderId:quoteId,requestId}),linkedPublicRequestId:linkedOrder.requestId};
   console.log('PRIVATE_NEXT_PAGES_PASS '+JSON.stringify({pages:report.pages.length,calls:report.calls.length,viewports:[390,1440],actualPersistedQuoteOrderMessage:true,confirmedOrderReload:true,quoteRelogin:true,freshClientSession:true,retentionOrphanProtected:true,clientReadRecovery:true,missingOrderSafe:true,productionSynchronized:true,applicationProcessRestart:true,historyDatesRendered:true,ambiguousMessageReplay:true,clientQuoteReadRecovery:true,approvedQuoteOrderLink:true,clientIntakeTracking:true,managementDirectoryFinance:true,managementStagePlanning:true,managementPermissionRefresh:true,managementClientTeamMutation:true,unpaidCancellationPersisted:true,managementReadRecovery:true,managementBriefingRecovery:true,managementProductionRecovery:true,ambiguousPublishRecovered:true,finalPaymentPersisted:true,ambiguousDeliveryRecovered:true,completedOrderFreshSession:true,completedHistoryOrdered:true,reactiveOrderScope:true,reactiveOrderListScope:true,reactiveQuoteListScope:true,expiredSignedIdentityRecovery:true,controlledReadMetrics:true,foreignDenied:true}));
  }finally{
   await writeFile(join(out,'report.json'),JSON.stringify(report,null,2));
