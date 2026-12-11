@@ -19,7 +19,7 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
   record: OrderRecord; backHref: string; clientView?: boolean; onRefresh?: () => Promise<void>;
 }) {
   const { order, items, files, history, measurements } = record;
-  return <div className="grid gap-5">
+  return <div className="grid min-w-0 grid-cols-1 gap-5">
     <div className="flex flex-wrap items-center justify-between gap-2">
       <Link className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700" href={backHref}><ArrowLeft size={16} />Voltar para pedidos</Link>
       {clientView&&onRefresh&&dogstarWorkflowEnabled(order.atelierId)?<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-800" onClick={()=>void onRefresh()}><RefreshCw size={16} aria-hidden="true"/>Atualizar acompanhamento</button>:null}

@@ -1168,5 +1168,31 @@
       ],
       "scope": "Shared server budget scalar validation and event-before-delivery, preserve legitimate numbers/decimal strings and JSON key order; real legacy callable and Node/workerd negative tests pending"
     }
+  },
+  "d3e18": {
+    "baseline": "f60430ad2a5df0bc9c8d242344729fd436261918",
+    "priorCheckpoint": 7630724164,
+    "beforeWrite": 7631090935,
+    "baselineCI": 48848060307,
+    "matrix": "212 PASS/205 NOT_RUN/2 FAIL",
+    "promoted": [
+      "R019-C02",
+      "R019-C03"
+    ],
+    "reopened": [
+      "R018-C03",
+      "R019-C12"
+    ],
+    "defect": {
+      "id": "D3-E18-01",
+      "scope": "client/management shared order conversation",
+      "severity": "P2_PROVISIONAL",
+      "reproduced": "CI 48847602362 and 48848060307 client-order-fresh-session overflow at 390",
+      "fix": "min-w-0, minmax(0,1fr) via grid-cols-1 and overflow-wrap:anywhere; no hidden overflow",
+      "local": "Chromium probe timed out, NOT_RUN",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "fieldPolicy": "exact CI 95/95 Spark unit,111/111 runtime,141/141 app unit,20/20 commercial,15/15 rules,3/3 helper",
+    "release": "BLOCKED"
   }
 }

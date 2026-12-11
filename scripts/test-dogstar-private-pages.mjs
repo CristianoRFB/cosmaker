@@ -324,6 +324,9 @@ if(!process.argv.includes('--inside')){
    await page.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
    assert.equal(await page.locator('[data-dogstar-qa-xss]').count(),0);
    assert.equal(await page.locator('html').getAttribute('data-dogstar-qa-xss'),null);
+   const message=page.getByText(storedMessageFixture,{exact:true});
+   assert.equal(await message.evaluate(el=>el.textContent===el.innerText&&el.scrollWidth<=el.clientWidth+1),true,'Stored message must remain literal and wrap without clipping');
+   assert.equal(await page.locator('html').evaluate(el=>el.scrollWidth<=innerWidth+1),true,'Stored message page overflow');
   };
   await client.getByLabel('Mensagem',{exact:true}).fill(storedMessageFixture);const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;

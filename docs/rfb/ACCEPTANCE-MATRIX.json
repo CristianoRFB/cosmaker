@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+  "target_sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4517,8 +4517,20 @@
           "id": "R018-C03",
           "description": "Zero overflow horizontal não intencional.",
           "mandatory": true,
-          "status": "PASS",
+          "status": "FAIL",
           "evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase emulators",
+            "utc": "2026-12-11T18:34:38Z",
+            "procedure": "First linked private replay with persisted adversarial long message",
+            "expected": "Zero overflow horizontal não intencional.",
+            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
+            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
+          },
+          "previous_evidence": {
             "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
             "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY",
             "utc": "2026-12-11T13:17:29Z",
@@ -4668,13 +4680,37 @@
           "id": "R019-C02",
           "description": "Tenant A sintético funciona.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase Auth/Firestore/Functions/Storage emulators demo-cosmaker",
+            "utc": "2026-12-11T18:33:22Z",
+            "procedure": "Public tenant slug resolution, real form intake and image upload, stored path and cross-tenant denial",
+            "expected": "Tenant A sintético funciona.",
+            "observed": "Tenant A (Aurora): public resolution and intake/upload persisted; foreign records and files absent, forged atelier rejected, both records and counts unchanged. PUBLIC_TENANT_AB_REGRESSION_PASS; 5 public browser tests passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Public A/B tests passed before separate private browser overflow failure. No authenticated end-to-end legacy commercial or live provider verification.",
+            "next_action": "Complete legacy private routes/contracts and rerun exact candidate regression."
+          }
         },
         {
           "id": "R019-C03",
           "description": "Tenant B sintético funciona.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase Auth/Firestore/Functions/Storage emulators demo-cosmaker",
+            "utc": "2026-12-11T18:33:22Z",
+            "procedure": "Public tenant slug resolution, real form intake and image upload, stored path and cross-tenant denial",
+            "expected": "Tenant B sintético funciona.",
+            "observed": "Tenant B (Luna): public resolution and intake/upload persisted; foreign records and files absent, forged atelier rejected, both records and counts unchanged. PUBLIC_TENANT_AB_REGRESSION_PASS; 5 public browser tests passed.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Public A/B tests passed before separate private browser overflow failure. No authenticated end-to-end legacy commercial or live provider verification.",
+            "next_action": "Complete legacy private routes/contracts and rerun exact candidate regression."
+          }
         },
         {
           "id": "R019-C04",
@@ -4788,8 +4824,20 @@
           "id": "R019-C12",
           "description": "Suíte de regressão aprovada.",
           "mandatory": true,
-          "status": "PASS",
+          "status": "FAIL",
           "evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase emulators",
+            "utc": "2026-12-11T18:34:38Z",
+            "procedure": "First linked private replay with persisted adversarial long message",
+            "expected": "Suíte de regressão aprovada.",
+            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
+            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
+          },
+          "previous_evidence": {
             "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
             "environment": "Synthetic CI: Firebase emulators, Node/workerd and Chromium as applicable",
             "utc": "2026-12-11T16:23:40Z",
@@ -6125,7 +6173,8 @@
     "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests.",
     "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim.",
     "D3-E16-B: exact CI 48822634703 6/6, 4 scoped proofs R019-C05/C12, R020-C07, R023-C09. 205 PASS/214 NOT_RUN; no rounds accepted. Linked public journey and new adversarial policy tests pending integrated CI.",
-    "D3-E17-A: exact CI 48838006891 six jobs success, seven scoped proofs R016-C14/R019-C01/C10/R021-C01-C04, 212 PASS/207 NOT_RUN, zero accepted rounds. Actual provider account on10 verified; billing 403 and official Workers not present in returned inventory; no deployment."
+    "D3-E17-A: exact CI 48838006891 six jobs success, seven scoped proofs R016-C14/R019-C01/C10/R021-C01-C04, 212 PASS/207 NOT_RUN, zero accepted rounds. Actual provider account on10 verified; billing 403 and official Workers not present in returned inventory; no deployment.",
+    "D3-E18-A: exact CI 48848060307 A/B public PASS; R019-C02/C03 promoted. R018-C03 and R019-C12 reopened FAIL due reproducible mobile conversation overflow; previous proofs preserved. Matrix 212 PASS/205 NOT_RUN/2 FAIL. Corrective code pending exact-head CI. No accepted round."
   ],
-  "updated_at": "2026-12-11T18:00:00Z"
+  "updated_at": "2026-12-11T18:44:00Z"
 }
