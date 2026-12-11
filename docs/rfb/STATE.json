@@ -1130,5 +1130,32 @@
       "status": "IMPLEMENTED_UNVERIFIED",
       "ci": "PENDING_EXACT_HEAD"
     }
+  },
+  "d3e17": {
+    "baseline": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+    "priorCheckpoint": 7629142943,
+    "beforeWrite": 7630568040,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "ci": 48838006891,
+    "matrix": "212 PASS/207 NOT_RUN",
+    "promoted": [
+      "R016-C14",
+      "R019-C01",
+      "R019-C10",
+      "R021-C01",
+      "R021-C02",
+      "R021-C03",
+      "R021-C04"
+    ],
+    "linked": "3/3 PASS",
+    "cloudflare": {
+      "account": "5fd47b2cd33c3e822b4db96354bd5f8f",
+      "subdomain": "on10",
+      "billing": "BLOCKED_HTTP_403",
+      "officialWorkers": "BLOCKED_HTTP_404_NOT_IN_RETURNED_LIST",
+      "writes": 0
+    },
+    "next": "Verify A/B browser and AVT12 stored message CI; complete defect gate and provider readiness.",
+    "release": "BLOCKED"
   }
 }

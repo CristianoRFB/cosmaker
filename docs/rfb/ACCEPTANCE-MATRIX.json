@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+  "target_sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4257,7 +4257,19 @@
           "id": "R016-C14",
           "description": "Jornada completa executada em três sessões sintéticas independentes.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY, synthetic signed App Check",
+            "utc": "2026-12-11T17:46:41Z",
+            "procedure": "Three complete linked Chromium journeys with independent fresh emulators",
+            "expected": "Jornada completa executada em três sessões sintéticas independentes.",
+            "observed": "PRIVATE_NEXT_INDEPENDENT_REPLAYS_PASS: replays=3, distinctOrders=3, distinctRequests=3, linkedPublicJourneys=3; 114 private page checks/780 calls; same request ID persisted in quote and completed order.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926354",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Synthetic scope, same executor not independent human review; no live productive data or pixel inspection.",
+            "next_action": "Complete independent defect/security review, remaining QA, productive gates."
+          }
         },
         {
           "id": "R016-C15",
@@ -4638,7 +4650,19 @@
           "id": "R019-C01",
           "description": "Dogstar funciona.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY, synthetic signed App Check",
+            "utc": "2026-12-11T17:46:41Z",
+            "procedure": "Linked Dogstar public/private regression",
+            "expected": "Dogstar funciona.",
+            "observed": "Three public Studio to completed order journeys passed with separate sessions, real emulator storage, and same request ID; existing approved preview tests also pass.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926354",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Synthetic scope, same executor not independent human review; no live productive data or pixel inspection.",
+            "next_action": "Complete independent defect/security review, remaining QA, productive gates."
+          }
         },
         {
           "id": "R019-C02",
@@ -4740,7 +4764,19 @@
           "id": "R019-C10",
           "description": "Demo Dogstar intacta.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "NEXT_DEV_CHROMIUM_AUTH_FIRESTORE_EMULATORS_NODE_GATEWAY, synthetic signed App Check",
+            "utc": "2026-12-11T17:46:41Z",
+            "procedure": "Verified approved demo reference fixture",
+            "expected": "Demo Dogstar intacta.",
+            "observed": "Approved HTML and all manifest media hashes verified; existing preview tests 3/3, no mutation of on7.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926354",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Synthetic scope, same executor not independent human review; no live productive data or pixel inspection.",
+            "next_action": "Complete independent defect/security review, remaining QA, productive gates."
+          }
         },
         {
           "id": "R019-C11",
@@ -4958,31 +4994,79 @@
     {
       "id": "R021",
       "title": "HOMOLOGAÇÃO CLOUDFLARE",
-      "status": "NOT_STARTED",
+      "status": "VALIDATING",
       "criteria": [
         {
           "id": "R021-C01",
           "description": "OpenNext compatível.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "LOCAL_OPENNEXT_WORKERD synthetic, gateway disabled",
+            "utc": "2026-12-11T17:37:56Z",
+            "procedure": "OpenNext local workerd feasibility",
+            "expected": "OpenNext compatível.",
+            "observed": "OpenNext build complete and local Wrangler preview started; five page/assets routes served; login guard in Chromium.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926347",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Local hosting proof only, no remote provider binding, billing or active deployment; gateway intentionally closed.",
+            "next_action": "Verify authorized on10 productive account, Free billing, provider metadata, authenticated worker journey and release gates."
+          }
         },
         {
           "id": "R021-C02",
           "description": "Build Worker concluído.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "LOCAL_OPENNEXT_WORKERD synthetic, gateway disabled",
+            "utc": "2026-12-11T17:37:56Z",
+            "procedure": "OpenNext build output",
+            "expected": "Build Worker concluído.",
+            "observed": "Worker saved in .open-next/worker.js; dry-run bundle 10688.81 KiB uncompressed and 1852.55 KiB gzip.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926347",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Local hosting proof only, no remote provider binding, billing or active deployment; gateway intentionally closed.",
+            "next_action": "Verify authorized on10 productive account, Free billing, provider metadata, authenticated worker journey and release gates."
+          }
         },
         {
           "id": "R021-C03",
           "description": "Wrangler validado.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "LOCAL_OPENNEXT_WORKERD synthetic, gateway disabled",
+            "utc": "2026-12-11T17:37:56Z",
+            "procedure": "Wrangler deployment dry-run and local preview",
+            "expected": "Wrangler validado.",
+            "observed": "Wrangler dry-run exited successfully without upload; local worker served routes and gateway-closed checks.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926347",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Local hosting proof only, no remote provider binding, billing or active deployment; gateway intentionally closed.",
+            "next_action": "Verify authorized on10 productive account, Free billing, provider metadata, authenticated worker journey and release gates."
+          }
         },
         {
           "id": "R021-C04",
           "description": "Assets carregados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+            "environment": "LOCAL_OPENNEXT_WORKERD synthetic, gateway disabled",
+            "utc": "2026-12-11T17:37:56Z",
+            "procedure": "Local Worker static assets and Chromium load",
+            "expected": "Assets carregados.",
+            "observed": "Storefront index 200; Next static JS/CSS served and login page rendered at 320/390/1440.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891/job/150169926347",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Local hosting proof only, no remote provider binding, billing or active deployment; gateway intentionally closed.",
+            "next_action": "Verify authorized on10 productive account, Free billing, provider metadata, authenticated worker journey and release gates."
+          }
         },
         {
           "id": "R021-C05",
@@ -6040,7 +6124,8 @@
     "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending.",
     "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests.",
     "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim.",
-    "D3-E16-B: exact CI 48822634703 6/6, 4 scoped proofs R019-C05/C12, R020-C07, R023-C09. 205 PASS/214 NOT_RUN; no rounds accepted. Linked public journey and new adversarial policy tests pending integrated CI."
+    "D3-E16-B: exact CI 48822634703 6/6, 4 scoped proofs R019-C05/C12, R020-C07, R023-C09. 205 PASS/214 NOT_RUN; no rounds accepted. Linked public journey and new adversarial policy tests pending integrated CI.",
+    "D3-E17-A: exact CI 48838006891 six jobs success, seven scoped proofs R016-C14/R019-C01/C10/R021-C01-C04, 212 PASS/207 NOT_RUN, zero accepted rounds. Actual provider account on10 verified; billing 403 and official Workers not present in returned inventory; no deployment."
   ],
-  "updated_at": "2026-12-11T17:24:00Z"
+  "updated_at": "2026-12-11T18:00:00Z"
 }

@@ -11,7 +11,7 @@ const { getFirestore } = requireFromFunctions('firebase-admin/firestore');
 const { getStorage } = requireFromFunctions('firebase-admin/storage');
 
 function assertLocalEmulators() {
-  if (!process.env.FIRESTORE_EMULATOR_HOST || !process.env.FIREBASE_AUTH_EMULATOR_HOST || projectId !== 'demo-cosmaker') {
+  if (process.env.FIRESTORE_EMULATOR_HOST !== '127.0.0.1:18080' || process.env.FIREBASE_AUTH_EMULATOR_HOST !== '127.0.0.1:19099' || process.env.FIREBASE_STORAGE_EMULATOR_HOST !== '127.0.0.1:19199' || functionsHost !== '127.0.0.1:15001' || projectId !== 'demo-cosmaker') {
     throw new Error('O fluxo público multi-tenant só pode gravar dados nos emuladores locais do projeto demo-cosmaker.');
   }
 }
@@ -59,9 +59,8 @@ test('resolve slugs de A e B e diferencia slug ausente, suspenso e não publicad
 });
 
 test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId adulterado', async ({ page, request }) => {
-  test.setTimeout(90_000);
+  test.setTimeout(180_000);
   assertLocalEmulators();
-  process.env.FIREBASE_STORAGE_EMULATOR_HOST ||= '127.0.0.1:9199';
   const app = initializeApp({ projectId, storageBucket: `${projectId}.appspot.com` }, `public-tenant-e2e-${Date.now()}`);
   const db = getFirestore(app);
   const bucket = getStorage(app).bucket();
@@ -85,7 +84,7 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       await expect(page.getByText('referencia.png')).toBeVisible();
     }
     await submit.click();
-    await expect(page.getByText('Solicitação registrada', { exact: true })).toBeVisible({ timeout: 45_000 });
+    await expect(page.getByText('Solicitação registrada', { exact: true })).toBeVisible({ timeout: 60_000 });
     const protocol = new URL(page.url()).searchParams.get('protocolo');
     expect(protocol).toBeTruthy();
     return { requestId: protocol!, email: `cliente-${unique}@example.com`.toLowerCase() };
@@ -112,14 +111,25 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
     const requestBRef = db.doc(`ateliers/atelier-luna/quoteRequests/${requestB.requestId}`);
     expect((await requestBRef.get()).data()?.email).toBe(requestB.email);
     expect((await db.doc(`ateliers/atelier-aurora/quoteRequests/${requestB.requestId}`).get()).exists).toBe(false);
-    const referenceB = (await requestBRef.collection('references').get()).docs[0].data();
+    const refsB=await requestBRef.collection('references').get();
+    expect(refsB.size).toBe(1);
+    const referenceB = refsB.docs[0].data();
     expect(referenceB.uploadStatus).toBe('ready');
     expect(referenceB.storagePath).toMatch(/^ateliers\/atelier-luna\/quoteRequests\//);
+    expect((await bucket.file(referenceB.storagePath).exists())[0]).toBe(true);
+    expect((await bucket.file(referenceB.storagePath.replace('atelier-luna','atelier-aurora')).exists())[0]).toBe(false);
+    const beforeA=(await requestARef.get()).data(),beforeB=(await requestBRef.get()).data();
+    const countA=(await db.collection('ateliers/atelier-aurora/quoteRequests').get()).size,countB=(await db.collection('ateliers/atelier-luna/quoteRequests').get()).size;
 
     const forged = await request.post(`http://${functionsHost}/${projectId}/us-central1/createPublicQuoteRequest`, {
       data: { data: { tenantSlug: 'aurora-cosplay', atelierId: 'atelier-luna', input: {}, references: [] } },
     });
     expect(forged.ok()).toBe(false);
+    expect((await requestARef.get()).data()).toEqual(beforeA);
+    expect((await requestBRef.get()).data()).toEqual(beforeB);
+    expect((await db.collection('ateliers/atelier-aurora/quoteRequests').get()).size).toBe(countA);
+    expect((await db.collection('ateliers/atelier-luna/quoteRequests').get()).size).toBe(countB);
+    console.log('PUBLIC_TENANT_AB_REGRESSION_PASS '+JSON.stringify({tenants:2,requests:2,uploads:2,forgedDenied:true,unchanged:true}));
     expect((await db.collection('ateliers/atelier-luna/quoteRequests').get()).docs.some((entry: { id: string }) => entry.id === requestA.requestId)).toBe(false);
   } finally {
     await app.delete();

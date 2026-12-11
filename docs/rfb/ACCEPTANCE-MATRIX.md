@@ -10,6 +10,8 @@ D3-E15-C: 201 PASS / 218 NOT_RUN; 5 additional scoped laboratory proofs (R019-C0
 
 D3-E16-B: 205 PASS / 214 NOT_RUN; exact source 9116b606bb061c3f33265d45aaa0516e5faed2a0, [CI 48822634703](https://github.com/CristianoRFB/cosmaker/actions/runs/48822634703) six jobs success; four scoped laboratory proofs. No accepted round.
 
+D3-E17-A: exact [CI 48838006891](https://github.com/CristianoRFB/cosmaker/actions/runs/48838006891) 6/6; source ed798f7177bb7e91b5291aab7b16ba14895da6e2; seven scoped proofs, 212 PASS / 207 NOT_RUN. Three complete linked synthetic journeys. Zero accepted rounds; no productive release.
+
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
@@ -27,12 +29,12 @@ D3-E16-B: 205 PASS / 214 NOT_RUN; exact source 9116b606bb061c3f33265d45aaa0516e5
 | R013 — PERSISTÊNCIA COMPLETA | VALIDATING | 9/12 |
 | R014 — ACOMPANHAMENTO DO CLIENTE | VALIDATING | 9/11 |
 | R015 — AUDITORIA DE SEGURANÇA | VALIDATING | 5/17 |
-| R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 13/15 |
+| R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 14/15 |
 | R017 — QA ADVERSARIAL | VALIDATING | 10/13 |
 | R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 3/19 |
-| R019 — REGRESSÃO COSMAKER | VALIDATING | 5/12 |
+| R019 — REGRESSÃO COSMAKER | VALIDATING | 7/12 |
 | R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 7/16 |
-| R021 — HOMOLOGAÇÃO CLOUDFLARE | NOT_STARTED | 0/16 |
+| R021 — HOMOLOGAÇÃO CLOUDFLARE | VALIDATING | 4/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |
 | R023 — ONBOARDING DOGSTAR | VALIDATING | 10/14 |
 | R024 — HOMOLOGAÇÃO DE ACESSO | NOT_STARTED | 0/13 |

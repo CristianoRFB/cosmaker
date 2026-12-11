@@ -318,10 +318,20 @@ if(!process.argv.includes('--inside')){
   await privateOrderLink.waitFor({timeout:45000});
   await visit(client,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByRole('heading',{name:selectedModel,exact:true}),'client-order-detail');
   await capturePrivateResponsive(client,'client-order-detail-responsive');
-  await client.getByLabel('Mensagem',{exact:true}).fill('Synthetic full page message');const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
+  // AVT-12 local inert canary: no network, credentials or external effects.
+  const storedMessageFixture='<img data-dogstar-qa-xss="1" src="data:," onerror="document.documentElement.dataset.dogstarQaXss=1"> Synthetic full page message';
+  const assertInertMessage=async page=>{
+   await page.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
+   assert.equal(await page.locator('[data-dogstar-qa-xss]').count(),0);
+   assert.equal(await page.locator('html').getAttribute('data-dogstar-qa-xss'),null);
+  };
+  await client.getByLabel('Mensagem',{exact:true}).fill(storedMessageFixture);const sent=client.waitForResponse(r=>r.url()===origin+'/api/callable/sendClientOrderMessage'&&r.status()===200);
   await client.getByRole('button',{name:'Enviar mensagem',exact:true}).click();await sent;
-  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await client.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
+  await assertInertMessage(client);
   const conversation=root+'/conversations/'+quoteId;
+  const persistedMessage=await db.collection(conversation+'/messages').where('text','==',storedMessageFixture).get();
+  assert.equal(persistedMessage.size,1);
   const budgetPath=root+'/conversationLimits/tenant';
   const priorBudget=(await db.doc(budgetPath).get()).data();
   const priorCount=(await db.doc(conversation).get()).data().messageCount;
@@ -345,10 +355,11 @@ if(!process.argv.includes('--inside')){
   const reloaded=client.waitForResponse(r=>r.url()===origin+'/api/callable/getClientOrderRecord'&&r.status()===200,{timeout:45000});
   await client.reload();await reloaded;
   await client.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
-  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await client.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
   const fresh=await createPage('synthetic-client',390);
-  await visit(fresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText('Synthetic full page message',{exact:true}),'client-order-fresh-session');
+  await visit(fresh,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByText(storedMessageFixture,{exact:true}),'client-order-fresh-session');
   assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().quoteId,quoteId);
+  await assertInertMessage(fresh);
   await fresh.context().close();
   // Inject transport failure at browser boundary; the recovery must hit the real gateway.
   const recordUrl=origin+'/api/callable/getClientOrderRecord';
@@ -357,35 +368,37 @@ if(!process.argv.includes('--inside')){
   await client.reload();
   await client.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
   assert.equal(await client.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
-  assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await client.getByText(storedMessageFixture,{exact:true}).count(),0);
   await client.unroute(recordUrl,disconnect);
   const recovered=client.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await client.getByRole('button',{name:'Tentar consultar novamente'}).click();await recovered;
   await client.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
-  await client.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await client.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
   const missing=client.waitForResponse(r=>r.url()===recordUrl&&[403,404].includes(r.status()),{timeout:45000});
   await client.goto(origin+'/cliente/pedidos/'+randomUUID()+'?atelierId='+tenant);await missing;
   await client.getByRole('button',{name:'Tentar consultar novamente'}).waitFor({timeout:45000});
   assert.equal(await client.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
-  assert.equal(await client.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await client.getByText(storedMessageFixture,{exact:true}).count(),0);
   await client.getByRole('link',{name:'Voltar para pedidos',exact:true}).click();
   await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos','listManagementOrders',p=>p.locator('a[href="/atelier/pedidos/'+quoteId+'"]'),'management-orders');
   await visit(team,'/atelier/pedidos/'+quoteId,'getManagementOrderRecord',p=>p.getByRole('heading',{name:selectedModel,exact:true}),'management-order-detail');
   await capturePrivateResponsive(team,'management-order-detail-responsive');
-  await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await team.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
+  await assertInertMessage(team);
+  console.log('DOGSTAR_AVT12_STORED_MESSAGE_PASS '+JSON.stringify({persisted:true,client:true,freshClient:true,management:true,scope:'ORDER_CONVERSATION_ONLY'}));
   const managerRecordUrl=origin+'/api/callable/getManagementOrderRecord';
   const managerDisconnect=route=>route.abort('failed');
   await team.route(managerRecordUrl,managerDisconnect);await team.reload();
   await team.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
   assert.equal(await team.getByRole('heading',{name:selectedModel,exact:true}).count(),0);
-  assert.equal(await team.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await team.getByText(storedMessageFixture,{exact:true}).count(),0);
   assert.equal(await team.getByRole('link',{name:'Voltar para pedidos',exact:true}).getAttribute('href'),'/atelier/pedidos');
   await team.unroute(managerRecordUrl,managerDisconnect);
   const managerRetry=team.waitForResponse(r=>r.url()===managerRecordUrl&&r.status()===200,{timeout:45000});
   await team.getByRole('button',{name:'Tentar consultar novamente'}).click();await managerRetry;
   await team.getByRole('heading',{name:selectedModel,exact:true}).waitFor({timeout:45000});
-  await team.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await team.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
   await visit(team,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByRole('heading',{name:'Atualizar etapa'}),'management-production');
   await team.route(managerRecordUrl,managerDisconnect);await team.reload();
   await team.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
@@ -495,7 +508,7 @@ if(!process.argv.includes('--inside')){
   await visit(client,'/cliente/pedidos','listLegacyClientOrders',p=>p.getByText('Nenhum pedido encontrado',{exact:true}),'client-shared-empty');
   assert.equal(await client.locator('a[href="/cliente/pedidos/'+quoteId+'?atelierId='+tenant+'"]').count(),0);
   await foreign.goto(origin+'/atelier/dogstar');await foreign.getByRole('heading',{name:'Área indisponível'}).waitFor({timeout:45000});
-  assert.equal(await foreign.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await foreign.getByText(storedMessageFixture,{exact:true}).count(),0);
   await client.reload();await client.getByText('Nenhum pedido encontrado',{exact:true}).waitFor({timeout:45000});
   // Restart real application and browser processes, recreate stateless gateway,
   // retain only emulator data. No reuse of browser storage or seed.
@@ -506,7 +519,7 @@ if(!process.argv.includes('--inside')){
   browser=await chromium.launch({headless:true,args:['--no-sandbox']});
   const restartedClient=await createPage('synthetic-client',390),restartedTeam=await createPage('synthetic-owner',1440);
   await visit(restartedClient,'/cliente/pedidos/'+quoteId+'?atelierId='+tenant,'getClientOrderRecord',p=>p.getByLabel('Modelagem: 40%'),'client-order-after-process-restart');
-  await restartedClient.getByText('Synthetic full page message',{exact:true}).waitFor({timeout:45000});
+  await restartedClient.getByText(storedMessageFixture,{exact:true}).waitFor({timeout:45000});
   await visit(restartedTeam,'/atelier/pedidos/'+quoteId+'/producao','getManagementOrderRecord',p=>p.getByLabel('Modelagem: 40%'),'management-production-after-process-restart');
   assert.equal((await db.doc(root+'/orders/'+quoteId).get()).data().progress,11);
   assert.equal((await db.doc(root+'/orders/'+quoteId+'/productionStages/stage-modeling').get()).data().progress,40);
@@ -609,7 +622,7 @@ if(!process.argv.includes('--inside')){
   await completedFresh.evaluate(p=>window.history.pushState(null,'',p),completedPath);
   await completedFresh.getByText('O pedido não existe ou não está vinculado à sua conta.',{exact:true}).waitFor({timeout:45000});
   assert.equal(await completedFresh.getByText('Concluído',{exact:true}).count(),0);
-  assert.equal(await completedFresh.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await completedFresh.getByText(storedMessageFixture,{exact:true}).count(),0);
   const restoredScope=completedFresh.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await completedFresh.evaluate(p=>window.history.pushState(null,'',p),completedPath+'?atelierId='+tenant);await restoredScope;
   await completedFresh.getByText('Concluído',{exact:true}).first().waitFor({timeout:45000});
@@ -619,7 +632,7 @@ if(!process.argv.includes('--inside')){
   assert.equal(expireNextClientRead,false);
   await completedFresh.getByText('Não foi possível abrir este pedido. Verifique sua conexão e seu acesso.',{exact:true}).waitFor({timeout:45000});
   assert.equal(await completedFresh.getByText('Concluído',{exact:true}).count(),0);
-  assert.equal(await completedFresh.getByText('Synthetic full page message',{exact:true}).count(),0);
+  assert.equal(await completedFresh.getByText(storedMessageFixture,{exact:true}).count(),0);
   const renewed=completedFresh.waitForResponse(r=>r.url()===recordUrl&&r.status()===200,{timeout:45000});
   await completedFresh.getByRole('button',{name:'Tentar consultar novamente',exact:true}).click();await renewed;
   await completedFresh.getByText('Concluído',{exact:true}).first().waitFor({timeout:45000});
