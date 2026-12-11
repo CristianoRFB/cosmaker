@@ -2,14 +2,14 @@
   "schema": 1,
   "repo": "CristianoRFB/cosmaker",
   "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
-  "phase": "D3_E6_IDENTITY_EGRESS",
+  "phase": "D3_E7_RTDB_RECEIPT_INTEGRITY",
   "source_local_sha": "7190595",
   "source_remote_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
   "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
   "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
   "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
-  "slice": "D3-E6-B",
-  "baseline_sha": "d066048b6ade295ff6077d5f8e2c01570063143a",
+  "slice": "D3-E7-A",
+  "baseline_sha": "0555be99ff714cccae191a2a25c7179c49860dc0",
   "branch": "feat/dogstar-official-20261205",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "authorizations": {
@@ -131,7 +131,7 @@
     "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
     "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
   ],
-  "next_action": "Reconcile exact candidate CI; obtain authorized Firebase ADC and positive Workers Free evidence; complete operational gates before release.",
+  "next_action": "Reconcile exact new CI; verify provider preflight using authorized ADC, Workers Free plan and operational gates before deployment",
   "updated_at": "2026-12-08T17:16:00Z",
   "ci_run": 48619504810,
   "ci_conclusion": "success",
@@ -811,5 +811,19 @@
       "ci": "PENDING_EXACT_HEAD",
       "release": "BLOCKED"
     }
+  },
+  "d3e7": {
+    "baseline": "0555be99ff714cccae191a2a25c7179c49860dc0",
+    "baselineCI": [
+      48674764936,
+      48675130855
+    ],
+    "priorCheckpoint": 7604339212,
+    "beforeRemoteWrite": 7605506984,
+    "result": "3 FAIL baseline / 3 PASS patched; exact module, isolated dependency stubs, synthetic RTDB; integrated CI pending",
+    "release": "BLOCKED",
+    "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
+    "cost": "no new contracted services",
+    "primary": "no writes"
   }
 }

@@ -56,13 +56,16 @@ function internalStore({origin,query,getToken,fetcher}){
     if(result.value?.deleted===true)fail('FILE_STATE_CONFLICT',409);
     const saved=decode(result.value,bytes.length);
     if(digest(saved)!==row.sha256)fail('FILE_STATE_CONFLICT',409);
+   }else if(!result.value||Object.keys(result.value).length!==3||result.value.size!==row.size||result.value.sha256!==row.sha256||result.value.bytes!==row.bytes){
+    // A 2xx alone is not proof of the expected write. Retry through the existing CAS path.
+    fail('FILE_STORE_UNAVAILABLE',503);
    }
    return {sha256:row.sha256,replayed:result.conflict};
   },
   async get(scope,index,expected){return decode((await io(scope,index,'GET')).value,expected);},
   // A permanent small tombstone fences in-flight null_etag writers. Never delete it
   // or reuse an object ID while stale writers could exist.
-  async tombstone(scope,index){const r=await io(scope,index,'PUT',{deleted:true});if(r.value?.deleted!==true)fail('FILE_STORE_UNAVAILABLE',503);},
+  async tombstone(scope,index){const r=await io(scope,index,'PUT',{deleted:true});if(r.value?.deleted!==true||Object.keys(r.value).length!==1)fail('FILE_STORE_UNAVAILABLE',503);},
   stats:()=>({subrequests:requests,jsonBytes})
  });
 }

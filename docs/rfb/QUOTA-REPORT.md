@@ -20,3 +20,5 @@ Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/li
 
 ## D2-E5 — retained reservation policy
 Terminal orders cannot complete pending photos; expired pending/discarding cleanup remains explicitly authorized. Discarded rows are read-only evidence, byte reservation reduced only after tombstones verified; object/tombstone counts remain reserved. Ready/orphan deletion and automatic release not approved. No quota increases. Actual provider-wide usage/CPU, cost capacity and live account billing remain BLOCKED; Cloudflare subscriptions HTTP 403. No deployment or paid service.
+
+D3-E7-A — receipt integrity: validate exact chunk size, digest and base64 echo after PUT success; reject incomplete acknowledgements as unavailable so existing CAS replay remains safe. Require pure tombstone echo before confirming discard; no additional I/O or new deletion policy. Local synthetic test 3 FAIL baseline / 3 PASS patched with isolated dependency stubs. Integrated CI pending; no live quota or CPU claim. Contract https://firebase.google.com/docs/reference/rest/database .
