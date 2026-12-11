@@ -147,6 +147,14 @@ if(!process.argv.includes('--inside')){
   const selectedModel=await publicPage.locator('#model').inputValue();
   assert.ok(['Épica','Lendária','Ultimate'].includes(selectedModel));
   assert.equal(await publicPage.locator('#capColor').inputValue(),'Jeans');
+  for(const label of ['Modelo ou referência','Cor do boné','Arte ou personalização da frente','Quantidade','Data desejada','Urgência','Seu nome','Seu e-mail']){
+   assert.equal(await publicPage.getByLabel(label,{exact:true}).count(),1,'Missing unique accessible briefing label: '+label);
+  }
+  await publicPage.locator('#frontArtwork').focus();
+  await publicPage.keyboard.press('Tab');
+  assert.equal(await publicPage.locator('#backArtwork').evaluate(el=>el===document.activeElement),true);
+  assert.equal(await publicPage.locator('#backArtwork').evaluate(el=>el.matches(':focus-visible')&&getComputedStyle(el).boxShadow!=='none'),true);
+  console.log('DOGSTAR_LINKED_BRIEFING_A11Y_PASS '+JSON.stringify({labels:8,keyboardTab:true,visibleFocus:true,scope:'BRIEFING_ONLY'}));
   await publicPage.locator('#quantity').fill('2');
   await publicPage.locator('#name').fill('Synthetic private customer');
   await publicPage.locator('#email').fill('test@example.invalid');

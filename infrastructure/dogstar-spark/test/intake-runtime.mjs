@@ -133,6 +133,14 @@ for(const mode of ['node','workerd']){
   for(const patch of [{name:''},{email:'bad'},{desiredDeliveryDate:'2027-02-30'},{category:'other'},{atelierId:'elsewhere'},{capCustomization:{...p.input.capCustomization,model:'Fake'}},{capCustomization:{...p.input.capCustomization,capColor:'Fake'}}]){
    assert.equal((await domainSend(mode,{...p,input:{...p.input,...patch}})).status,400);
   }
+  // AVT-05: the public cap count is strictly an integer, unlike material units in a quote.
+  for(const quantity of [-1,0,0.5,null,'2',51,Number.MAX_SAFE_INTEGER]){
+   const submissionKey=key();
+   const invalid=await domainSend(mode,{...p,submissionKey,input:{...p.input,capCustomization:{...p.input.capCustomization,quantity}}});
+   assert.equal(invalid.status,400);
+   assert.equal(await read(submissionPath(f.root,submissionKey)),null);
+  }
+  assert.equal(await quoteCount(f.root),0);assert.equal(await read(f.rate),null);
   assert.equal((await domainSend(mode,{...p,tenantSlug:'another-tenant'})).status,400);
   assert.equal((await domainSend(mode,{...p,references:[{...p.references[0],size:10485761}]})).status,400);
   assert.equal((await domainSend(mode,p,null)).status,401);
@@ -445,7 +453,18 @@ for(const mode of ['node','workerd']){
   for(const uid of ['synthetic-reader','synthetic-outsider','synthetic-client','synthetic-no-scope'])assert.equal((await gatewaySend(mode,'createQuoteDraft',data,{token:bearer(uid)})).status,403);
   assert.equal((await gatewaySend(mode,'createQuoteDraft',{...data,atelierId:other},writerAuth)).status,403);
   assert.equal((await gatewaySend(mode,'createQuoteDraft',draftPayload(tenant,requestId,101),writerAuth)).status,400);
-  const out=await gatewaySend(mode,'createQuoteDraft',data,writerAuth);assert.equal(out.status,200,JSON.stringify(out));
+  // AVT-04: canonical totals only; malformed inputs must leave the request and audit unchanged.
+  const requestPath=f.root+'/quoteRequests/'+requestId,before=await read(requestPath),beforeAudits=(await audits(tenant)).length;
+  const one=draftPayload(tenant,requestId);
+  for(const patch of [{total:0},{currency:'USD'},{discount:999999},{validUntil:'2027-02-30'},{expectedStartDate:'2027-02-30'},{expectedCompletionDate:'2027-02-30'},
+   {items:[{...one.items[0],unitPrice:-1}]},{items:[{...one.items[0],category:['material']}]},{items:[{...one.items[0],quantity:0}]}]){
+   const denied=await gatewaySend(mode,'createQuoteDraft',{...one,...patch},writerAuth);
+   assert.equal(denied.status,400,JSON.stringify(denied));
+  }
+  assert.deepEqual(await read(requestPath),before);
+  assert.equal((await audits(tenant)).length,beforeAudits);
+  // Unknown item total is discarded by the shared policy; only computed cents persist.
+  const out=await gatewaySend(mode,'createQuoteDraft',{...data,items:data.items.map(item=>({...item,total:0}))},writerAuth);assert.equal(out.status,200,JSON.stringify(out));
   const {quoteId,total,depositAmount}=out.body.result;
   assert.equal(total,104.25);assert.equal(depositAmount,20.85);
   const items=await countItems(f.root,quoteId);assert.equal(items.length,100);
@@ -644,7 +663,16 @@ for(const mode of ['node','workerd']){
   now=epoch*1000;const f=await seed(),{tenant}=await seedManagers(f),{quoteId}=await sentQuote(mode,f,tenant,20);
   assert.equal((await gatewaySend(mode,'respondToQuote',{atelierId:tenant,quoteId,decision:'approved'},clientAuth)).status,200);
   const data={atelierId:tenant,orderId:quoteId,method:'pix',reference:'Synthetic offline reconciliation'};
+  const beforePath=f.root+'/orders/'+quoteId,beforeOrder=await read(beforePath),beforePayment=await read(beforePath+'/payments/deposit'),beforeAudits=(await audits(tenant)).length;
   assert.equal((await gatewaySend(mode,'confirmOrderDeposit',data,writerAuth)).status,403);
+  assert.equal((await gatewaySend(mode,'confirmOrderDeposit',data,clientAuth)).status,403);
+  for(const forged of [{...data,status:'paid'},{...data,amount:0},{...data,currency:'USD'}]){
+   const denied=await gatewaySend(mode,'confirmOrderDeposit',forged,clientAuth);
+   assert.ok([400,403].includes(denied.status),JSON.stringify(denied));
+  }
+  assert.deepEqual(await read(beforePath),beforeOrder);
+  assert.deepEqual(await read(beforePath+'/payments/deposit'),beforePayment);
+  assert.equal((await audits(tenant)).length,beforeAudits);
   const out=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(out.status,200,JSON.stringify(out));assert.equal(out.body.result.alreadyConfirmed,false);
   const replay=await gatewaySend(mode,'confirmOrderDeposit',data,managerAuth);assert.equal(replay.body.result.alreadyConfirmed,true);
   assert.equal((await gatewaySend(mode,'confirmOrderDeposit',{...data,reference:'Different receipt'},managerAuth)).status,400);

@@ -21,7 +21,9 @@ function amount(value: unknown, label: string) {
   return value;
 }
 function isoDate(value: unknown, label: string) {
-  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value) || Number.isNaN(Date.parse(`${value}T00:00:00Z`))) fail(`${label} precisa ser uma data válida.`);
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) fail(`${label} precisa ser uma data válida.`);
+  const date = new Date(`${value}T00:00:00Z`);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== value) fail(`${label} precisa ser uma data válida.`);
   return value;
 }
 function parseItems(value: unknown): ItemInput[] {
@@ -30,7 +32,7 @@ function parseItems(value: unknown): ItemInput[] {
     if (!item || typeof item !== 'object') fail('Um item do orçamento é inválido.');
     const row = item as Record<string, unknown>;
     if (typeof row.description !== 'string' || row.description.trim().length < 2 || row.description.trim().length > 160) fail('A descrição de cada item precisa ter entre 2 e 160 caracteres.');
-    if (!['material', 'labor', 'other'].includes(String(row.category))) fail('A categoria de um item é inválida.');
+    if (typeof row.category !== 'string' || !['material', 'labor', 'other'].includes(row.category)) fail('A categoria de um item é inválida.');
     const quantity = amount(row.quantity, 'Quantidade');
     if (quantity <= 0) fail('A quantidade precisa ser maior que zero.');
     return { description: row.description.trim(), category: row.category as ItemInput['category'], quantity, unitPrice: amount(row.unitPrice, 'Preço unitário') };

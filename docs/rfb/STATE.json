@@ -1099,9 +1099,25 @@
     "linked": {
       "status": "IMPLEMENTED_UNVERIFIED",
       "scope": "Browser Studio -> actual gateway signed synthetic App Check -> same persisted briefing -> quote/order completed in three fresh emulators; strict report linkage",
-      "ci": "PENDING_EXACT_HEAD"
+      "ci": 48836637741,
+      "local": "8/8 Node 22.16.0 tests, exact remote four blob hashes"
     },
     "release": "BLOCKED",
-    "matrix": "201 PASS/218 NOT_RUN pending reconciliation"
+    "matrix": "205 PASS/214 NOT_RUN",
+    "promoted": [
+      "R019-C05",
+      "R019-C12",
+      "R020-C07",
+      "R023-C09"
+    ],
+    "security": {
+      "baseline": "c99f7ccd26a2938bddc72fec244ddc04163ab8a1",
+      "beforeWrite": 7628996510,
+      "sourceBlobBefore": "49bd0ccbac406b5abf6ee6d3986b73c96a4af4d1",
+      "sourceBlobAfter": "32c0c4c4f04f2f3254721113ea90ec6b20f072dd",
+      "local": "3 FAIL/1 PASS before, 4/4 PASS after actual Node TS strip-types; exact source hash",
+      "scope": "AVT-04/05/06 server policy and bounded emulator assertions; briefing labels/keyboard/focus, NOT_RUN integrated",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    }
   }
 }

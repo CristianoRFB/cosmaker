@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+  "target_sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4662,7 +4662,19 @@
           "id": "R019-C05",
           "description": "Categorias não relacionadas a bonés funcionam.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+            "environment": "Synthetic CI: Firebase emulators, Node/workerd and Chromium as applicable",
+            "utc": "2026-12-11T16:23:40Z",
+            "procedure": "Real callable regression for full_cosplay, wig, armor, prop, accessory, other",
+            "expected": "Categorias não relacionadas a bonés funcionam.",
+            "observed": "All six created and persisted, same-key replay same ID, cap tenant denied, cap records unchanged.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48822634703/job/150115343941",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped lab proof; real provider billing, productive tenant/identity, linked full replay and visual inspection remain separate.",
+            "next_action": "Complete linked journey, full adversarial/visual and productive gates."
+          }
         },
         {
           "id": "R019-C06",
@@ -4740,7 +4752,19 @@
           "id": "R019-C12",
           "description": "Suíte de regressão aprovada.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+            "environment": "Synthetic CI: Firebase emulators, Node/workerd and Chromium as applicable",
+            "utc": "2026-12-11T16:23:40Z",
+            "procedure": "Full six-job CI at exact baseline",
+            "expected": "Suíte de regressão aprovada.",
+            "observed": "All six jobs success including integration, Rules, Chromium public and three private replay aggregate, Spark runtime and hosting, lint/type/build/unit. Scope is repository CI, not production.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48822634703/job/150115343730",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped lab proof; real provider billing, productive tenant/identity, linked full replay and visual inspection remain separate.",
+            "next_action": "Complete linked journey, full adversarial/visual and productive gates."
+          }
         }
       ]
     },
@@ -4825,7 +4849,19 @@
           "id": "R020-C07",
           "description": "Tráfego de arquivos medido.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+            "environment": "Synthetic CI: Firebase emulators, Node/workerd and Chromium as applicable",
+            "utc": "2026-12-11T16:23:40Z",
+            "procedure": "S016_PRIVATE_METRIC real 10 MiB Node/workerd transport",
+            "expected": "Tráfego de arquivos medido.",
+            "observed": "10,485,760 bytes payload and 13,982,070 JSON bytes per download/complete in both runtimes; 27 transport subrequests. Not provider-billed traffic.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48822634703/job/150115343652",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped lab proof; real provider billing, productive tenant/identity, linked full replay and visual inspection remain separate.",
+            "next_action": "Complete linked journey, full adversarial/visual and productive gates."
+          }
         },
         {
           "id": "R020-C08",
@@ -5236,7 +5272,19 @@
           "id": "R023-C09",
           "description": "Catálogo e mídia autorizados preparados.",
           "mandatory": true,
-          "status": "NOT_RUN"
+          "status": "PASS",
+          "evidence": {
+            "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+            "environment": "Synthetic CI: Firebase emulators, Node/workerd and Chromium as applicable",
+            "utc": "2026-12-11T16:23:40Z",
+            "procedure": "Public browser reference manifest and storefront preparation",
+            "expected": "Catálogo e mídia autorizados preparados.",
+            "observed": "Approved HTML/media hash verified and all manifest assets served with matching SHA256; public Studio three faces and Jeans tested. Not live publication.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48822634703/job/150115343730",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Scoped lab proof; real provider billing, productive tenant/identity, linked full replay and visual inspection remain separate.",
+            "next_action": "Complete linked journey, full adversarial/visual and productive gates."
+          }
         },
         {
           "id": "R023-C10",
@@ -5991,7 +6039,8 @@
     "D3-E12-A: exact CI 48789739712 6/6; full extended laboratory lifecycle and responsive geometry completed. Eight scoped proofs advanced; 185 PASS/234 NOT_RUN; zero accepted rounds. Real production, approved retention, three independent complete journeys and pixel review remain pending.",
     "D3-E14-A: exact CI 48800017234, checkpoint 7624687496; R020-C08/C09 scoped laboratory PASS only. 187 PASS/232 NOT_RUN. No accepted round, real provider/cost/cold isolate pending.",
     "D3-E15-A: R023 nine scoped lab proofs from exact CI 48819800533 integration PASS; 196 PASS/223 NOT_RUN, no accepted round or production claim. Usability installation apt HTTP 403 before tests.",
-    "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim."
+    "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim.",
+    "D3-E16-B: exact CI 48822634703 6/6, 4 scoped proofs R019-C05/C12, R020-C07, R023-C09. 205 PASS/214 NOT_RUN; no rounds accepted. Linked public journey and new adversarial policy tests pending integrated CI."
   ],
-  "updated_at": "2026-12-11T16:11:00Z"
+  "updated_at": "2026-12-11T17:24:00Z"
 }
