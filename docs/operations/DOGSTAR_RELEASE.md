@@ -94,3 +94,6 @@ O intervalo RSA já aceito (2048–4096 bits) é preservado. Assinatura fora dos
 
 ## D3-E6-B — identidade: assinatura e cache de certificados
 Rejeitar assinatura RS256 menor que 256 bytes antes de I/O; respeitar no-store/no-cache mesmo quando houver max-age, sem reaproveitar certificado após falha. Cache permitido continua reutilizando chaves, mas não decisões de autorização. Conta verificada a cada autenticação válida. Testes sintéticos locais: 2 falhas reproduzidas, 3 novos e 5 anteriores aprovados; combined App Check/Identity 17/17. Nenhuma homologação real de Auth ou IAM implícita. Referência https://firebase.google.com/docs/auth/admin/verify-id-tokens .
+
+## D3-E8-A — OAuth: cache somente após validação da chave
+A chave importada é armazenada apenas após validar módulo RSA mínimo de 2048 bits. Repetições não reutilizam chave rejeitada; testes sintéticos para Datastore e RTDB confirmam zero egress nos casos inválidos, escopos fixos e coalescência nos casos válidos. 2 falhas reproduzidas, 4/4 testes aprovados após patch. Não comprova IAM efetivo ou credenciais reais. Referências https://developers.google.com/identity/protocols/oauth2/service-account e https://www.rfc-editor.org/rfc/rfc7518.html .

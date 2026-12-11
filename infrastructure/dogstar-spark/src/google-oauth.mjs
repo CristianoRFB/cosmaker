@@ -40,8 +40,10 @@ function createProvider({serviceAccountJson,fetcher=fetch,clock=()=>Math.floor(D
     try{
       if(!key){
         const raw=a.private_key.replace(/-----BEGIN PRIVATE KEY-----|-----END PRIVATE KEY-----|\s/g,'');
-        key=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(raw),x=>x.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
-        if(key.algorithm.modulusLength<2048)fail('OAUTH_CONFIG_INVALID');
+        const imported=await crypto.subtle.importKey('pkcs8',Uint8Array.from(atob(raw),x=>x.charCodeAt(0)),{name:'RSASSA-PKCS1-v1_5',hash:'SHA-256'},false,['sign']);
+        if(imported.algorithm.modulusLength<2048)fail('OAUTH_CONFIG_INVALID');
+        // Publish the cached signing key only after validation succeeds.
+        key=imported;
       }
       const now=clock();
       if(!Number.isSafeInteger(now)||now<=0)fail('OAUTH_CONFIG_INVALID');
