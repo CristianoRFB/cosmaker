@@ -14,6 +14,8 @@ D3-E17-A: exact [CI 48838006891](https://github.com/CristianoRFB/cosmaker/action
 
 D3-E18-A: [CI 48848060307](https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307) public A/B pass, private overflow at 390. R019-C02/C03 PASS; R018-C03/R019-C12 reopened FAIL, historical evidence retained. 212 PASS / 205 NOT_RUN / 2 FAIL; correction pending integrated CI. No accepted round.
 
+D3-E20-A: exact [CI 48851594523](https://github.com/CristianoRFB/cosmaker/actions/runs/48851594523) 6/6; R018-C03/R019-C12 restored; 214 PASS / 205 NOT_RUN / 0 FAIL. No accepted round or production release.
+
 | Rodada | Estado | PASS / total |
 |---|---|---:|
 | R001 — RETOMADA E INVENTÁRIO | IN_PROGRESS | 7/10 |
@@ -33,8 +35,8 @@ D3-E18-A: [CI 48848060307](https://github.com/CristianoRFB/cosmaker/actions/runs
 | R015 — AUDITORIA DE SEGURANÇA | VALIDATING | 5/17 |
 | R016 — QA FUNCIONAL INTEGRAL | VALIDATING | 14/15 |
 | R017 — QA ADVERSARIAL | VALIDATING | 10/13 |
-| R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 2/19 |
-| R019 — REGRESSÃO COSMAKER | VALIDATING | 8/12 |
+| R018 — QA VISUAL E ACESSIBILIDADE | VALIDATING | 3/19 |
+| R019 — REGRESSÃO COSMAKER | VALIDATING | 9/12 |
 | R020 — PERFORMANCE E QUOTAS GRATUITAS | VALIDATING | 7/16 |
 | R021 — HOMOLOGAÇÃO CLOUDFLARE | VALIDATING | 4/16 |
 | R022 — CONFIGURAÇÃO FIREBASE | NOT_STARTED | 0/15 |

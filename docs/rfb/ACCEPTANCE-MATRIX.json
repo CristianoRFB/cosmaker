@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "source_sha256": "93496b2ef00b7059a039b4b641207231b7a4efd939887a0f249f236d0d6b606b",
-  "target_sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+  "target_sha": "5bdc44807498f0b219d8255db71b875c539962b5",
   "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
   "created_at": "2026-12-07T21:53:47.139233+00:00",
   "release_status": "BLOQUEADO",
@@ -4517,18 +4517,18 @@
           "id": "R018-C03",
           "description": "Zero overflow horizontal não intencional.",
           "mandatory": true,
-          "status": "FAIL",
+          "status": "PASS",
           "evidence": {
-            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
-            "environment": "Chromium Next dev + Firebase emulators",
-            "utc": "2026-12-11T18:34:38Z",
-            "procedure": "First linked private replay with persisted adversarial long message",
+            "sha": "5bdc44807498f0b219d8255db71b875c539962b5",
+            "environment": "Synthetic CI Chromium Next dev + Firebase emulators, Node/workerd",
+            "utc": "2026-12-11T19:03:40Z",
+            "procedure": "Three linked public/private replays; document overflow and literal stored message wrapping assertions at 390/1440, responsive capture geometry.",
             "expected": "Zero overflow horizontal não intencional.",
-            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "observed": "Three distinct linked requests/orders, 114 private page checks and 780 gateway calls; AVT12 stored literal message and briefing error focus passed in all three; A/B public uploads passed. No overflow failure.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48851594523/job/150218201410",
             "responsible": "DEV/QA — GitHub Actions",
-            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
-            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
+            "limitations": "Scoped synthetic regression; no pixel review, independent audit, live provider or production acceptance.",
+            "next_action": "Retain historical evidence, verify new candidate regression and remaining release gates."
           },
           "previous_evidence": {
             "sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
@@ -4541,6 +4541,18 @@
             "responsible": "QA (same executor; exact CI logs and source reviewed)",
             "limitations": "Bounded to laboratory synthetic identities and signatures, sampled states; some stages invoked through actual gateway, synthetic legacy photo metadata only for approval setup. No real provider or approved retention proof, independent review, physical device or visual pixel inspection.",
             "next_action": "Maintain exact-head regression and verify remaining functional/production/visual gates."
+          },
+          "regression_evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase emulators",
+            "utc": "2026-12-11T18:34:38Z",
+            "procedure": "First linked private replay with persisted adversarial long message",
+            "expected": "Zero overflow horizontal não intencional.",
+            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
+            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
           }
         },
         {
@@ -4824,18 +4836,18 @@
           "id": "R019-C12",
           "description": "Suíte de regressão aprovada.",
           "mandatory": true,
-          "status": "FAIL",
+          "status": "PASS",
           "evidence": {
-            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
-            "environment": "Chromium Next dev + Firebase emulators",
-            "utc": "2026-12-11T18:34:38Z",
-            "procedure": "First linked private replay with persisted adversarial long message",
+            "sha": "5bdc44807498f0b219d8255db71b875c539962b5",
+            "environment": "Synthetic CI Chromium Next dev + Firebase emulators, Node/workerd",
+            "utc": "2026-12-11T19:03:40Z",
+            "procedure": "Exact HEAD CI 48851594523 all six jobs successful; predecessor CI 48851280177 also all six successful.",
             "expected": "Suíte de regressão aprovada.",
-            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
-            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "observed": "Three distinct linked requests/orders, 114 private page checks and 780 gateway calls; AVT12 stored literal message and briefing error focus passed in all three; A/B public uploads passed. No overflow failure.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48851594523/job/150218201410",
             "responsible": "DEV/QA — GitHub Actions",
-            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
-            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
+            "limitations": "Scoped synthetic regression; no pixel review, independent audit, live provider or production acceptance.",
+            "next_action": "Retain historical evidence, verify new candidate regression and remaining release gates."
           },
           "previous_evidence": {
             "sha": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
@@ -4848,6 +4860,18 @@
             "responsible": "DEV/QA — GitHub Actions",
             "limitations": "Scoped lab proof; real provider billing, productive tenant/identity, linked full replay and visual inspection remain separate.",
             "next_action": "Complete linked journey, full adversarial/visual and productive gates."
+          },
+          "regression_evidence": {
+            "sha": "f60430ad2a5df0bc9c8d242344729fd436261918",
+            "environment": "Chromium Next dev + Firebase emulators",
+            "utc": "2026-12-11T18:34:38Z",
+            "procedure": "First linked private replay with persisted adversarial long message",
+            "expected": "Suíte de regressão aprovada.",
+            "observed": "client-order-fresh-session overflow at 390; browser job failed after public A/B tests passed; five other jobs succeeded.",
+            "reference": "https://github.com/CristianoRFB/cosmaker/actions/runs/48848060307/job/150205761608",
+            "responsible": "DEV/QA — GitHub Actions",
+            "limitations": "Prior scoped PASS retained as historical previous_evidence; new correction not yet verified.",
+            "next_action": "Exact-head CI must pass without overflow and preserve literal text; no release on pending failure."
           }
         }
       ]
@@ -6174,7 +6198,8 @@
     "D3-E15-C: five bounded prior laboratory proofs R019-C06/C07/C08 and R020-C05/C13, exact integration/Spark jobs 48819800533. 201 PASS/218 NOT_RUN; new six-category regression pending CI; no accepted rounds or live quota claim.",
     "D3-E16-B: exact CI 48822634703 6/6, 4 scoped proofs R019-C05/C12, R020-C07, R023-C09. 205 PASS/214 NOT_RUN; no rounds accepted. Linked public journey and new adversarial policy tests pending integrated CI.",
     "D3-E17-A: exact CI 48838006891 six jobs success, seven scoped proofs R016-C14/R019-C01/C10/R021-C01-C04, 212 PASS/207 NOT_RUN, zero accepted rounds. Actual provider account on10 verified; billing 403 and official Workers not present in returned inventory; no deployment.",
-    "D3-E18-A: exact CI 48848060307 A/B public PASS; R019-C02/C03 promoted. R018-C03 and R019-C12 reopened FAIL due reproducible mobile conversation overflow; previous proofs preserved. Matrix 212 PASS/205 NOT_RUN/2 FAIL. Corrective code pending exact-head CI. No accepted round."
+    "D3-E18-A: exact CI 48848060307 A/B public PASS; R019-C02/C03 promoted. R018-C03 and R019-C12 reopened FAIL due reproducible mobile conversation overflow; previous proofs preserved. Matrix 212 PASS/205 NOT_RUN/2 FAIL. Corrective code pending exact-head CI. No accepted round.",
+    "D3-E20-A: 48851280177 and exact 48851594523 6/6 PASS; restore R018-C03/R019-C12, preserve historical pass and failure evidence. 214 PASS/205 NOT_RUN/0 FAIL, no accepted round."
   ],
-  "updated_at": "2026-12-11T18:44:00Z"
+  "updated_at": "2026-12-12T01:26:00Z"
 }

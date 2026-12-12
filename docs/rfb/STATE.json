@@ -1190,14 +1190,14 @@
       "reproduced": "CI 48847602362 and 48848060307 client-order-fresh-session overflow at 390",
       "fix": "min-w-0, minmax(0,1fr) via grid-cols-1 and overflow-wrap:anywhere; no hidden overflow",
       "local": "Chromium probe timed out, NOT_RUN",
-      "status": "IMPLEMENTED_UNVERIFIED"
+      "status": "VERIFIED_FIXED_EXACT_CI"
     },
     "fieldPolicy": "exact CI 95/95 Spark unit,111/111 runtime,141/141 app unit,20/20 commercial,15/15 rules,3/3 helper",
     "release": "BLOCKED",
     "accessibility": {
       "baseline": "83fee9fb89bc8910e00bf07df66765fbe4982bd8",
       "beforeWrite": 7631139474,
-      "status": "IMPLEMENTED_UNVERIFIED",
+      "status": "VERIFIED_SCOPED_EXACT_CI",
       "scope": "Accessible invalid field descriptions and focus in cap and legacy public forms; actual browser checks added",
       "local": "3/3 actual Node 22.16.0 helper tests",
       "blobs": [
@@ -1205,5 +1205,17 @@
         "94aae737f757f7b83234e7a6be51b2a982213aae"
       ]
     }
+  },
+  "d3e20": {
+    "baseline": "5bdc44807498f0b219d8255db71b875c539962b5",
+    "priorCheckpoint": 7631186629,
+    "beforeWrite": 7641235665,
+    "baselineCI": 48851594523,
+    "matrix": "214 PASS/205 NOT_RUN/0 FAIL",
+    "restored": [
+      "R018-C03",
+      "R019-C12"
+    ],
+    "release": "BLOCKED"
   }
 }
