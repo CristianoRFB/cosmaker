@@ -1239,6 +1239,15 @@
       ],
       "status": "IMPLEMENTED_UNVERIFIED",
       "limits": "Repeated lost confirmation and concurrent discard race not resolved; existing discard contract remains; no production"
+    },
+    "testSelectorFix": {
+      "baseline": "29781bc477f35e62df78bcb7367ad158414691b0",
+      "beforeWrite": 7641398197,
+      "ci": 48913313195,
+      "job": 150433918350,
+      "observed": "Expected form alert rendered; strict mode found Next route announcer too",
+      "fix": "Filter role alert to exact recovery message; persistence checks retained",
+      "status": "IMPLEMENTED_UNVERIFIED"
     }
   }
 }

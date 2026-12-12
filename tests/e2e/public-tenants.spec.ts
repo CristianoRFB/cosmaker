@@ -132,7 +132,7 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       await page.locator('form').evaluate(form => {
         for (let i = 0; i < 2; i++) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
       });
-      await expect(page.getByRole('alert')).toContainText('Não foi possível confirmar o envio');
+      await expect(page.getByRole('alert').filter({hasText:'Não foi possível confirmar o envio. Tente novamente com os mesmos dados e arquivos.'})).toBeVisible();
       await expect(submit).toBeEnabled();
       expect(attempts).toHaveLength(1);
       const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`).get();
