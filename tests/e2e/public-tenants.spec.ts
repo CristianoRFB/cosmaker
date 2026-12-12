@@ -1,4 +1,5 @@
 import { createRequire } from 'node:module';
+import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { expect, test } from '@playwright/test';
@@ -294,6 +295,21 @@ test('legacy attachment complete/discard contention keeps document and object co
     expect((await file(0).exists())[0]).toBe(true);
     expect((await doc(0).get()).data()).toEqual(ready);
     console.log('LEGACY_LATE_ORPHAN_RETRY_PASS '+JSON.stringify({lateObjectRemoved:true,receiptUnchanged:true,foreignDenied:true,readyProtected:true}));
+    // Maintenance can recover another late arrival without the client's participation.
+    await file(1).save(bytes,{contentType:'image/png'});
+    const sweepArgs=['scripts/sweep-legacy-reference-discards.mjs','--atelier-id='+tenant,'--tenant-slug='+slug,'--request-id='+requestId];
+    const sweep=(...args:string[])=>JSON.parse(execFileSync(process.execPath,[...sweepArgs,...args],{encoding:'utf8',timeout:40000}).trim().split('\n').at(-1)!);
+    expect(sweep()).toMatchObject({mode:'plan',scanned:1,candidates:1,cleaned:0});
+    expect((await file(1).exists())[0]).toBe(true);
+    expect(()=>execFileSync(process.execPath,sweepArgs.map(arg=>arg.startsWith('--tenant-slug=')?'--tenant-slug=luna-cosplay':arg),{stdio:'pipe',timeout:40000})).toThrow();
+    expect((await file(1).exists())[0]).toBe(true);
+    expect(sweep('--mode=apply')).toMatchObject({mode:'apply',scanned:1,candidates:1,cleaned:1});
+    expect((await file(1).exists())[0]).toBe(false);
+    expect(sweep('--mode=apply')).toMatchObject({mode:'apply',scanned:1,candidates:0,cleaned:0});
+    expect((await receipt.get()).data()).toEqual(originalReceipt);
+    expect((await doc(0).get()).data()).toEqual(ready);
+    expect((await file(0).exists())[0]).toBe(true);
+    console.log('LEGACY_BOUNDED_ORPHAN_SWEEP_PASS '+JSON.stringify({planReadOnly:true,applyRemoved:true,replayNoop:true,foreignDenied:true,readyProtected:true}));
     // Real concurrent HTTP operations: exactly one terminal state is consistent.
     const [completed,discarded]=await Promise.all([complete(2),discard(2)]);
     expect(discarded.ok()).toBe(true);

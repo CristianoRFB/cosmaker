@@ -1319,6 +1319,18 @@
         "2f1f498ab91554aeb98491d6de6665443fab8e82",
         "70a660d6ca88d0ba0fe6f2336d3c9dd9e76b2024"
       ]
+    },
+    "sweep": {
+      "baseline": "cd37c763a1a8b272afd1d9ab584adbd8f45ef910",
+      "beforeWrite": 7642756059,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Explicit request/tenant mapping, 5 receipt bound, read-only default, apply delegated to guarded callable, exact demo-cosmaker loopback only",
+      "local": "Node22.16.0 3/3 parser/receipt tests",
+      "blobs": [
+        "80b9b4dc1b3c8c7a2497b0fce66be6c6391c578d",
+        "c9d9ce5671a123e35986154850777719134773d0"
+      ],
+      "limits": "Emulator-only CLI, no automatic scheduling or production authorization"
     }
   }
 }
