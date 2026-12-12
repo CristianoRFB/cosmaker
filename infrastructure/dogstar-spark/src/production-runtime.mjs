@@ -8,10 +8,9 @@ import {createAppCheckVerifier} from './app-check.mjs';
 import {createProductionFirestoreFactory} from './firestore-rest.mjs';
 import {createProductionPrivateChunkStoreFactory} from './private-chunks.mjs';
 import {defaultIntakeBudgets} from './intake-guard.mjs';
+import {productionFileLimits as fileLimits} from './capacity-policy.mjs';
 
 const project='cosmaker-7c53c',origin='https://cosmaker.on10.workers.dev';
-const MiB=1024*1024;
-const fileLimits=Object.freeze({globalBytes:256*MiB,tenantBytes:48*MiB,globalObjects:1000,tenantObjects:50,globalDailyBytes:512*MiB,tenantDailyBytes:192*MiB,globalMonthlyBytes:1024*MiB,tenantMonthlyBytes:384*MiB,pendingTtlMs:86400000,receiptMaxAgeMs:86400000});
 const providerHosts=new Set(['oauth2.googleapis.com','firestore.googleapis.com','www.googleapis.com','identitytoolkit.googleapis.com','firebaseappcheck.googleapis.com']);
 const unavailable=()=>Response.json({error:{status:'UNAVAILABLE',message:'Serviço temporariamente indisponível.'}},{status:503,headers:{'Cache-Control':'no-store','X-Content-Type-Options':'nosniff'}});
 export function isDogstarGatewayPath(path){

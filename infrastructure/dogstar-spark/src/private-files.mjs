@@ -4,14 +4,13 @@
 import {authorizeDogstarManager,authorizeDogstarClient,id,fail,invalid,deny,email,exact} from './order-access.mjs';
 import {CHUNK_BYTES,MAX_FILE_BYTES,chunkSize,digest,hashValid,readChunkBody,assemble} from './private-chunks.mjs';
 import {imageType,validateImageEnvelope} from './image-envelope.mjs';
+import {storageCost,trafficCost} from './capacity-policy.mjs';
 const conflict=()=>fail('FILE_STATE_CONFLICT',409);
 const quota=()=>fail('FILE_QUOTA_EXCEEDED',429);
 const unavailable=()=>fail('FILE_STORE_UNAVAILABLE',503);
 const uuid=x=>typeof x==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(x);
 const integer=(x,min,max)=>Number.isSafeInteger(x)&&x>=min&&x<=max;
-const storageCost=(size,count)=>Math.ceil(size/3)*4+count*1024;
-// Worst-case bounded RTDB JSON (1.5 MB) plus headroom for protocol/TLS per request.
-const trafficCost=(count)=>count*1600000;
+// Reservation arithmetic is shared with the capacity planner.
 const same=(a,b)=>a&&b&&['kind','parent','file','size','sha256','contentType','count','owner','createdMs','expiresMs','reservedBytes'].every(k=>a[k]===b[k]);
 const limitFields=['globalBytes','tenantBytes','globalObjects','tenantObjects','globalDailyBytes','tenantDailyBytes','globalMonthlyBytes','tenantMonthlyBytes','pendingTtlMs','receiptMaxAgeMs'];
 function validateLimits(l){
