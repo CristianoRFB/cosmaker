@@ -1371,5 +1371,35 @@
       ],
       "conclusion": "6/6"
     }
+  },
+  "d3e24": {
+    "baseline": "ce193d4a5055c2abdfcf859ba39a0b74a9083953",
+    "checkpoint": 7650871734,
+    "status": "VERIFIED_SCOPED",
+    "ci": 48922492487,
+    "browserJob": 150464863957,
+    "markers": [
+      "LEGACY_RELOAD_ATTEMPT_PROTECTED_PASS",
+      "LEGACY_PUBLIC_MULTIPLE_LOST_COMPLETE_REPLIES_PASS",
+      "LEGACY_LATE_ORPHAN_RETRY_PASS",
+      "LEGACY_BOUNDED_ORPHAN_SWEEP_PASS",
+      "LEGACY_READY_RECEIPT_AFTER_REVIEW_PASS"
+    ],
+    "visual": {
+      "artifact": 16594011883,
+      "inspected": 18,
+      "limitation": "Admin dashboard error observed in Auth/Firestore-only usability harness; no full visual acceptance."
+    },
+    "matrix": "214 PASS/205 NOT_RUN"
+  },
+  "d3e25": {
+    "baseline": "ce193d4a5055c2abdfcf859ba39a0b74a9083953",
+    "beforeWrite": 7651260006,
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "scope": "Real isolated administrative callable usability harness, positive UI/audit proof and negative anonymous/client/revoked admin authorization; no application policy or production mutation.",
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "compliance": "Applicable document retrieval and excerpt review; full semantic receipts and CLI NOT_RUN.",
+    "matrix": "214 PASS/205 NOT_RUN",
+    "next": "Inspect exact CI markers and new captures; fix only reproduced failure, preserve draft and productive gates."
   }
 }
