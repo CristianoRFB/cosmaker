@@ -1249,5 +1249,22 @@
       "fix": "Filter role alert to exact recovery message; persistence checks retained",
       "status": "IMPLEMENTED_UNVERIFIED"
     }
+  },
+  "d3e21": {
+    "baseline": "660460ff5fa1a4a99e2da9a989ad13112253cc75",
+    "priorCheckpoint": 7641413794,
+    "beforeWrite": 7641483915,
+    "matrix": "214 PASS/205 NOT_RUN",
+    "referenceRace": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Transactional irreversible rejected claim before Storage delete; resume interrupted cleanup; ready never cleanup target; invalid content uses same claim; finalization rechecks request status",
+      "local": "Node 22.16.0 2/2 helper tests, strict TypeScript pass",
+      "blobs": [
+        "9b44ad3798acff93d41df9d324823bb63737a0f0",
+        "a66843143b55ca21093185458d8ffc43f05cc16e"
+      ],
+      "limits": "Real concurrent emulator test pending; not distributed atomic with Storage; in-flight upload orphan and provider gate remain"
+    },
+    "release": "BLOCKED"
   }
 }

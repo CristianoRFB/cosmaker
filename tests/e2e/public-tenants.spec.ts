@@ -213,3 +213,60 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
     await app.delete();
   }
 });
+
+test('legacy attachment complete/discard contention keeps document and object consistent', async ({ request }) => {
+  assertLocalEmulators();
+  test.setTimeout(120_000);
+  const app=initializeApp({projectId,storageBucket:projectId+'.appspot.com'},'legacy-reference-race-'+Date.now());
+  const db=getFirestore(app),bucket=getStorage(app).bucket();
+  const bytes=await readFile(resolve(process.cwd(),'tests/fixtures/production-progress.png'));
+  const invalid=Buffer.alloc(bytes.length,0);
+  const endpoint=(name:string)=>'http://'+functionsHost+'/'+projectId+'/us-central1/'+name;
+  const invoke=(name:string,data:Record<string,unknown>)=>request.post(endpoint(name),{data:{data}});
+  const slug='aurora-cosplay', tenant='atelier-aurora';
+  const input={name:'Synthetic race fixture',email:'race-'+Date.now()+'@example.invalid',character:'Synthetic character',franchise:'Synthetic franchise',category:'full_cosplay',description:'Synthetic reference contention fixture, not a real request.',desiredDeliveryDate:'2027-12-15',urgency:'normal'};
+  try {
+    const created=await invoke('createPublicQuoteRequest',{tenantSlug:slug,input,references:Array.from({length:5},(_,i)=>({name:'fixture-'+i+'.png',contentType:'image/png',size:bytes.length}))});
+    expect(created.ok()).toBe(true);
+    const {requestId,references}=(await created.json()).result;
+    expect(references).toHaveLength(5);
+    for(const [i,reference] of references.entries())await bucket.file(reference.storagePath).save(i===4?invalid:bytes,{contentType:'image/png'});
+    const params=(i:number,tenantSlug=slug)=>({tenantSlug,requestId,uploadId:references[i].uploadId});
+    const doc=(i:number)=>db.doc('ateliers/'+tenant+'/quoteRequests/'+requestId+'/references/'+references[i].uploadId);
+    const file=(i:number)=>bucket.file(references[i].storagePath);
+    const complete=(i:number)=>invoke('completePublicQuoteReferenceUpload',params(i));
+    const discard=(i:number)=>invoke('discardPublicQuoteReferenceUpload',params(i));
+    // Ready wins: neither discard nor foreign tenant may remove a valid object.
+    expect((await complete(0)).ok()).toBe(true);
+    const ready=(await doc(0).get()).data();
+    expect(ready?.uploadStatus).toBe('ready');
+    expect((await (await discard(0)).json()).result).toEqual({discarded:false});
+    const foreign=await invoke('discardPublicQuoteReferenceUpload',params(0,'luna-cosplay'));
+    expect((await foreign.json()).result).toEqual({discarded:false});
+    expect((await doc(0).get()).data()).toEqual(ready);
+    expect((await file(0).exists())[0]).toBe(true);
+    // Discard wins: subsequent completion cannot create a ready receipt.
+    expect((await (await discard(1)).json()).result).toEqual({discarded:true});
+    expect((await complete(1)).ok()).toBe(false);
+    expect((await doc(1).get()).exists).toBe(false);
+    expect((await file(1).exists())[0]).toBe(false);
+    // Real concurrent HTTP operations: exactly one terminal state is consistent.
+    const [completed,discarded]=await Promise.all([complete(2),discard(2)]);
+    expect(discarded.ok()).toBe(true);
+    const removed=(await discarded.json()).result.discarded;
+    const record=await doc(2).get(),exists=(await file(2).exists())[0];
+    if(removed){expect(completed.ok()).toBe(false);expect(record.exists).toBe(false);expect(exists).toBe(false);}
+    else{expect(completed.ok()).toBe(true);expect(record.data()?.uploadStatus).toBe('ready');expect(exists).toBe(true);}
+    // Recover an interrupted cleanup claim (synthetic admin fixture).
+    await doc(3).update({uploadStatus:'rejected',legacyDiscardPending:true});
+    expect((await complete(3)).ok()).toBe(false);
+    expect((await (await discard(3)).json()).result).toEqual({discarded:true});
+    expect((await doc(3).get()).exists).toBe(false);
+    expect((await file(3).exists())[0]).toBe(false);
+    // Invalid content uses the same irreversible cleanup path.
+    expect((await complete(4)).ok()).toBe(false);
+    expect((await doc(4).get()).exists).toBe(false);
+    expect((await file(4).exists())[0]).toBe(false);
+    console.log('LEGACY_REFERENCE_CONTENTION_PASS '+JSON.stringify({readyProtected:true,discardProtected:true,parallelConsistent:true,resume:true,invalidRemoved:true,foreignDenied:true}));
+  } finally {await app.delete();}
+});

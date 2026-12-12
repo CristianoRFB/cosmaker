@@ -1,5 +1,6 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
-import { FieldValue } from 'firebase-admin/firestore';
+import { FieldValue, type DocumentReference } from 'firebase-admin/firestore';
+import { legacyReferenceDisposition } from './reference-disposition';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb, adminStorage } from '../admin';
@@ -137,6 +138,33 @@ function hasValidImageSignature(contentType: string, bytes: Uint8Array) {
   return false;
 }
 
+/** Claim in Firestore before any destructive Storage operation. A rejected
+ * claim closes the public create rule and prevents pending -> ready. Cleanup
+ * can resume after an interrupted deletion; ready is never a cleanup target. */
+async function discardClaimedReference(atelierId: string, referenceRef: DocumentReference, expectedPath: string): Promise<boolean> {
+  const claimed = await adminDb.runTransaction(async tx => {
+    await requireLegacyDogstarOpen(atelierId, tx);
+    const current = await tx.get(referenceRef);
+    const decision = legacyReferenceDisposition(current.data(), expectedPath);
+    if (decision === 'deny') return false;
+    if (decision === 'claim') tx.update(referenceRef, {
+      uploadStatus: 'rejected', legacyDiscardPending: true, discardClaimedAt: FieldValue.serverTimestamp(),
+    });
+    return true;
+  });
+  if (!claimed) return false;
+  await requireLegacyDogstarOpen(atelierId);
+  await adminStorage.bucket().file(expectedPath).delete({ ignoreNotFound: true });
+  await adminDb.runTransaction(async tx => {
+    await requireLegacyDogstarOpen(atelierId, tx);
+    const current = await tx.get(referenceRef);
+    if (!current.exists) return;
+    if (legacyReferenceDisposition(current.data(), expectedPath) !== 'resume') throw new HttpsError('failed-precondition', 'A referência não está em descarte.');
+    tx.delete(referenceRef);
+  });
+  return true;
+}
+
 export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   const lookup = await lookupTenant(call.data?.tenantSlug);
   const atelierId = assertIntakeAvailable(lookup);
@@ -168,12 +196,7 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   const actualType = metadata.contentType;
   if (actualSize !== reference.size || actualSize <= 0 || actualSize > maxReferenceSize || actualType !== reference.contentType) {
     if (reference.uploadStatus === 'ready') throw new HttpsError('failed-precondition', 'A referência validada não corresponde ao arquivo armazenado.');
-    await requireLegacyDogstarOpen(atelierId);
-    await file.delete({ ignoreNotFound: true });
-    await adminDb.runTransaction(async tx => {
-      await requireLegacyDogstarOpen(atelierId, tx);
-      tx.delete(referenceRef);
-    });
+    if (!await discardClaimedReference(atelierId, referenceRef, expectedPath)) throw new HttpsError('failed-precondition', 'A referência não está pendente.');
     throw new HttpsError('invalid-argument', 'O arquivo não corresponde ao tipo ou tamanho informado.');
   }
 
@@ -181,18 +204,14 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   if (reference.uploadStatus === 'ready') return { uploadId, ready: true };
   const [content] = await file.download();
   if (!hasValidImageSignature(reference.contentType, content)) {
-    await requireLegacyDogstarOpen(atelierId);
-    await file.delete({ ignoreNotFound: true });
-    await adminDb.runTransaction(async tx => {
-      await requireLegacyDogstarOpen(atelierId, tx);
-      tx.delete(referenceRef);
-    });
+    if (!await discardClaimedReference(atelierId, referenceRef, expectedPath)) throw new HttpsError('failed-precondition', 'A referência não está pendente.');
     throw new HttpsError('invalid-argument', 'O conteúdo da imagem não corresponde ao formato informado.');
   }
 
   await adminDb.runTransaction(async tx => {
     await requireLegacyDogstarOpen(atelierId, tx);
-    const current = await tx.get(referenceRef);
+    const [current, request] = await Promise.all([tx.get(referenceRef), tx.get(requestRef)]);
+    if (!request.exists || request.data()?.status !== 'new') throw new HttpsError('failed-precondition', 'A solicitação não está disponível.');
     const saved = current.data();
     if (!saved || saved.storagePath !== expectedPath || saved.contentType !== reference.contentType || saved.size !== reference.size) throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
     if (saved.uploadStatus === 'ready' && saved.validatedAt) return;
@@ -214,16 +233,6 @@ export const discardPublicQuoteReferenceUpload = onCall(async (call) => {
   const requestRef = adminDb.doc(`ateliers/${atelierId}/quoteRequests/${requestId}`);
   const referenceRef = requestRef.collection('references').doc(uploadId);
   await requireLegacyDogstarOpen(atelierId);
-  const referenceSnapshot = await referenceRef.get();
-  if (!referenceSnapshot.exists || referenceSnapshot.data()?.uploadStatus !== 'pending') return { discarded: false };
   const expectedPath = `ateliers/${atelierId}/quoteRequests/${requestId}/references/${uploadId}`;
-  await requireLegacyDogstarOpen(atelierId);
-  await adminStorage.bucket().file(expectedPath).delete({ ignoreNotFound: true });
-  await adminDb.runTransaction(async tx => {
-    await requireLegacyDogstarOpen(atelierId, tx);
-    const current = await tx.get(referenceRef);
-    if (current.data()?.uploadStatus !== 'pending') throw new HttpsError('failed-precondition', 'A referência não está pendente.');
-    tx.delete(referenceRef);
-  });
-  return { discarded: true };
+  return { discarded: await discardClaimedReference(atelierId, referenceRef, expectedPath) };
 });
