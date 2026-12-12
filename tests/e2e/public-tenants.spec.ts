@@ -91,6 +91,27 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
     }
     let lostId = '';
     const attempts: string[] = [];
+    const confirmations: Array<{requestId:string;uploadId:string}> = [];
+    let validatedAt: number | undefined;
+    const completeCallable = 'http://' + functionsHost + '/' + projectId + '/us-central1/completePublicQuoteReferenceUpload';
+    if (label === 'B') {
+      await page.route(completeCallable, async route => {
+        if (route.request().method() !== 'POST') { await route.continue(); return; }
+        const body = route.request().postDataJSON().data;
+        expect(body.tenantSlug).toBe(slug);
+        confirmations.push({requestId:body.requestId,uploadId:body.uploadId});
+        if (confirmations.length === 1) {
+          const response=await route.fetch();
+          expect(response.ok()).toBe(true);
+          expect((await response.json()).result).toEqual({uploadId:body.uploadId,ready:true});
+          const saved=await db.doc('ateliers/atelier-luna/quoteRequests/'+body.requestId+'/references/'+body.uploadId).get();
+          expect(saved.data()?.uploadStatus).toBe('ready');
+          validatedAt=saved.data()?.validatedAt.toMillis();
+          expect(validatedAt).toBeGreaterThan(0);
+          await route.abort('failed');
+        } else await route.continue();
+      });
+    }
     const callable = 'http://' + functionsHost + '/' + projectId + '/us-central1/createPublicQuoteRequest';
     if (label === 'A') {
       await page.route(callable, async route => {
@@ -130,6 +151,17 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
       await page.unroute(callable);
       console.log('LEGACY_PUBLIC_LOST_CREATE_REPLY_PASS ' + JSON.stringify({ requests: 1, references: 1, sameAttempt: true, duplicateBlocked: true, scope: 'CREATE_REPLY_ONLY' }));
+    }
+    if (label === 'B') {
+      expect(confirmations).toHaveLength(2);
+      expect(confirmations[1]).toEqual(confirmations[0]);
+      const {requestId,uploadId}=confirmations[0];
+      const ref=await db.doc('ateliers/atelier-luna/quoteRequests/'+requestId+'/references/'+uploadId).get();
+      expect(ref.data()?.uploadStatus).toBe('ready');
+      expect(ref.data()?.validatedAt.toMillis()).toBe(validatedAt);
+      expect((await bucket.file(ref.data()?.storagePath).exists())[0]).toBe(true);
+      await page.unroute(completeCallable);
+      console.log('LEGACY_PUBLIC_LOST_COMPLETE_REPLY_PASS '+JSON.stringify({sameReference:true,ready:true,validatedAtUnchanged:true,confirmations:2}));
     }
     const protocol = new URL(page.url()).searchParams.get('protocolo');
     expect(protocol).toBeTruthy();

@@ -156,7 +156,7 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   }
   const reference = referenceSnapshot.data()!;
   const expectedPath = `ateliers/${atelierId}/quoteRequests/${requestId}/references/${uploadId}`;
-  if (reference.uploadStatus !== 'pending' || reference.storagePath !== expectedPath || !allowedImageTypes.has(reference.contentType)) {
+  if (!['pending','ready'].includes(reference.uploadStatus) || reference.storagePath !== expectedPath || !allowedImageTypes.has(reference.contentType) || !Number.isSafeInteger(reference.size) || reference.size <= 0 || reference.size > maxReferenceSize || (reference.uploadStatus === 'ready' && !reference.validatedAt)) {
     throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
   }
 
@@ -167,6 +167,7 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   const actualSize = Number(metadata.size);
   const actualType = metadata.contentType;
   if (actualSize !== reference.size || actualSize <= 0 || actualSize > maxReferenceSize || actualType !== reference.contentType) {
+    if (reference.uploadStatus === 'ready') throw new HttpsError('failed-precondition', 'A referência validada não corresponde ao arquivo armazenado.');
     await requireLegacyDogstarOpen(atelierId);
     await file.delete({ ignoreNotFound: true });
     await adminDb.runTransaction(async tx => {
@@ -176,6 +177,8 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
     throw new HttpsError('invalid-argument', 'O arquivo não corresponde ao tipo ou tamanho informado.');
   }
 
+  // A prior successful validation is a receipt, not an invitation to upload again.
+  if (reference.uploadStatus === 'ready') return { uploadId, ready: true };
   const [content] = await file.download();
   if (!hasValidImageSignature(reference.contentType, content)) {
     await requireLegacyDogstarOpen(atelierId);
@@ -190,7 +193,10 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   await adminDb.runTransaction(async tx => {
     await requireLegacyDogstarOpen(atelierId, tx);
     const current = await tx.get(referenceRef);
-    if (current.data()?.uploadStatus !== 'pending' || current.data()?.storagePath !== expectedPath) throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
+    const saved = current.data();
+    if (!saved || saved.storagePath !== expectedPath || saved.contentType !== reference.contentType || saved.size !== reference.size) throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
+    if (saved.uploadStatus === 'ready' && saved.validatedAt) return;
+    if (saved.uploadStatus !== 'pending') throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
     tx.update(referenceRef, { uploadStatus: 'ready', validatedAt: FieldValue.serverTimestamp() });
   });
   return { uploadId, ready: true };

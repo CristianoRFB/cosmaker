@@ -3,6 +3,7 @@
 import { httpsCallable } from 'firebase/functions';
 import { ref, uploadBytes } from 'firebase/storage';
 import { requireFirebase } from '@/services/firebase/firebase.client';
+import { confirmLegacyReference } from '@/lib/legacy-reference-confirmation';
 import type { QuoteRequestFormData } from '@/schemas/quote-request.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 
@@ -76,7 +77,7 @@ export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteR
         contentType: file.type,
         customMetadata: { requestId, uploadId: reference.uploadId },
       });
-      await completeUpload({ tenantSlug, requestId, uploadId: reference.uploadId });
+      await confirmLegacyReference(reference.uploadId, () => completeUpload({ tenantSlug, requestId, uploadId: reference.uploadId }));
       return null;
     } catch {
       await discardUpload({ tenantSlug, requestId, uploadId: reference.uploadId }).catch(() => undefined);

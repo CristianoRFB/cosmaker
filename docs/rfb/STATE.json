@@ -1227,6 +1227,18 @@
         "68744a129c9428d7acb6af2c3b1589a4d9bf2200"
       ],
       "ci": "PENDING_EXACT_HEAD"
+    },
+    "reference": {
+      "baseline": "68fcdb1773dee097e9df1ea6ff08921e0782700c",
+      "beforeWrite": 7641360864,
+      "scope": "Legacy ready confirmation replay on canonical path/size/type and persisted validatedAt, verify storage exists/metadata, bounded client confirm retry, no upload replay",
+      "local": "3/3 actual Node tests and strict TypeScript helper check",
+      "blobs": [
+        "c73f82338fbaf08f8a2cc1bfb9be5fcffee03b50",
+        "c321194f11d65939b17b052fb6150862fb2c0c62"
+      ],
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "limits": "Repeated lost confirmation and concurrent discard race not resolved; existing discard contract remains; no production"
     }
   }
 }
