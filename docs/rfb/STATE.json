@@ -1332,5 +1332,22 @@
       ],
       "limits": "Emulator-only CLI, no automatic scheduling or production authorization"
     }
+  },
+  "d3e23": {
+    "baseline": "edb3f0109f4471bdb31b8b89268bd491b415acd3",
+    "priorCheckpoint": 7642792878,
+    "beforeWrite": 7642839626,
+    "matrix": "214 PASS/205 NOT_RUN",
+    "reload": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Valid stored unresolved attempt cannot be overwritten after reload by modified payload or file bytes; matching input retries, separate tenant independent",
+      "local": "Node 22.16.0 exact baseline 1 FAIL/1 PASS, candidate 2/2 PASS; strict TS",
+      "blobs": [
+        "9fc95d1687457ad08bc684a4a59da93f6e3958fb",
+        "5a963d28a4e5d7bc663e8a62be6f9c782e599463"
+      ],
+      "limits": "Only same-tab sessionStorage when available; no cross-device deduplication or automatic expiry; original data/files required"
+    },
+    "release": "BLOCKED"
   }
 }

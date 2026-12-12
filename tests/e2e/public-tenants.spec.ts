@@ -148,6 +148,26 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       expect(committed.size).toBe(1);
       expect(committed.docs[0].id).toBe(lostId);
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
+      // Reconstruct the same request after navigation, first proving changed input cannot replace its unresolved identity.
+      const stored=await page.evaluate(slug=>sessionStorage.getItem('cosmaker:legacy-public-attempt:'+slug),slug);
+      expect(stored).toBeTruthy();
+      await page.reload({waitUntil:'domcontentloaded'});
+      await expect(submit).toBeEnabled({timeout:20000});
+      await page.getByRole('textbox',{name:'Personagem',exact:true}).fill(`Personagem ${label}`);
+      await page.getByLabel('Obra ou franquia').fill(`Obra ${label}`);
+      await page.getByLabel('Categoria do projeto').selectOption('full_cosplay');
+      await page.locator('#description').fill('Alteração sintética não autorizada da tentativa pendente.');
+      await page.getByLabel('Data de entrega desejada').fill('2027-12-01');
+      await page.getByLabel('Seu nome').fill(`Cliente ${label}`);
+      await page.getByLabel('E-mail').fill(`cliente-${unique}@example.com`);
+      await page.locator('input[type="file"]').setInputFiles({name:'referencia.png',mimeType:'image/png',buffer:fixture});
+      await submit.click();
+      await expect(page.getByRole('alert').filter({hasText:'Existe um envio sem confirmação.'})).toBeVisible();
+      await expect(submit).toBeEnabled();
+      expect(attempts).toHaveLength(1);
+      expect(await page.evaluate(slug=>sessionStorage.getItem('cosmaker:legacy-public-attempt:'+slug),slug)).toBe(stored);
+      expect((await committed.docs[0].ref.get()).data()).toEqual(committed.docs[0].data());
+      await page.locator('#description').fill('Solicitação de teste detalhada para validar o isolamento multi-tenant público.');
     }
     await submit.click();
     if (label === 'B') {
@@ -172,6 +192,7 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
       await page.unroute(callable);
       console.log('LEGACY_PUBLIC_LOST_CREATE_REPLY_PASS ' + JSON.stringify({ requests: 1, references: 1, sameAttempt: true, duplicateBlocked: true, scope: 'CREATE_REPLY_ONLY' }));
+      console.log('LEGACY_RELOAD_ATTEMPT_PROTECTED_PASS '+JSON.stringify({changedBlocked:true,sameAttempt:true,sameProtocol:true,oneRequest:true}));
     }
     if (label === 'B') {
       expect(confirmations).toHaveLength(3);
