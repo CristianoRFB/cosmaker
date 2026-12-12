@@ -136,8 +136,14 @@ for (const kind of ['client', 'owner', 'staff', 'admin']) test(`orientação, me
     await expect(page.getByText(auditEntity, { exact: true })).toBeVisible();
     await expect(page.getByText(tenant, { exact: true }).first()).toBeVisible();
     await expect(page.getByText('Não foi possível carregar os dados')).toHaveCount(0);
-    await page.screenshot({ path: info.outputPath('admin-audit-1440.png') });
-    console.log('ADMIN_REAL_EMULATOR_UI_PASS ' + JSON.stringify({ indicators: true, persistedAudit: true, overviewViewports: [320, 1440] }));
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await expect(page.getByText(auditEntity, { exact: true })).toBeVisible();
+      await expect(page.getByText(tenant, { exact: true }).first()).toBeVisible();
+      await page.screenshot({ path: info.outputPath(`admin-audit-${width}.png`) });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    console.log('ADMIN_REAL_EMULATOR_UI_PASS ' + JSON.stringify({ indicators: true, persistedAudit: true, overviewViewports: [320, 1440], auditViewports: [320, 1440] }));
   }
   await expect(page.getByRole('link', { name: 'Abrir minha área', exact: true })).toHaveAttribute('href', kind === 'client' ? '/cliente/perfil' : kind === 'owner' ? '/atelier/configuracoes' : account.path);
   expect(await page.evaluate(() => { const ids = [...document.querySelectorAll('[id]')].map((item) => item.id); return new Set(ids).size === ids.length; })).toBe(true);

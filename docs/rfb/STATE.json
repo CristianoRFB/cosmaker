@@ -1405,12 +1405,26 @@
       "sha": "7cb853c3ed6a2b0b7d3e2f6be3fed9b9531091f8",
       "ci": 48972379054,
       "checkpoint": 7651319701,
-      "status": "IMPLEMENTED_UNVERIFIED"
+      "status": "PARTIALLY_VERIFIED",
+      "evidence": {
+        "ci": 48972379054,
+        "job": 150625906798,
+        "result": "9 passed / 1 failed; ADMIN_REAL_EMULATOR_AUTHZ_PASS; persisted indicators visible at 320px, layout overflow",
+        "artifact": 16616251592
+      }
     },
     "sliceB": {
       "status": "IMPLEMENTED_UNVERIFIED",
       "beforeWrite": 7651319701,
-      "scope": "Admin read error allowlist, hide unknown diagnostics, preserve existing mutation formatter; actual local isolated Node 3/3 and strict TypeScript, candidate helper blob f8ba6aec5b6b3659d3d33591863a4e62629ed288, browser synthetic failure then real retry pending CI."
+      "scope": "Admin read error allowlist, hide unknown diagnostics, preserve existing mutation formatter; actual local isolated Node 3/3 and strict TypeScript, candidate helper blob f8ba6aec5b6b3659d3d33591863a4e62629ed288, browser synthetic failure then real retry pending CI.",
+      "sha": "26f18ef6e42dfeda41ff65451041917ef0414daf",
+      "ci": 48972668889
+    },
+    "sliceC": {
+      "beforeWrite": 7651364037,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Fix observed 320px admin dashboard overflow with shrinkable grid tracks and responsive audit layout; real persisted audit geometry assertions at 320/1440. Original failure and auth assertions retained.",
+      "baselineArtifact": 16616251592
     }
   }
 }
