@@ -1287,5 +1287,27 @@
       ],
       "limitations": "Repeated response-loss covered in injected unit helper tests; actual full emulator browser proof pending"
     }
+  },
+  "d3e22": {
+    "baseline": "8b35dc9f31ed51db12c1477954aa60fc4428b3bf",
+    "priorCheckpoint": 7641584478,
+    "beforeWrite": 7642679080,
+    "baselineCI": [
+      48914600591,
+      48914771894
+    ],
+    "baselineProof": "Both 6/6; both lost replies, contention, A/B, linked journeys confirmed",
+    "matrix": "214 PASS/205 NOT_RUN",
+    "cleanup": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Server-only canonical discard receipt, repeat scoped cleanup after late object arrival, deny ready/foreign/unknown, no scheduler",
+      "local": "Node 22.16.0 4/4 and TypeScript 5.8.3 strict",
+      "limits": "No automatic orphan cleanup without subsequent invocation, retention and provider quotas remain pending"
+    },
+    "multipleLost": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "B browser drops two committed completion replies, asserts same persisted reference and attempt on next submit"
+    },
+    "release": "BLOCKED"
   }
 }

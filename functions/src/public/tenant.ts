@@ -142,13 +142,20 @@ function hasValidImageSignature(contentType: string, bytes: Uint8Array) {
  * claim closes the public create rule and prevents pending -> ready. Cleanup
  * can resume after an interrupted deletion; ready is never a cleanup target. */
 async function discardClaimedReference(atelierId: string, referenceRef: DocumentReference, expectedPath: string): Promise<boolean> {
+  // Persist a server-only receipt in a sibling collection, not the visible reference list.
+  // An upload already in flight can arrive after the first cleanup. A repeat of
+  // this exact scoped operation can remove it, even after the reference is gone.
+  const receiptRef = referenceRef.parent.parent!.collection('legacyReferenceDiscards').doc(referenceRef.id);
   const claimed = await adminDb.runTransaction(async tx => {
     await requireLegacyDogstarOpen(atelierId, tx);
-    const current = await tx.get(referenceRef);
-    const decision = legacyReferenceDisposition(current.data(), expectedPath);
+    const [current, receipt] = await Promise.all([tx.get(referenceRef), tx.get(receiptRef)]);
+    const decision = legacyReferenceDisposition(current.data(), expectedPath, receipt.data());
     if (decision === 'deny') return false;
     if (decision === 'claim') tx.update(referenceRef, {
       uploadStatus: 'rejected', legacyDiscardPending: true, discardClaimedAt: FieldValue.serverTimestamp(),
+    });
+    if (!receipt.exists) tx.create(receiptRef, {
+      kind: 'legacy-reference-discard-v1', storagePath: expectedPath, createdAt: FieldValue.serverTimestamp(),
     });
     return true;
   });
@@ -157,9 +164,10 @@ async function discardClaimedReference(atelierId: string, referenceRef: Document
   await adminStorage.bucket().file(expectedPath).delete({ ignoreNotFound: true });
   await adminDb.runTransaction(async tx => {
     await requireLegacyDogstarOpen(atelierId, tx);
-    const current = await tx.get(referenceRef);
-    if (!current.exists) return;
-    if (legacyReferenceDisposition(current.data(), expectedPath) !== 'resume') throw new HttpsError('failed-precondition', 'A referência não está em descarte.');
+    const [current, receipt] = await Promise.all([tx.get(referenceRef), tx.get(receiptRef)]);
+    const decision = legacyReferenceDisposition(current.data(), expectedPath, receipt.data());
+    if (decision === 'retry-removed') return;
+    if (decision !== 'resume' || !receipt.exists) throw new HttpsError('failed-precondition', 'A referência não está em descarte.');
     tx.delete(referenceRef);
   });
   return true;

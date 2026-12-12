@@ -100,19 +100,27 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
         const body = route.request().postDataJSON().data;
         expect(body.tenantSlug).toBe(slug);
         confirmations.push({requestId:body.requestId,uploadId:body.uploadId});
-        if (confirmations.length === 1) {
+        if (confirmations.length <= 2) {
           const response=await route.fetch();
           expect(response.ok()).toBe(true);
           expect((await response.json()).result).toEqual({uploadId:body.uploadId,ready:true});
           const saved=await db.doc('ateliers/atelier-luna/quoteRequests/'+body.requestId+'/references/'+body.uploadId).get();
           expect(saved.data()?.uploadStatus).toBe('ready');
-          validatedAt=saved.data()?.validatedAt.toMillis();
-          expect(validatedAt).toBeGreaterThan(0);
+          const timestamp=saved.data()?.validatedAt.toMillis();
+          expect(timestamp).toBeGreaterThan(0);
+          if (confirmations.length === 1) validatedAt=timestamp;
+          else expect(timestamp).toBe(validatedAt);
           await route.abort('failed');
         } else await route.continue();
       });
     }
     const callable = 'http://' + functionsHost + '/' + projectId + '/us-central1/createPublicQuoteRequest';
+    if (label === 'B') {
+      await page.route(callable,async route=>{
+        if(route.request().method()==='POST')attempts.push(route.request().postDataJSON().data.submissionKey);
+        await route.continue();
+      });
+    }
     if (label === 'A') {
       await page.route(callable, async route => {
         if (route.request().method() !== 'POST') { await route.continue(); return; }
@@ -141,6 +149,18 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
     }
     await submit.click();
+    if (label === 'B') {
+      await expect(page.getByRole('alert').filter({hasText:'Não foi possível confirmar o envio. Tente novamente com os mesmos dados e arquivos.'})).toBeVisible();
+      await expect(submit).toBeEnabled();
+      expect(confirmations).toHaveLength(2);
+      expect(attempts).toHaveLength(1);
+      const {requestId,uploadId}=confirmations[0];
+      const saved=await db.doc('ateliers/atelier-luna/quoteRequests/'+requestId+'/references/'+uploadId).get();
+      expect(saved.data()?.uploadStatus).toBe('ready');
+      expect(saved.data()?.validatedAt.toMillis()).toBe(validatedAt);
+      expect((await bucket.file(saved.data()?.storagePath).exists())[0]).toBe(true);
+      await submit.click();
+    }
     await expect(page.getByText('Solicitação registrada', { exact: true })).toBeVisible({ timeout: 60_000 });
     if (label === 'A') {
       expect(attempts).toHaveLength(2);
@@ -153,15 +173,21 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       console.log('LEGACY_PUBLIC_LOST_CREATE_REPLY_PASS ' + JSON.stringify({ requests: 1, references: 1, sameAttempt: true, duplicateBlocked: true, scope: 'CREATE_REPLY_ONLY' }));
     }
     if (label === 'B') {
-      expect(confirmations).toHaveLength(2);
+      expect(confirmations).toHaveLength(3);
       expect(confirmations[1]).toEqual(confirmations[0]);
+      expect(confirmations[2]).toEqual(confirmations[0]);
+      expect(attempts).toHaveLength(2);
+      expect(attempts[0]).toBe(attempts[1]);
+      expect((await db.collection('ateliers/atelier-luna/quoteRequests').where('email','==',`cliente-${unique}@example.com`.toLowerCase()).get()).size).toBe(1);
       const {requestId,uploadId}=confirmations[0];
       const ref=await db.doc('ateliers/atelier-luna/quoteRequests/'+requestId+'/references/'+uploadId).get();
       expect(ref.data()?.uploadStatus).toBe('ready');
       expect(ref.data()?.validatedAt.toMillis()).toBe(validatedAt);
       expect((await bucket.file(ref.data()?.storagePath).exists())[0]).toBe(true);
       await page.unroute(completeCallable);
-      console.log('LEGACY_PUBLIC_LOST_COMPLETE_REPLY_PASS '+JSON.stringify({sameReference:true,ready:true,validatedAtUnchanged:true,confirmations:2}));
+      await page.unroute(callable);
+      console.log('LEGACY_PUBLIC_LOST_COMPLETE_REPLY_PASS '+JSON.stringify({sameReference:true,ready:true,validatedAtUnchanged:true,confirmations:3}));
+      console.log('LEGACY_PUBLIC_MULTIPLE_LOST_COMPLETE_REPLIES_PASS '+JSON.stringify({lost:2,sameAttempt:true,sameReference:true,ready:true,validatedAtUnchanged:true}));
     }
     const protocol = new URL(page.url()).searchParams.get('protocolo');
     expect(protocol).toBeTruthy();
@@ -250,6 +276,24 @@ test('legacy attachment complete/discard contention keeps document and object co
     expect((await complete(1)).ok()).toBe(false);
     expect((await doc(1).get()).exists).toBe(false);
     expect((await file(1).exists())[0]).toBe(false);
+    // Simulate a late in-flight object arrival AFTER the original reference deletion.
+    const receipt=db.doc('ateliers/'+tenant+'/quoteRequests/'+requestId+'/legacyReferenceDiscards/'+references[1].uploadId);
+    const originalReceipt=(await receipt.get()).data();
+    expect(originalReceipt).toMatchObject({kind:'legacy-reference-discard-v1',storagePath:references[1].storagePath});
+    await file(1).save(bytes,{contentType:'image/png'});
+    expect((await file(1).exists())[0]).toBe(true);
+    expect((await (await invoke('discardPublicQuoteReferenceUpload',params(1,'luna-cosplay'))).json()).result).toEqual({discarded:false});
+    expect((await file(1).exists())[0]).toBe(true);
+    expect((await complete(1)).ok()).toBe(false);
+    expect((await (await discard(1)).json()).result).toEqual({discarded:true});
+    expect((await file(1).exists())[0]).toBe(false);
+    expect((await doc(1).get()).exists).toBe(false);
+    expect((await receipt.get()).data()).toEqual(originalReceipt);
+    expect((await (await discard(1)).json()).result).toEqual({discarded:true});
+    expect((await receipt.get()).data()).toEqual(originalReceipt);
+    expect((await file(0).exists())[0]).toBe(true);
+    expect((await doc(0).get()).data()).toEqual(ready);
+    console.log('LEGACY_LATE_ORPHAN_RETRY_PASS '+JSON.stringify({lateObjectRemoved:true,receiptUnchanged:true,foreignDenied:true,readyProtected:true}));
     // Real concurrent HTTP operations: exactly one terminal state is consistent.
     const [completed,discarded]=await Promise.all([complete(2),discard(2)]);
     expect(discarded.ok()).toBe(true);
