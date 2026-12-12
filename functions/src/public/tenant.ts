@@ -1,6 +1,6 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
 import { FieldValue, type DocumentReference } from 'firebase-admin/firestore';
-import { legacyReferenceDisposition } from './reference-disposition';
+import { legacyReferenceDisposition, legacyReferenceCompletionDisposition } from './reference-disposition';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb, adminStorage } from '../admin';
@@ -187,10 +187,12 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   const requestRef = adminDb.doc(`ateliers/${atelierId}/quoteRequests/${requestId}`);
   const referenceRef = requestRef.collection('references').doc(uploadId);
   const [requestSnapshot, referenceSnapshot] = await Promise.all([requestRef.get(), referenceRef.get()]);
-  if (!requestSnapshot.exists || requestSnapshot.data()?.status !== 'new' || !referenceSnapshot.exists) {
+  if (!requestSnapshot.exists || !referenceSnapshot.exists) {
     throw new HttpsError('not-found', 'A solicitação ou a referência não está disponível.');
   }
   const reference = referenceSnapshot.data()!;
+  const disposition = legacyReferenceCompletionDisposition(requestSnapshot.data(), reference);
+  if (disposition === 'deny') throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
   const expectedPath = `ateliers/${atelierId}/quoteRequests/${requestId}/references/${uploadId}`;
   if (!['pending','ready'].includes(reference.uploadStatus) || reference.storagePath !== expectedPath || !allowedImageTypes.has(reference.contentType) || !Number.isSafeInteger(reference.size) || reference.size <= 0 || reference.size > maxReferenceSize || (reference.uploadStatus === 'ready' && !reference.validatedAt)) {
     throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
@@ -209,21 +211,22 @@ export const completePublicQuoteReferenceUpload = onCall(async (call) => {
   }
 
   // A prior successful validation is a receipt, not an invitation to upload again.
-  if (reference.uploadStatus === 'ready') return { uploadId, ready: true };
-  const [content] = await file.download();
-  if (!hasValidImageSignature(reference.contentType, content)) {
-    if (!await discardClaimedReference(atelierId, referenceRef, expectedPath)) throw new HttpsError('failed-precondition', 'A referência não está pendente.');
-    throw new HttpsError('invalid-argument', 'O conteúdo da imagem não corresponde ao formato informado.');
+  if (disposition === 'validate') {
+    const [content] = await file.download();
+    if (!hasValidImageSignature(reference.contentType, content)) {
+      if (!await discardClaimedReference(atelierId, referenceRef, expectedPath)) throw new HttpsError('failed-precondition', 'A referência não está pendente.');
+      throw new HttpsError('invalid-argument', 'O conteúdo da imagem não corresponde ao formato informado.');
+    }
   }
 
   await adminDb.runTransaction(async tx => {
     await requireLegacyDogstarOpen(atelierId, tx);
     const [current, request] = await Promise.all([tx.get(referenceRef), tx.get(requestRef)]);
-    if (!request.exists || request.data()?.status !== 'new') throw new HttpsError('failed-precondition', 'A solicitação não está disponível.');
     const saved = current.data();
     if (!saved || saved.storagePath !== expectedPath || saved.contentType !== reference.contentType || saved.size !== reference.size) throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
-    if (saved.uploadStatus === 'ready' && saved.validatedAt) return;
-    if (saved.uploadStatus !== 'pending') throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
+    const currentDisposition = legacyReferenceCompletionDisposition(request.data(), saved);
+    if (currentDisposition === 'receipt') return;
+    if (currentDisposition !== 'validate' || disposition !== 'validate') throw new HttpsError('failed-precondition', 'A referência não está aguardando validação.');
     tx.update(referenceRef, { uploadStatus: 'ready', validatedAt: FieldValue.serverTimestamp() });
   });
   return { uploadId, ready: true };

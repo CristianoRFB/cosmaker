@@ -1308,6 +1308,17 @@
       "status": "IMPLEMENTED_UNVERIFIED",
       "scope": "B browser drops two committed completion replies, asserts same persisted reference and attempt on next submit"
     },
-    "release": "BLOCKED"
+    "release": "BLOCKED",
+    "reviewReceipt": {
+      "baseline": "753c3dfa1910aec7d2e2f92df94c9eeda6999bed",
+      "beforeWrite": 7642720559,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Replay validated ready receipt after briefing status advance, no mutation; new validation only for new request, final transaction rechecks cutover and request/reference",
+      "local": "Node 22.16.0 5/5 and TypeScript 5.8.3 strict",
+      "blobs": [
+        "2f1f498ab91554aeb98491d6de6665443fab8e82",
+        "70a660d6ca88d0ba0fe6f2336d3c9dd9e76b2024"
+      ]
+    }
   }
 }

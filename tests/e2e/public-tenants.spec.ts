@@ -312,5 +312,26 @@ test('legacy attachment complete/discard contention keeps document and object co
     expect((await doc(4).get()).exists).toBe(false);
     expect((await file(4).exists())[0]).toBe(false);
     console.log('LEGACY_REFERENCE_CONTENTION_PASS '+JSON.stringify({readyProtected:true,discardProtected:true,parallelConsistent:true,resume:true,invalidRemoved:true,foreignDenied:true}));
+    const reviewResponse=await invoke('createPublicQuoteRequest',{tenantSlug:slug,input:{...input,email:'review-'+Date.now()+'@example.invalid'},references:[{name:'ready.png',contentType:'image/png',size:bytes.length},{name:'pending.png',contentType:'image/png',size:bytes.length}]});
+    expect(reviewResponse.ok()).toBe(true);
+    const review=(await reviewResponse.json()).result;
+    const reviewRoot=db.doc('ateliers/'+tenant+'/quoteRequests/'+review.requestId);
+    const reviewParams=(i:number)=>({tenantSlug:slug,requestId:review.requestId,uploadId:review.references[i].uploadId});
+    const reviewDoc=(i:number)=>reviewRoot.collection('references').doc(review.references[i].uploadId);
+    for(const reference of review.references)await bucket.file(reference.storagePath).save(bytes,{contentType:'image/png'});
+    expect((await invoke('completePublicQuoteReferenceUpload',reviewParams(0))).ok()).toBe(true);
+    const readyBefore=(await reviewDoc(0).get()).data(),pendingBefore=(await reviewDoc(1).get()).data();
+    await reviewRoot.update({status:'under_review'});
+    const requestBefore=(await reviewRoot.get()).data();
+    const replay=await invoke('completePublicQuoteReferenceUpload',reviewParams(0));
+    expect(replay.ok()).toBe(true);
+    expect((await replay.json()).result).toEqual({uploadId:review.references[0].uploadId,ready:true});
+    expect((await invoke('completePublicQuoteReferenceUpload',reviewParams(1))).ok()).toBe(false);
+    expect((await reviewDoc(0).get()).data()).toEqual(readyBefore);
+    expect((await reviewDoc(1).get()).data()).toEqual(pendingBefore);
+    expect((await reviewRoot.get()).data()).toEqual(requestBefore);
+    expect((await bucket.file(review.references[0].storagePath).exists())[0]).toBe(true);
+    expect((await bucket.file(review.references[1].storagePath).exists())[0]).toBe(true);
+    console.log('LEGACY_READY_RECEIPT_AFTER_REVIEW_PASS '+JSON.stringify({readyUnchanged:true,pendingDenied:true,briefingUnchanged:true}));
   } finally {await app.delete();}
 });
