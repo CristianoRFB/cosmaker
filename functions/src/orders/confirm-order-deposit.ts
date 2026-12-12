@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { onCall, HttpsError } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 import { requireOrderManager, requireVerifiedIdentity } from './access';
 import { defaultProductionStages } from './production-template';
@@ -30,6 +31,7 @@ export const confirmOrderDeposit = onCall(async (call) => {
   let alreadyConfirmed = false;
 
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(data.atelierId as string, transaction);
     const [orderSnapshot, paymentSnapshot, ...stageSnapshots] = await Promise.all([
       transaction.get(orderRef), transaction.get(paymentRef), ...stageRefs.map((stageRef) => transaction.get(stageRef)),
     ]);

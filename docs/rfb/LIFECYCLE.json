@@ -1,0 +1,430 @@
+{
+  "profile": "product",
+  "scope": "Dogstar official tenant on existing shared Cosmaker; no paid infrastructure or payment scope",
+  "targetSha": "74ed0e3646a083b88085b4b4738f33c657f2148a",
+  "targetLevel": "L12",
+  "nextStep": "Verify remaining CI jobs. Implement server-only OAuth token provider and fixed-project production candidate adapter behind no public route; validate workerd and IAM before App Check/operation port. Production remains closed.",
+  "stages": [
+    {
+      "id": "L01",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L02",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L03",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L04",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L05",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L06",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L07",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L08",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L09",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L10",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    },
+    {
+      "id": "L11",
+      "status": "BLOCKED",
+      "reason": "Production runtime, costs, access and release gates incomplete."
+    },
+    {
+      "id": "L12",
+      "status": "BLOCKED",
+      "reason": "Production runtime, costs, access and release gates incomplete."
+    },
+    {
+      "id": "L13",
+      "status": "BLOCKED",
+      "reason": "Production runtime, costs, access and release gates incomplete."
+    },
+    {
+      "id": "L14",
+      "status": "N_A",
+      "reason": "Enterprise SLA/SSO not requested."
+    },
+    {
+      "id": "L15",
+      "status": "NOT_RUN",
+      "reason": "Full level acceptance not evidenced; see 419-criterion matrix."
+    }
+  ],
+  "areas": [
+    {
+      "id": "A01",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A02",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A03",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A04",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A05",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A06",
+      "status": "BLOCKED",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A07",
+      "status": "BLOCKED",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A08",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A09",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A10",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A11",
+      "status": "BLOCKED",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A12",
+      "status": "BLOCKED",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    },
+    {
+      "id": "A13",
+      "status": "NOT_RUN",
+      "reason": "Area-level complete evidence absent; related criteria are tracked in ACCEPTANCE-MATRIX.json."
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R001",
+      "area": "A03",
+      "level": "L06",
+      "acceptance": "All applicable R001 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R002",
+      "area": "A03",
+      "level": "L06",
+      "acceptance": "All applicable R002 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R003",
+      "area": "A05",
+      "level": "L06",
+      "acceptance": "All applicable R003 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R004",
+      "area": "A05",
+      "level": "L06",
+      "acceptance": "All applicable R004 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R005",
+      "area": "A04",
+      "level": "L06",
+      "acceptance": "All applicable R005 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R006",
+      "area": "A05",
+      "level": "L06",
+      "acceptance": "All applicable R006 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R007",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R007 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R008",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R008 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R009",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R009 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R010",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R010 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R011",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R011 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R012",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R012 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R013",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R013 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R014",
+      "area": "A03",
+      "level": "L09",
+      "acceptance": "All applicable R014 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R015",
+      "area": "A03",
+      "level": "L10",
+      "acceptance": "All applicable R015 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R016",
+      "area": "A03",
+      "level": "L10",
+      "acceptance": "All applicable R016 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R017",
+      "area": "A03",
+      "level": "L10",
+      "acceptance": "All applicable R017 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R018",
+      "area": "A03",
+      "level": "L10",
+      "acceptance": "All applicable R018 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R019",
+      "area": "A03",
+      "level": "L10",
+      "acceptance": "All applicable R019 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R020",
+      "area": "A03",
+      "level": "L11",
+      "acceptance": "All applicable R020 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R021",
+      "area": "A03",
+      "level": "L11",
+      "acceptance": "All applicable R021 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R022",
+      "area": "A03",
+      "level": "L11",
+      "acceptance": "All applicable R022 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R023",
+      "area": "A03",
+      "level": "L11",
+      "acceptance": "All applicable R023 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R024",
+      "area": "A03",
+      "level": "L11",
+      "acceptance": "All applicable R024 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R025",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R025 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R026",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R026 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R027",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R027 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R028",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R028 criteria in matrix",
+      "essential": true,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R029",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R029 criteria in matrix",
+      "essential": false,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    },
+    {
+      "id": "R030",
+      "area": "A12",
+      "level": "L12",
+      "acceptance": "All applicable R030 criteria in matrix",
+      "essential": false,
+      "status": "NOT_RUN",
+      "reason": "Round not ACCEPTED."
+    }
+  ],
+  "blockers": [
+    "Firestore production OAuth/IAM and worker runtime integration not verified",
+    "App Check, operation port and private uploads incomplete",
+    "Product-level tenant RBAC, visual parity, three-round QA and real onboarding not verified",
+    "Actual Cloudflare CPU/quotas and Firebase configuration not verified; no paid plan",
+    "Official entry not provisioned; shared Worker remains reserved; release blocked"
+  ]
+}

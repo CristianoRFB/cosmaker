@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
+import { legacyDogstarClosed } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 
 const BATCH_SIZE = 100;
@@ -24,6 +25,8 @@ export const expireQuotes = onSchedule({ schedule: 'every 60 minutes', timeZone:
       const auditRef = adminDb.collection('auditLogs').doc();
 
       await adminDb.runTransaction(async (transaction) => {
+        const tenantId = quoteRef.parent.parent?.id;
+        if (!tenantId || await legacyDogstarClosed(tenantId, transaction)) return;
         const [quoteSnapshot, requestSnapshot] = await Promise.all([
           transaction.get(quoteRef), transaction.get(requestRef),
         ]);

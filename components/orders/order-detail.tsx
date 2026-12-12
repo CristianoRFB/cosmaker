@@ -1,9 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { ArrowLeft, CalendarDays, ClipboardList, Ruler } from 'lucide-react';
+import { ArrowLeft, CalendarDays, ClipboardList, Ruler, RefreshCw } from 'lucide-react';
+import {dogstarWorkflowEnabled} from '@/services/firebase/dogstar-workflow';
+import {DogstarOrderPanel,dogstarOrderPanelEnabled} from '@/components/orders/dogstar-order-panel';
 import { ClientProductionApprovals } from '@/components/production/client-production-approvals';
 import { OrderDepositConfirmation } from '@/components/production/order-deposit-confirmation';
+import {OrderLifecycleControls} from '@/components/production/order-lifecycle-controls';
+import {OrderFinalPaymentConfirmation} from '@/components/production/order-final-payment-confirmation';
 import { ProductionTimeline } from '@/components/production/production-timeline';
 import { EmptyState } from '@/components/common/empty-state';
 import { Badge } from '@/components/ui/badge';
@@ -15,8 +19,11 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
   record: OrderRecord; backHref: string; clientView?: boolean; onRefresh?: () => Promise<void>;
 }) {
   const { order, items, files, history, measurements } = record;
-  return <div className="grid gap-5">
-    <Link className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700" href={backHref}><ArrowLeft size={16} />Voltar para pedidos</Link>
+  return <div className="grid min-w-0 grid-cols-1 gap-5">
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <Link className="inline-flex items-center gap-2 text-sm font-semibold text-violet-700" href={backHref}><ArrowLeft size={16} />Voltar para pedidos</Link>
+      {clientView&&onRefresh&&dogstarWorkflowEnabled(order.atelierId)?<button type="button" className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-violet-200 bg-white px-3 text-sm font-semibold text-violet-800" onClick={()=>void onRefresh()}><RefreshCw size={16} aria-hidden="true"/>Atualizar acompanhamento</button>:null}
+    </div>
     <Card className="overflow-hidden"><div className="h-1.5 bg-gradient-to-r from-violet-700 to-fuchsia-500" /><CardContent className="grid gap-6 p-5 sm:grid-cols-[1fr_auto] sm:p-7"><div>
       <div className="flex flex-wrap items-center gap-2"><Badge tone="violet">{orderStatusLabel[order.status] ?? order.status}</Badge><span className="text-sm text-slate-500">Pedido #{order.id.slice(0, 8).toUpperCase()}</span></div>
       <h2 className="mt-3 text-2xl font-bold text-slate-950 sm:text-3xl">{order.character}</h2><p className="mt-1 text-slate-600">{order.franchise} · {order.category}</p>
@@ -25,11 +32,13 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
     </div><div className="grid content-start gap-3 rounded-2xl bg-violet-50 p-4 sm:min-w-56">
       <div><p className="text-xs text-violet-700">Total aprovado</p><p className="mt-1 text-xl font-bold text-slate-950">{formatOrderMoney(order.approvedQuoteSnapshot.total)}</p></div>
       <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">Entrada prevista</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.approvedQuoteSnapshot.depositAmount)}</p></div>
-      <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">Saldo registrado</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.amountRemaining ?? order.approvedQuoteSnapshot.total)}</p></div>
+      <div className="border-t border-violet-100 pt-3"><p className="text-xs text-violet-700">{order.status==='cancelled'?'Saldo registrado após cancelamento':'Saldo registrado'}</p><p className="mt-1 font-semibold text-slate-800">{formatOrderMoney(order.amountRemaining ?? order.approvedQuoteSnapshot.total)}</p></div>
     </div></CardContent></Card>
 
-    {!clientView && onRefresh ? <OrderDepositConfirmation record={record} reload={onRefresh} /> : null}
+    {!clientView&&record.paymentsRestricted?<p className="rounded-xl border border-slate-200 p-3 text-sm text-slate-600">Os registros de pagamento exigem permissão financeira.</p>:null}
+    {!clientView && onRefresh && !record.paymentsRestricted ? <><OrderDepositConfirmation record={record} reload={onRefresh} /><OrderFinalPaymentConfirmation record={record} reload={onRefresh}/></> : null}
 
+    {!clientView&&onRefresh?<OrderLifecycleControls record={record} reload={onRefresh}/>:null}
     <div className="grid gap-4 sm:grid-cols-2"><Card><CardHeader><CardTitle className="flex items-center gap-2"><CalendarDays className="text-violet-700" size={18} />Prazo do projeto</CardTitle></CardHeader><CardContent>
       <p className="text-sm text-slate-600">Entrega desejada</p><p className="mt-1 font-semibold text-slate-900">{formatOrderDate(order.expectedDeliveryDate)}</p>
       <p className="mt-3 text-sm text-slate-600">Início previsto: {formatOrderDate(order.approvedQuoteSnapshot.expectedStartDate ?? undefined)}</p>
@@ -42,6 +51,7 @@ export function OrderDetail({ record, backHref, clientView = false, onRefresh }:
 
     {clientView && onRefresh ? <ClientProductionApprovals record={record} reload={onRefresh} /> : null}
     <ProductionTimeline clientView={clientView} record={record} />
+    {dogstarOrderPanelEnabled(order.atelierId,process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL,process.env.NEXT_PUBLIC_DOGSTAR_ORDER_PANEL_ATELIER_ID)?<DogstarOrderPanel atelierId={order.atelierId} orderId={order.id} clientView={clientView}/>:null}
 
     <Card><CardHeader><CardTitle className="flex items-center gap-2"><ClipboardList className="text-violet-700" size={18} />Itens aprovados</CardTitle></CardHeader><CardContent>{items.length ? <div className="divide-y divide-slate-100">{items.map((item) => <div className="grid gap-1 py-3 sm:grid-cols-[1fr_auto] sm:items-center" key={item.id}><div><p className="font-medium text-slate-900">{item.description}</p><p className="text-xs capitalize text-slate-500">{item.category} · {item.quantity} un. × {formatOrderMoney(item.unitPrice)}</p></div><p className="font-semibold text-slate-900">{formatOrderMoney(item.total)}</p></div>)}</div> : <p className="text-sm text-slate-600">Os itens detalhados não foram registrados neste pedido.</p>}</CardContent></Card>
 

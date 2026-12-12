@@ -29,7 +29,9 @@ export interface ProductionPhoto {
   size: number;
   visibleToClient: boolean;
   uploadStatus: 'pending' | 'ready' | 'rejected';
-  uploadedBy: string;
+  uploadedBy?: string;
+  transport?: 'private-rtdb-v1' | 'unavailable';
+  sha256?: string;
   createdAt: unknown;
   downloadUrl?: string | null;
 }
@@ -46,6 +48,17 @@ export interface ProductionApproval {
   respondedAt?: unknown;
   responseComment?: string;
   respondedBy?: string;
+  reviewPhotos?: Array<{photoId:string;sha256:string}>;
 }
 
 export type ProductionStageAction = 'start' | 'progress' | 'complete' | 'block';
+
+export interface ProductionBoardStage {
+ id:string;atelierId:string;orderId:string;name:string;order:number;status:string;
+ progress:number;progressWeight:number;requiresClientApproval:boolean;pendingApprovalId:string|null;notes:string|null;assignedTo?:string|null;deadline?:string|null;
+ character:string;clientName:string;expectedDeliveryDate:string;priority:import('./order').Order['priority'];
+ orderStatus:import('./order').Order['status'];orderProgress:number;
+}
+export interface ProductionBoardRow {
+ id:string;order:import('./order').Order;stages:ProductionBoardStage[];
+}

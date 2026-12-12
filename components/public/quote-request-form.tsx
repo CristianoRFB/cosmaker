@@ -1,10 +1,12 @@
 'use client';
 
-import { useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, CheckCircle2, ImagePlus, Info, Sparkles, X } from 'lucide-react';
 import { quoteRequestSchema } from '@/schemas/quote-request.schema';
+import { publicFieldErrorProps, focusFirstPublicFieldError } from '@/lib/public-field-errors';
+import { createLegacyPublicAttempt } from '@/lib/legacy-public-attempt';
 import { createPublicQuoteRequest, validateReferenceFiles, validateReferenceFileSignatures, type ReferenceUploadIssue } from '@/repositories/quote-requests.repository';
 import { firebaseConfigured } from '@/services/firebase/firebase.client';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
@@ -23,8 +25,13 @@ export default function QuoteRequestPage() {
   const { tenantSlug, tenant, status: tenantStatus, loading: tenantLoading } = usePublicTenant();
   const [files, setFiles] = useState<File[]>([]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
+  const formRef = useRef<HTMLFormElement>(null);
+  useEffect(() => { if (Object.keys(fieldErrors).length) focusFirstPublicFieldError(formRef.current); }, [fieldErrors]);
   const [fileIssues, setFileIssues] = useState<ReferenceUploadIssue[]>([]);
   const [pending, setPending] = useState(false);
+  const attempt = useMemo(() => createLegacyPublicAttempt(tenantSlug), [tenantSlug]);
+  const activeAttempt = useRef<typeof attempt | null>(null);
+  useEffect(() => { activeAttempt.current = attempt; setPending(false); return () => { activeAttempt.current = null; }; }, [attempt]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const configured = firebaseConfigured && Boolean(tenant?.quoteRequestsEnabled);
@@ -41,13 +48,14 @@ export default function QuoteRequestPage() {
       : '';
 
   function addFiles(list: FileList | null) {
-    if (!list) return;
+    if (!list || pending) return;
     const next = [...files, ...Array.from(list)];
     setFiles(next);
     setFileIssues(validateReferenceFiles(next));
   }
 
   function removeFile(index: number) {
+    if (pending) return;
     const next = files.filter((_, fileIndex) => fileIndex !== index);
     setFiles(next);
     setFileIssues(validateReferenceFiles(next));
@@ -55,41 +63,57 @@ export default function QuoteRequestPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!attempt.begin()) return;
+    const current = () => activeAttempt.current === attempt;
     const form = event.currentTarget;
-    setError(''); setSuccess(''); setFieldErrors({});
-    if (!configured) {
-      setError(setupMessage || 'O envio ainda não está disponível neste ambiente.');
-      return;
-    }
-    const parsed = quoteRequestSchema.safeParse(Object.fromEntries(new FormData(form).entries()));
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0] ?? 'form')] = issue.message;
-      setFieldErrors(next);
-      return;
-    }
-    const issues = validateReferenceFiles(files);
-    setFileIssues(issues);
-    if (issues.length > 0) return;
-    const signatureIssues = await validateReferenceFileSignatures(files);
-    setFileIssues(signatureIssues);
-    if (signatureIssues.length > 0) return;
-
-    setPending(true);
+    let navigating = false;
     try {
-      const result = await createPublicQuoteRequest(tenantSlug, parsed.data, files);
+      setError(''); setSuccess(''); setFieldErrors({});
+      if (!configured) {
+        setError(setupMessage || 'O envio ainda não está disponível neste ambiente.');
+        return;
+      }
+      const parsed = quoteRequestSchema.safeParse(Object.fromEntries(new FormData(form).entries()));
+      if (!parsed.success) {
+        const next: Record<string, string> = {};
+        for (const issue of parsed.error.issues) next[String(issue.path[0] ?? 'form')] = issue.message;
+        setFieldErrors(next);
+        return;
+      }
+      const selectedFiles = [...files];
+      const issues = validateReferenceFiles(selectedFiles);
+      setFileIssues(issues);
+      if (issues.length > 0) return;
+      setPending(true);
+      const signatureIssues = await validateReferenceFileSignatures(selectedFiles);
+      if (!current()) return;
+      setFileIssues(signatureIssues);
+      if (signatureIssues.length > 0) return;
+      const key = await attempt.prepare(parsed.data, selectedFiles);
+      if (!current()) return;
+      if (!key) {
+        setError('Existe um envio sem confirmação. Restaure os mesmos dados e arquivos para tentar novamente sem duplicar a solicitação.');
+        return;
+      }
+      const result = await createPublicQuoteRequest(tenantSlug, parsed.data, selectedFiles, key);
+      attempt.complete();
+      if (!current()) return;
       if (result.failedFiles.length === 0) {
         router.push(`/${encodeURIComponent(tenantSlug)}/orcamento/sucesso?protocolo=${encodeURIComponent(result.requestId)}`);
+        navigating = true;
         return;
       }
       setSuccess(`Sua solicitação foi registrada, mas não foi possível anexar: ${result.failedFiles.join(', ')}. Entre em contato com o ateliê para enviar essas referências. Protocolo: ${result.requestId}`);
       form.reset();
       setFiles([]);
       setFileIssues([]);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Não foi possível enviar sua solicitação. Tente novamente.');
+    } catch {
+      if (current()) setError('Não foi possível confirmar o envio. Tente novamente com os mesmos dados e arquivos.');
     } finally {
-      setPending(false);
+      if (!navigating) {
+        attempt.end();
+        if (current()) setPending(false);
+      }
     }
   }
 
@@ -101,33 +125,33 @@ export default function QuoteRequestPage() {
           {!configured ? <div className="mb-7 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><Info className="mt-0.5 shrink-0" size={18} /><p>{setupMessage} O envio continuará protegido pelas regras do Firebase e só funcionará para um ateliê com captação pública habilitada.</p></div> : null}
           {success ? <div className="mb-7 flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status"><CheckCircle2 className="mt-0.5 shrink-0" size={19} /><p>{success}</p></div> : null}
           {error ? <p className="mb-6 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error}</p> : null}
-          <form className="grid gap-8" noValidate onSubmit={submit}>
+          <form ref={formRef} aria-busy={pending} className="grid gap-8" noValidate onSubmit={submit}>
             <section aria-labelledby="project-heading" className="grid gap-5">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">01 · Projeto</p><h2 className="mt-1 text-xl font-semibold" id="project-heading">O que você gostaria de criar?</h2></div>
               <div className="grid gap-4 sm:grid-cols-2"><Field label="Personagem" name="character" error={fieldErrors.character} placeholder="Ex.: Miku Hatsune" /><Field label="Obra ou franquia" name="franchise" error={fieldErrors.franchise} placeholder="Ex.: Vocaloid" /></div>
-              <Field label="Categoria do projeto" name="category" error={fieldErrors.category}><Select defaultValue="" id="category" name="category"><option disabled value="">Selecione uma categoria</option><option value="full_cosplay">Cosplay completo</option><option value="wig">Peruca</option><option value="armor">Armadura</option><option value="prop">Prop ou acessório</option><option value="accessory">Acessório</option><option value="other">Outro</option></Select></Field>
-              <Field label="Descreva sua ideia" name="description" error={fieldErrors.description} hint="Inclua versões do personagem, materiais ou detalhes que não podem faltar."><Textarea id="description" maxLength={2000} name="description" placeholder="Conte como você imagina o projeto e quais detalhes são importantes…" /></Field>
+              <Field label="Categoria do projeto" name="category" error={fieldErrors.category}><Select defaultValue="" id="category" name="category" {...publicFieldErrorProps('category', fieldErrors.category)}><option disabled value="">Selecione uma categoria</option><option value="full_cosplay">Cosplay completo</option><option value="wig">Peruca</option><option value="armor">Armadura</option><option value="prop">Prop ou acessório</option><option value="accessory">Acessório</option><option value="other">Outro</option></Select></Field>
+              <Field label="Descreva sua ideia" name="description" error={fieldErrors.description} hint="Inclua versões do personagem, materiais ou detalhes que não podem faltar."><Textarea id="description" maxLength={2000} name="description" {...publicFieldErrorProps('description', fieldErrors.description)} placeholder="Conte como você imagina o projeto e quais detalhes são importantes…" /></Field>
             </section>
 
             <section aria-labelledby="reference-heading" className="grid gap-4 border-t border-slate-100 pt-7">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">02 · Referências</p><h2 className="mt-1 text-xl font-semibold" id="reference-heading">Imagens que ajudam a explicar</h2><p className="mt-1 text-sm text-slate-600">Até {maxFiles} imagens JPEG, PNG ou WebP, com até 10 MB cada.</p></div>
-              <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 px-4 py-6 text-center transition hover:bg-violet-50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}><ImagePlus className="text-violet-700" size={24} /><span className="mt-2 text-sm font-semibold text-slate-800">Selecionar imagens</span><span className="mt-1 text-xs text-slate-500">ou arraste os arquivos até aqui</span><input accept="image/jpeg,image/png,image/webp" className="sr-only" multiple onChange={(event) => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }} type="file" /></label>
-              {files.length ? <ul className="grid gap-2">{files.map((file, index) => <li className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm" key={`${file.name}-${index}`}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-violet-700"><ImagePlus size={15} /></span><span className="min-w-0 flex-1 truncate">{file.name}<span className="ml-2 text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button aria-label={`Remover ${file.name}`} className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" onClick={() => removeFile(index)} type="button"><X size={16} /></button></li>)}</ul> : null}
+              <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 px-4 py-6 text-center transition hover:bg-violet-50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}><ImagePlus className="text-violet-700" size={24} /><span className="mt-2 text-sm font-semibold text-slate-800">Selecionar imagens</span><span className="mt-1 text-xs text-slate-500">ou arraste os arquivos até aqui</span><input accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={pending} multiple onChange={(event) => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }} type="file" /></label>
+              {files.length ? <ul className="grid gap-2">{files.map((file, index) => <li className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm" key={`${file.name}-${index}`}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-violet-700"><ImagePlus size={15} /></span><span className="min-w-0 flex-1 truncate">{file.name}<span className="ml-2 text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button aria-label={`Remover ${file.name}`} className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" disabled={pending} onClick={() => removeFile(index)} type="button"><X size={16} /></button></li>)}</ul> : null}
               {fileIssues.length ? <ul className="grid gap-1 text-xs text-rose-700" role="alert">{fileIssues.map((issue, index) => <li key={`${issue.fileName}-${index}`}>{issue.fileName ? `${issue.fileName}: ` : ''}{issue.message}</li>)}</ul> : null}
             </section>
 
             <section aria-labelledby="schedule-heading" className="grid gap-5 border-t border-slate-100 pt-7">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">03 · Prazo e investimento</p><h2 className="mt-1 text-xl font-semibold" id="schedule-heading">Quando você precisa do projeto?</h2></div>
-              <div className="grid gap-4 sm:grid-cols-2"><Field label="Data de entrega desejada" name="desiredDeliveryDate" error={fieldErrors.desiredDeliveryDate}><Input id="desiredDeliveryDate" min={localToday} name="desiredDeliveryDate" type="date" /></Field><Field label="Data do evento" name="eventDate" error={fieldErrors.eventDate} hint="Opcional"><Input id="eventDate" min={localToday} name="eventDate" type="date" /></Field></div>
-              <div className="grid gap-4 sm:grid-cols-2"><Field label="Investimento mínimo" name="budgetMin" error={fieldErrors.budgetMin} hint="Opcional"><Input id="budgetMin" min="0" name="budgetMin" placeholder="R$ 0,00" type="number" /></Field><Field label="Investimento máximo" name="budgetMax" error={fieldErrors.budgetMax} hint="Opcional"><Input id="budgetMax" min="0" name="budgetMax" placeholder="R$ 0,00" type="number" /></Field></div>
-              <Field label="Urgência" name="urgency" error={fieldErrors.urgency}><Select defaultValue="normal" id="urgency" name="urgency"><option value="normal">Prazo regular</option><option value="urgent">Tenho um prazo próximo</option></Select></Field>
-              <Field label="Observações" name="observations" error={fieldErrors.observations} hint="Opcional"><Textarea id="observations" maxLength={1000} name="observations" placeholder="Alguma informação adicional para o ateliê?" /></Field>
+              <div className="grid gap-4 sm:grid-cols-2"><Field label="Data de entrega desejada" name="desiredDeliveryDate" error={fieldErrors.desiredDeliveryDate}><Input id="desiredDeliveryDate" min={localToday} name="desiredDeliveryDate" {...publicFieldErrorProps('desiredDeliveryDate', fieldErrors.desiredDeliveryDate)} type="date" /></Field><Field label="Data do evento" name="eventDate" error={fieldErrors.eventDate} hint="Opcional"><Input id="eventDate" min={localToday} name="eventDate" {...publicFieldErrorProps('eventDate', fieldErrors.eventDate)} type="date" /></Field></div>
+              <div className="grid gap-4 sm:grid-cols-2"><Field label="Investimento mínimo" name="budgetMin" error={fieldErrors.budgetMin} hint="Opcional"><Input id="budgetMin" min="0" name="budgetMin" {...publicFieldErrorProps('budgetMin', fieldErrors.budgetMin)} placeholder="R$ 0,00" type="number" /></Field><Field label="Investimento máximo" name="budgetMax" error={fieldErrors.budgetMax} hint="Opcional"><Input id="budgetMax" min="0" name="budgetMax" {...publicFieldErrorProps('budgetMax', fieldErrors.budgetMax)} placeholder="R$ 0,00" type="number" /></Field></div>
+              <Field label="Urgência" name="urgency" error={fieldErrors.urgency}><Select defaultValue="normal" id="urgency" name="urgency" {...publicFieldErrorProps('urgency', fieldErrors.urgency)}><option value="normal">Prazo regular</option><option value="urgent">Tenho um prazo próximo</option></Select></Field>
+              <Field label="Observações" name="observations" error={fieldErrors.observations} hint="Opcional"><Textarea id="observations" maxLength={1000} name="observations" {...publicFieldErrorProps('observations', fieldErrors.observations)} placeholder="Alguma informação adicional para o ateliê?" /></Field>
             </section>
 
             <section aria-labelledby="contact-heading" className="grid gap-5 border-t border-slate-100 pt-7">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">04 · Contato</p><h2 className="mt-1 text-xl font-semibold" id="contact-heading">Como o ateliê pode falar com você?</h2></div>
               <div className="grid gap-4 sm:grid-cols-2"><Field label="Seu nome" name="name" error={fieldErrors.name} autoComplete="name" placeholder="Nome completo" /><Field label="E-mail" name="email" error={fieldErrors.email} autoComplete="email" placeholder="voce@exemplo.com" type="email" /></div>
-              <Field label="Telefone ou WhatsApp" name="phone" error={fieldErrors.phone} hint="Opcional"><Input autoComplete="tel" id="phone" name="phone" placeholder="(11) 99999-9999" type="tel" /></Field>
+              <Field label="Telefone ou WhatsApp" name="phone" error={fieldErrors.phone} hint="Opcional"><Input autoComplete="tel" id="phone" name="phone" {...publicFieldErrorProps('phone', fieldErrors.phone)} placeholder="(11) 99999-9999" type="tel" /></Field>
             </section>
 
             <div className="border-t border-slate-100 pt-6"><Button className="w-full sm:w-auto" disabled={pending || !configured} type="submit">{pending ? 'Enviando solicitação…' : 'Enviar solicitação'}{!pending ? <ArrowRight size={17} /> : null}</Button><p className="mt-3 text-xs leading-5 text-slate-500">Ao enviar, suas informações serão compartilhadas com o ateliê selecionado para análise do projeto.</p></div>
@@ -144,5 +168,5 @@ export default function QuoteRequestPage() {
 }
 
 function Field({ label, name, error, hint, children, ...inputProps }: { label: string; name: string; error?: string; hint?: string; children?: ReactNode; autoComplete?: string; placeholder?: string; type?: string }) {
-  return <div className="grid gap-1.5"><label className="flex items-baseline justify-between text-sm font-semibold text-slate-700" htmlFor={name}>{label}{hint ? <span className="text-xs font-normal text-slate-400">{hint}</span> : null}</label>{children ?? <Input id={name} name={name} {...inputProps} />}{error ? <p className="text-xs text-rose-700" id={`${name}-error`}>{error}</p> : null}</div>;
+  return <div className="grid gap-1.5"><label className="flex items-baseline justify-between text-sm font-semibold text-slate-700" htmlFor={name}>{label}{hint ? <span className="text-xs font-normal text-slate-400">{hint}</span> : null}</label>{children ?? <Input id={name} name={name} {...inputProps} {...publicFieldErrorProps(name, error)} />}{error ? <p className="text-xs text-rose-700" id={`${name}-error`}>{error}</p> : null}</div>;
 }

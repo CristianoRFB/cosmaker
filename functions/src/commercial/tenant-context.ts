@@ -1,5 +1,6 @@
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
-import { resolveCommercialState, resolveFeatureAvailability } from './entitlements';
+import { resolveFeatureAvailability } from './entitlements';
+import { CommercialContextFault, projectTenantCommercialContext, projectTenantFeatureAccess } from './context-policy';
 import { TEST_ONLY_FEATURE_KEY } from './catalog';
 import { requireCommercialOwner, requireTenantWorkspaceIdentity, readTenantCommercialDocuments } from './access';
 import { isFunctionsEmulator } from './data';
@@ -8,17 +9,12 @@ export const getTenantCommercialContext = onCall(async (call) => {
   if (!call.auth) throw new HttpsError('unauthenticated', 'Entre na sua conta para continuar.');
   const identity = await requireTenantWorkspaceIdentity(call.auth.uid, call.auth.token);
   const documents = await readTenantCommercialDocuments(identity.atelierId);
-  const resolution = resolveCommercialState(documents);
-  if (resolution.assignment === 'invalid_state') throw new HttpsError('failed-precondition', 'O estado comercial precisa ser revisado pela administração da plataforma.');
-  return {
-    assignment: resolution.assignment,
-    state: resolution.assignment === 'assigned' ? resolution.state : null,
-    demoWorkspace: identity.atelier.demoWorkspace === true,
-    temporaryAccessExpired: resolution.assignment === 'assigned'
-      && ['trial', 'demo'].includes(resolution.state.subscriptionStatus)
-      && Boolean(resolution.state.trialUntil)
-      && Date.parse(resolution.state.trialUntil!) <= Date.now(),
-  };
+  try {
+    return projectTenantCommercialContext(documents, identity.atelier.demoWorkspace === true, new Date());
+  } catch (error) {
+    if (error instanceof CommercialContextFault) throw new HttpsError('failed-precondition', error.message);
+    throw error;
+  }
 });
 
 export const getTenantFeatureAccess = onCall(async (call) => {
@@ -30,15 +26,7 @@ export const getTenantFeatureAccess = onCall(async (call) => {
     throw new HttpsError('invalid-argument', 'Informe somente uma chave de recurso válida.');
   }
   const documents = await readTenantCommercialDocuments(identity.atelierId);
-  const availability = resolveFeatureAvailability(documents, featureKey, { allowTestOnly: isFunctionsEmulator() });
-  return {
-    featureKey,
-    allowed: availability.allowed,
-    available: availability.available,
-    implemented: availability.implemented,
-    configured: availability.configured,
-    reason: availability.reason,
-  };
+  return projectTenantFeatureAccess(documents, featureKey, new Date(), isFunctionsEmulator());
 });
 
 export const runTestOnlyCommercialOperation = onCall(async (call) => {

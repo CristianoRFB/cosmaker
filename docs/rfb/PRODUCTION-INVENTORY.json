@@ -1,0 +1,38 @@
+{
+  "project": "cosmaker-7c53c",
+  "checkedAt": "2026-12-05T17:41:40.844Z",
+  "results": [
+    {
+      "name": "firebase",
+      "httpStatus": 200,
+      "projectId": "cosmaker-7c53c",
+      "projectNumber": "1039520272782",
+      "state": "ACTIVE"
+    },
+    {
+      "name": "billing",
+      "httpStatus": 200,
+      "billingEnabled": false
+    },
+    {
+      "name": "auth",
+      "httpStatus": 404,
+      "errorStatus": "NOT_FOUND"
+    },
+    {
+      "name": "databases",
+      "httpStatus": 403,
+      "errorStatus": "PERMISSION_DENIED"
+    },
+    {
+      "name": "functions",
+      "httpStatus": 403,
+      "errorStatus": "PERMISSION_DENIED"
+    },
+    {
+      "name": "rules",
+      "httpStatus": 200,
+      "releases": []
+    }
+  ]
+}

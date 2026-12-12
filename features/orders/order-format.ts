@@ -19,8 +19,12 @@ export function formatOrderDate(value: string | undefined) {
 }
 
 export function formatOrderTimestamp(value: unknown) {
-  if (!value || typeof value !== 'object' || !('toDate' in value) || typeof value.toDate !== 'function') return 'Data indisponível';
-  const date = value.toDate();
+  // The private gateway returns Date; the legacy SDK returns Firestore Timestamp.
+  let date: unknown;
+  if (value instanceof Date) date=value;
+  else if (value && typeof value === 'object' && 'toDate' in value && typeof value.toDate === 'function') {
+    try { date=value.toDate(); } catch { return 'Data indisponível'; }
+  } else return 'Data indisponível';
   return date instanceof Date && !Number.isNaN(date.getTime())
     ? new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' }).format(date)
     : 'Data indisponível';

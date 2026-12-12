@@ -3,6 +3,7 @@
 import { httpsCallable } from 'firebase/functions';
 import { ref, uploadBytes } from 'firebase/storage';
 import { requireFirebase } from '@/services/firebase/firebase.client';
+import { settleLegacyReference } from '@/lib/legacy-reference-confirmation';
 import type { QuoteRequestFormData } from '@/schemas/quote-request.schema';
 import type { CapQuotePayload } from '@/schemas/cap-request.schema';
 
@@ -48,10 +49,11 @@ interface CreatePublicRequestResponse {
   references: Array<{ uploadId: string; storagePath: string }>;
 }
 
-export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteRequestFormData | CapQuotePayload, files: File[] = []) {
+export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteRequestFormData | CapQuotePayload, files: File[] = [], submissionKey?: string) {
   const { functions, storage } = requireFirebase();
   const createRequest = httpsCallable<{
     tenantSlug: string;
+    submissionKey?: string;
     input: Record<string, unknown>;
     references: Array<{ name: string; contentType: string; size: number }>;
   }, CreatePublicRequestResponse>(functions, 'createPublicQuoteRequest');
@@ -61,26 +63,30 @@ export async function createPublicQuoteRequest(tenantSlug: string, input: QuoteR
   const requestInput = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== undefined && value !== ''));
   const result = await createRequest({
     tenantSlug,
+    ...(submissionKey ? {submissionKey} : {}),
     input: requestInput,
     references: files.map((file) => ({ name: file.name, contentType: file.type, size: file.size })),
   });
   const { requestId, references } = result.data;
 
-  const outcomes = await Promise.all(files.map(async (file, index) => {
+  // Keep the form locked until every file operation settles, including failures.
+  const outcomes = await Promise.allSettled(files.map(async (file, index) => {
     const reference = references[index];
     if (!reference) return file.name;
-    try {
-      await uploadBytes(ref(storage, reference.storagePath), file, {
+    const confirmed = await settleLegacyReference(reference.uploadId,
+      () => uploadBytes(ref(storage, reference.storagePath), file, {
         contentType: file.type,
         customMetadata: { requestId, uploadId: reference.uploadId },
-      });
-      await completeUpload({ tenantSlug, requestId, uploadId: reference.uploadId });
-      return null;
-    } catch {
-      await discardUpload({ tenantSlug, requestId, uploadId: reference.uploadId }).catch(() => undefined);
-      return file.name;
-    }
+      }),
+      () => completeUpload({ tenantSlug, requestId, uploadId: reference.uploadId }),
+      () => discardUpload({ tenantSlug, requestId, uploadId: reference.uploadId }),
+    );
+    return confirmed ? null : file.name;
   }));
-
-  return { requestId, failedFiles: outcomes.filter((name): name is string => name !== null) };
+  const failedFiles: string[] = [];
+  for (const outcome of outcomes) {
+    if (outcome.status === 'rejected') throw outcome.reason;
+    if (outcome.value !== null) failedFiles.push(outcome.value);
+  }
+  return { requestId, failedFiles };
 }

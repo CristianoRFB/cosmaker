@@ -1,0 +1,1430 @@
+{
+  "schema": 1,
+  "repo": "CristianoRFB/cosmaker",
+  "goal": "Dogstar oficial como tenant Cosmaker preservando a demo",
+  "phase": "D3_E12_CONTROLLED_PERFORMANCE",
+  "source_local_sha": "7190595",
+  "source_remote_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
+  "verified_source_tree": "ea7c43ab72caef96e893a525ec3e3be469a1cff8",
+  "pull_request": "https://github.com/CristianoRFB/cosmaker/pull/38",
+  "firebase_session_cleanup": "OAuth revocation HTTP 200; temporary credential store removed",
+  "slice": "D3-E12-C",
+  "baseline_sha": "40bbd2a110d1cec2608704c3ec4f2c20f3722c32",
+  "branch": "feat/dogstar-official-20261205",
+  "method_sha": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+  "authorizations": {
+    "tenant": "dogstar-cap",
+    "firebaseProject": "cosmaker-7c53c",
+    "sharedOrigin": "https://cosmaker.on10.workers.dev",
+    "entryUrl": "https://dogstar-cap-oficial.on10.workers.dev",
+    "sharedFirebase": true,
+    "all15PhotosCommercialUse": true,
+    "releaseAfterGates": true,
+    "cloudflareAccountId": "5fd47b2cd33c3e822b4db96354bd5f8f"
+  },
+  "completed": [
+    "base e patch conferidos",
+    "15 mídias e HTML por SHA256",
+    "paleta compartilhada e seleção server-side",
+    "idempotência transacional",
+    "guards App Check/limite fail-closed",
+    "Rules Dogstar e filtros privados",
+    "onboarding em emulador/repetição/revogação",
+    "inventário produtivo read-only",
+    "Spark local workerd/RTDB and OpenNext feasibility CI 47585563195: 6 jobs passed",
+    "Candidate signed Firebase identity and workspace permission guard implemented; no production route",
+    "R005 candidate emulator adapter 20/20 unit and 11/11 runtime, source 74ed0e3646a083b88085b4b4738f33c657f2148a",
+    "S008 fixed-project OAuth RS256 provider and Firestore factory, synthetic provider contract",
+    "S009 strict App Check JWKS/RS256 and workerd security harness, real production disabled",
+    "Corrected document root and manual fail-closed redirects; old test updated with explicit redirect-denial regression coverage",
+    "S010 transaction guard with App Check, HMAC and 5/10min cap, bounded JSON, replay/tenant and same transaction stage",
+    "S010 scope-limited quote/reference writes, real emulator/workerd adversarial cases, private demo and slug parity checks",
+    "S010 workerd startup corrected by splitting fixtures from default-only handler; current retest tracked",
+    "S010 corrected 39/39 unit and 21/21 actual emulator/workerd runtime, six jobs green",
+    "S011 extracted shared Functions validation and canonical palette, Worker atomic briefing and pending references; earlier full domain CI Spark 42/42 + 29/29",
+    "S011 bounded randomized ABORTED retry and Firestore REQUEST_TIME parity implemented; current CI tracked",
+    "S011 final exact CI 47981141862 six jobs green, 43/43 unit, 29/29 runtime including REQUEST_TIME",
+    "S012 shared public tenant resolution and restricted callable envelope; real management authenticated detail and adversarial tests 43/43 unit, 36/36 runtime, six jobs green",
+    "S012 typed Firebase callable SDK client candidate, response validation and Date conversion; not enabled, latest CI tracked",
+    "S012 final SDK CI 47984201953 all six green, 43/43 unit and 36/36 runtime",
+    "S013 shared commercial context and feature decisions, existing catalog and subscription semantics; read-only Worker gateway; actual emulator/workerd 44/44 unit and 42/42 runtime",
+    "S013 typed callable client candidate with schema validation, no cutover; current verify pass",
+    "S013 final CI 47985512484 six jobs green 44/44+42/42",
+    "S014 commercial admin shared mutation policy and fixed Dogstar scope, signed/live claim, transactional state/audit and one-time trial tested in Node/workerd 45/45+47/47 all six jobs green",
+    "R009 draft/publish shared money policy with max100 items and bounded batch reads, runtime 46/46+49/49",
+    "R009 candidate approval/rejection and deterministic atomic order, bounded query and write budget; final CI tracked",
+    "S015 recovery/expiry/safe projection and post-commit response loss proof; stage workflow and tracking 46/46+63/63",
+    "S016 private upload/download manifest, CAS, quota, image envelope, complete/discard, verified roles, 10MiB and actual emulator/workerd 48/48 + 74/74",
+    "S017-A private binary SDK candidate, no UI switch; commit d7ed694670e42ccc560807f6f742a8facf0f0569",
+    "S017-B persistent order conversation/notifications and typed tracking SDK, candidate b38c85e685580195e1fa0d806723a9e2d2df8ee0"
+  ],
+  "tests": {
+    "unit": "48/48",
+    "officialIntegration": 17,
+    "dogstarBrowser": 2,
+    "productionBuild": "PASS_LINUX_CI",
+    "visual": "Loja 390 viewport diff; full page 320/1440 captured; private browser assertions pass, screenshot review pending",
+    "productionRuntime": "NOT_DEPLOYED",
+    "sparkLocalFeasibility": "PASS_CI_47585563195",
+    "sparkIdentityAndAuthorization": "PASS_SYNTHETIC_CI_47586283939",
+    "firestoreRest": "PASS_20_UNIT_11_RUNTIME_47930588517",
+    "currentCi": "{\"integration\":\"success\",\"dogstar-spark-hosting\":\"success\",\"usability\":\"success\",\"dogstar-spark-feasibility\":\"success\",\"verify\":\"success\",\"dogstar-browser\":\"success\"}",
+    "oauth": "PASS 33/33 unit; Google mocked; 47972344415",
+    "appCheck": "PASS 33/33 unit; simulated JWKS; 47972344415",
+    "workerdFirestore": "PASS 15/15 runtime; actual demo emulator/workerd; 47972344415",
+    "intakeGuard": "PASS 39/39 unit 47978411280",
+    "intakeConcurrency": "PASS historical S010 and 4aa922f; latest retry retest pending",
+    "briefing": "PASS 43/43 unit and 29/29 runtime CI 47981141862",
+    "briefingTimestamp": "PASS actual emulator REQUEST_TIME",
+    "gatewayRuntime": "PASS 43/43 unit 36/36 runtime CI 47984201953",
+    "gatewayClient": "PASS all six jobs",
+    "managementApi": "PASS signed synthetic identity and real demo Firestore in Node/workerd; no visual management cutover",
+    "managementBrowser": "PASS isolated Chromium real panel + workerd/Firestore/RTDB, signed synthetic identities; full Next page/provider still NOT_RUN",
+    "commercialContext": "PASS actual Node/workerd emulator, CI 47985512484 44/44 unit and 42/42 runtime, synthetic signed provider; no actual plan assigned",
+    "commercialClient": "PASS current verify job",
+    "commercialMutation": "PASS admin CI 47986424662 6/6; 45/45 unit, 47/47 runtime; synthetic signed/live claim and actual persisted audit",
+    "testOnly": "PASS absent route and stored probe override/config denied in both runtimes",
+    "billing": "No paid resource, charge or production write. Real project quotas/CPU unverified.",
+    "quoteDraft": "PASS 46/46 unit, 49/49 runtime CI 47986654360; actual emulator 100 items and revision",
+    "quoteApproval": "PASS 46/46 unit 53/53 runtime CI 47987089080",
+    "recovery": "PASS Node/workerd actual emulator: legacy immutable items, measurements, orphan/overflow denial, lost commit replay",
+    "production": "PASS Node/workerd actual emulator: stage order, race guards, approval/change request, tracking to shipped and manual deposit replay",
+    "runtime": "101/101",
+    "privateFiles": "PASS actual Firestore/RTDB emulators Node/workerd 10MiB, per-chunk/full digest, resume, revoked, corruption, private complete/discard, actual photo and original callable adapters; bounded PNG scanline and valid JPEG/WebP",
+    "fileQuota": "PASS global/tenant storage, daily/monthly traffic, rollover and concurrent reservation",
+    "fileMetrics": [
+      {
+        "mode": "node",
+        "bytes": 10485760,
+        "downloadJsonBytes": 13982070,
+        "transportSubrequests": 27,
+        "completeJsonBytes": 13982070,
+        "wallMs": 974,
+        "nodeProcessCpuMicros": 836489,
+        "nodeRssDelta": 52117504,
+        "billingCpu": "NOT_MEASURED"
+      },
+      {
+        "mode": "workerd",
+        "bytes": 10485760,
+        "downloadJsonBytes": 13982070,
+        "transportSubrequests": 27,
+        "completeJsonBytes": 13982070,
+        "wallMs": 3254,
+        "nodeProcessCpuMicros": 139852,
+        "nodeRssDelta": 524288,
+        "billingCpu": "NOT_MEASURED"
+      }
+    ],
+    "privateSdk": "PASS 8/8 SDK unit tests, all six jobs CI 47999876073",
+    "messaging": "PASS 48/48 Spark unit, 76/76 actual emulator runtime including messaging Node/workerd, all six jobs CI 48000793379",
+    "trackingSdk": "PASS 3/3 tracking SDK unit tests; 116/116 root unit suite, CI 48001140616",
+    "directMessagingRules": "PASS 2/2 Firestore Rules regression cases, incl. mapping-only and unrelated tenant preservation, CI 48001140616",
+    "enabledPanel": "PASS 48006505359 job 147273913883, test 68"
+  },
+  "deployment": "NOT_DEPLOYED",
+  "blockers": [
+    "Actual Firebase RTDB instance, least-privilege IAM/OAuth and App Check/ingress still unverified; production factory fixed project origin candidate only",
+    "R011-C07 full JPEG/WebP decode, metadata/malware security, stricter image bounds compatibility; R011-C16 no authorized ready-retention policy or bounded automatic discovery/scheduler; R011-C17 real Worker isolate CPU/memory and account-wide quota measurement unverified",
+    "Explicit synthetic config: 256MiB global /48MiB tenant storage, 1000/50 object records, 512/192MiB daily and 1024/384MiB monthly conservative traffic, pending/receipt 24h in lab only; actual shared usage and budget allocation not verified, no default production config",
+    "R010 cancellation/final delivery/final balance and true UI restart still incomplete; legacy dataset audit",
+    "Frontend remains original Firebase Storage/Functions/direct rules; new file and other gateway routes default-off; browser cutover and independent QA not verified",
+    "S017-B conversation/notification candidate: rules/real CI pending; latest 50 messages, max 2000 per conversation, 30 messages/user/day, notifications max 100 per order/recipient before fail-closed; pagination, global quota and legacy migration unresolved. No direct Dogstar messaging access after proposed rules, no production deploy."
+  ],
+  "next_action": "Reconcile exact CIs for reactive scope, expiry, and controlled metrics; progress R019/R020/R023 and visual review without release gate bypass.",
+  "updated_at": "2026-12-08T17:16:00Z",
+  "ci_run": 48789739712,
+  "ci_conclusion": "success",
+  "previous_spark_ci": {
+    "run": 47555513654,
+    "conclusion": "FAILURE",
+    "passedJobs": [
+      "verify",
+      "integration",
+      "usability",
+      "dogstar-browser"
+    ],
+    "failedJobs": [
+      "dogstar-spark-feasibility",
+      "dogstar-spark-hosting"
+    ],
+    "cause": "workerd supports 2026-10-26; requested 2026-12-05"
+  },
+  "last_verified_sha": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+  "last_failure": {
+    "run": 47992000069,
+    "job": 147226225669,
+    "unit": "46/46",
+    "runtime": "67/72",
+    "fingerprint": "Node 10 MiB reference downloaded exactly, revoked status 401 not expected 403; workerd non-chunk POST empty stream rejected as non-null body",
+    "fix": "Read and require zero bytes for non-chunk request instead of rejecting all streams; exact 401 revoked assertion. No weakening body bound or auth.",
+    "metrics": {
+      "bytes": 10485760,
+      "downloadJsonBytes": 13982070,
+      "transportSubrequests": 27,
+      "wallMs": 3306,
+      "billingCpu": "NOT_MEASURED"
+    }
+  },
+  "last_commit_sha": "738a70047fed57febc4d22fc566eed2eb28e5059",
+  "verified_slice_sha": "bba05ee1e4fe6f46b5cf33d5a5ba54d9ddd8d766",
+  "acceptance": {
+    "criteria": 419,
+    "counts": {
+      "PASS": 185,
+      "NOT_RUN": 234
+    },
+    "accepted_rounds": 0,
+    "path": "docs/rfb/ACCEPTANCE-MATRIX.json"
+  },
+  "matrix_validation": "Current source verify job approved if listed; new docs checkpoint validation pending.",
+  "matrix_checkpoint_sha": "125ba710e95fc3df3331770d964642f6d3747c07",
+  "ci_jobs": {
+    "integration": "success",
+    "dogstar-spark-hosting": "success",
+    "usability": "success",
+    "dogstar-spark-feasibility": "success",
+    "verify": "success",
+    "dogstar-browser": "success"
+  },
+  "regression_history": [
+    {
+      "run": 47971151246,
+      "job": 147157285755,
+      "failure": "write root omitted",
+      "fix": "fa5df0d"
+    },
+    {
+      "run": 47971607353,
+      "job": 147158798225,
+      "failure": "workerd FIRESTORE_UNAVAILABLE after Node root fix",
+      "fix": "ff1d7d5",
+      "hypothesis": "redirect:error unsupported in pinned workerd"
+    },
+    {
+      "run": 47971827012,
+      "job": 147159536865,
+      "failure": "legacy unit assertion expected redirect:error",
+      "fix": "d8fc7bce72af5d3f82bcfc4a5522bab03967ab23"
+    },
+    {
+      "run": 47972344415,
+      "status": {
+        "dogstar-spark-hosting": "success",
+        "verify": "success",
+        "dogstar-browser": "success",
+        "dogstar-spark-feasibility": "success",
+        "integration": "success",
+        "usability": "success"
+      },
+      "unit": "33/33",
+      "runtime": "15/15"
+    },
+    {
+      "run": 47980678297,
+      "job": 147188960094,
+      "unit": "42/42",
+      "runtime": "20/21",
+      "failure": "all twenty same-key Node attempts 409",
+      "laterRun": 47980842896,
+      "laterUnit": "42/42",
+      "laterRuntime": "29/29",
+      "patch": "41f7654",
+      "hypothesis": "stagger explicit ABORTED retries; not yet proved causal"
+    },
+    {
+      "run": 47981141862,
+      "status": {
+        "verify": "queued",
+        "usability": "queued",
+        "dogstar-spark-feasibility": "queued",
+        "dogstar-browser": "queued",
+        "integration": "queued",
+        "dogstar-spark-hosting": "queued"
+      },
+      "source": "f8b401e2afd102996cf294f854be2fcdddbf8acb",
+      "unit": "",
+      "runtime": ""
+    },
+    {
+      "run": 47983847311,
+      "source": "52f056ac47534960a2f7b8a8bc3f64dd39eb445a",
+      "status": {
+        "dogstar-spark-feasibility": "success",
+        "dogstar-browser": "success",
+        "dogstar-spark-hosting": "success",
+        "verify": "success",
+        "integration": "success",
+        "usability": "success"
+      },
+      "unit": "43/43",
+      "runtime": "36/36"
+    },
+    {
+      "run": 47984201953,
+      "source": "551d189060ad90554d47e912c07ebab4701aedf0",
+      "status": {
+        "dogstar-spark-hosting": "in_progress",
+        "verify": "success",
+        "usability": "in_progress",
+        "integration": "success",
+        "dogstar-browser": "in_progress",
+        "dogstar-spark-feasibility": "in_progress"
+      },
+      "unit": "",
+      "runtime": ""
+    },
+    {
+      "run": 47985352862,
+      "source": "6b7a74c554d68faf3ec9fcd15f5aa7f918649699",
+      "status": "all six jobs success"
+    },
+    {
+      "run": 47985512484,
+      "source": "11954d287902144afa57e7cad079065565f91751",
+      "status": {
+        "verify": "success",
+        "dogstar-spark-feasibility": "success",
+        "integration": "success",
+        "dogstar-spark-hosting": "in_progress",
+        "dogstar-browser": "in_progress",
+        "usability": "in_progress"
+      },
+      "unit": "44/44",
+      "runtime": "42/42"
+    },
+    {
+      "run": 47986424662,
+      "source": "9defb976b614a969d026168cce05ebe9e5adecb7",
+      "status": "6/6 success",
+      "unit": "45/45",
+      "runtime": "47/47"
+    },
+    {
+      "run": 47986654360,
+      "source": "40a6c5243d00ab3991d6b80ba83ab2791dfef854",
+      "status": {
+        "dogstar-spark-feasibility": "success",
+        "dogstar-browser": "success",
+        "verify": "success",
+        "usability": "success",
+        "integration": "success",
+        "dogstar-spark-hosting": "success"
+      },
+      "unit": "46/46",
+      "runtime": "49/49"
+    },
+    {
+      "run": 47987089080,
+      "source": "788132c93856274779160e6c9b0306143692dcff",
+      "status": {
+        "usability": "success",
+        "dogstar-spark-feasibility": "success",
+        "integration": "success",
+        "verify": "success",
+        "dogstar-browser": "success",
+        "dogstar-spark-hosting": "in_progress"
+      },
+      "unit": "46/46",
+      "runtime": "53/53"
+    },
+    {
+      "run": 47988559892,
+      "job": 147214908810,
+      "case": "workerd hook startup ReferenceError: bearer is not defined",
+      "unit": "46/46",
+      "runtime": "15/54; 39 hooks failed",
+      "cause": "New recovery test cases accidentally appended to workerd default entrypoint instead of Node test harness",
+      "fix": "Restore default-only entrypoint, relocate all tests without weakening assertions, add actual 101-item overflow and explicit test-only lost-commit header.",
+      "next_action": "Run focused real emulator and workerd CI and inspect logs."
+    },
+    {
+      "run": 47989146849,
+      "source": "a4d7c3376f3f6a1920f84a0c45409f7c960be2e2",
+      "status": {
+        "dogstar-browser": "success",
+        "usability": "success",
+        "verify": "success",
+        "dogstar-spark-feasibility": "success",
+        "integration": "success",
+        "dogstar-spark-hosting": "success"
+      },
+      "unit": "46/46",
+      "runtime": "63/63"
+    },
+    {
+      "run": 47992000069,
+      "job": 147226225669,
+      "unit": "46/46",
+      "runtime": "67/72",
+      "fingerprint": "Node 10 MiB reference downloaded exactly, revoked status 401 not expected 403; workerd non-chunk POST empty stream rejected as non-null body",
+      "fix": "Read and require zero bytes for non-chunk request instead of rejecting all streams; exact 401 revoked assertion. No weakening body bound or auth.",
+      "metrics": {
+        "bytes": 10485760,
+        "downloadJsonBytes": 13982070,
+        "transportSubrequests": 27,
+        "wallMs": 3306,
+        "billingCpu": "NOT_MEASURED"
+      }
+    },
+    {
+      "run": 47992871046,
+      "source": "58f756f6a7da1e2938fb8c346cba9c35c14f2b42",
+      "status": "6/6 success",
+      "unit": "48/48",
+      "runtime": "72/72"
+    },
+    {
+      "run": 47993568450,
+      "source": "d0318fb82ad5648ac0202fc3a391779ac6c1a4f9",
+      "status": "6/6 success",
+      "unit": "48/48",
+      "runtime": "74/74"
+    },
+    {
+      "run": 47993934538,
+      "source": "5609f791b39c51e6d3a79364298dba282f66a6f7",
+      "status": {
+        "integration": "success",
+        "dogstar-spark-hosting": "success",
+        "usability": "success",
+        "dogstar-spark-feasibility": "success",
+        "verify": "success",
+        "dogstar-browser": "success"
+      },
+      "unit": "48/48",
+      "runtime": "74/74"
+    }
+  ],
+  "s017": {
+    "baseline": "deeca1a86d159c0c9bb2d2ef128559750ff4b247",
+    "sdkCommit": "d7ed694670e42ccc560807f6f742a8facf0f0569",
+    "sdkRun": 47999876073,
+    "methodHistoricalReceipts": "78/78 hash matched, 75 paths; no fresh independent full reading or CLI",
+    "candidateB": "b38c85e685580195e1fa0d806723a9e2d2df8ee0",
+    "acceptance": "unchanged 126/419",
+    "candidateBRun": 48000793379,
+    "sdkConclusion": "6/6 success; 8/8 SDK tests",
+    "followup": "rules/typed tracking regressions and non-string validation",
+    "candidateBConclusion": "6/6 success; runtime 76/76, new cases Node and workerd passed",
+    "followupCommit": "a758a0300c990ab6b694d2a83587b98fd8e2fe02",
+    "followupRun": 48001140616,
+    "panel": "candidate integrated into existing order detail, explicit tenant-specific flag default off",
+    "followupConclusion": "6/6 success",
+    "panelCommit": "6a38ebccf4b3d3284f4c2c31ca1b2685cc8e3e03",
+    "panelRun": 48001722515,
+    "panelFollowup": "Narrow role type to atelier role; do not mount panel when flag disabled.",
+    "panelFollowupCommit": "63cfb4417c917e46e8f7fb42c8e768650d5f8b28",
+    "panelFollowupRun": 48001866805,
+    "panelFollowupConclusion": "6/6 success",
+    "pagination": "PASS 78/78 runtime historical 48003037629, retained in 79/79",
+    "messageQuota": "candidate: 100 global/60 tenant daily; 1000 global/600 tenant monthly; existing 30 per user daily and 2000 per thread; lab only",
+    "paginationCommit": "1969d1ad7c2b62822a6a0fe18594a472965b78bc",
+    "paginationRun": 48002607347,
+    "intake": "candidate cap form and tenant resolver explicit default-off, no fallback; receipt in component memory; exact content hash prevents altered retries; partial attachments retained; cursor ID validation correction",
+    "intakeCommit": "9e1a36938c00e7c212f49f8e1484f049fd578569",
+    "intakeRun": 48003037629,
+    "intakeConclusion": "6/6 success, 121/121 root, 48/48 Spark unit, 78/78 runtime",
+    "paginationConclusion": "E CI 48002607347 76/78 runtime; F fixed UUID cursor field validation, 78/78 runtime and 6/6",
+    "productionPhoto": "candidate optional idempotent UUID reservation, scoped opt-in production UI uploads/downloads, no Storage URL when flag enabled; CI pending",
+    "productionPhotoCommit": "b99b05d72a463f1c6b6136578a29c3611f3159bd",
+    "productionPhotoRun": 48005460623,
+    "browserHarness": "candidate: actual production panel content and typed consumer compiled into test-only browser entry; loopback bridge forwards signed synthetic tokens and requests to workerd, actual Firestore/RTDB; mobile/desktop, lost response, same UUID, cross-session, refresh and file bytes; no real Firebase provider or full-page styling claim",
+    "productionPhotoConclusion": "PASS baseline CI 48006505359 including build and private SDK proof; production UI full-page not certified",
+    "browserHarnessCommit": "8726c5838ab2b354146b325be31c71b23064c10e",
+    "browserHarnessRun": 48005962770,
+    "photoFollowup": "rename DOM file input variable; no behavioral change",
+    "browserHarnessConclusion": "PASS 6/6 CI 48006505359, 79/79 runtime including post-commit 503/replay/reload/second context/outsider/private bytes",
+    "photoFixCommit": "6466f60c3bc0f13d7ef4d80c7af092f42baec128",
+    "photoFixRun": 48006103627
+  },
+  "s018": {
+    "baseline": "b2e6c8fab1263ce1ea4cc82c0554d94b6882979d",
+    "baselineRun": 48006505359,
+    "workflow": "candidate opt-in same-origin quote publish/response/deposit/stage/approval via validated SDK, no fallback, actual browser stage test extended",
+    "draft": "candidate optional attempt UUID and expected previous quote CAS; atomic private receipt, same actor/payload replay; no duplicate revision after lost commit; UI in-memory key and default-off repository route",
+    "remaining": "management reads, draft idempotency, client order projection/cutover, production board, legacy retention/provider/cost and visual QA",
+    "workflowCommit": "1dc5cacd4757c348ff16c7f4cc45534ebb80c1d0",
+    "workflowRun": 48116832696,
+    "draftCommit": "055880c05c94d142a941a5dbb5d3e2c21ffa9d02",
+    "management": "candidate scoped management briefing record + <=5 reference projections; same-origin read, hash verified private download and pending/legacy distinction; direct Storage URL bypass removed in enabled detail",
+    "workflowConclusion": "6/6, 128/128 root, 79/79 runtime incl Chromium typed stage",
+    "draftRun": 48117167504,
+    "draftConclusion": "6/6, 81/81 runtime including keyed draft tests",
+    "managementCommit": "2888e5179a5017699752a10c00b8ccade04e548b",
+    "managementRun": 48117468509,
+    "quoteDetail": "candidate client/manager scoped quote record, approved immutable items, safe client response projection, verified linked client UID and replay publication, UI same-origin read and reload",
+    "quoteDetailCommit": "170d4d380de7ff757e54dac7cf19fe10d964037f",
+    "quoteDetailRun": 48118297396,
+    "clientOrder": "candidate full client order projection and safe repository route, strips team and provider metadata; private photo review requires verified download in UI; browser exercises typed record after actual upload",
+    "managementConclusion": "6/6, 83/83 runtime including private reference record cases",
+    "quoteDetailConclusion": "6/6, 85/85 runtime including same-email wrong UID and publication replay",
+    "clientOrderCommit": "ecc45e5b0bf11e6c4d7381376714117d5f3d0089",
+    "clientOrderRun": 48118920726,
+    "clientOrderFollowup": "test static correction: shared production template maps stage-start start to order confirmed, stage in_progress. Assert both persisted and projected values; not a product transition change. Retest pending.",
+    "clientOrderConclusion": "6/6 CI 48119220181, 87/87 real runtime, Chromium full typed client record and both scoped projections passed"
+  },
+  "s019": {
+    "baseline": "0b0c8ae42b7a6f54a8f001436629687f66edada6",
+    "baselineRun": 48119220181,
+    "managerRecord": "candidate shared bounded projection with live orders:read, private pending/hidden photos, operational notes, finance:read permission gate and explicit restricted state; SDK and existing detail routed with flag; no direct Storage fallback in workflow",
+    "remaining": "full current CI; explicit enabled full-page browser QA; legacy direct collection-group migration; existing approval migration; production indexes/provider/retention/cost and final acceptance",
+    "managerRecordCommit": "dd19b4b28e96ab2fe15f4f19918058094f5ded76",
+    "managerRecordFollowup": "Static review identified two replacement anchors in legacy tracking rather than new full record. Restored old tracking unchanged and scoped finance/history to management record. Actual CI needed.",
+    "managerFixCommit": "d8575e988f6a94938945de0dc5df1d0aab8186c4",
+    "managerFixRun": 48120454864,
+    "privateLists": "candidate 25 row cursor pages, five named operations, manager scope and customer live linked UID/email, constrained status IN query, no arbitrary query selector; real emulator authorization/cursor tests; UI wiring next",
+    "privateListsCommit": "dee1bbc17be4a5bf56edfa83c8b441de5f6fa6af",
+    "privateListsRun": 48120961084,
+    "listUI": "candidate management paginated hooks and load more; explicit Dogstar client list selector and scoped back links; shared legacy route unchanged and therefore production direct-rule migration blocker remains. Session-key state resets and stale response rejection.",
+    "managerConclusion": "fix 48120454864 6/6, 89/89 actual runtime including manager finance separation, client and tenant denial",
+    "listUICommit": "ccf522d39f64d3dd4117be2a155b921c454c860d",
+    "board": "candidate 10-order pages, bounded 20 stages/order, shared transaction for orders and stages, typed SDK and actual Kanban consumer; real Node/workerd cursor tests and browser typed board after mutation",
+    "boardCommit": "c51a19dff8f63d0523f9051f71d7763eb0a12b19",
+    "boardRun": 48121822126,
+    "listUIRun": 48121435190,
+    "privateListsConclusion": "B CI 48120961084 runtime 89/91: same-email test attempted wrong signed/live email (fixture returns other@example.invalid for outsider); provider denial before list. Corrected synthetic provider account with matching email but distinct UID, explicit HTTP status assertion; also strengthens earlier quote test. Production scoped composite indexes candidate, not deployed. Follow-up 93/93 runtime including board; 5/6 jobs green at checkpoint.",
+    "listIdentityFixCommit": "4e444fc0310355ee9d1cd6df41a45a6412b43b81",
+    "strictApproval": "candidate default-off server-owned strict mode: stage completion snapshots private manifest-backed photo IDs/hashes, client-download after actual hash and reauthorization persists bounded per approval/photo receipt, approval requires same UID/hash/current visibility and expiry; legacy prior approvals need review, client UI sends proof, no human-view claim",
+    "strictApprovalCommit": "6fb2640bf36bdefc47ba33b5b025d07973a2d587",
+    "strictApprovalRun": 48122637039,
+    "strictApprovalConclusion": "95/95 actual Node/workerd runtime, 48/48 unit; strict missing receipt/hash/visibility/expiry/replay cases pass, verify and integration passed; remaining jobs pending at checkpoint",
+    "listIdentityFixRun": 48122095656,
+    "scopeFollowup": "Hide rows synchronously when disabled, full navigation on same-page tenant switch to avoid stale URL selection, add direct receipt read/write emulator rules test.",
+    "scopeFollowupConclusion": "6/6 CI 48123334545, 95/95 actual runtime, 48/48 unit"
+  },
+  "s020": {
+    "baseline": "4ab0b43692b7c5b166f212ccc0583deacc4af433",
+    "baselineRun": 48123334545,
+    "legacyApproval": "candidate explicit strict-only orders:manage operation; scope/pending/client linkage, actual eligible manifest snapshot, no invented receipt, immutable replay, same approval/decision/order status; UI upload + prepare control on waiting legacy stage; real Node/workerd tests pending",
+    "remaining": "shared direct collection-group migration, bounded orphan discovery, live provider and cost evidence, full enabled browser QA; original full TXT not authenticated",
+    "legacyApprovalCommit": "2bf6e680501fed8cb5736d68b2ba218db746ed84",
+    "legacyApprovalRun": 48168917458,
+    "pendingDiscovery": "candidate scoped read-only per-parent pending-file pagination, 10 records, validated current manifest and expiry; tenant-only quotas; reuse existing guarded cleanup, no ready-file deletion or scheduler; Node/workerd tests",
+    "conclusion": "6/6 CI 48169331951, 48/48 unit and 99/99 actual runtime. Prior workerd transport failure not reproduced; migration/discovery passed."
+  },
+  "s021": {
+    "baseline": "ad55ac4d2d9e4d510fe93937993b334de5a01c92",
+    "baselineRun": 48169331951,
+    "legacyPortal": "candidate default-off fixed shared Worker operations, live verified email and App Check, canonical path, exclude canonical mapping and slug-only Dogstar, 25 result rows /60 scanned, composite authorized cursor, explicit error on exhausted filtered scan; no new Firebase Functions/Blaze. Backend tests only; frontend and staged rule activation follow.",
+    "legacyPortalCommit": "59166f4e7679679c8613f0e9c57b3848ffdf2660",
+    "legacyPortalRun": 48182512272,
+    "clientCutover": "candidate typed paginated shared portal, same origin Worker only when explicit flag, composite row identity, no fallback on error; admin-SDK-only pinned tenant cutover Rules guard all Dogstar quoteRequests/quotes/orders and nested direct reads, global group disabled only when enabled; unrelated direct paths unchanged; candidate rule test",
+    "clientCutoverCommit": "9faae3d197a601391b74015582f807e123909c90",
+    "clientCutoverRun": 48182935332,
+    "legacyPortalConclusion": "S021-A CI 48182512272: lint and Spark unit import failed, malformed regex string from JS replacement substitution; no runtime reached; syntax correction reconstructed from verified baseline, all tests retained.",
+    "syntaxFixCommit": "a11e76cc01c0e9cf24fbe48bac308adccdcb4e2a",
+    "syntaxFixRun": 48183103659,
+    "rulesCorrection": "B browser CI 48182935332 reproduced unrelated reference read permission error at Rules L217 get(parent). Hypothesis redundant exists/get exhaust 10 access calls. Use documented get returns null, single config/mapping/public and briefing/quote/order reads, no widening of intended legacy permission predicates. Test keeps every prior assertion, adds role/path diagnostics.",
+    "syntaxFixConclusion": "CI 48183103659 Spark unit 48/48, runtime 100/101; Node shared legacy portal passed; workerd fixture CONFLICT at tx.create before gateway call, reused otherRoots/legacy/quotes/unrelated path from Node case. Browser Rules failure remained before subsequent rules correction; verify, integration and hosting passed.",
+    "fixtureCorrection": "Give noncanonical-path fixture unique mode/key parent. Same collection-group exclusion and all security assertions retained. Retest required.",
+    "rulesFollowup": "CI 48183685649: all unrelated point/nested get assertions now passed; scoped legacy order list denied, L243 Null value evaluating get(parent) on unknown query result ID. Split get/list, list uses previous wildcard verified-email resource predicate on explicit non-Dogstar path or existing manager permission. Added scoped Dogstar, unfiltered/foreign-email negative and owner list positive. No activation. Retest needed.",
+    "fixtureRun": 48184027328,
+    "conclusion": "CI 48184245984 6/6, 101/101 runtime, 48/48 unit, Rules 3/3 and 2 Chromium scenarios; previous 48184027328 5/6 superseded."
+  },
+  "s022": {
+    "baseline": "2ed479df5165f681531f60a68b2c112e51c78041",
+    "baselineRun": 48184245984,
+    "legacyFunctions": "candidate shared staged admin-only closure for quote and order callable mutations and background order/expiry writes, transactional gate; public upload paths and production photos precheck/final recheck. External storage race requires quiesced cutover. Legacy read board gate. Actual Functions emulator test; pending CI. Other tenant behavior default unchanged. Commercial/admin and legacy measurement surfaces still separate review.",
+    "functionsCommit": "ad478f9306d191ffe0e7a93e8ffbd7273ce17cc9",
+    "functionsRun": 48187445509,
+    "storage": "candidate default disabled source pin, local renderer only with verified explicit tenant ID; no new cross-service document lookups; blocks private reference, order production + generic overlapping, measurement and commercial file paths, preserves branding/portfolio. Real Storage Emulator suite added to integration alongside existing Rules suite. Existing public download tokens need revocation and real provider two-doc limit separately validated; no production deployment.",
+    "storageCommit": "089ccd09d6c97246884bf1b9692db75538162f1e",
+    "storageRun": 48187740891,
+    "functionsInitialFailure": "CI 48187445509 Functions compilation TS18046 originalName narrowed outside async transaction. Capture validated trimmed name before callback; no changed security or tests.",
+    "photoFixCommit": "39c74d847259eff891e5fe787fbab2f5b1b4c8f0",
+    "photoFixRun": 48187836253,
+    "privatePages": "actual Next pages candidate runner, Auth/Firestore/Functions emulators, existing Node gateway via test-only verified emulator identity bridge with synthetic signed provider/App Check, separate sessions, real UI draft/publish/approve/message and persisted order, full page 390/1440 screenshots local only, deny other tenant, shared list excludes Dogstar; no live provider or full system certification. Known placeholder pages not accepted. CI pending.",
+    "photoFixConclusion": "CI 48187836253 6/6, real legacy Functions denial, existing Firestore/Storage suite passed, pinned storage 2/2 actual",
+    "privatePagesCommit": "6f70019d41e2695bc021ec1d558bc745de01b85b",
+    "privatePagesRun": 48188497376,
+    "intakeBudgets": "candidate global/tenant daily and monthly aggregate new request and pending reference descriptor caps, atomic with receipt and rate ledger; no second charge for replay, rollback/no data on denial; server-owned config, high explicit synthetic test ceiling; new Node/workerd tests pending. Actual shared Spark quota not certified.",
+    "privatePagesConclusion": "CI 48188497376 6/6; PRIVATE_NEXT_PAGES_PASS 15 pages, 52 calls, 390/1440, persisted quote/order/message and foreign denied; local screenshots not independently inspected.",
+    "intakeBudgetsCommit": "10893bb304adddac0374b58861319291bd84162d",
+    "intakeBudgetsRun": 48188940742,
+    "intakeBudgetsInitialFailure": "Spark unit 2 failures 503 instead of 200; fake transaction missing readMany. Restore fixture API parity, keep assertions. Real runtime still to execute.",
+    "intakeFixtureFix": "ab85ab14ba03a2f5fd2bc6e0b80cb9bbcf11392c",
+    "retention": "Tenant-wide manifest inventory, exact kind/status, manager capability, 10/page, validated cursor, batch read parent/metadata, read-only pending/discarding expiry eligibility, orphan blocked, completed protected. Unstarted descriptors remain parent-scoped; no automatic deletion or production activation. Node/workerd tests pending."
+  },
+  "s023": {
+    "baseline": "f30fa724aae6d9e6c77a4cddb7ade154f5d46d8d",
+    "baselineCI": 48189662452,
+    "baselineRuntime": "105/105",
+    "status": "C2_LAB_VERIFIED_D1_E1_A_CANDIDATE",
+    "method": "Expanded fresh readings; ACT/CLI incomplete, no certification",
+    "release": "Blocked, no production changes",
+    "a1Commit": "49c351db368c33477c7af84cffcf1572a70dba77",
+    "a1CI": 48211446948,
+    "a2": "Management retention UI and expanded actual Next Chromium persistence scenarios, candidate pending CI; no production activation.",
+    "a2Commit": "871befbc2baadba1a1a1a9bfcbd3cff4b072f366",
+    "a2CI": 48211884465,
+    "a2Evidence": {
+      "jobs": 6,
+      "applicationUnit": 130,
+      "sparkUnit": 48,
+      "runtime": 105,
+      "browserPages": 18,
+      "gatewayCalls": 70
+    },
+    "b1": "Tenant-only quota projection, management display and tests; CI pending.",
+    "b1Commit": "5494f678359971ee05462affb5f3ecb0aec8e44d",
+    "b1CI": 48214048305,
+    "b2": "Scope-keyed order detail, explicit private retry and missing-order real browser scenarios; candidate pending CI.",
+    "b2Commit": "be93d7f88cd13f7e7376ba3f220b3a2d14b8d8d8",
+    "b2CI": 48214382913,
+    "bEvidence": {
+      "b1Jobs": 6,
+      "b2Jobs": 6,
+      "applicationUnit": 130,
+      "sparkUnit": 48,
+      "runtime": 105,
+      "browserPages": 18,
+      "gatewayCalls": 79
+    },
+    "c1": "Client manual sync; timestamp fix; Chromium real production controls and application/browser restart; pending CI.",
+    "c1Commit": "8fcda0e3aa4f9b906d630c8ba3a6bdde717886eb",
+    "c1CI": 48331007748,
+    "c2": "Real Chromium lost committed response replay; App Check JWKS 30s per-instance failure cooldown; candidate pending CI.",
+    "c2Commit": "2a46adfa01b05f99656389fc7e40a00e6612fd30",
+    "c2CI": 48331228078,
+    "c2Evidence": {
+      "jobs": 6,
+      "applicationUnit": 132,
+      "sparkUnit": 49,
+      "runtime": 105,
+      "browserPages": 21,
+      "gatewayCalls": 115
+    }
+  },
+  "intensive": {
+    "day": 2,
+    "stage": 5,
+    "slice": "F",
+    "status": "PARTIAL_CANDIDATE",
+    "officialEntry": "https://dogstar-cap-oficial.on7.workers.dev",
+    "entryMode": "HOMOLOGATION_ONLY",
+    "next": "Reconcile exact CIs, complete remaining management functions, live Firebase/Cloudflare gates.",
+    "aCommit": "c7174eff9a781c9c53c3068dae7b718c60de5538",
+    "aCI": 48585428917,
+    "b": "Dogstar receipt projection only confirmed from successful form result; unverified URL never claims persistence; no new endpoint.",
+    "bCommit": "e1bfb142170505eb8d5a6b079d7361c9dc42641b",
+    "bCI": 48595870145,
+    "runnerFix": "Pin ubuntu-24.04 after exact evidence ubuntu-latest migrated to ubuntu26, missing font packages blocked Playwright install.",
+    "runnerCommit": "8344d7512a105716f7a06201f2493512575d0ebc",
+    "runnerCI": 48585970097,
+    "composition": "OpenNext custom entry, closed Spark API, production server config and aggregate budget; no deploy.",
+    "provider": "No change: exact Cloudflare deployment IDs and binding readback, release false, billing 403. Firebase plugin enabled but only Codex; originating browser context unavailable, no callable Firebase admin. Live gates blocked.",
+    "cCommit": "b1d6a5caf9fec5deb9098ded63c05ef43df88931",
+    "cCI": 48586995884,
+    "browserFix": "Visible Studio CTA on mobile; same assertions; verified timeout logs from A and B.",
+    "dCommit": "fa41df03aaaa77db49afa3a56a0be1e54da550a3",
+    "dCI": 48587205355,
+    "dEvidence": "5/6 jobs; actual mobile pointer interception by header on briefing CTA",
+    "mobileFix": "Studio-only mobile header in normal flow; desktop and home preserved; actual hit test before click.",
+    "eCommit": "03039f37b885fcf03ab6228292bb43aa0fb0e6cb",
+    "eCI": 48595177505,
+    "portal": "Quote details keyed by tenant/record/session; retry/refresh, Dogstar-specific label and approved order link; ambiguous responses require reconciliation; scoped list refresh.",
+    "portalACommit": "8b5dab32917dd2453a5ceeb4c361a69b685d2c9c",
+    "portalACI": 48595451690,
+    "portalB": "LAB_VERIFIED_CI_48595870145",
+    "publicStage": "LAB_VERIFIED_CI_48595177505",
+    "releasePackaging": "Explicit candidate build mode, exact project/tenant IDs, no service secrets, authorized photo integrity, local Wrangler dry-run metric/gate. Not deployed.",
+    "portalA": "LAB_VERIFIED_CI_48595451690",
+    "releaseCommit": "1ada09420fb248be401a091f2717182345438918",
+    "releaseCI": 48596707066,
+    "board": "Independent bounded request/order pagination, explicit partial counts and approved status, private order detail link permitted by order-read.",
+    "boardCommit": "a309fe655fb617e016b8930b97201ae5fcd5fab7",
+    "boardCI": 48611917033,
+    "management": "Fixed server client detail/management-name edit, team directory and owner-only operational permission mutation, CAS/idempotency and audit; no contact or identity changes, no account creation.",
+    "directoryCommit": "f6853be9118cf19caa674ff0a6d40faa46e3771c",
+    "directoryCI": 48612224973,
+    "planning": "Eligible active team members, stage deadline, compare-and-set, idempotent replay, audit, UI and Kanban display; client projection excludes internal plan.",
+    "planningCommit": "6233c4db8f82a19b9de8592aa3e109d9f9587e36",
+    "planningCI": 48612678913,
+    "finalPayment": "Manual exact balance confirmation guarded by payments:write and stage states, deterministic final receipt and audit, no bank provider.",
+    "finalReceiptCommit": "d7df4e90ad21630c563fd298817a6b5a5ad69e20",
+    "membership": "Scope-keyed current uid/tenant/revision; Dogstar getDocFromServer; read-only permissions and explicit refresh, no grants editing.",
+    "boardStatus": "LAB_VERIFIED_48611917033",
+    "directoryStatus": "LAB_VERIFIED_48612224973",
+    "planningStatus": "NODE_WORKERD_PASS_48612678913_BROWSER_PENDING",
+    "finalReceiptStatus": "NODE_WORKERD_PASS_48613047604_BROWSER_PENDING",
+    "membershipCommit": "8d779416c5e096128a0d548a1864e82380295fa3",
+    "membershipCI": 48613360641,
+    "previousMembership": "LAB_VERIFIED_48613360641",
+    "previousCheckpoint": "48614161254 5/6; workerd test GET immediately after oversized 413 transport fetch failed",
+    "providerGuard": "Distinct service account emails, real-form Web API key, strict independent flags. Not IAM proof.",
+    "guardCommit": "daf3a1748f8685b60b2112521d3fd5fec2aac4fd",
+    "guardCI": 48616187075,
+    "rules": "Official Dogstar members direct read self only; client directory and membership writes server-only; other tenants unchanged. No rules deployed.",
+    "rulesCommit": "92eaae20df6595d7ba500a31d0c8b1ea794d295d",
+    "providerPreflight": "Read-only exact project, billing, web app, Auth, reCAPTCHA v3 registration, Firestore rules and READY index parity, RTDB metadata/rules, tenant mapping, distinct service metadata; no secrets or writes.",
+    "preflightCommit": "f0a42306706dbde747287f1545157bb795e087fb",
+    "preflightCI": 48616908130,
+    "directoryAdminCommit": "e09427f32072cabb885487be36add8f44864090c",
+    "directoryAdminCI": 48617534616,
+    "previousRules": "LAB_VERIFIED_48616508422",
+    "preflight": "LAB_VERIFIED_48616908130 57 unit/105 runtime; live ADC NOT_RUN",
+    "browser": "New real edit, grant and revoke UI and scoped record masking; provider readback Cosmaker bindings empty, alias release false, billing 403.",
+    "guardStatus": "LAB_VERIFIED_48616187075",
+    "rulesStatus": "LAB_VERIFIED_48616508422",
+    "preflightStatus": "LAB_VERIFIED_48616908130",
+    "mutationStatus": "D runtime 105/105; public browser timed out at iframe custom CTA",
+    "mutationBrowserCommit": "d4844a20ae15113247db992e34dd5e0754af7eeb",
+    "mutationBrowserCI": 48618140352,
+    "observedRuns": {
+      "48617534616": {
+        "dogstar-browser": "failure",
+        "dogstar-spark-hosting": "success",
+        "usability": "success",
+        "integration": "success",
+        "dogstar-spark-feasibility": "success",
+        "verify": "success"
+      },
+      "48618140352": {
+        "dogstar-browser": "failure",
+        "dogstar-spark-hosting": "success",
+        "integration": "success",
+        "verify": "success",
+        "dogstar-spark-feasibility": "success",
+        "usability": "success"
+      }
+    },
+    "mutationFixtureFix": "E private page line 297 assistant read timeout; assistant synthetic UID omitted from lookup allowlist. Register exact synthetic UID/email only; visit assertion reports first HTTP status instead of filtering failures. Production unchanged.",
+    "previousStage": "LAB_VERIFIED_48619504810 137 app, 57 Spark, 105 runtime, 31 private cases/148 calls",
+    "lifecycle": "Scoped order cancellation before payment/work; manual delivery and closure after complete stages/payment ledger; CAS, history receipt replay and audit. No external financial or carrier service.",
+    "lifecycleCommit": "8a9bdabea4b6819bf2f30e1d0ea047606f9963eb",
+    "lifecycleCI": 48622526338,
+    "retention": "Read-only discarded manifest inventory, protected ready and orphan rows, quota/tombstone preservation; pending photo begin/chunk/complete fenced on terminal order states in each transaction.",
+    "retentionCommit": "64998e5264f7867c20b320cd6345c65e716eb10c",
+    "retentionCI": 48622942808,
+    "typeFix": "A verify TS2345 captured at order-lifecycle-controls line23: status narrowing lost inside nested function; capture narrowed const expectedStatus",
+    "finance": "Deposit uses cents, checks snapshot identity, manual receipt exact replay, rejects ambiguous/foreign gateway records; race with cancellation and started zero deposit case.",
+    "financeCommit": "a31d810b7a488c4aab685675840d7bcccb1e3d11",
+    "financeCI": 48623190122,
+    "lifecycleRuntime": "A CI 48622526338 Spark 57/57 + 109/109 passed; TypeScript narrowing failure corrected in C",
+    "cancellationBrowser": "Actual emulator public request/draft/publish/client approval for separate unpaid order, owner browser cancellation and separate client reload, finance state, private reason excluded.",
+    "cancellationBrowserCommit": "503fd61ddf31bdce7c347a3ad551f142941294c1",
+    "cancellationBrowserCI": 48623562531,
+    "retentionQueryFix": "B CI 48622942808: 107/109 runtime; 503 at discarded inventory line 1409 in both runtimes; fixed privateFileManifests status allowlist only; preserved invalid-state tests and added response diagnostics.",
+    "queryFixCommit": "738a70047fed57febc4d22fc566eed2eb28e5059",
+    "queryFixCI": 48623813023,
+    "observedStage5Runs": {
+      "48622526338": {
+        "integration": "success",
+        "dogstar-spark-hosting": "failure",
+        "dogstar-browser": "failure",
+        "verify": "failure",
+        "usability": "success",
+        "dogstar-spark-feasibility": "success"
+      },
+      "48622942808": {
+        "dogstar-spark-hosting": "failure",
+        "integration": "success",
+        "dogstar-browser": "success",
+        "verify": "failure",
+        "dogstar-spark-feasibility": "failure",
+        "usability": "success"
+      },
+      "48623190122": {
+        "dogstar-spark-feasibility": "failure",
+        "verify": "success",
+        "integration": "success",
+        "dogstar-spark-hosting": "success",
+        "dogstar-browser": "in_progress",
+        "usability": "success"
+      },
+      "48623562531": {
+        "integration": "success",
+        "dogstar-spark-feasibility": "in_progress",
+        "verify": "success",
+        "dogstar-spark-hosting": "in_progress",
+        "usability": "in_progress",
+        "dogstar-browser": "in_progress"
+      },
+      "48623813023": {
+        "integration": "in_progress",
+        "dogstar-spark-feasibility": "in_progress",
+        "verify": "in_progress",
+        "dogstar-spark-hosting": "in_progress",
+        "dogstar-browser": "queued",
+        "usability": "queued"
+      }
+    },
+    "publicBrowserFix": "A CI 48622526338 browser logs prove first custom CTA resolved to hidden button after viewport changes. Select visible CTA in both old public tests, as already used in official-shaped test; same user click and outcome assertions."
+  },
+  "d3e2": {
+    "baseline": "437f86ab239ef46303a1fbf4ffd60e817734e49a",
+    "baselineCI": 48624177399,
+    "beforeWriteComment": 7603480114,
+    "method": "d7ee917af1b601604fc64a45ab2f5a4df8138a54",
+    "readReceipts": 75,
+    "cli": "NOT_RUN",
+    "release": "BLOCKED",
+    "ci": "PENDING_EXACT_HEAD",
+    "account": "5fd47b2cd33c3e822b4db96354bd5f8f",
+    "providerPlan": "HTTP 403; not verified",
+    "matrix": "158 PASS / 261 NOT_RUN; 419 preserved",
+    "primary": "no writes",
+    "firebase": "no writes; no ADC"
+  },
+  "d3e4": {
+    "baseline": "4ce205730c5dd74819db70b03d51536408d8dadd",
+    "baselineCI": 48668871298,
+    "priorCheckpoint": 7603658643,
+    "beforeWriteComment": 7603705855,
+    "subdomain": "on10",
+    "release": "BLOCKED",
+    "ci": "PENDING_EXACT_HEAD",
+    "providerPlan": "UNVERIFIED",
+    "firebase": "ADC unavailable; no writes",
+    "matrix": "419 unchanged, 158 PASS",
+    "primary": "no writes"
+  },
+  "d3e5": {
+    "baseline": "614e4a3fc9c78466ce97ea920fd3e4289ebff08d",
+    "baselineCI": 48670463841,
+    "priorCheckpoint": 7603741208,
+    "beforeWriteComment": 7603835037,
+    "preflight": "4 reproduced FAIL / 4 PASS after patch, synthetic fixtures; productionReady false",
+    "release": "BLOCKED",
+    "ci": "PENDING_EXACT_HEAD",
+    "matrix": "419 unchanged, 158 PASS / 261 NOT_RUN",
+    "primary": "no writes",
+    "provider": "No ADC; Free unverified"
+  },
+  "d3e6": {
+    "baseline": "bd9df523c0cb2030da315ca45289ee84af61a2e7",
+    "baselineCI": 48671478574,
+    "priorCheckpoint": 7603870512,
+    "beforeRemoteWrite": 7604272763,
+    "appCheck": "2 FAIL / 1 PASS baseline, 3/3 new + 6/6 existing PASS patched, synthetic keys and provider; no live attestation",
+    "ci": "PENDING_EXACT_HEAD",
+    "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
+    "release": "BLOCKED",
+    "primary": "no writes",
+    "cost": "no new contracted services",
+    "identity": {
+      "baseline": "d066048b6ade295ff6077d5f8e2c01570063143a",
+      "priorCheckpoint": 7604289013,
+      "beforeRemoteWrite": 7604318034,
+      "result": "2 FAIL/1 PASS baseline; 3/3 new and 5/5 existing PASS; combined 17/17 PASS",
+      "ci": "PENDING_EXACT_HEAD",
+      "release": "BLOCKED"
+    }
+  },
+  "d3e7": {
+    "baseline": "0555be99ff714cccae191a2a25c7179c49860dc0",
+    "baselineCI": [
+      48674764936,
+      48675130855
+    ],
+    "priorCheckpoint": 7604339212,
+    "beforeRemoteWrite": 7605506984,
+    "result": "3 FAIL baseline / 3 PASS patched; exact module, isolated dependency stubs, synthetic RTDB; integrated CI pending",
+    "release": "BLOCKED",
+    "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
+    "cost": "no new contracted services",
+    "primary": "no writes"
+  },
+  "d3e8": {
+    "baseline": "dca186d49fd38667f7ebd205d9fa7755dd1fac12",
+    "baselineCI": 48683279298,
+    "priorCheckpoint": 7605527785,
+    "beforeRemoteWrite": 7605585602,
+    "result": "2 FAIL / 2 PASS baseline, 4/4 PASS patched; exact source, synthetic RSA keys and provider",
+    "release": "BLOCKED",
+    "matrix": "419 retained; 158 PASS / 261 NOT_RUN",
+    "primary": "no writes",
+    "cost": "no new contracted services"
+  },
+  "d3e9": {
+    "baseline": "79fb5c43be880f40f4acb6c6ec30c858d8014258",
+    "baselineCIs": [
+      48683279298,
+      48683854311
+    ],
+    "priorCheckpoint": 7605608746,
+    "beforeRemoteWrite": 7605709036,
+    "local": "5 FAIL/2 PASS baseline; 7/7 PASS patched, isolated JavaScript and synthetic I/O shims; Node suite pending",
+    "release": "BLOCKED",
+    "ci": "PENDING_EXACT_HEAD",
+    "matrix": "419 unchanged; 158 PASS / 261 NOT_RUN",
+    "primary": "no writes",
+    "cost": "no new contracted services",
+    "cloudflare": {
+      "baseline": "c36ba928f6407c38e86eae7ef75a05d8f9eefc2f",
+      "priorCheckpoint": 7605737061,
+      "beforeRemoteWrite": 7605786445,
+      "local": "7/7 Node 22.16.0 synthetic PASS",
+      "live": "NOT_RUN",
+      "release": "BLOCKED"
+    },
+    "iam": {
+      "baseline": "a4b0c2e0ae788294734c6d60a249d956f0ab9ef7",
+      "priorCheckpoint": 7605822106,
+      "beforeRemoteWrite": 7605889057,
+      "local": "5/5 Node 22.16.0 synthetic PASS; 28 selected permissions; 31 bounded requests in successful synthetic fixture",
+      "live": "NOT_RUN",
+      "tenantBoundary": "BLOCKED pending provider-level risk review",
+      "release": "BLOCKED"
+    }
+  },
+  "d3e10": {
+    "baseline": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+    "baselineCI": 48686388419,
+    "beforeWrite": 7606318770,
+    "promoted": [
+      "R010-C10",
+      "R013-C07",
+      "R013-C08",
+      "R013-C09",
+      "R013-C10",
+      "R014-C06",
+      "R017-C01",
+      "R017-C02",
+      "R017-C05",
+      "R017-C06",
+      "R017-C09",
+      "R017-C10",
+      "R017-C12"
+    ],
+    "release": "BLOCKED",
+    "next": "Complete delivery/closure browser journey, then functional/visual acceptance gaps.",
+    "functional": {
+      "baseline": "5826100cd7367ee3e439327a252fee4957972193",
+      "checkpoint": 7606362766,
+      "scope": "management order read recovery, final payment/delivery/closure browser exercise",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD",
+      "limitations": "Legacy photo fixture for approval setup; strict private bytes separately tested. No production."
+    }
+  },
+  "d3e11": {
+    "baseline": "e80aaee76546c003e529a8f77b32b3ed270019db",
+    "baselineCI": 48689560967,
+    "priorCheckpoint": 7606396856,
+    "beforeWrite": 7621307872,
+    "failure": "Browser timeout at final payment heading after successful gateway response; fixture ready photo size 0 rejected by typed SDK",
+    "fix": "Positive metadata size, explicit projection assertions; no weakening of validator",
+    "ci": "PENDING_EXACT_HEAD",
+    "release": "BLOCKED",
+    "matrix": "171 PASS/248 NOT_RUN",
+    "responsive": {
+      "baseline": "b7916620b08516962c324097d7692b6550476ede",
+      "beforeWrite": 7621357475,
+      "widths": [
+        320,
+        360,
+        390,
+        768,
+        1024,
+        1440,
+        1920
+      ],
+      "surfaces": [
+        "loja",
+        "studio-front",
+        "studio-back",
+        "studio-top",
+        "production",
+        "management",
+        "client-order-detail-responsive",
+        "management-order-detail-responsive"
+      ],
+      "capture": "viewport + full page; local only, hashes/geometry in log",
+      "pixelReview": "NOT_RUN",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
+    },
+    "managementRecovery": {
+      "baseline": "04162605469780da7bfbc5c0888a53937e53f6d3",
+      "beforeWrite": 7621409552,
+      "scope": "R012/R013: scoped briefing view, publication ambiguity, production retry",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD",
+      "release": "BLOCKED"
+    },
+    "security": {
+      "baseline": "d6540a6b460d1faf014c6a2d6fd04ee6ebc56dc7",
+      "beforeWrite": 7621483685,
+      "verifiedEvidence": "5b8cf86b432db63bb85ff24105917a168a2925cc",
+      "ci": 48686388419,
+      "promoted": [
+        "R015-C02",
+        "R015-C03",
+        "R015-C04",
+        "R015-C09",
+        "R015-C14",
+        "R018-C08"
+      ],
+      "audit": "PARTIAL",
+      "release": "BLOCKED"
+    },
+    "deliveryAlert": {
+      "baseline": "5b9b5cdfcdca7fb9933d806e418b4aacc77a1d65",
+      "beforeWrite": 7621564026,
+      "failedCI": 48788123479,
+      "job": 149993692886,
+      "fingerprint": "Exact alert text timeout after final payment and shipping",
+      "local": "Actual Chromium minimal DOM: original exact locator count 0, corrected 1; alert role present both.",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
+    }
+  },
+  "d3e12": {
+    "baseline": "499f59529eb7f172c03dbd78fb770ed548701ce6",
+    "baselineCI": 48789739712,
+    "priorCheckpoint": 7621608661,
+    "beforeWrite": 7623010975,
+    "promoted": [
+      "R012-C08",
+      "R014-C05",
+      "R016-C10",
+      "R016-C11",
+      "R016-C13",
+      "R017-C08",
+      "R018-C01",
+      "R018-C03"
+    ],
+    "release": "BLOCKED",
+    "next": "Same-page URL scope and expired session recovery, then remaining planning gates.",
+    "reactiveScope": {
+      "baseline": "a17ebc67c5df61cf8ca7b15c98d8acb0f584b2b2",
+      "beforeWrite": 7623062332,
+      "scope": "Order detail and order/quote lists reactive URL scope; signed expired gateway token",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD",
+      "limitations": "Actual gateway synthetic identity expiry, not Firebase real automatic refresh; CI pending."
+    },
+    "performance": {
+      "baseline": "40bbd2a110d1cec2608704c3ec4f2c20f3722c32",
+      "beforeWrite": 7623160401,
+      "local": "2/2 Node 22.16.0 metrics helper PASS",
+      "planned": "7 read-only operations, 30 warm + 1 fresh each",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD",
+      "billingCpu": "NOT_RUN",
+      "providerQuota": "NOT_RUN"
+    }
+  },
+  "d3e14": {
+    "baseline": "9bedc93db1111c52d97ce1e78dd4a7e78b643d6f",
+    "checkpoint": 7624687496,
+    "beforeWrite": 7626301662,
+    "ci": 48800017234,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "promoted": [
+      "R020-C08",
+      "R020-C09"
+    ],
+    "matrix": "187 PASS/232 NOT_RUN",
+    "release": "BLOCKED",
+    "next": "Three fresh emulator commercial replays; AVT-14 evidence separate.",
+    "replay": {
+      "baseline": "75723c3909b1ac084e0f82dfe36bd81581f2d17c",
+      "beforeWrite": 7626336037,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "local": "Node 22.16.0 evidence validator tests 5/5 PASS; integrated three emulators NOT_RUN",
+      "ci": "PENDING_EXACT_HEAD",
+      "limitations": "Same-executor synthetic replay, no production, no pixel inspection, some setup via gateway; 25-minute existing CI budget."
+    },
+    "onboarding": {
+      "baseline": "90ae820d4b91999cdf544440e4a3c349a44e0580",
+      "beforeWrite": 7626404406,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Wire real onboarding CLI test into dynamic loopback integration CI, caps/closed by default, replay, unauthorized and collision apply, existing other tenant preservation.",
+      "ci": "PENDING_EXACT_HEAD",
+      "production": "NOT_RUN"
+    }
+  },
+  "d3e15": {
+    "baseline": "3e755b743ef5dcd0a4fb12981e0fef848f68001c",
+    "priorCheckpoint": 7626453131,
+    "beforeWrite": 7626688137,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "matrix": "201 PASS/218 NOT_RUN",
+    "promoted": [
+      "R023-C02",
+      "R023-C03",
+      "R023-C05",
+      "R023-C07",
+      "R023-C08",
+      "R023-C10",
+      "R023-C11",
+      "R023-C12",
+      "R023-C13"
+    ],
+    "onboardingCI": 48819800533,
+    "onboardingJob": 150105270074,
+    "ciFailure": {
+      "job": 150105270203,
+      "reason": "APT Microsoft HTTP 403 before browser tests",
+      "fix": "Install lockfile Chromium and launch DOM smoke before optional OS dependency fallback; all four browser jobs use shared helper",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "release": "BLOCKED",
+    "next": "Reconcile triple replay and new exact CI; AVT-14 scoped evidence inventory, R019 and R018 remain incomplete.",
+    "replayFix": {
+      "baseline": "a401f9bd4856d4319c6cc54886d501f7cf57b224",
+      "beforeWrite": 7626737936,
+      "failedCI": 48819800533,
+      "job": 150105270362,
+      "observed": "Three private commercial journeys completed; final aggregate index {} !== 1, message replay Promise shadows outer index",
+      "local": "Node 22.16.0 4/4 tests PASS; helper 636f3a8d98fdce1d82eab41c9afdc970d2641e39, tests 4c8ba18053dbb5d033092dbd92181f84bbf3c1f6",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
+    },
+    "regression": {
+      "baseline": "e1e5851b803a9730e23f03e0868009170d7a30a5",
+      "beforeWrite": 7626788444,
+      "promoted": [
+        "R019-C06",
+        "R019-C07",
+        "R019-C08",
+        "R020-C05",
+        "R020-C13"
+      ],
+      "newTest": "Real callable all six legacy categories, per-category replay and no cap record mutation; pending CI",
+      "avt14": "docs/rfb/AVT14-D3-E15.md; full gate NOT_RUN",
+      "release": "BLOCKED"
+    }
+  },
+  "d3e16": {
+    "baseline": "9116b606bb061c3f33265d45aaa0516e5faed2a0",
+    "priorCheckpoint": 7626846101,
+    "beforeWrite": 7628850668,
+    "baselineCI": 48822634703,
+    "privateReplays": "PASS 3/3 distinct order/request, source baseline",
+    "legacyCategories": "PASS 6/6",
+    "linked": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Browser Studio -> actual gateway signed synthetic App Check -> same persisted briefing -> quote/order completed in three fresh emulators; strict report linkage",
+      "ci": 48836637741,
+      "local": "8/8 Node 22.16.0 tests, exact remote four blob hashes"
+    },
+    "release": "BLOCKED",
+    "matrix": "205 PASS/214 NOT_RUN",
+    "promoted": [
+      "R019-C05",
+      "R019-C12",
+      "R020-C07",
+      "R023-C09"
+    ],
+    "security": {
+      "baseline": "c99f7ccd26a2938bddc72fec244ddc04163ab8a1",
+      "beforeWrite": 7628996510,
+      "sourceBlobBefore": "49bd0ccbac406b5abf6ee6d3986b73c96a4af4d1",
+      "sourceBlobAfter": "32c0c4c4f04f2f3254721113ea90ec6b20f072dd",
+      "local": "3 FAIL/1 PASS before, 4/4 PASS after actual Node TS strip-types; exact source hash",
+      "scope": "AVT-04/05/06 server policy and bounded emulator assertions; briefing labels/keyboard/focus, NOT_RUN integrated",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "sandboxFix": {
+      "baseline": "7dc4e2440b0967cf6b24fc2c6d253dc193674974",
+      "beforeWrite": 7629100021,
+      "failedCI": 48836637741,
+      "job": 150165083488,
+      "fingerprint": "sandbox denies navigator.serviceWorker; error gate at end of first linked replay",
+      "local": "Playwright 1.57.0 installed source confirms unguarded init script. srcdoc local probe no reproduction; HTTP loopback blocked by container browser policy.",
+      "scope": "Remove serviceWorkers:block only for fresh public context; preserve sandbox, pageerror and fail on service worker registration",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "ci": "PENDING_EXACT_HEAD"
+    }
+  },
+  "d3e17": {
+    "baseline": "ed798f7177bb7e91b5291aab7b16ba14895da6e2",
+    "priorCheckpoint": 7629142943,
+    "beforeWrite": 7630568040,
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "ci": 48838006891,
+    "matrix": "212 PASS/207 NOT_RUN",
+    "promoted": [
+      "R016-C14",
+      "R019-C01",
+      "R019-C10",
+      "R021-C01",
+      "R021-C02",
+      "R021-C03",
+      "R021-C04"
+    ],
+    "linked": "3/3 PASS",
+    "cloudflare": {
+      "account": "5fd47b2cd33c3e822b4db96354bd5f8f",
+      "subdomain": "on10",
+      "billing": "BLOCKED_HTTP_403",
+      "officialWorkers": "BLOCKED_HTTP_404_NOT_IN_RETURNED_LIST",
+      "writes": 0
+    },
+    "next": "Verify A/B browser and AVT12 stored message CI; complete defect gate and provider readiness.",
+    "release": "BLOCKED",
+    "fieldPolicy": {
+      "baseline": "2cd3aed4c8164a822e2360b490884a57ac40c557",
+      "beforeWrite": 7630651912,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "local": "Node 22.16.0 3/3 helper tests PASS; extracted old Number expression accepted 7/7 malformed synthetic values",
+      "blobs": [
+        "3da41f9f763758010abc1d93a0e722c096838e6f",
+        "bc7d14bfe90ab72a57494b017aeb737f98c3d7cf"
+      ],
+      "scope": "Shared server budget scalar validation and event-before-delivery, preserve legitimate numbers/decimal strings and JSON key order; real legacy callable and Node/workerd negative tests pending"
+    }
+  },
+  "d3e18": {
+    "baseline": "f60430ad2a5df0bc9c8d242344729fd436261918",
+    "priorCheckpoint": 7630724164,
+    "beforeWrite": 7631090935,
+    "baselineCI": 48848060307,
+    "matrix": "212 PASS/205 NOT_RUN/2 FAIL",
+    "promoted": [
+      "R019-C02",
+      "R019-C03"
+    ],
+    "reopened": [
+      "R018-C03",
+      "R019-C12"
+    ],
+    "defect": {
+      "id": "D3-E18-01",
+      "scope": "client/management shared order conversation",
+      "severity": "P2_PROVISIONAL",
+      "reproduced": "CI 48847602362 and 48848060307 client-order-fresh-session overflow at 390",
+      "fix": "min-w-0, minmax(0,1fr) via grid-cols-1 and overflow-wrap:anywhere; no hidden overflow",
+      "local": "Chromium probe timed out, NOT_RUN",
+      "status": "VERIFIED_FIXED_EXACT_CI"
+    },
+    "fieldPolicy": "exact CI 95/95 Spark unit,111/111 runtime,141/141 app unit,20/20 commercial,15/15 rules,3/3 helper",
+    "release": "BLOCKED",
+    "accessibility": {
+      "baseline": "83fee9fb89bc8910e00bf07df66765fbe4982bd8",
+      "beforeWrite": 7631139474,
+      "status": "VERIFIED_SCOPED_EXACT_CI",
+      "scope": "Accessible invalid field descriptions and focus in cap and legacy public forms; actual browser checks added",
+      "local": "3/3 actual Node 22.16.0 helper tests",
+      "blobs": [
+        "d92763eee245f1edb07087ace7aef327e6ace941",
+        "94aae737f757f7b83234e7a6be51b2a982213aae"
+      ]
+    }
+  },
+  "d3e20": {
+    "baseline": "5bdc44807498f0b219d8255db71b875c539962b5",
+    "priorCheckpoint": 7631186629,
+    "beforeWrite": 7641235665,
+    "baselineCI": 48851594523,
+    "matrix": "214 PASS/205 NOT_RUN/0 FAIL",
+    "restored": [
+      "R018-C03",
+      "R019-C12"
+    ],
+    "release": "BLOCKED",
+    "legacy": {
+      "baseline": "4b090b39efbed7746b1e370922b221955e47006c",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "single flight before first await, content digest and tenant-scoped session attempt, same key on lost create reply, no late navigation on inactive tenant, generic error; existing upload finalization contract unchanged",
+      "local": "4/4 actual Node 22.16.0 tests",
+      "blobs": [
+        "467921133a78d550585b796287bbfee425642723",
+        "68744a129c9428d7acb6af2c3b1589a4d9bf2200"
+      ],
+      "ci": "PENDING_EXACT_HEAD"
+    },
+    "reference": {
+      "baseline": "68fcdb1773dee097e9df1ea6ff08921e0782700c",
+      "beforeWrite": 7641360864,
+      "scope": "Legacy ready confirmation replay on canonical path/size/type and persisted validatedAt, verify storage exists/metadata, bounded client confirm retry, no upload replay",
+      "local": "3/3 actual Node tests and strict TypeScript helper check",
+      "blobs": [
+        "c73f82338fbaf08f8a2cc1bfb9be5fcffee03b50",
+        "c321194f11d65939b17b052fb6150862fb2c0c62"
+      ],
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "limits": "Repeated lost confirmation and concurrent discard race not resolved; existing discard contract remains; no production"
+    },
+    "testSelectorFix": {
+      "baseline": "29781bc477f35e62df78bcb7367ad158414691b0",
+      "beforeWrite": 7641398197,
+      "ci": 48913313195,
+      "job": 150433918350,
+      "observed": "Expected form alert rendered; strict mode found Next route announcer too",
+      "fix": "Filter role alert to exact recovery message; persistence checks retained",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    }
+  },
+  "d3e21": {
+    "baseline": "660460ff5fa1a4a99e2da9a989ad13112253cc75",
+    "priorCheckpoint": 7641413794,
+    "beforeWrite": 7641483915,
+    "matrix": "214 PASS/205 NOT_RUN",
+    "referenceRace": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Transactional irreversible rejected claim before Storage delete; resume interrupted cleanup; ready never cleanup target; invalid content uses same claim; finalization rechecks request status",
+      "local": "Node 22.16.0 2/2 helper tests, strict TypeScript pass",
+      "blobs": [
+        "9b44ad3798acff93d41df9d324823bb63737a0f0",
+        "a66843143b55ca21093185458d8ffc43f05cc16e"
+      ],
+      "limits": "Real concurrent emulator test pending; not distributed atomic with Storage; in-flight upload orphan and provider gate remain"
+    },
+    "release": "BLOCKED",
+    "emailFixture": {
+      "baseline": "0b28098b2341ee01f782098b4d211490c2a1c79b",
+      "beforeWrite": 7641529570,
+      "ci": 48913874554,
+      "job": 150435833656,
+      "observed": "Count 0 at case-sensitive query; schema and server normalize email to lowercase; fixture contained uppercase A",
+      "fix": "Normalize both persisted count queries, preserve all asserts",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "ambiguousConfirmation": {
+      "baseline": "7d3efbf129c5fb142526808497f4b58a1e28f60a",
+      "beforeWrite": 7641558735,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Receipt check even after failed immutable upload attempt, no destructive cleanup on ambiguous or auth/quota error, await all file operations before unlock, preserve attempt",
+      "local": "8/8 Node 22.16.0 combined helper tests, strict TypeScript pass",
+      "blobs": [
+        "a6d8581851b5968e7c578cc7e90165bb8f5b04df",
+        "319e1d1fa677c88a12d52a66ba7aba360a8857e6"
+      ],
+      "limitations": "Repeated response-loss covered in injected unit helper tests; actual full emulator browser proof pending"
+    }
+  },
+  "d3e22": {
+    "baseline": "8b35dc9f31ed51db12c1477954aa60fc4428b3bf",
+    "priorCheckpoint": 7641584478,
+    "beforeWrite": 7642679080,
+    "baselineCI": [
+      48914600591,
+      48914771894
+    ],
+    "baselineProof": "Both 6/6; both lost replies, contention, A/B, linked journeys confirmed",
+    "matrix": "214 PASS/205 NOT_RUN",
+    "cleanup": {
+      "status": "VERIFIED_SCOPED_CI_48921288219",
+      "scope": "Server-only canonical discard receipt, repeat scoped cleanup after late object arrival, deny ready/foreign/unknown, no scheduler",
+      "local": "Node 22.16.0 4/4 and TypeScript 5.8.3 strict",
+      "limits": "No automatic orphan cleanup without subsequent invocation, retention and provider quotas remain pending"
+    },
+    "multipleLost": {
+      "status": "VERIFIED_SCOPED_CI_48921288219",
+      "scope": "B browser drops two committed completion replies, asserts same persisted reference and attempt on next submit"
+    },
+    "release": "BLOCKED",
+    "reviewReceipt": {
+      "baseline": "753c3dfa1910aec7d2e2f92df94c9eeda6999bed",
+      "beforeWrite": 7642720559,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Replay validated ready receipt after briefing status advance, no mutation; new validation only for new request, final transaction rechecks cutover and request/reference",
+      "local": "Node 22.16.0 5/5 and TypeScript 5.8.3 strict",
+      "blobs": [
+        "2f1f498ab91554aeb98491d6de6665443fab8e82",
+        "70a660d6ca88d0ba0fe6f2336d3c9dd9e76b2024"
+      ]
+    },
+    "sweep": {
+      "baseline": "cd37c763a1a8b272afd1d9ab584adbd8f45ef910",
+      "beforeWrite": 7642756059,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Explicit request/tenant mapping, 5 receipt bound, read-only default, apply delegated to guarded callable, exact demo-cosmaker loopback only",
+      "local": "Node22.16.0 3/3 parser/receipt tests",
+      "blobs": [
+        "80b9b4dc1b3c8c7a2497b0fce66be6c6391c578d",
+        "c9d9ce5671a123e35986154850777719134773d0"
+      ],
+      "limits": "Emulator-only CLI, no automatic scheduling or production authorization"
+    }
+  },
+  "d3e23": {
+    "baseline": "edb3f0109f4471bdb31b8b89268bd491b415acd3",
+    "priorCheckpoint": 7642792878,
+    "beforeWrite": 7642839626,
+    "matrix": "214 PASS/205 NOT_RUN",
+    "reload": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Valid stored unresolved attempt cannot be overwritten after reload by modified payload or file bytes; matching input retries, separate tenant independent",
+      "local": "Node 22.16.0 exact baseline 1 FAIL/1 PASS, candidate 2/2 PASS; strict TS",
+      "blobs": [
+        "9fc95d1687457ad08bc684a4a59da93f6e3958fb",
+        "5a963d28a4e5d7bc663e8a62be6f9c782e599463"
+      ],
+      "limits": "Only same-tab sessionStorage when available; no cross-device deduplication or automatic expiry; original data/files required"
+    },
+    "release": "BLOCKED",
+    "capacity": {
+      "baseline": "f4494c1c7351173c40e1782d42d5634bbd0a8568",
+      "beforeWrite": 7642891081,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Shared unchanged file quotas and reservation arithmetic, candidate ceiling from explicit ledger",
+      "local": "Node 22.16.0 3/3 actual tests",
+      "blobs": [
+        "940b91c4d2d8914eb4ab54a7cbe664d24d0a86ee",
+        "c7d82c643fe445913896b75196ca909002dfbc97"
+      ],
+      "limitations": "No retries, real usage, retention credit or provider CPU; no sustainable production capacity or cost proof"
+    },
+    "previousProof": {
+      "ci": 48921288219,
+      "job": 150460858174,
+      "markers": [
+        "LEGACY_PUBLIC_MULTIPLE_LOST_COMPLETE_REPLIES_PASS",
+        "LEGACY_LATE_ORPHAN_RETRY_PASS",
+        "PRIVATE_NEXT_INDEPENDENT_REPLAYS_PASS"
+      ],
+      "conclusion": "6/6"
+    }
+  },
+  "d3e24": {
+    "baseline": "ce193d4a5055c2abdfcf859ba39a0b74a9083953",
+    "checkpoint": 7650871734,
+    "status": "VERIFIED_SCOPED",
+    "ci": 48922492487,
+    "browserJob": 150464863957,
+    "markers": [
+      "LEGACY_RELOAD_ATTEMPT_PROTECTED_PASS",
+      "LEGACY_PUBLIC_MULTIPLE_LOST_COMPLETE_REPLIES_PASS",
+      "LEGACY_LATE_ORPHAN_RETRY_PASS",
+      "LEGACY_BOUNDED_ORPHAN_SWEEP_PASS",
+      "LEGACY_READY_RECEIPT_AFTER_REVIEW_PASS"
+    ],
+    "visual": {
+      "artifact": 16594011883,
+      "inspected": 18,
+      "limitation": "Admin dashboard error observed in Auth/Firestore-only usability harness; no full visual acceptance."
+    },
+    "matrix": "214 PASS/205 NOT_RUN"
+  },
+  "d3e25": {
+    "baseline": "ce193d4a5055c2abdfcf859ba39a0b74a9083953",
+    "beforeWrite": 7651260006,
+    "status": "IMPLEMENTED_UNVERIFIED",
+    "scope": "Real isolated administrative callable usability harness, positive UI/audit proof and negative anonymous/client/revoked admin authorization; no application policy or production mutation.",
+    "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
+    "compliance": "Applicable document retrieval and excerpt review; full semantic receipts and CLI NOT_RUN.",
+    "matrix": "214 PASS/205 NOT_RUN",
+    "next": "Inspect exact CI markers and new captures; fix only reproduced failure, preserve draft and productive gates.",
+    "sliceA": {
+      "sha": "7cb853c3ed6a2b0b7d3e2f6be3fed9b9531091f8",
+      "ci": 48972379054,
+      "checkpoint": 7651319701,
+      "status": "PARTIALLY_VERIFIED",
+      "evidence": {
+        "ci": 48972379054,
+        "job": 150625906798,
+        "result": "9 passed / 1 failed; ADMIN_REAL_EMULATOR_AUTHZ_PASS; persisted indicators visible at 320px, layout overflow",
+        "artifact": 16616251592
+      }
+    },
+    "sliceB": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "beforeWrite": 7651319701,
+      "scope": "Admin read error allowlist, hide unknown diagnostics, preserve existing mutation formatter; actual local isolated Node 3/3 and strict TypeScript, candidate helper blob f8ba6aec5b6b3659d3d33591863a4e62629ed288, browser synthetic failure then real retry pending CI.",
+      "sha": "26f18ef6e42dfeda41ff65451041917ef0414daf",
+      "ci": 48972668889
+    },
+    "sliceC": {
+      "beforeWrite": 7651364037,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Fix observed 320px admin dashboard overflow with shrinkable grid tracks and responsive audit layout; real persisted audit geometry assertions at 320/1440. Original failure and auth assertions retained.",
+      "baselineArtifact": 16616251592
+    }
+  }
+}

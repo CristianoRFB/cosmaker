@@ -4,5 +4,5 @@ import { TenantPublicLayout } from '@/components/public/tenant-layout';
 
 export default async function TenantPublicRouteLayout({ children, params }: { children: ReactNode; params: Promise<{ tenantSlug: string }> }) {
   const { tenantSlug } = await params;
-  return <PublicTenantProvider tenantSlug={tenantSlug}><TenantPublicLayout>{children}</TenantPublicLayout></PublicTenantProvider>;
+  return <PublicTenantProvider key={tenantSlug} tenantSlug={tenantSlug}><TenantPublicLayout>{children}</TenantPublicLayout></PublicTenantProvider>;
 }

@@ -46,6 +46,9 @@ export function WorkspaceLayout({ audience, title, children }: { audience: Audie
   const menuOpen = panel?.type === 'menu' && panel.pathname === pathname;
   const helpOpen = panel?.type === 'help' && panel.pathname === pathname;
 
+  // The dedicated Dogstar board retains its approved brand shell; authorization stays shared.
+  if (audience === 'atelier' && pathname === '/atelier/dogstar') return <AuthGuard audience={audience}>{children}</AuthGuard>;
+
   return <AuthGuard audience={audience}><div className="min-h-screen bg-[#f8f7fc] lg:grid lg:content-start lg:grid-cols-[248px_minmax(0,1fr)]">
     <a className="skip-link" href="#workspace-content">Pular para o conteúdo</a>
     {process.env.NEXT_PUBLIC_USE_FIREBASE_EMULATORS === 'true' ? <div className="border-b border-amber-300 bg-amber-100 px-4 py-2 text-center text-xs font-bold text-amber-950 lg:col-span-2">AMBIENTE LOCAL · dados fictícios nos emuladores Firebase</div> : null}

@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 import { requireOrderManager, requireVerifiedIdentity } from './access';
 import { calculateWeightedProductionProgress, orderStatusForStage } from './production-template';
@@ -39,6 +40,7 @@ export const updateProductionStage = onCall(async (call) => {
   let resultingProgress = 0;
 
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(atelierId, transaction);
     const [orderSnapshot, stageSnapshots] = await Promise.all([transaction.get(orderRef), transaction.get(stagesRef.orderBy('order', 'asc'))]);
     if (!orderSnapshot.exists) throw new HttpsError('not-found', 'O pedido não foi encontrado.');
     const order = orderSnapshot.data()!;

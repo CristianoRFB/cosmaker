@@ -3,12 +3,11 @@ import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
 import { getFeatureDefinition, getLimitDefinition, getPlanDefinition, isPlanId, PRICING_TERMS } from './catalog';
 import { validateCommercialState } from './entitlements';
+import { calculateCommercialMutation, CommercialMutationFault } from './mutation-policy';
 import type { SubscriptionStatus, TenantCommercialState } from './types';
 import { adminAuth, adminDb } from '../admin';
 import { requirePlatformAdmin } from '../platform/platform-admin';
 import { commercialConfigRef, commercialStateRef, isFunctionsEmulator } from './data';
-
-const assignableStatuses = new Set<SubscriptionStatus>(['active', 'past_due', 'suspended', 'cancelled']);
 
 function requireExactKeys(data: Record<string, unknown>, allowed: string[]) {
   if (Object.keys(data).some((key) => !allowed.includes(key))) throw new HttpsError('invalid-argument', 'A solicitação contém campos não permitidos.');
@@ -39,16 +38,6 @@ function readStateOrPending(value: unknown, allowTestOnly: boolean): TenantComme
   if (value === undefined || value === null) return null;
   try { return validateCommercialState(value, allowTestOnly); }
   catch { throw new HttpsError('failed-precondition', 'O estado comercial existente é inválido e precisa ser revisado.'); }
-}
-
-function makeState(planId: TenantCommercialState['planId'], subscriptionStatus: SubscriptionStatus, previous?: TenantCommercialState | null, trialUntil?: string | null): TenantCommercialState {
-  return {
-    planId,
-    subscriptionStatus,
-    trialUntil: trialUntil === undefined ? previous?.trialUntil ?? null : trialUntil,
-    entitlementOverrides: previous?.entitlementOverrides ?? {},
-    limitOverrides: previous?.limitOverrides ?? {},
-  };
 }
 
 async function commitCommercialChange(options: {
@@ -95,72 +84,16 @@ export const updatePlatformTenantCommercialState = onCall(async (call) => {
   const existingSnapshot = await stateRef.get();
   const allowTestOnly = isFunctionsEmulator();
   const previous = readStateOrPending(existingSnapshot.exists ? existingSnapshot.data() : undefined, allowTestOnly);
-  let nextState: TenantCommercialState;
-  let action: string;
-
-  if (operation === 'assign_plan') {
-    requireExactKeys(data, ['operation', 'atelierId', 'planId', 'subscriptionStatus', 'reason']);
-    if (!isPlanId(data.planId) || !getPlanDefinition(data.planId)) throw new HttpsError('invalid-argument', 'Escolha um plano do catálogo local.');
-    if (typeof data.subscriptionStatus !== 'string' || !assignableStatuses.has(data.subscriptionStatus as SubscriptionStatus)) {
-      throw new HttpsError('invalid-argument', 'Escolha um status comercial permitido. Trial e demo têm operações próprias.');
-    }
-    nextState = makeState(data.planId, data.subscriptionStatus as SubscriptionStatus, previous);
-    action = 'platform.commercial.plan_assigned';
-  } else if (operation === 'set_status') {
-    requireExactKeys(data, ['operation', 'atelierId', 'subscriptionStatus', 'reason']);
-    if (!previous) throw new HttpsError('failed-precondition', 'Atribua um plano antes de alterar o status comercial.');
-    if (typeof data.subscriptionStatus !== 'string' || !assignableStatuses.has(data.subscriptionStatus as SubscriptionStatus)) {
-      throw new HttpsError('invalid-argument', 'Trial e demo devem ser iniciados ou encerrados pelas ações próprias.');
-    }
-    nextState = makeState(previous.planId, data.subscriptionStatus as SubscriptionStatus, previous);
-    action = 'platform.commercial.status_changed';
-  } else if (operation === 'start_trial') {
-    requireExactKeys(data, ['operation', 'atelierId', 'reason']);
-    const atelier = await adminDb.doc(`ateliers/${atelierId}`).get();
-    if (!atelier.exists) throw new HttpsError('not-found', 'O ateliê não foi encontrado.');
-    if (atelier.data()?.demoWorkspace === true) throw new HttpsError('failed-precondition', 'Demonstrações não são trials comerciais.');
-    if (previous?.subscriptionStatus === 'trial' || previous?.trialUntil) throw new HttpsError('failed-precondition', 'O trial já foi concedido anteriormente.');
-    const now = Timestamp.now();
-    const trialUntil = new Date(now.toMillis() + PRICING_TERMS.trialDays * 24 * 60 * 60 * 1000).toISOString();
-    nextState = makeState('premium', 'trial', previous, trialUntil);
-    action = 'platform.commercial.trial_started';
-  } else if (operation === 'set_entitlement_override' || operation === 'clear_entitlement_override') {
-    requireExactKeys(data, operation === 'set_entitlement_override'
-      ? ['operation', 'atelierId', 'featureKey', 'enabled', 'reason']
-      : ['operation', 'atelierId', 'featureKey', 'reason']);
-    if (!previous) throw new HttpsError('failed-precondition', 'Atribua um plano antes de gerenciar overrides.');
-    const featureKey = typeof data.featureKey === 'string' ? data.featureKey : '';
-    if (!featureKey || !getFeatureDefinition(featureKey, allowTestOnly)) throw new HttpsError('invalid-argument', 'A feature não possui política comercial aprovada.');
-    const overrides = { ...(previous.entitlementOverrides ?? {}) };
-    if (operation === 'set_entitlement_override') {
-      if (typeof data.enabled !== 'boolean') throw new HttpsError('invalid-argument', 'Informe se o override libera ou bloqueia o recurso.');
-      overrides[featureKey] = data.enabled;
-    } else delete overrides[featureKey];
-    nextState = { ...previous, entitlementOverrides: overrides };
-    action = operation === 'set_entitlement_override' ? 'platform.commercial.entitlement_override_set' : 'platform.commercial.entitlement_override_cleared';
-  } else if (operation === 'set_limit_override' || operation === 'clear_limit_override') {
-    requireExactKeys(data, operation === 'set_limit_override'
-      ? ['operation', 'atelierId', 'limitKey', 'limit', 'reason']
-      : ['operation', 'atelierId', 'limitKey', 'reason']);
-    if (!previous) throw new HttpsError('failed-precondition', 'Atribua um plano antes de gerenciar overrides.');
-    const limitKey = typeof data.limitKey === 'string' ? data.limitKey : '';
-    if (!limitKey || !getLimitDefinition(limitKey, allowTestOnly)) throw new HttpsError('invalid-argument', 'A cota não possui política aprovada.');
-    const overrides = { ...(previous.limitOverrides ?? {}) };
-    if (operation === 'set_limit_override') {
-      const value = data.limit;
-      if (value !== null && (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0)) {
-        throw new HttpsError('invalid-argument', 'Use zero, um inteiro positivo ou null explícito.');
-      }
-      overrides[limitKey] = value as number | null;
-    } else delete overrides[limitKey];
-    nextState = { ...previous, limitOverrides: overrides };
-    action = operation === 'set_limit_override' ? 'platform.commercial.limit_override_set' : 'platform.commercial.limit_override_cleared';
-  } else {
-    throw new HttpsError('invalid-argument', 'Operação de estado comercial desconhecida.');
+  let mutation: ReturnType<typeof calculateCommercialMutation>;
+  try {
+    const atelier = operation === 'start_trial' ? await adminDb.doc(`ateliers/${atelierId}`).get() : null;
+    if (atelier && !atelier.exists) throw new HttpsError('not-found', 'O ateliê não foi encontrado.');
+    mutation = calculateCommercialMutation(data, previous, atelier?.data()?.demoWorkspace === true, new Date(), allowTestOnly);
+  } catch (error) {
+    if (error instanceof CommercialMutationFault) throw new HttpsError(error.code as 'invalid-argument' | 'failed-precondition', error.message);
+    throw error;
   }
-
-  try { nextState = validateCommercialState(nextState, allowTestOnly); }
-  catch (error) { throw new HttpsError('invalid-argument', error instanceof Error ? error.message : 'Estado comercial inválido.'); }
+  const {nextState,action}=mutation;
   await commitCommercialChange({ atelierId, actorId: actor.uid, reason, action, nextState, before: previous });
   return { atelierId, state: nextState };
 });

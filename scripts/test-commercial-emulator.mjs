@@ -39,11 +39,12 @@ try {
       '--config', configName,
       '--project', 'demo-cosmaker',
       '--only', 'auth,firestore,functions,pubsub',
-      'vitest run tests/integration/commercial-functions.test.ts tests/integration/cap-intake.test.ts',
+      'vitest run tests/integration/commercial-functions.test.ts tests/integration/cap-intake.test.ts && node --test scripts/tests/tenant-onboarding-emulator.test.mjs',
     ], {
       stdio: 'inherit',
       env: {
         ...process.env,
+        GCLOUD_PROJECT: 'demo-cosmaker',
         FUNCTIONS_DISCOVERY_TIMEOUT: '60000',
         FIREBASE_EMULATOR_HOST: '127.0.0.1',
         COSMAKER_AUTH_EMULATOR_PORT: String(ports.auth),

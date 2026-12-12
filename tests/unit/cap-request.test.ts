@@ -1,3 +1,4 @@
+import { DOGSTAR_CAP_COLORS } from '@/lib/dogstar-cap-colors';
 import { describe, expect, it } from 'vitest';
 import { capRequestSchema, toCapQuotePayload } from '@/schemas/cap-request.schema';
 import { parseCapCustomization, describeCapCustomization, categoryMatchesBusinessType } from '@/functions/src/public/cap-policy';
@@ -23,6 +24,14 @@ describe('contrato de personalização de bonés', () => {
     expect(payload.category).toBe('custom_cap');
     expect(parseCapCustomization(payload.capCustomization).quantity).toBe(2);
     expect(describeCapCustomization(payload.capCustomization)).toContain('Arte bordada');
+  });
+  it('preserva 16 cores únicas e envia Jeans no contrato real da solicitação', () => {
+    expect(new Set(DOGSTAR_CAP_COLORS.map(([hex]) => hex)).size).toBe(16);
+    expect(new Set(DOGSTAR_CAP_COLORS.map(([, name]) => name)).size).toBe(16);
+    expect(DOGSTAR_CAP_COLORS).toContainEqual(['#56779A', 'Jeans']);
+    const payload = toCapQuotePayload(capRequestSchema.parse({ ...valid, capColor: 'Jeans' }));
+    expect(parseCapCustomization(payload.capCustomization).capColor).toBe('Jeans');
+    expect(describeCapCustomization(payload.capCustomization)).toContain('Jeans');
   });
   it('rejeita quantidade, datas e orçamento inválidos', () => {
     expect(capRequestSchema.safeParse({ ...valid, quantity: '0' }).success).toBe(false);

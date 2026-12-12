@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 import { requireVerifiedIdentity } from './access';
 import { calculateWeightedProductionProgress } from './production-template';
@@ -25,6 +26,7 @@ export const respondToProductionApproval = onCall(async (call) => {
   let finalProgress = 0;
 
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(data.atelierId as string, transaction);
     const [orderSnapshot, approvalSnapshot] = await Promise.all([transaction.get(orderRef), transaction.get(approvalRef)]);
     if (!orderSnapshot.exists || !approvalSnapshot.exists) throw new HttpsError('not-found', 'A etapa aguardando sua aprovação não foi encontrada.');
     const order = orderSnapshot.data()!;

@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb, adminStorage } from '../admin';
 import { requireOrderManager, requireVerifiedIdentity } from './access';
 import { requireNonDemoWorkspace } from '../commercial/access';
@@ -28,6 +29,7 @@ export const createProductionPhotoUpload = onCall(async (call) => {
   }
   await requireOrderManager(data.atelierId, call.auth!.uid, 'orders:manage');
   await requireNonDemoWorkspace(data.atelierId);
+  await requireLegacyDogstarOpen(data.atelierId);
 
   const orderRef = adminDb.doc(`ateliers/${data.atelierId}/orders/${data.orderId}`);
   const [order, stage] = await Promise.all([
@@ -41,13 +43,17 @@ export const createProductionPhotoUpload = onCall(async (call) => {
     throw new HttpsError('failed-precondition', 'Inicie a etapa antes de anexar fotos de progresso.');
   }
 
+  const originalName = data.originalName.trim();
   const photoRef = orderRef.collection('photos').doc();
   const storagePath = `ateliers/${data.atelierId}/orders/${data.orderId}/production/${photoRef.id}`;
-  await photoRef.create({
+  await adminDb.runTransaction(async transaction => {
+    await requireLegacyDogstarOpen(data.atelierId as string, transaction);
+    transaction.create(photoRef, {
     atelierId: data.atelierId, orderId: data.orderId, stageId: data.stageId,
-    storagePath, caption, originalName: data.originalName.trim(), contentType: data.contentType,
+    storagePath, caption, originalName, contentType: data.contentType,
     size: null, visibleToClient: data.visibleToClient, uploadStatus: 'pending',
     uploadedBy: call.auth!.uid, createdAt: FieldValue.serverTimestamp(),
+  });
   });
   return { photoId: photoRef.id, storagePath };
 });
@@ -60,6 +66,7 @@ export const completeProductionPhotoUpload = onCall(async (call) => {
   }
   await requireOrderManager(data.atelierId, call.auth!.uid, 'orders:manage');
   await requireNonDemoWorkspace(data.atelierId);
+  await requireLegacyDogstarOpen(data.atelierId);
   const orderRef = adminDb.doc(`ateliers/${data.atelierId}/orders/${data.orderId}`);
   const photoRef = orderRef.collection('photos').doc(data.photoId);
   const photoSnapshot = await photoRef.get();
@@ -89,13 +96,18 @@ export const completeProductionPhotoUpload = onCall(async (call) => {
     || contentType !== photo.contentType || !acceptedTypes.includes(contentType)
     || customMetadata.photoId !== data.photoId || customMetadata.orderId !== data.orderId
     || !(isPng || isJpeg || isWebp)) {
+    await requireLegacyDogstarOpen(data.atelierId);
     await file.delete({ ignoreNotFound: true }).catch(() => undefined);
-    await photoRef.update({ uploadStatus: 'rejected', rejectedAt: Timestamp.now() });
+    await adminDb.runTransaction(async transaction => {
+      await requireLegacyDogstarOpen(data.atelierId as string, transaction);
+      transaction.update(photoRef, { uploadStatus: 'rejected', rejectedAt: Timestamp.now() });
+    });
     throw new HttpsError('failed-precondition', 'A imagem enviada não passou pela validação de tamanho, tipo ou conteúdo.');
   }
 
   const auditRef = adminDb.collection('auditLogs').doc();
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(data.atelierId as string, transaction);
     const current = await transaction.get(photoRef);
     if (!current.exists || current.data()?.uploadStatus !== 'pending' || current.data()?.uploadedBy !== call.auth!.uid) {
       throw new HttpsError('failed-precondition', 'O estado do upload foi alterado; recarregue o pedido.');

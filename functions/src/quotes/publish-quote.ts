@@ -1,5 +1,6 @@
 import { FieldValue, Timestamp } from 'firebase-admin/firestore';
 import { HttpsError, onCall } from 'firebase-functions/v2/https';
+import { requireLegacyDogstarOpen } from '../legacy-dogstar-cutover';
 import { adminDb } from '../admin';
 
 export const publishQuote = onCall(async (call) => {
@@ -20,6 +21,7 @@ export const publishQuote = onCall(async (call) => {
   const quoteRef = atelier.collection('quotes').doc(quoteId);
   const auditRef = adminDb.collection('auditLogs').doc();
   await adminDb.runTransaction(async (transaction) => {
+    await requireLegacyDogstarOpen(atelierId, transaction);
     const quoteSnapshot = await transaction.get(quoteRef);
     if (!quoteSnapshot.exists) throw new HttpsError('not-found', 'O orçamento não foi encontrado neste ateliê.');
     const quote = quoteSnapshot.data()!;

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { assertFails, assertSucceeds, initializeTestEnvironment, type RulesTestEnvironment } from '@firebase/rules-unit-testing';
-import { collectionGroup, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
+import { collection, collectionGroup, deleteDoc, doc, getDoc, getDocs, orderBy, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore';
 import { deleteObject, getBytes, ref, uploadBytes } from 'firebase/storage';
 
 let environment: RulesTestEnvironment;
@@ -81,6 +81,7 @@ beforeEach(async () => {
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/payments/deposit'), { type: 'deposit', amount: 600, status: 'paid' }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/productionStages/stage-fitting'), { name: 'Prova e ajustes', order: 3, status: 'waiting_approval', progress: 100, progressWeight: 20, requiresClientApproval: true }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/approvals/approval-a'), { stageId: 'stage-fitting', status: 'pending', stageName: 'Prova e ajustes' }),
+      setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/approvals/approval-a/reviewReceipts/photo-visible'), { clientUid: 'client-a', sha256: 'a'.repeat(64) }),
       setDoc(doc(db, 'ateliers/atelier-a/orders/order-a/photos/photo-visible'), {
         atelierId: 'atelier-a', orderId: 'order-a', stageId: 'stage-fitting', storagePath: 'ateliers/atelier-a/orders/order-a/production/photo-visible',
         visibleToClient: true, uploadStatus: 'ready', uploadedBy: 'member-a', size: 9, contentType: 'image/png',
@@ -210,6 +211,17 @@ describe('Firestore and Storage tenant rules', () => {
     await assertSucceeds(getDoc(doc(client, 'ateliers/atelier-a/orders/order-a/productionStages/stage-fitting')));
   });
 
+  it('denies direct reads and forged writes of server-owned approval review receipts', async () => {
+    const member = environment.authenticatedContext('member-a').firestore();
+    const client = environment.authenticatedContext('client-a', { email: 'client@example.com', email_verified: true }).firestore();
+    const receiptPath = 'ateliers/atelier-a/orders/order-a/approvals/approval-a/reviewReceipts/photo-visible';
+    for (const db of [member, client]) {
+      await assertFails(getDoc(doc(db, receiptPath)));
+      await assertFails(setDoc(doc(db, receiptPath), { clientUid: 'client-a', sha256: 'b'.repeat(64) }));
+      await assertFails(setDoc(doc(db, receiptPath.replace('photo-visible', 'forged-photo')), { clientUid: 'client-a' }));
+    }
+  });
+
   it('limits public reference uploads to image types and enabled public intake', async () => {
     const guest = environment.unauthenticatedContext().storage();
     await assertSucceeds(uploadBytes(ref(guest, 'ateliers/atelier-a/quoteRequests/request-a/references/ref-a'), new Uint8Array([1, 2, 3]), { contentType: 'image/png' }));
@@ -272,4 +284,41 @@ describe('Firestore and Storage tenant rules', () => {
       await assertFails(uploadBytes(ref(storage, `ateliers/atelier-b/${path}`), new Uint8Array([1, 2, 3]), { contentType: 'application/pdf' }));
     }
   });
+});
+
+describe('Official Dogstar server-owned team and client identity',()=>{
+ it('denies browser privilege escalation and client relinking, preserves own membership and other tenants',async()=>{
+  await environment.withSecurityRulesDisabled(async context=>{
+   const db=context.firestore();
+   await Promise.all([
+    setDoc(doc(db,'publicAtelierSlugs/dogstar-cap'),{slug:'dogstar-cap',atelierId:'atelier-a'}),
+    setDoc(doc(db,'publicAteliers/atelier-a'),{slug:'dogstar-cap',businessType:'caps',published:true}),
+    setDoc(doc(db,'ateliers/atelier-a/members/delegate-a'),{active:true,role:'assistant',permissions:['team:manage','team:read','clients:read','clients:write','clients:delete']}),
+    setDoc(doc(db,'ateliers/atelier-b/members/owner-b'),{active:true,role:'owner',permissions:[]}),
+    setDoc(doc(db,'ateliers/atelier-b/clients/client-b'),{userId:'client-b',email:'other@example.com'})
+   ]);
+  });
+  const delegate=environment.authenticatedContext('delegate-a',{email:'delegate@example.com',email_verified:true}).firestore();
+  const owner=environment.authenticatedContext('member-a',{email:'owner@example.com',email_verified:true}).firestore();
+  const client=environment.authenticatedContext('client-a',{email:'client@example.com',email_verified:true}).firestore();
+  const other=environment.authenticatedContext('owner-b',{email:'other-owner@example.com',email_verified:true}).firestore();
+  for(const db of [delegate,owner]){
+   await assertFails(getDocs(collection(db,'ateliers/atelier-a/members')));
+   await assertFails(updateDoc(doc(db,'ateliers/atelier-a/members/delegate-a'),{role:'owner'}));
+   await assertFails(setDoc(doc(db,'ateliers/atelier-a/members/foreign'),{active:true,role:'owner',permissions:[]}));
+   await assertFails(deleteDoc(doc(db,'ateliers/atelier-a/members/member-a')));
+   await assertFails(getDoc(doc(db,'ateliers/atelier-a/clients/client-a')));
+   await assertFails(getDocs(collection(db,'ateliers/atelier-a/clients')));
+   await assertFails(updateDoc(doc(db,'ateliers/atelier-a/clients/client-a'),{userId:'delegate-a'}));
+   await assertFails(setDoc(doc(db,'ateliers/atelier-a/clients/fake'),{userId:'delegate-a'}));
+   await assertFails(deleteDoc(doc(db,'ateliers/atelier-a/clients/client-a')));
+  }
+  await assertSucceeds(getDoc(doc(delegate,'ateliers/atelier-a/members/delegate-a')));
+  await assertSucceeds(getDoc(doc(owner,'ateliers/atelier-a/members/member-a')));
+  await assertFails(getDoc(doc(client,'ateliers/atelier-a/clients/client-a')));
+  await assertSucceeds(getDocs(collection(other,'ateliers/atelier-b/members')));
+  await assertSucceeds(updateDoc(doc(other,'ateliers/atelier-b/members/member-b'),{permissions:['quotes:read']}));
+  await assertSucceeds(getDocs(collection(other,'ateliers/atelier-b/clients')));
+  await assertSucceeds(updateDoc(doc(other,'ateliers/atelier-b/clients/client-b'),{name:'Other tenant remains unchanged'}));
+ });
 });

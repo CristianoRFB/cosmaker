@@ -11,6 +11,7 @@ export interface QuoteRequest {
   franchise: string;
   category: string;
   description: string;
+  capCustomization?: { model: string; capColor: string; frontArtwork: string; backArtwork?: string; quantity: number };
   eventDate?: string;
   desiredDeliveryDate: string;
   budgetMin?: number;
@@ -30,4 +31,6 @@ export interface QuoteRequestReference {
   size: number;
   createdAt: unknown;
   downloadUrl?: string | null;
+  uploadStatus?: 'pending' | 'ready' | 'rejected' | 'unavailable';
+  sha256?: string;
 }

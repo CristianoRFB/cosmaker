@@ -5,6 +5,12 @@ service firebase.storage {
       return request.auth != null;
     }
 
+    // Candidate pin, rendered only from a verified canonical tenant ID at release.
+    // No Firestore read here: Storage cross-service rules have a two-document limit.
+    function legacyPrivateFileAllowed(atelierId) {
+      return atelierId != '__DOGSTAR_PRIVATE_DISABLED__';
+    }
+
     function isAtelierMember(atelierId) {
       let atelierPath = /databases/(default)/documents/ateliers/$(atelierId);
       let memberPath = /databases/(default)/documents/ateliers/$(atelierId)/members/$(request.auth.uid);
@@ -109,28 +115,28 @@ service firebase.storage {
     }
 
     match /ateliers/{atelierId}/quoteRequests/{requestId}/references/{referenceId} {
-      allow read: if referenceIsReady(atelierId, requestId, referenceId)
+      allow read: if legacyPrivateFileAllowed(atelierId) && referenceIsReady(atelierId, requestId, referenceId)
         && (isAtelierMember(atelierId) || mayReadOwnPublicReference(atelierId, requestId));
-      allow create: if isReferenceImage() && !isDemoWorkspace(atelierId) && mayWritePublicReference(atelierId, requestId, referenceId);
+      allow create: if legacyPrivateFileAllowed(atelierId) && isReferenceImage() && !isDemoWorkspace(atelierId) && mayWritePublicReference(atelierId, requestId, referenceId);
       allow update, delete: if false;
     }
 
     match /ateliers/{atelierId}/clients/{clientId}/measurements/{fileName} {
-      allow read: if isAtelierMember(atelierId);
-      allow create, update: if isAtelierMember(atelierId) && !isDemoWorkspace(atelierId) && isAtelierFile();
-      allow delete: if isAtelierMember(atelierId) && !isDemoWorkspace(atelierId);
+      allow read: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId);
+      allow create, update: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId) && !isDemoWorkspace(atelierId) && isAtelierFile();
+      allow delete: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId) && !isDemoWorkspace(atelierId);
     }
 
     match /ateliers/{atelierId}/orders/{orderId}/production/{photoId} {
       function photoPath() {
         return /databases/(default)/documents/ateliers/$(atelierId)/orders/$(orderId)/photos/$(photoId);
       }
-      allow read: if hasAtelierPermission(atelierId, 'orders:read')
+      allow read: if legacyPrivateFileAllowed(atelierId) && (hasAtelierPermission(atelierId, 'orders:read')
         || (ownVerifiedOrder(atelierId, orderId)
           && firestore.exists(photoPath())
           && firestore.get(photoPath()).data.uploadStatus == 'ready'
-          && firestore.get(photoPath()).data.visibleToClient == true);
-      allow create: if hasAtelierPermission(atelierId, 'orders:manage')
+          && firestore.get(photoPath()).data.visibleToClient == true));
+      allow create: if legacyPrivateFileAllowed(atelierId) && hasAtelierPermission(atelierId, 'orders:manage')
         && !isDemoWorkspace(atelierId)
         && firestore.exists(photoPath())
         && firestore.get(photoPath()).data.uploadedBy == request.auth.uid
@@ -141,26 +147,26 @@ service firebase.storage {
     }
 
     match /ateliers/{atelierId}/orders/{orderId}/{area}/{fileName} {
-      allow read: if hasAtelierPermission(atelierId, 'orders:read');
-      allow create, update: if isAtelierMember(atelierId)
+      allow read: if legacyPrivateFileAllowed(atelierId) && hasAtelierPermission(atelierId, 'orders:read');
+      allow create, update: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId)
         && !isDemoWorkspace(atelierId)
         && area in ['references', 'approvals', 'documents', 'shipping']
         && isAtelierFile();
-      allow delete: if isAtelierMember(atelierId)
+      allow delete: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId)
         && !isDemoWorkspace(atelierId)
         && area in ['references', 'approvals', 'documents', 'shipping'];
     }
 
     match /ateliers/{atelierId}/{area}/{fileName} {
-      allow read: if isAtelierMember(atelierId);
-      allow create, update: if isAtelierMember(atelierId)
+      allow read: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId);
+      allow create, update: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId)
         && !isDemoWorkspace(atelierId)
         && area in ['contracts', 'invoices']
         && request.resource != null
         && request.resource.size > 0
         && request.resource.size <= 20 * 1024 * 1024
         && request.resource.contentType == 'application/pdf';
-      allow delete: if isAtelierMember(atelierId) && !isDemoWorkspace(atelierId) && area in ['contracts', 'invoices'];
+      allow delete: if legacyPrivateFileAllowed(atelierId) && isAtelierMember(atelierId) && !isDemoWorkspace(atelierId) && area in ['contracts', 'invoices'];
     }
 
     match /{allPaths=**} {

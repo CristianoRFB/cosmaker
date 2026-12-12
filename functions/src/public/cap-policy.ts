@@ -1,4 +1,5 @@
 /** Strict server-side cap-customization contract; never trusts tenant identity from the browser. */
+export { validateDogstarSelection } from './dogstar-policy';
 export interface CapCustomization {
   model: string;
   capColor: string;
