@@ -1216,6 +1216,17 @@
       "R018-C03",
       "R019-C12"
     ],
-    "release": "BLOCKED"
+    "release": "BLOCKED",
+    "legacy": {
+      "baseline": "4b090b39efbed7746b1e370922b221955e47006c",
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "single flight before first await, content digest and tenant-scoped session attempt, same key on lost create reply, no late navigation on inactive tenant, generic error; existing upload finalization contract unchanged",
+      "local": "4/4 actual Node 22.16.0 tests",
+      "blobs": [
+        "467921133a78d550585b796287bbfee425642723",
+        "68744a129c9428d7acb6af2c3b1589a4d9bf2200"
+      ],
+      "ci": "PENDING_EXACT_HEAD"
+    }
   }
 }

@@ -89,8 +89,48 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       await page.locator('input[type="file"]').setInputFiles({ name: 'referencia.png', mimeType: 'image/png', buffer: fixture });
       await expect(page.getByText('referencia.png')).toBeVisible();
     }
+    let lostId = '';
+    const attempts: string[] = [];
+    const callable = 'http://' + functionsHost + '/' + projectId + '/us-central1/createPublicQuoteRequest';
+    if (label === 'A') {
+      await page.route(callable, async route => {
+        if (route.request().method() !== 'POST') { await route.continue(); return; }
+        const body = route.request().postDataJSON().data;
+        expect(body.tenantSlug).toBe(slug);
+        expect(body.submissionKey).toMatch(/^[0-9a-f-]{36}$/i);
+        attempts.push(body.submissionKey);
+        if (attempts.length === 1) {
+          const response = await route.fetch();
+          expect(response.ok()).toBe(true);
+          lostId = (await response.json()).result.requestId;
+          expect(lostId).toBeTruthy();
+          await route.abort('failed');
+        } else await route.continue();
+      });
+      // Two submissions in the same task, before React can render disabled.
+      await page.locator('form').evaluate(form => {
+        for (let i = 0; i < 2; i++) form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+      });
+      await expect(page.getByRole('alert')).toContainText('Não foi possível confirmar o envio');
+      await expect(submit).toBeEnabled();
+      expect(attempts).toHaveLength(1);
+      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`).get();
+      expect(committed.size).toBe(1);
+      expect(committed.docs[0].id).toBe(lostId);
+      expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
+    }
     await submit.click();
     await expect(page.getByText('Solicitação registrada', { exact: true })).toBeVisible({ timeout: 60_000 });
+    if (label === 'A') {
+      expect(attempts).toHaveLength(2);
+      expect(attempts[0]).toBe(attempts[1]);
+      expect(new URL(page.url()).searchParams.get('protocolo')).toBe(lostId);
+      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`).get();
+      expect(committed.size).toBe(1);
+      expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
+      await page.unroute(callable);
+      console.log('LEGACY_PUBLIC_LOST_CREATE_REPLY_PASS ' + JSON.stringify({ requests: 1, references: 1, sameAttempt: true, duplicateBlocked: true, scope: 'CREATE_REPLY_ONLY' }));
+    }
     const protocol = new URL(page.url()).searchParams.get('protocolo');
     expect(protocol).toBeTruthy();
     return { requestId: protocol!, email: `cliente-${unique}@example.com`.toLowerCase() };

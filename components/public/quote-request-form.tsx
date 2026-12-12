@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ArrowRight, CalendarDays, CheckCircle2, ImagePlus, Info, Sparkles, X } from 'lucide-react';
 import { quoteRequestSchema } from '@/schemas/quote-request.schema';
 import { publicFieldErrorProps, focusFirstPublicFieldError } from '@/lib/public-field-errors';
+import { createLegacyPublicAttempt } from '@/lib/legacy-public-attempt';
 import { createPublicQuoteRequest, validateReferenceFiles, validateReferenceFileSignatures, type ReferenceUploadIssue } from '@/repositories/quote-requests.repository';
 import { firebaseConfigured } from '@/services/firebase/firebase.client';
 import { usePublicTenant } from '@/providers/public-tenant-provider';
@@ -28,6 +29,9 @@ export default function QuoteRequestPage() {
   useEffect(() => { if (Object.keys(fieldErrors).length) focusFirstPublicFieldError(formRef.current); }, [fieldErrors]);
   const [fileIssues, setFileIssues] = useState<ReferenceUploadIssue[]>([]);
   const [pending, setPending] = useState(false);
+  const attempt = useMemo(() => createLegacyPublicAttempt(tenantSlug), [tenantSlug]);
+  const activeAttempt = useRef<typeof attempt | null>(null);
+  useEffect(() => { activeAttempt.current = attempt; setPending(false); return () => { activeAttempt.current = null; }; }, [attempt]);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const configured = firebaseConfigured && Boolean(tenant?.quoteRequestsEnabled);
@@ -44,13 +48,14 @@ export default function QuoteRequestPage() {
       : '';
 
   function addFiles(list: FileList | null) {
-    if (!list) return;
+    if (!list || pending) return;
     const next = [...files, ...Array.from(list)];
     setFiles(next);
     setFileIssues(validateReferenceFiles(next));
   }
 
   function removeFile(index: number) {
+    if (pending) return;
     const next = files.filter((_, fileIndex) => fileIndex !== index);
     setFiles(next);
     setFileIssues(validateReferenceFiles(next));
@@ -58,41 +63,57 @@ export default function QuoteRequestPage() {
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (!attempt.begin()) return;
+    const current = () => activeAttempt.current === attempt;
     const form = event.currentTarget;
-    setError(''); setSuccess(''); setFieldErrors({});
-    if (!configured) {
-      setError(setupMessage || 'O envio ainda não está disponível neste ambiente.');
-      return;
-    }
-    const parsed = quoteRequestSchema.safeParse(Object.fromEntries(new FormData(form).entries()));
-    if (!parsed.success) {
-      const next: Record<string, string> = {};
-      for (const issue of parsed.error.issues) next[String(issue.path[0] ?? 'form')] = issue.message;
-      setFieldErrors(next);
-      return;
-    }
-    const issues = validateReferenceFiles(files);
-    setFileIssues(issues);
-    if (issues.length > 0) return;
-    const signatureIssues = await validateReferenceFileSignatures(files);
-    setFileIssues(signatureIssues);
-    if (signatureIssues.length > 0) return;
-
-    setPending(true);
+    let navigating = false;
     try {
-      const result = await createPublicQuoteRequest(tenantSlug, parsed.data, files);
+      setError(''); setSuccess(''); setFieldErrors({});
+      if (!configured) {
+        setError(setupMessage || 'O envio ainda não está disponível neste ambiente.');
+        return;
+      }
+      const parsed = quoteRequestSchema.safeParse(Object.fromEntries(new FormData(form).entries()));
+      if (!parsed.success) {
+        const next: Record<string, string> = {};
+        for (const issue of parsed.error.issues) next[String(issue.path[0] ?? 'form')] = issue.message;
+        setFieldErrors(next);
+        return;
+      }
+      const selectedFiles = [...files];
+      const issues = validateReferenceFiles(selectedFiles);
+      setFileIssues(issues);
+      if (issues.length > 0) return;
+      setPending(true);
+      const signatureIssues = await validateReferenceFileSignatures(selectedFiles);
+      if (!current()) return;
+      setFileIssues(signatureIssues);
+      if (signatureIssues.length > 0) return;
+      const key = await attempt.prepare(parsed.data, selectedFiles);
+      if (!current()) return;
+      if (!key) {
+        setError('Existe um envio sem confirmação. Restaure os mesmos dados e arquivos para tentar novamente sem duplicar a solicitação.');
+        return;
+      }
+      const result = await createPublicQuoteRequest(tenantSlug, parsed.data, selectedFiles, key);
+      attempt.complete();
+      if (!current()) return;
       if (result.failedFiles.length === 0) {
         router.push(`/${encodeURIComponent(tenantSlug)}/orcamento/sucesso?protocolo=${encodeURIComponent(result.requestId)}`);
+        navigating = true;
         return;
       }
       setSuccess(`Sua solicitação foi registrada, mas não foi possível anexar: ${result.failedFiles.join(', ')}. Entre em contato com o ateliê para enviar essas referências. Protocolo: ${result.requestId}`);
       form.reset();
       setFiles([]);
       setFileIssues([]);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : 'Não foi possível enviar sua solicitação. Tente novamente.');
+    } catch {
+      if (current()) setError('Não foi possível confirmar o envio. Tente novamente com os mesmos dados e arquivos.');
     } finally {
-      setPending(false);
+      if (!navigating) {
+        attempt.end();
+        if (current()) setPending(false);
+      }
     }
   }
 
@@ -104,7 +125,7 @@ export default function QuoteRequestPage() {
           {!configured ? <div className="mb-7 flex gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950"><Info className="mt-0.5 shrink-0" size={18} /><p>{setupMessage} O envio continuará protegido pelas regras do Firebase e só funcionará para um ateliê com captação pública habilitada.</p></div> : null}
           {success ? <div className="mb-7 flex gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm leading-6 text-emerald-900" role="status"><CheckCircle2 className="mt-0.5 shrink-0" size={19} /><p>{success}</p></div> : null}
           {error ? <p className="mb-6 rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-800" role="alert">{error}</p> : null}
-          <form ref={formRef} className="grid gap-8" noValidate onSubmit={submit}>
+          <form ref={formRef} aria-busy={pending} className="grid gap-8" noValidate onSubmit={submit}>
             <section aria-labelledby="project-heading" className="grid gap-5">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">01 · Projeto</p><h2 className="mt-1 text-xl font-semibold" id="project-heading">O que você gostaria de criar?</h2></div>
               <div className="grid gap-4 sm:grid-cols-2"><Field label="Personagem" name="character" error={fieldErrors.character} placeholder="Ex.: Miku Hatsune" /><Field label="Obra ou franquia" name="franchise" error={fieldErrors.franchise} placeholder="Ex.: Vocaloid" /></div>
@@ -114,8 +135,8 @@ export default function QuoteRequestPage() {
 
             <section aria-labelledby="reference-heading" className="grid gap-4 border-t border-slate-100 pt-7">
               <div><p className="text-xs font-bold uppercase tracking-[0.16em] text-violet-700">02 · Referências</p><h2 className="mt-1 text-xl font-semibold" id="reference-heading">Imagens que ajudam a explicar</h2><p className="mt-1 text-sm text-slate-600">Até {maxFiles} imagens JPEG, PNG ou WebP, com até 10 MB cada.</p></div>
-              <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 px-4 py-6 text-center transition hover:bg-violet-50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}><ImagePlus className="text-violet-700" size={24} /><span className="mt-2 text-sm font-semibold text-slate-800">Selecionar imagens</span><span className="mt-1 text-xs text-slate-500">ou arraste os arquivos até aqui</span><input accept="image/jpeg,image/png,image/webp" className="sr-only" multiple onChange={(event) => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }} type="file" /></label>
-              {files.length ? <ul className="grid gap-2">{files.map((file, index) => <li className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm" key={`${file.name}-${index}`}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-violet-700"><ImagePlus size={15} /></span><span className="min-w-0 flex-1 truncate">{file.name}<span className="ml-2 text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button aria-label={`Remover ${file.name}`} className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" onClick={() => removeFile(index)} type="button"><X size={16} /></button></li>)}</ul> : null}
+              <label className="flex min-h-32 cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-violet-300 bg-violet-50/50 px-4 py-6 text-center transition hover:bg-violet-50" onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); addFiles(event.dataTransfer.files); }}><ImagePlus className="text-violet-700" size={24} /><span className="mt-2 text-sm font-semibold text-slate-800">Selecionar imagens</span><span className="mt-1 text-xs text-slate-500">ou arraste os arquivos até aqui</span><input accept="image/jpeg,image/png,image/webp" className="sr-only" disabled={pending} multiple onChange={(event) => { addFiles(event.currentTarget.files); event.currentTarget.value = ''; }} type="file" /></label>
+              {files.length ? <ul className="grid gap-2">{files.map((file, index) => <li className="flex items-center gap-3 rounded-xl bg-slate-50 px-3 py-2.5 text-sm" key={`${file.name}-${index}`}><span className="grid size-8 shrink-0 place-items-center rounded-lg bg-white text-violet-700"><ImagePlus size={15} /></span><span className="min-w-0 flex-1 truncate">{file.name}<span className="ml-2 text-xs text-slate-500">{(file.size / 1024 / 1024).toFixed(1)} MB</span></span><button aria-label={`Remover ${file.name}`} className="rounded-md p-1.5 text-slate-400 hover:bg-white hover:text-rose-600" disabled={pending} onClick={() => removeFile(index)} type="button"><X size={16} /></button></li>)}</ul> : null}
               {fileIssues.length ? <ul className="grid gap-1 text-xs text-rose-700" role="alert">{fileIssues.map((issue, index) => <li key={`${issue.fileName}-${index}`}>{issue.fileName ? `${issue.fileName}: ` : ''}{issue.message}</li>)}</ul> : null}
             </section>
 
