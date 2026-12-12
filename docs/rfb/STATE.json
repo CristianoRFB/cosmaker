@@ -1265,6 +1265,15 @@
       ],
       "limits": "Real concurrent emulator test pending; not distributed atomic with Storage; in-flight upload orphan and provider gate remain"
     },
-    "release": "BLOCKED"
+    "release": "BLOCKED",
+    "emailFixture": {
+      "baseline": "0b28098b2341ee01f782098b4d211490c2a1c79b",
+      "beforeWrite": 7641529570,
+      "ci": 48913874554,
+      "job": 150435833656,
+      "observed": "Count 0 at case-sensitive query; schema and server normalize email to lowercase; fixture contained uppercase A",
+      "fix": "Normalize both persisted count queries, preserve all asserts",
+      "status": "IMPLEMENTED_UNVERIFIED"
+    }
   }
 }

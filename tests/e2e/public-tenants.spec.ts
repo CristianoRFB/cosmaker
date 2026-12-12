@@ -135,7 +135,7 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       await expect(page.getByRole('alert').filter({hasText:'Não foi possível confirmar o envio. Tente novamente com os mesmos dados e arquivos.'})).toBeVisible();
       await expect(submit).toBeEnabled();
       expect(attempts).toHaveLength(1);
-      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`).get();
+      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`.toLowerCase()).get();
       expect(committed.size).toBe(1);
       expect(committed.docs[0].id).toBe(lostId);
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
@@ -146,7 +146,7 @@ test('intake e upload A × B permanecem no tenant resolvido e rejeitam atelierId
       expect(attempts).toHaveLength(2);
       expect(attempts[0]).toBe(attempts[1]);
       expect(new URL(page.url()).searchParams.get('protocolo')).toBe(lostId);
-      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`).get();
+      const committed = await db.collection('ateliers/atelier-aurora/quoteRequests').where('email', '==', `cliente-${unique}@example.com`.toLowerCase()).get();
       expect(committed.size).toBe(1);
       expect((await committed.docs[0].ref.collection('references').get()).size).toBe(1);
       await page.unroute(callable);
