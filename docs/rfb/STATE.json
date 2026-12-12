@@ -1274,6 +1274,18 @@
       "observed": "Count 0 at case-sensitive query; schema and server normalize email to lowercase; fixture contained uppercase A",
       "fix": "Normalize both persisted count queries, preserve all asserts",
       "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "ambiguousConfirmation": {
+      "baseline": "7d3efbf129c5fb142526808497f4b58a1e28f60a",
+      "beforeWrite": 7641558735,
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "scope": "Receipt check even after failed immutable upload attempt, no destructive cleanup on ambiguous or auth/quota error, await all file operations before unlock, preserve attempt",
+      "local": "8/8 Node 22.16.0 combined helper tests, strict TypeScript pass",
+      "blobs": [
+        "a6d8581851b5968e7c578cc7e90165bb8f5b04df",
+        "319e1d1fa677c88a12d52a66ba7aba360a8857e6"
+      ],
+      "limitations": "Repeated response-loss covered in injected unit helper tests; actual full emulator browser proof pending"
     }
   }
 }
