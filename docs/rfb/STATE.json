@@ -1400,6 +1400,17 @@
     "method": "6c879a6bc419f7b067db2d9488d90933d18d3cb6",
     "compliance": "Applicable document retrieval and excerpt review; full semantic receipts and CLI NOT_RUN.",
     "matrix": "214 PASS/205 NOT_RUN",
-    "next": "Inspect exact CI markers and new captures; fix only reproduced failure, preserve draft and productive gates."
+    "next": "Inspect exact CI markers and new captures; fix only reproduced failure, preserve draft and productive gates.",
+    "sliceA": {
+      "sha": "7cb853c3ed6a2b0b7d3e2f6be3fed9b9531091f8",
+      "ci": 48972379054,
+      "checkpoint": 7651319701,
+      "status": "IMPLEMENTED_UNVERIFIED"
+    },
+    "sliceB": {
+      "status": "IMPLEMENTED_UNVERIFIED",
+      "beforeWrite": 7651319701,
+      "scope": "Admin read error allowlist, hide unknown diagnostics, preserve existing mutation formatter; actual local isolated Node 3/3 and strict TypeScript, candidate helper blob f8ba6aec5b6b3659d3d33591863a4e62629ed288, browser synthetic failure then real retry pending CI."
+    }
   }
 }

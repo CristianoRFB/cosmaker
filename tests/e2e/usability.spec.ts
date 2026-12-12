@@ -62,6 +62,32 @@ for (const kind of ['client', 'owner', 'staff', 'admin']) test(`orientação, me
     }
     await expect(page.getByText(auditEntity, { exact: true })).toBeVisible();
     await expect(page.getByText('Não foi possível carregar os dados')).toHaveCount(0);
+    // Inject a synthetic transport failure, then retry the real backend, never a fake success.
+    const overviewUrl = `${functionsOrigin}/getPlatformOverview`;
+    const canary = 'PRIVATE_CANARY_ADMIN_SYNTHETIC';
+    let injected = 0;
+    await page.route(overviewUrl, async (route) => {
+      if (route.request().method() !== 'POST') return route.continue();
+      injected++;
+      await route.fulfill({ status: 500, contentType: 'application/json',
+        headers: { 'access-control-allow-origin': 'http://127.0.0.1:3100' },
+        body: JSON.stringify({ error: { status: 'INTERNAL', message: 'synthetic backend diagnostic: ' + canary } }),
+      });
+    });
+    try {
+      await page.reload();
+      const alert = page.getByRole('alert').filter({ hasText: 'Não foi possível carregar os dados' });
+      await expect(alert).toBeVisible();
+      await expect(alert).toContainText('O serviço está indisponível no momento. Aguarde e tente novamente.');
+      await expect(page.getByText(canary, { exact: false })).toHaveCount(0);
+      expect(injected).toBeGreaterThan(0);
+      await page.screenshot({ path: info.outputPath('admin-safe-read-error.png') });
+    } finally { await page.unroute(overviewUrl); }
+    await page.getByRole('button', { name: 'Tentar novamente' }).click();
+    await expect(indicators).toBeVisible();
+    await expect(page.getByText(auditEntity, { exact: true })).toBeVisible();
+    await expect(page.getByText('Não foi possível carregar os dados')).toHaveCount(0);
+    console.log('ADMIN_SAFE_ERROR_RETRY_PASS ' + JSON.stringify({ injected: true, diagnosticHidden: true, realBackendRecovered: true }));
     for (const width of [320, 1440]) {
       await page.setViewportSize({ width, height: 900 });
       await expect(indicators).toBeVisible();
